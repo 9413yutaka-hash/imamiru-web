@@ -415,8 +415,20 @@ async function endStorePosts(database, storeId, uid) {
         slotUpdate.pendingPostId = "";
       }
 
+      if (Array.isArray(slot.pendingPostIds) && slot.pendingPostIds.includes(doc.id)) {
+        slotUpdate.pendingPostIds = slot.pendingPostIds.filter(function(id) { return id !== doc.id; });
+      }
+
+      if (Array.isArray(slot.activePostIds) && slot.activePostIds.includes(doc.id)) {
+        slotUpdate.activePostIds = slot.activePostIds.filter(function(id) { return id !== doc.id; });
+      }
+
       if (slot.activePostId === doc.id) {
         Object.assign(slotUpdate, EMPTY_ACTIVE_SLOT_FIELDS);
+        // EMPTYは配列も空にするが、他の掲載中投稿が残っている場合は上の絞り込み結果を優先する。
+        if (Array.isArray(slotUpdate.activePostIds) && slot.activePostIds.length === 0 && Array.isArray(slot.activePostIds) && slot.activePostIds.length > 1) {
+          slotUpdate.activePostIds = slot.activePostIds.filter(function(id) { return id !== doc.id; });
+        }
       }
 
       if (Object.keys(slotUpdate).length > 0) {

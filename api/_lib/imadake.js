@@ -124,6 +124,11 @@ export const IMADAKE_CREATE_COOLDOWN_MILLISECONDS =
 export const IMADAKE_HEADLINE_MAX_LENGTH = 40;
 export const IMADAKE_BODY_MAX_LENGTH = 3000;
 export const IMADAKE_MAX_IMAGES = 10;
+
+// 同時に掲載できる今だけ投稿の上限(掲載中+確認中の合計)。
+// 2026-11-29 代表決定で1件→3件に変更(昼と夜で別の場所に出る等の実需に対応し、
+// フィードが1店舗で埋まる事故は上限で防ぐ)。課金は1店舗×1日単位のため件数に連動しない。
+export const IMADAKE_MAX_SIMULTANEOUS_POSTS = 3;
 export const IMADAKE_URL_MAX_LENGTH = 500;
 export const IMADAKE_SHORT_TEXT_MAX_LENGTH = 60;
 export const IMADAKE_POST_ADDRESS_MAX_LENGTH = 200;
@@ -1142,60 +1147,135 @@ async function readStoreSlotState(
       ? slotSnapshot.data() || {}
       : {};
 
-  let activePostRef = null;
-  let activePost = null;
-  let pendingPostRef = null;
-  let pendingPost = null;
+  const activeIds =
+    readSlotPostIds(slot, "activePostIds", "activePostId");
 
-  if (typeof slot.activePostId === "string" && slot.activePostId !== "") {
-    activePostRef =
+  const pendingIds =
+    readSlotPostIds(slot, "pendingPostIds", "pendingPostId");
+
+  const activePosts = [];
+  const staleExpiredPosts = [];
+
+  for (const id of activeIds) {
+    const ref =
       database
         .collection(IMADAKE_POSTS_COLLECTION)
-        .doc(slot.activePostId);
+        .doc(id);
 
     const snapshot =
-      await transaction.get(activePostRef);
+      await transaction.get(ref);
 
-    activePost =
-      snapshot.exists ? snapshot.data() || {} : null;
+    if (!snapshot.exists) {
+      continue;
+    }
+
+    const post =
+      snapshot.data() || {};
+
+    if (isPublishedAndUnexpired(post, nowMillis)) {
+      activePosts.push({ id: id, ref: ref, post: post });
+    } else if (post.status === "published") {
+      staleExpiredPosts.push({ id: id, ref: ref, post: post });
+    }
   }
 
-  if (typeof slot.pendingPostId === "string" && slot.pendingPostId !== "") {
-    pendingPostRef =
+  const pendingPosts = [];
+
+  for (const id of pendingIds) {
+    const ref =
       database
         .collection(IMADAKE_POSTS_COLLECTION)
-        .doc(slot.pendingPostId);
+        .doc(id);
 
     const snapshot =
-      await transaction.get(pendingPostRef);
+      await transaction.get(ref);
 
-    pendingPost =
-      snapshot.exists ? snapshot.data() || {} : null;
+    if (!snapshot.exists) {
+      continue;
+    }
+
+    const post =
+      snapshot.data() || {};
+
+    if (post.status === "pending") {
+      pendingPosts.push({ id: id, ref: ref, post: post });
+    }
   }
 
-  const hasActive =
-    activePost !== null &&
-    isPublishedAndUnexpired(activePost, nowMillis);
+  const firstActive =
+    activePosts.length > 0 ? activePosts[0] : null;
 
-  const activeIsStaleExpired =
-    activePost !== null &&
-    activePost.status === "published" &&
-    !hasActive;
-
-  const hasPending =
-    pendingPost !== null &&
-    pendingPost.status === "pending";
+  const firstPending =
+    pendingPosts.length > 0 ? pendingPosts[0] : null;
 
   return {
     slotRef: slotRef,
     slot: slot,
-    activePostRef: activePostRef,
-    activePost: activePost,
-    hasActive: hasActive,
-    activeIsStaleExpired: activeIsStaleExpired,
-    pendingPostRef: pendingPostRef,
-    hasPending: hasPending
+    activePosts: activePosts,
+    pendingPosts: pendingPosts,
+    staleExpiredPosts: staleExpiredPosts,
+    activeCount: activePosts.length,
+    pendingCount: pendingPosts.length,
+    totalCount: activePosts.length + pendingPosts.length,
+    // 旧・単一前提の呼び出し側との互換(先頭の掲載中/確認中)。
+    activePostRef: firstActive ? firstActive.ref : null,
+    activePost: firstActive ? firstActive.post : null,
+    hasActive: activePosts.length > 0,
+    activeIsStaleExpired: staleExpiredPosts.length > 0,
+    pendingPostRef: firstPending ? firstPending.ref : null,
+    hasPending: pendingPosts.length > 0
   };
+}
+
+// 枠が指す投稿IDの一覧(複数対応の配列+旧・単一フィールドの合算、重複除き)。
+function readSlotPostIds(slot, listKey, singleKey) {
+  const ids = [];
+  const list =
+    Array.isArray(slot[listKey]) ? slot[listKey] : [];
+
+  list.forEach(function(id) {
+    if (typeof id === "string" && id !== "" && !ids.includes(id)) {
+      ids.push(id);
+    }
+  });
+
+  const single =
+    slot[singleKey];
+
+  if (typeof single === "string" && single !== "" && !ids.includes(single)) {
+    ids.push(single);
+  }
+
+  return ids;
+}
+
+// 枠の同期フィールド(複数対応の配列+旧・単一フィールドの写し)を、
+// 現在の掲載中・確認中リストから作る。旧フィールドは最新(末尾)を指す。
+function buildSlotSyncFields(activePosts, pendingPosts) {
+  const fields = {};
+
+  if (activePosts.length > 0) {
+    const last =
+      activePosts[activePosts.length - 1];
+
+    fields.activePostId = last.id;
+    Object.assign(fields, buildSlotLocationFields(last.post));
+  } else {
+    Object.assign(fields, EMPTY_ACTIVE_SLOT_FIELDS);
+  }
+
+  fields.activePostIds =
+    activePosts.map(function(entry) { return entry.id; });
+
+  fields.pendingPostIds =
+    pendingPosts.map(function(entry) { return entry.id; });
+
+  fields.pendingPostId =
+    pendingPosts.length > 0
+      ? pendingPosts[pendingPosts.length - 1].id
+      : "";
+
+  return fields;
 }
 
 function buildSlotLocationFields(
@@ -1214,6 +1294,7 @@ function buildSlotLocationFields(
 // STEP 47｜アカウントの削除で掲載を終える時も、同じ値で投稿枠を空にする(store-account-deletion.js)。
 export const EMPTY_ACTIVE_SLOT_FIELDS = {
   activePostId: "",
+  activePostIds: [],
   activeExpiresAt: null,
   activeRegionKey: "",
   activeGeohash: "",
@@ -1455,19 +1536,11 @@ export async function handleImadakePostCreate(
         }
       );
 
-    if (precheck.hasActive) {
+    if (precheck.totalCount >= IMADAKE_MAX_SIMULTANEOUS_POSTS) {
       return response.status(409).json({
         success: false,
         reason: "active_post_exists",
-        message: "掲載中の今だけ投稿があります。終了してから新しく投稿できます。"
-      });
-    }
-
-    if (precheck.hasPending) {
-      return response.status(409).json({
-        success: false,
-        reason: "pending_post_exists",
-        message: "確認中の今だけ投稿があります。確認が終わるまでお待ちください。"
+        message: "掲載中・確認中の今だけ投稿が" + IMADAKE_MAX_SIMULTANEOUS_POSTS + "件あります。同時に掲載できるのは" + IMADAKE_MAX_SIMULTANEOUS_POSTS + "件までです。どれか終了してから新しく投稿できます。"
       });
     }
 
@@ -1547,18 +1620,10 @@ export async function handleImadakePostCreate(
             }
           }
 
-          // 並行リクエスト・二重タップでも、ここで必ず1件に絞られる。
-          if (safety.decision === "published" && state.hasActive) {
-            return { conflict: "active_post_exists" };
-          }
-
-          if (state.hasPending) {
-            return { conflict: "pending_post_exists" };
-          }
-
+          // 並行リクエスト・二重タップでも、ここで必ず上限に絞られる。
           if (
             safety.decision !== "rejected" &&
-            state.hasActive
+            state.totalCount >= IMADAKE_MAX_SIMULTANEOUS_POSTS
           ) {
             return { conflict: "active_post_exists" };
           }
@@ -1636,39 +1701,43 @@ export async function handleImadakePostCreate(
           transaction.set(postRef, post);
 
           // 枠が指していた期限切れの掲載中投稿は"expired"として記録する。
-          if (state.activeIsStaleExpired && state.activePostRef) {
-            transaction.update(state.activePostRef, {
+          state.staleExpiredPosts.forEach(function(entry) {
+            transaction.update(entry.ref, {
               status: "expired",
               statusChangedAt: FieldValue.serverTimestamp(),
               updatedAt: FieldValue.serverTimestamp()
             });
-          }
+          });
 
-          const slotUpdate = {
-            storeId: storeId,
-            updatedAt: FieldValue.serverTimestamp()
-          };
+          const nextActivePosts =
+            state.activePosts.slice();
+
+          const nextPendingPosts =
+            state.pendingPosts.slice();
 
           if (isPublished) {
-            Object.assign(
-              slotUpdate,
-              { activePostId: postRef.id },
-              buildSlotLocationFields({
+            nextActivePosts.push({
+              id: postRef.id,
+              post: {
                 expiresAt: expiresAt,
                 regionKey: regionKey,
                 geohash: geohash,
                 latitude: effectiveLocation.latitude,
                 longitude: effectiveLocation.longitude,
                 countryCode: effectiveLocation.countryCode
-              })
-            );
-          } else if (state.activeIsStaleExpired) {
-            Object.assign(slotUpdate, EMPTY_ACTIVE_SLOT_FIELDS);
+              }
+            });
           }
 
           if (safety.decision === "pending") {
-            slotUpdate.pendingPostId = postRef.id;
+            nextPendingPosts.push({ id: postRef.id, post: {} });
           }
+
+          const slotUpdate = {
+            storeId: storeId,
+            updatedAt: FieldValue.serverTimestamp(),
+            ...buildSlotSyncFields(nextActivePosts, nextPendingPosts)
+          };
 
           transaction.set(state.slotRef, slotUpdate, { merge: true });
 
@@ -1688,9 +1757,7 @@ export async function handleImadakePostCreate(
         message:
           String(result.conflict).startsWith("card_")
             ? buildImadakeCardRequirementMessage(result.conflict)
-            : result.conflict === "pending_post_exists"
-              ? "確認中の今だけ投稿があります。確認が終わるまでお待ちください。"
-              : "掲載中の今だけ投稿があります。終了してから新しく投稿できます。"
+            : "掲載中・確認中の今だけ投稿が" + IMADAKE_MAX_SIMULTANEOUS_POSTS + "件あります。同時に掲載できるのは" + IMADAKE_MAX_SIMULTANEOUS_POSTS + "件までです。どれか終了してから新しく投稿できます。"
       });
     }
 
@@ -1802,18 +1869,16 @@ export async function handleImadakePostEnd(
           const post =
             postSnapshot.data() || {};
 
+          const state =
+            await readStoreSlotState(
+              transaction,
+              database,
+              storeId,
+              nowMillis
+            );
+
           const slotRef =
-            database
-              .collection(IMADAKE_STORE_SLOTS_COLLECTION)
-              .doc(storeId);
-
-          const slotSnapshot =
-            await transaction.get(slotRef);
-
-          const slot =
-            slotSnapshot.exists
-              ? slotSnapshot.data() || {}
-              : {};
+            state.slotRef;
 
           if (post.status === "pending") {
             transaction.update(postRef, {
@@ -1824,13 +1889,20 @@ export async function handleImadakePostEnd(
               updatedAt: FieldValue.serverTimestamp()
             });
 
-            if (slot.pendingPostId === postId) {
-              transaction.set(
-                slotRef,
-                { pendingPostId: "", updatedAt: FieldValue.serverTimestamp() },
-                { merge: true }
-              );
-            }
+            transaction.set(
+              slotRef,
+              {
+                storeId: storeId,
+                updatedAt: FieldValue.serverTimestamp(),
+                ...buildSlotSyncFields(
+                  state.activePosts,
+                  state.pendingPosts.filter(function(entry) {
+                    return entry.id !== postId;
+                  })
+                )
+              },
+              { merge: true }
+            );
 
             return { status: "withdrawn" };
           }
@@ -1846,13 +1918,15 @@ export async function handleImadakePostEnd(
               updatedAt: FieldValue.serverTimestamp()
             });
 
-            if (slot.activePostId === postId) {
-              transaction.set(
-                slotRef,
-                { ...EMPTY_ACTIVE_SLOT_FIELDS, updatedAt: FieldValue.serverTimestamp() },
-                { merge: true }
-              );
-            }
+            transaction.set(
+              slotRef,
+              {
+                storeId: storeId,
+                updatedAt: FieldValue.serverTimestamp(),
+                ...buildSlotSyncFields(state.activePosts, state.pendingPosts)
+              },
+              { merge: true }
+            );
 
             return { error: 409, reason: "already_expired" };
           }
@@ -1865,13 +1939,20 @@ export async function handleImadakePostEnd(
             updatedAt: FieldValue.serverTimestamp()
           });
 
-          if (slot.activePostId === postId) {
-            transaction.set(
-              slotRef,
-              { ...EMPTY_ACTIVE_SLOT_FIELDS, updatedAt: FieldValue.serverTimestamp() },
-              { merge: true }
-            );
-          }
+          transaction.set(
+            slotRef,
+            {
+              storeId: storeId,
+              updatedAt: FieldValue.serverTimestamp(),
+              ...buildSlotSyncFields(
+                state.activePosts.filter(function(entry) {
+                  return entry.id !== postId;
+                }),
+                state.pendingPosts
+              )
+            },
+            { merge: true }
+          );
 
           return { status: "ended" };
         }
@@ -2344,9 +2425,9 @@ export async function handleImadakePostsNearby(
     const nowMillis =
       Date.now();
 
-    const slotsCollection =
+    const postsCollection =
       database.collection(
-        IMADAKE_STORE_SLOTS_COLLECTION
+        IMADAKE_POSTS_COLLECTION
       );
 
     const ranges =
@@ -2356,25 +2437,25 @@ export async function handleImadakePostsNearby(
         IMADAKE_NEARBY_RADIUS_KM * 1000
       );
 
-    // activeGeohashだけの範囲条件(単一フィールド)なので、新しい複合indexは不要。
-    // 掲載の無い枠はactiveGeohashが""のため、範囲に入らない。
+    // 投稿本体のgeohashだけの範囲条件(単一フィールド)なので、新しい複合indexは不要。
+    // 2026-11-29の複数掲載対応で、店舗枠(1店舗1件の索引)から投稿本体の索引へ移行した。
     const rangeSnapshots =
       await Promise.all(
         ranges.map(
           function(range) {
-            return slotsCollection
+            return postsCollection
               .where(
-                "activeGeohash",
+                "geohash",
                 ">=",
                 range[0]
               )
               .where(
-                "activeGeohash",
+                "geohash",
                 "<",
                 range[1]
               )
               .orderBy(
-                "activeGeohash"
+                "geohash"
               )
               .limit(
                 IMADAKE_NEARBY_RANGE_QUERY_LIMIT
@@ -2384,55 +2465,51 @@ export async function handleImadakePostsNearby(
         )
       );
 
-    // 店舗ID(枠のドキュメントID)ごとに1件。geohash範囲が重なっても重複しない。
-    const candidatesByStoreId =
+    // 投稿ごとに1件(同じ店舗の複数投稿は別々に候補になる)。geohash範囲が重なっても重複しない。
+    const candidatesByPostId =
       new Map();
 
     rangeSnapshots.forEach(
       function(snapshot) {
         snapshot.docs.forEach(
-          function(slotSnapshot) {
-            const slot =
-              slotSnapshot.data() ||
+          function(postSnapshot) {
+            const post =
+              postSnapshot.data() ||
               {};
 
-            const activePostId =
-              typeof slot.activePostId === "string"
-                ? slot.activePostId
-                : "";
-
-            const activeExpiresAtMillis =
-              toMillis(slot.activeExpiresAt);
+            const expiresAtMillis =
+              toMillis(post.expiresAt);
 
             if (
-              activePostId === "" ||
-              activePostId.includes("/") ||
-              activeExpiresAtMillis === null ||
-              activeExpiresAtMillis <= nowMillis ||
-              typeof slot.activeLatitude !== "number" ||
-              typeof slot.activeLongitude !== "number"
+              post.status !== "published" ||
+              expiresAtMillis === null ||
+              expiresAtMillis <= nowMillis ||
+              typeof post.storeId !== "string" ||
+              post.storeId === "" ||
+              typeof post.latitude !== "number" ||
+              typeof post.longitude !== "number"
             ) {
               return;
             }
 
-            const slotDistanceKm =
+            const postDistanceKm =
               computeImadakeDistanceKm(
                 viewerLatitude,
                 viewerLongitude,
-                slot.activeLatitude,
-                slot.activeLongitude
+                post.latitude,
+                post.longitude
               );
 
-            if (!isWithinImadakeNearbyRadius(slotDistanceKm)) {
+            if (!isWithinImadakeNearbyRadius(postDistanceKm)) {
               return;
             }
 
-            candidatesByStoreId.set(
-              slotSnapshot.id,
+            candidatesByPostId.set(
+              postSnapshot.id,
               {
-                storeId: slotSnapshot.id,
-                postId: activePostId,
-                distanceKm: slotDistanceKm
+                storeId: post.storeId,
+                postId: postSnapshot.id,
+                distanceKm: postDistanceKm
               }
             );
           }
@@ -2442,7 +2519,7 @@ export async function handleImadakePostsNearby(
 
     const candidates =
       Array.from(
-        candidatesByStoreId.values()
+        candidatesByPostId.values()
       )
         .sort(
           function(a, b) {
@@ -2788,20 +2865,26 @@ export async function handleImadakeAdminReview(
             updatedAt: FieldValue.serverTimestamp()
           };
 
+          const remainingPendingPosts =
+            state.pendingPosts.filter(function(entry) {
+              return entry.id !== postId;
+            });
+
           const slotUpdate = {
             storeId: storeId,
             updatedAt: FieldValue.serverTimestamp()
           };
-
-          if (state.slot.pendingPostId === postId) {
-            slotUpdate.pendingPostId = "";
-          }
 
           if (decision === "reject") {
             transaction.update(postRef, {
               status: "rejected",
               ...reviewFields
             });
+
+            Object.assign(
+              slotUpdate,
+              buildSlotSyncFields(state.activePosts, remainingPendingPosts)
+            );
 
             transaction.set(state.slotRef, slotUpdate, { merge: true });
 
@@ -2815,7 +2898,7 @@ export async function handleImadakeAdminReview(
             return { error: 409, reason: "store_disabled" };
           }
 
-          if (state.hasActive) {
+          if (state.activeCount >= IMADAKE_MAX_SIMULTANEOUS_POSTS) {
             return { error: 409, reason: "active_post_exists" };
           }
 
@@ -2835,25 +2918,30 @@ export async function handleImadakeAdminReview(
             ...reviewFields
           });
 
-          if (state.activeIsStaleExpired && state.activePostRef) {
-            transaction.update(state.activePostRef, {
+          state.staleExpiredPosts.forEach(function(entry) {
+            transaction.update(entry.ref, {
               status: "expired",
               statusChangedAt: FieldValue.serverTimestamp(),
               updatedAt: FieldValue.serverTimestamp()
             });
-          }
+          });
 
           Object.assign(
             slotUpdate,
-            { activePostId: postId },
-            buildSlotLocationFields({
-              expiresAt: expiresAt,
-              regionKey: post.regionKey,
-              geohash: post.geohash,
-              latitude: post.latitude,
-              longitude: post.longitude,
-              countryCode: post.countryCode
-            })
+            buildSlotSyncFields(
+              state.activePosts.concat([{
+                id: postId,
+                post: {
+                  expiresAt: expiresAt,
+                  regionKey: post.regionKey,
+                  geohash: post.geohash,
+                  latitude: post.latitude,
+                  longitude: post.longitude,
+                  countryCode: post.countryCode
+                }
+              }]),
+              remainingPendingPosts
+            )
           );
 
           transaction.set(state.slotRef, slotUpdate, { merge: true });
@@ -2877,7 +2965,7 @@ export async function handleImadakeAdminReview(
     if (result.error === 409) {
       const messageByReason = {
         not_pending: "この今だけ投稿は審査待ちではありません（すでに処理済み、または店舗が取り下げています）。",
-        active_post_exists: "この店舗には公開中の今だけ投稿があるため、今は承認できません。公開中の投稿が終わってから承認してください。",
+        active_post_exists: "この店舗の掲載中の今だけ投稿が上限（3件）に達しているため、今は承認できません。掲載中の投稿が終わってから承認してください。",
         store_disabled: "この店舗は現在無効になっているため承認できません。"
       };
 
@@ -3329,20 +3417,19 @@ export async function handleImadakeStoreStatus(
         }
       );
 
-    let currentPost = null;
+    const currentPosts = [];
 
-    if (state.hasActive && state.activePostRef) {
-      currentPost =
-        buildImadakeStoreCurrentPost(state.activePostRef.id, state.activePost);
-    } else if (state.hasPending && state.pendingPostRef) {
-      const pendingSnapshot =
-        await state.pendingPostRef.get();
+    state.activePosts.forEach(function(entry) {
+      currentPosts.push(
+        buildImadakeStoreCurrentPost(entry.id, entry.post)
+      );
+    });
 
-      if (pendingSnapshot.exists) {
-        currentPost =
-          buildImadakeStoreCurrentPost(pendingSnapshot.id, pendingSnapshot.data() || {});
-      }
-    }
+    state.pendingPosts.forEach(function(entry) {
+      currentPosts.push(
+        buildImadakeStoreCurrentPost(entry.id, entry.post)
+      );
+    });
 
     return response.status(200).json({
       success: true,
@@ -3356,7 +3443,9 @@ export async function handleImadakeStoreStatus(
               address: officialLocation.address
             }
           : storeValidation.activityArea,
-      currentPost: currentPost
+      currentPost: currentPosts.length > 0 ? currentPosts[0] : null,
+      currentPosts: currentPosts,
+      postLimit: IMADAKE_MAX_SIMULTANEOUS_POSTS
     });
   } catch (error) {
     console.error("今だけ投稿：店舗の状態取得に失敗しました：", error);
