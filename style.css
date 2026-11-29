@@ -2083,6 +2083,39 @@
   color: var(--subtext);
 }
 
+.imadake-heading-band {
+  margin: -4px -4px 14px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #ff5340;
+}
+
+.imadake-heading-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.imadake-section .imadake-heading-band h2 {
+  color: var(--white);
+}
+
+.imadake-live-count {
+  margin-left: auto;
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--white);
+  color: #ff5340;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.imadake-section .imadake-heading-band .imadake-lead {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.88);
+}
+
 .imadake-card-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
