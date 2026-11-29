@@ -26863,6 +26863,7 @@ function buildTodayFeedItems(dayKey) {
         area: "",
         metaText: "",
         isOperator: false,
+        postId: post.postId,
         targetId: "imadakeSection"
       });
     });
@@ -27167,10 +27168,23 @@ function buildTodayFeedCardHtml(
     );
   }
 
+  // 今だけ投稿のフィードカードは、枠へのスクロールではなく詳細を直接開く
+  // (2026-11-29 代表決定)。写真・見出し・「続きを見る」から開き、CVの
+  // 数え方は下の枠のカードと同じ(詳細を開いた時)。
+  const imadakePostId =
+    item.type === "imadake" && typeof item.postId === "string"
+      ? item.postId
+      : "";
+
+  const openImadakeAttrs =
+    imadakePostId !== ""
+      ? ' data-imadake-post-id="' + escapeHtml(imadakePostId) + '" onclick="openImadakeDetail(this.getAttribute(\'data-imadake-post-id\'))"'
+      : "";
+
   return (
-    '<article class="feed-card' + (hasImage ? "" : " feed-card-textonly") + '"' + (Number.isInteger(cardIndex) ? ' id="todayFeedCard-' + cardIndex + '"' : "") + ' data-feed-type="' + item.type + '">' +
+    '<article class="feed-card' + (hasImage ? "" : " feed-card-textonly") + (imadakePostId !== "" ? " feed-card-openable" : "") + '"' + (Number.isInteger(cardIndex) ? ' id="todayFeedCard-' + cardIndex + '"' : "") + ' data-feed-type="' + item.type + '">' +
       (hasImage
-        ? '<div class="feed-card-visual">' +
+        ? '<div class="feed-card-visual"' + openImadakeAttrs + '>' +
             imageHtml +
             chipsHtml +
           "</div>"
@@ -27183,12 +27197,12 @@ function buildTodayFeedCardHtml(
           ? '<div class="feed-card-meta">' + metaParts.join("") + "</div>"
           : "") +
         (item.title !== ""
-          ? "<h3>" + escapeHtml(item.title) + "</h3>"
+          ? "<h3" + openImadakeAttrs + ">" + escapeHtml(item.title) + "</h3>"
           : "") +
         (item.body !== ""
           ? "<p>" + escapeHtml(item.body) + "</p>"
           : "") +
-        (item.isOperator || isTodayFeedTargetAvailable(item.targetId)
+        (item.isOperator || imadakePostId !== "" || isTodayFeedTargetAvailable(item.targetId)
           ? '<div class="feed-card-foot">' +
               (item.isOperator
                 ? '<span class="feed-attr">' +
@@ -27200,13 +27214,19 @@ function buildTodayFeedCardHtml(
                   ) +
                   "</span>"
                 : "") +
-              (isTodayFeedTargetAvailable(item.targetId)
-                ? '<a class="feed-detail-link" href="#' + item.targetId + '">' +
+              (imadakePostId !== ""
+                ? '<button class="feed-read-more" type="button"' + openImadakeAttrs + ">" +
                     escapeHtml(
-                      getMachinauTranslation("feed_see_source", language)
+                      getMachinauTranslation("imadake_read_more", language)
                     ) +
-                  "</a>"
-                : "") +
+                  "</button>"
+                : isTodayFeedTargetAvailable(item.targetId)
+                  ? '<a class="feed-detail-link" href="#' + item.targetId + '">' +
+                      escapeHtml(
+                        getMachinauTranslation("feed_see_source", language)
+                      ) +
+                    "</a>"
+                  : "") +
             "</div>"
           : "") +
       "</div>" +

@@ -3276,6 +3276,24 @@ body:has(#todayFeedSection) #shopsSection #shopsOrderLabel {
   padding: 8px 2px;
 }
 
+.feed-read-more {
+  margin-left: auto;
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 900;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.feed-card-openable .feed-card-visual,
+.feed-card-openable h3 {
+  cursor: pointer;
+}
+
 .feed-detail-link:hover {
   text-decoration: underline;
 }
