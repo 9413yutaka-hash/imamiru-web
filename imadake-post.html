@@ -386,6 +386,7 @@
         <button id="photoAddButton" class="photo-add-button" type="button" data-i18n="imadake_post_photo_add">写真を選ぶ</button>
         <input id="photoInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
         <div id="photoGrid" class="photo-grid"></div>
+        <div id="photoCounter" class="counter">0 / 10</div>
         <p id="photoHint" class="hint" data-i18n="imadake_post_photo_hint_basic">1枚目がメインの写真になります。</p>
       </div>
 
@@ -1152,6 +1153,7 @@
         grid.appendChild(item);
       });
 
+      $("photoCounter").textContent = selectedPhotos.length + " / " + MAX_PHOTOS;
       $("photoAddButton").hidden = selectedPhotos.length >= MAX_PHOTOS;
       if (selectedPhotos.length >= MAX_PHOTOS) {
         setI18nText($("photoHint"), "imadake_post_photo_hint_max");
