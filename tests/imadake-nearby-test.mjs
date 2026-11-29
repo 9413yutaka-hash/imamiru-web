@@ -210,6 +210,19 @@ const Q = { mode: "imadakePostsNearby", latitude: String(BASE.lat), longitude: S
   const d = r.body.posts.map((p) => p.distanceKm);
   t("limited result still nearest-first", d.every((x, i) => i === 0 || d[i - 1] <= x));
 }
+// ---------- 9b. list page scope (2026-11-30 専用一覧ページ) ----------
+{
+  const fx = { slots: {}, posts: {} };
+  for (let i = 0; i < 120; i++) addStore(fx, "m" + String(i).padStart(3, "0"), "pm" + i, { lat: BASE.lat + (i % 12) * 0.002, lng: BASE.lng + Math.floor(i / 12) * 0.002 });
+  const { db, stats } = makeDb(fx);
+  const r = await call(db, { ...Q, scope: "list" });
+  t("scope=list returns at most 60 cards", r.body.posts.length === 60, r.body.posts.length);
+  t("scope=list post reads <= 60 (candidate limit)", stats.postReads === 60, stats.postReads);
+  const d = r.body.posts.map((p) => p.distanceKm);
+  t("scope=list still nearest-first", d.every((x, i) => i === 0 || d[i - 1] <= x));
+  const r2 = await call(makeDb(fx).db, { ...Q, scope: "other" });
+  t("unknown scope stays at the default 20", r2.body.posts.length === 20, r2.body.posts.length);
+}
 // ---------- 10. excerpt ----------
 {
   const e1 = IM.buildImadakeCardExcerpt("  一行目\n\n二行目\t 三行目  ");

@@ -24124,6 +24124,18 @@ function renderImadakeSection() {
   renderTodayNowEmptySection(false);
   startImadakeExpiryCheck();
 
+  // 専用一覧ページへの入口。現在地が分かっていれば座標を引き継ぐ(小数点以下3桁)。
+  const listLink =
+    document.getElementById("imadakeListLink");
+
+  if (listLink) {
+    listLink.href =
+      typeof userLatitude === "number" && Number.isFinite(userLatitude) &&
+      typeof userLongitude === "number" && Number.isFinite(userLongitude)
+        ? "imadake-list.html?lat=" + formatImadakeCoordinate(userLatitude) + "&lng=" + formatImadakeCoordinate(userLongitude)
+        : "imadake-list.html";
+  }
+
   // 今だけ投稿 カード翻訳 STEP 3｜表示中のカードで訳がまだ無いものだけを頼む。
   requestImadakeCardTranslationsIfNeeded(visiblePosts);
 }
@@ -25925,6 +25937,19 @@ document.addEventListener(
       MACHINAU_SHARE_ID_PATTERN.test(sharedImadakeId)
     ) {
       openImadakeSharedPreview(sharedImadakeId);
+      return;
+    }
+
+    // 専用一覧ページ(imadake-list.html)からの導線。紹介ではなく詳細そのものを開き、
+    // CVも通常のカードと同じに記録する(openImadakeDetail経由)。
+    const imadakePostId =
+      params.get("imadakePost");
+
+    if (
+      typeof imadakePostId === "string" &&
+      MACHINAU_SHARE_ID_PATTERN.test(imadakePostId)
+    ) {
+      openImadakeDetail(imadakePostId);
       return;
     }
 

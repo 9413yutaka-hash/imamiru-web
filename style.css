@@ -2270,6 +2270,21 @@
   cursor: pointer;
 }
 
+.imadake-list-link {
+  display: block;
+  margin: 14px auto 4px;
+  padding: 12px 18px;
+  max-width: 320px;
+  border: 1.5px solid var(--navy, #07304f);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--navy, #07304f);
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  text-decoration: none;
+}
+
 .imadake-read-more:focus-visible {
   outline: 2px solid var(--navy);
   outline-offset: 2px;
