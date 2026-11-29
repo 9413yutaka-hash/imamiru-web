@@ -2258,6 +2258,13 @@
   position: relative;
 }
 
+/* 閉じるボタンは float で、position のある写真ラップが上に重なると
+   押せなくなるため、このモーダルではボタンを前面に出す。 */
+#imadakeDetailModal .modal-close {
+  position: relative;
+  z-index: 2;
+}
+
 .imadake-detail-images-count {
   position: absolute;
   right: 10px;
