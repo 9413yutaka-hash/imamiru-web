@@ -8883,6 +8883,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "來自店家、設施與活動的<br>今日限定貼文"
   },
 
+  imadake_live_count: {
+    ja: "いま{count}件",
+    en: "{count} live now",
+    "zh-TW": "目前{count}則"
+  },
+
   imadake_lead: {
     ja: "近くのお店・施設が「今」を伝えています（掲載は最長24時間）。",
     en: "Nearby shops and places sharing what's on right now (posted for up to 24 hours).",

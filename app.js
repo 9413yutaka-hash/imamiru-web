@@ -24109,6 +24109,17 @@ function renderImadakeSection() {
       })
       .join("");
 
+  const liveCount =
+    document.getElementById("imadakeLiveCount");
+
+  if (liveCount) {
+    liveCount.textContent =
+      getMachinauTranslation("imadake_live_count", language)
+        .replace("{count}", String(visiblePosts.length));
+
+    liveCount.hidden = false;
+  }
+
   section.hidden = false;
   renderTodayNowEmptySection(false);
   startImadakeExpiryCheck();
@@ -27559,6 +27570,20 @@ function renderTodayFeed() {
     sortTodayFeedItems(
       buildTodayFeedItems(todayFeedDay)
     ).slice(0, 12);
+
+  // 今だけ投稿があれば、その先頭をフィードの1枚目に固定する
+  // (2026-11-29 代表決定)。残りの並びは今までどおり。
+  const firstImadakeIndex =
+    allItems.findIndex(function(item) {
+      return item.type === "imadake";
+    });
+
+  if (firstImadakeIndex > 0) {
+    const firstImadakeItem =
+      allItems.splice(firstImadakeIndex, 1)[0];
+
+    allItems.unshift(firstImadakeItem);
+  }
 
   // ティッカーは見方によらず「今日」の見出しを流す。
   renderTodayTicker(
