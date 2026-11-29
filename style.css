@@ -3815,3 +3815,197 @@ body:has(#todayFeedSection) .top-pc-nav-icon .line-icon {
   width: 17px;
   height: 17px;
 }
+
+/* ============================================================
+   トップ デザイン刷新(2026-11-29 代表指示・おきなわ物語の設計を参考)
+   流れ・構造・機能は一切変えず、見た目だけを着せ替える上書き層。
+   借りた設計: ①ヒーローは写真+明朝の大見出しで物語性を出す
+   ②セクション見出しは中央寄せ・紺青・太字に統一し、場面転換は
+   背景色(白⇔淡グレー)の交互だけ ③カードは写真を大きく(3:2)し、
+   タイトルは黒の太字 ④色は白・紺・青緑に絞り、鮮やかさは写真に任せる
+   ⑤フッターは紺→青緑のグラデーション帯で締める。
+   対象はトップページ(body:has(#todayFeedSection))だけ。
+   ============================================================ */
+
+/* ① ヒーロー: 見出しを明朝体にし、写真下部の影を強めて文字を立てる */
+body:has(#todayFeedSection) .hero-main-copy {
+  font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "YuMincho", "Yu Mincho", "Noto Serif JP", serif;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+body:has(#todayFeedSection) .hero-overlay {
+  background: linear-gradient(
+    180deg,
+    rgba(7, 26, 51, 0.14) 0%,
+    rgba(7, 26, 51, 0.02) 34%,
+    rgba(7, 26, 51, 0.30) 66%,
+    rgba(7, 26, 51, 0.66) 100%
+  );
+}
+
+/* ② セクション見出しの統一(中央・紺青・太字+赤い小バー) */
+body:has(#todayFeedSection) .region-recommendation-section > h2,
+body:has(#todayFeedSection) .contribute-cta-heading {
+  text-align: center;
+  color: #00467e;
+  font-size: 23px;
+  letter-spacing: 0.08em;
+}
+
+body:has(#todayFeedSection) .region-recommendation-section > h2::after,
+body:has(#todayFeedSection) .contribute-cta-heading::after {
+  content: "";
+  display: block;
+  width: 30px;
+  height: 3.5px;
+  border-radius: 2px;
+  background: var(--accent);
+  margin: 10px auto 0;
+}
+
+body:has(#todayFeedSection) .column-entry-lead,
+body:has(#todayFeedSection) .contribute-intro-section .contribute-cta-lead {
+  text-align: center;
+}
+
+/* お店の見出し行(右に並び順ラベルがあるため左寄せのまま色と大きさだけ統一) */
+body:has(#todayFeedSection) .section-title-area h2 {
+  color: #00467e;
+  font-size: 23px;
+  letter-spacing: 0.06em;
+}
+
+/* 今日のフィードの題字(日付カード内)も中央・紺青に */
+body:has(#todayFeedSection) .today-hero-copy b {
+  color: #00467e;
+  font-size: 19px;
+  letter-spacing: 0.05em;
+}
+
+body:has(#todayFeedSection) .today-hero-copy {
+  text-align: center;
+}
+
+/* ② 背景の交互(白⇔淡グレー) */
+body:has(#todayFeedSection) .today-feed-section {
+  background: #ffffff;
+}
+
+body:has(#todayFeedSection) #cityInfoSection,
+body:has(#todayFeedSection) #shopsSection {
+  background: #f3f7f8;
+}
+
+/* ③ フィードカードをポスター型(写真3:2・上、文章・下)に戻す */
+body:has(#todayFeedSection) .feed-card {
+  flex-direction: column;
+  border-radius: 18px;
+  box-shadow: 0 4px 16px rgba(20, 52, 82, 0.07);
+}
+
+body:has(#todayFeedSection) .feed-card-visual {
+  flex: none;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  align-self: auto;
+}
+
+@media (min-width: 700px) {
+  body:has(#todayFeedSection) .feed-card-visual {
+    flex-basis: auto;
+  }
+}
+
+body:has(#todayFeedSection) .feed-card-emoji {
+  font-size: 56px;
+}
+
+body:has(#todayFeedSection) .feed-card h3 {
+  color: var(--ink);
+}
+
+/* ③ 今だけカード・お店カード・読み物カードも写真3:2に揃える */
+body:has(#todayFeedSection) .imadake-card {
+  box-shadow: 0 4px 16px rgba(20, 52, 82, 0.07);
+}
+
+body:has(#todayFeedSection) .imadake-card-visual {
+  aspect-ratio: 3 / 2;
+}
+
+body:has(#todayFeedSection) .shop-card {
+  box-shadow: 0 4px 16px rgba(20, 52, 82, 0.07);
+}
+
+body:has(#todayFeedSection) .shop-visual {
+  height: auto;
+  aspect-ratio: 3 / 2;
+}
+
+body:has(#todayFeedSection) .column-entry-card-image img {
+  aspect-ratio: 3 / 2;
+}
+
+/* ④ チップ類: 白地・紺文字・細枠に統一し、選択中だけ紺ベタ */
+body:has(#todayFeedSection) .today-chip,
+body:has(#todayFeedSection) .feed-filter-chips button,
+body:has(#todayFeedSection) .feed-date-chips button,
+body:has(#todayFeedSection) .category-button {
+  background: #ffffff;
+  border: 1.5px solid #c9d8de;
+  color: #00467e;
+  box-shadow: none;
+}
+
+body:has(#todayFeedSection) .today-chip[aria-pressed="true"],
+body:has(#todayFeedSection) .feed-filter-chips button[aria-pressed="true"],
+body:has(#todayFeedSection) .feed-date-chips button[aria-pressed="true"],
+body:has(#todayFeedSection) .category-button.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #ffffff;
+}
+
+/* ④ 広告枠: 破線の空枠感を消し、紺の実線で締める */
+body:has(#todayFeedSection) .ad-slot {
+  border: 2px solid var(--navy);
+  background: #ffffff;
+}
+
+/* ⑤ フッター: 紺→青緑のグラデーション帯で締める */
+body:has(#todayFeedSection) footer {
+  background: linear-gradient(180deg, #07304f 0%, #00608f 62%, #4fb3a9 100%);
+  color: rgba(255, 255, 255, 0.92);
+  padding: 42px 18px 46px;
+  font-size: 12px;
+}
+
+body:has(#todayFeedSection) footer > span[data-i18n="footer_brand"] {
+  font-size: 24px;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+}
+
+body:has(#todayFeedSection) footer > span[data-i18n="footer_tagline"] {
+  font-family: "Hiragino Mincho ProN", "Hiragino Mincho Pro", "YuMincho", "Yu Mincho", "Noto Serif JP", serif;
+  font-size: 13.5px;
+  letter-spacing: 0.06em;
+}
+
+body:has(#todayFeedSection) footer .footer-links a {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 12px;
+}
+
+body:has(#todayFeedSection) footer .machinau-share-button {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.85);
+  color: #ffffff;
+}
+
+body:has(#todayFeedSection) footer .machinau-share-status {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
