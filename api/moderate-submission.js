@@ -5554,6 +5554,39 @@ const CATEGORY_LABELS = {
 };
 
 
+// 安全チェック専用に、Cloudinaryの画像URLを「幅1024pxまで縮小＋JPEG化」した
+// 変換URLへ書き換える。チェック側(OpenAI)が元のWebPや大きな画像を取りに行くと
+// 時間がかかり失敗しやすい(2026-11-29、今だけ投稿の写真付き投稿が毎回失敗した)。
+// 表示・保存に使う元のURLは一切変えない。Cloudinary以外のURLはそのまま返す。
+export function buildModerationImageUrl(
+  url
+) {
+  if (
+    typeof url !== "string"
+  ) {
+    return url;
+  }
+
+  const marker =
+    "/image/upload/";
+
+  if (
+    !url.startsWith(
+      "https://res.cloudinary.com/"
+    ) ||
+    !url.includes(marker)
+  ) {
+    return url;
+  }
+
+  return url.replace(
+    marker,
+    marker +
+      "w_1024,c_limit,f_jpg,q_auto/"
+  );
+}
+
+
 export function buildModerationInput(
   currentData
 ) {
@@ -5606,7 +5639,7 @@ export function buildModerationInput(
         inputItems.push({
           type: "image_url",
           image_url: {
-            url: url
+            url: buildModerationImageUrl(url)
           }
         });
       }
@@ -5652,7 +5685,7 @@ export function classifyModerationError(
 }
 
 
-export async function callOpenAiModeration(
+async function callOpenAiModerationOnce(
   inputItems
 ) {
   const apiKey =
@@ -5808,6 +5841,65 @@ export async function callOpenAiModeration(
   }
 
   return responseData.results;
+}
+
+
+export async function callOpenAiModeration(
+  inputItems
+) {
+  // 一時的な失敗(タイムアウト・接続エラー・OpenAI側のサーバーエラー)の時だけ、
+  // 1回だけ自動でやり直す。判定できないまま公開しない原則は変えず、最後まで
+  // 失敗したら従来どおり例外を投げる(2026-11-29、今だけ投稿の写真チェックが
+  // 一時的な失敗で毎回止まったための対策)。
+  let lastError =
+    null;
+
+  for (
+    let attempt = 0;
+    attempt < 2;
+    attempt += 1
+  ) {
+    try {
+      return await callOpenAiModerationOnce(
+        inputItems
+      );
+    } catch (error) {
+      lastError =
+        error;
+
+      const retryable =
+        error &&
+        (
+          error.name === "AbortError" ||
+          error instanceof TypeError ||
+          (
+            error.isHttpError &&
+            (
+              error.httpStatus === 429 ||
+              error.httpStatus >= 500
+            )
+          )
+        );
+
+      if (
+        !retryable ||
+        attempt === 1
+      ) {
+        throw error;
+      }
+
+      await new Promise(
+        function(resolve) {
+          setTimeout(
+            resolve,
+            1000
+          );
+        }
+      );
+    }
+  }
+
+  throw lastError;
 }
 
 
