@@ -2094,6 +2094,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
+  margin-top: 8px;
 }
 
 .imadake-section .imadake-heading-band h2 {
@@ -2112,7 +2113,7 @@
 }
 
 .imadake-section .imadake-heading-band .imadake-lead {
-  margin: 6px 0 0;
+  margin: 0;
   color: rgba(255, 255, 255, 0.88);
 }
 
