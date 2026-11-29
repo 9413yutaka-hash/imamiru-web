@@ -24849,6 +24849,88 @@ function buildImadakeDetailRowsHtml(
   return rowsHtml;
 }
 
+// 今だけ投稿の詳細の写真は横スライド。2枚以上ある時は「n / 全部」の
+// 印を写真の右下に出し、スライドに合わせて数字を進める。印が無いと
+// 写真が何枚あるか・横に送れるかが分からないため(2026-11-29 代表指摘)。
+function handleImadakeDetailImagesScroll(
+  scroller
+) {
+  const wrap =
+    scroller.parentElement;
+
+  if (!wrap) {
+    return;
+  }
+
+  const badge =
+    wrap.querySelector(".imadake-detail-images-count");
+
+  const firstImage =
+    scroller.querySelector("img");
+
+  if (!badge || !firstImage) {
+    return;
+  }
+
+  const total =
+    scroller.querySelectorAll("img").length;
+
+  const step =
+    firstImage.offsetWidth + 8;
+
+  if (step <= 0 || total === 0) {
+    return;
+  }
+
+  let index =
+    Math.round(scroller.scrollLeft / step) + 1;
+
+  if (index < 1) {
+    index = 1;
+  }
+
+  if (index > total) {
+    index = total;
+  }
+
+  badge.textContent =
+    index + " / " + total;
+}
+
+function buildImadakeDetailImagesHtml(
+  imageUrls
+) {
+  if (
+    !Array.isArray(imageUrls) ||
+    imageUrls.length === 0
+  ) {
+    return "";
+  }
+
+  const scrollerHtml =
+    '<div class="imadake-detail-images" onscroll="handleImadakeDetailImagesScroll(this)">' +
+    imageUrls.map(function(url) {
+      return (
+        '<img src="' +
+        escapeHtml(buildOptimizedImageUrl(url, { width: OPTIMIZED_IMAGE_WIDTH_MODAL })) +
+        '" alt="" loading="lazy" onerror="handleBrokenImage(this)">'
+      );
+    }).join("") +
+    "</div>";
+
+  if (imageUrls.length < 2) {
+    return scrollerHtml;
+  }
+
+  return (
+    '<div class="imadake-detail-images-wrap">' +
+    scrollerHtml +
+    '<span class="imadake-detail-images-count">1 / ' +
+    imageUrls.length +
+    "</span></div>"
+  );
+}
+
 function buildImadakeDetailHtml(
   post,
   language
@@ -24864,17 +24946,7 @@ function buildImadakeDetailHtml(
       });
 
   const imagesHtml =
-    imageUrls.length > 0
-      ? '<div class="imadake-detail-images">' +
-        imageUrls.map(function(url) {
-          return (
-            '<img src="' +
-            escapeHtml(buildOptimizedImageUrl(url, { width: OPTIMIZED_IMAGE_WIDTH_MODAL })) +
-            '" alt="" loading="lazy" onerror="handleBrokenImage(this)">'
-          );
-        }).join("") +
-        "</div>"
-      : "";
+    buildImadakeDetailImagesHtml(imageUrls);
 
   const chips =
     [
