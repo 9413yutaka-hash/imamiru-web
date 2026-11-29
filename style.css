@@ -2166,6 +2166,11 @@
   overflow-wrap: anywhere;
 }
 
+.imadake-card-openable .imadake-card-visual,
+.imadake-card-openable .imadake-card-title {
+  cursor: pointer;
+}
+
 .imadake-card-excerpt {
   margin: 0;
   color: var(--text);
