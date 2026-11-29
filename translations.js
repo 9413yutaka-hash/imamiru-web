@@ -8889,6 +8889,96 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "目前{count}則"
   },
 
+  imadake_list_link: {
+    ja: "今だけ投稿を一覧で見る",
+    en: "See all posts",
+    "zh-TW": "查看所有貼文"
+  },
+
+  imadake_list_title: {
+    ja: "今だけ投稿一覧",
+    en: "Posts happening now",
+    "zh-TW": "今日限定貼文一覽"
+  },
+
+  imadake_list_count: {
+    ja: "全{total}件中 {shown}件を表示",
+    en: "Showing {shown} of {total}",
+    "zh-TW": "全部{total}則，顯示{shown}則"
+  },
+
+  imadake_list_more: {
+    ja: "もっと見る",
+    en: "Show more",
+    "zh-TW": "顯示更多"
+  },
+
+  imadake_list_empty: {
+    ja: "近くの今だけ投稿はまだありません",
+    en: "No posts near you right now",
+    "zh-TW": "附近目前沒有今日限定貼文"
+  },
+
+  imadake_list_all: {
+    ja: "すべて",
+    en: "All",
+    "zh-TW": "全部"
+  },
+
+  imadake_list_sort_label: {
+    ja: "並び替え",
+    en: "Sort",
+    "zh-TW": "排序"
+  },
+
+  imadake_list_sort_distance: {
+    ja: "近い順",
+    en: "Nearest first",
+    "zh-TW": "距離最近"
+  },
+
+  imadake_list_sort_newest: {
+    ja: "新しい順",
+    en: "Newest first",
+    "zh-TW": "最新"
+  },
+
+  imadake_list_sort_ending: {
+    ja: "終了が近い順",
+    en: "Ending soon",
+    "zh-TW": "即將結束"
+  },
+
+  imadake_list_location_button: {
+    ja: "現在地を取得して探す",
+    en: "Use my location",
+    "zh-TW": "使用目前位置搜尋"
+  },
+
+  imadake_list_location_note: {
+    ja: "今いる場所から15km以内の今だけ投稿を表示します。",
+    en: "Shows posts within 15 km of where you are now.",
+    "zh-TW": "顯示距離目前位置15公里內的今日限定貼文。"
+  },
+
+  imadake_list_loading: {
+    ja: "読み込み中…",
+    en: "Loading…",
+    "zh-TW": "載入中…"
+  },
+
+  imadake_list_error: {
+    ja: "読み込めませんでした。時間をおいてもう一度お試しください。",
+    en: "Could not load. Please try again later.",
+    "zh-TW": "無法載入，請稍後再試。"
+  },
+
+  imadake_list_back_top: {
+    ja: "トップへ戻る",
+    en: "Back to top page",
+    "zh-TW": "回到首頁"
+  },
+
   imadake_lead: {
     ja: "近くのお店・施設が「今」を伝えています（掲載は最長24時間）。",
     en: "Nearby shops and places sharing what's on right now (posted for up to 24 hours).",

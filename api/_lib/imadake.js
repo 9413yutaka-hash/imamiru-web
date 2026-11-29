@@ -2202,6 +2202,18 @@ export const IMADAKE_NEARBY_RANGE_QUERY_LIMIT =
 export const IMADAKE_NEARBY_CANDIDATE_LIMIT =
   30;
 
+// 今だけ投稿の専用一覧ページ(scope=list)用の上限(2026-11-30 代表決定で新設)。
+// トップページの枠は従来どおり20件まで。一覧ページだけ多めに返し、
+// 絞り込み・並び替え・「もっと見る」はページ側で行う。
+export const IMADAKE_NEARBY_LIST_LIMIT_FOR_LIST_PAGE =
+  60;
+
+export const IMADAKE_NEARBY_CANDIDATE_LIMIT_FOR_LIST_PAGE =
+  60;
+
+export const IMADAKE_NEARBY_RANGE_QUERY_LIMIT_FOR_LIST_PAGE =
+  100;
+
 // カードの紹介文(本文の冒頭)の文字数。
 export const IMADAKE_CARD_EXCERPT_LENGTH =
   80;
@@ -2425,6 +2437,25 @@ export async function handleImadakePostsNearby(
     const nowMillis =
       Date.now();
 
+    // 専用一覧ページ(scope=list)だけ上限を広げる。トップページの枠は従来どおり。
+    const isListPageScope =
+      request.query && request.query.scope === "list";
+
+    const candidateLimit =
+      isListPageScope
+        ? IMADAKE_NEARBY_CANDIDATE_LIMIT_FOR_LIST_PAGE
+        : IMADAKE_NEARBY_CANDIDATE_LIMIT;
+
+    const listLimit =
+      isListPageScope
+        ? IMADAKE_NEARBY_LIST_LIMIT_FOR_LIST_PAGE
+        : IMADAKE_NEARBY_LIST_LIMIT;
+
+    const rangeQueryLimit =
+      isListPageScope
+        ? IMADAKE_NEARBY_RANGE_QUERY_LIMIT_FOR_LIST_PAGE
+        : IMADAKE_NEARBY_RANGE_QUERY_LIMIT;
+
     const postsCollection =
       database.collection(
         IMADAKE_POSTS_COLLECTION
@@ -2458,7 +2489,7 @@ export async function handleImadakePostsNearby(
                 "geohash"
               )
               .limit(
-                IMADAKE_NEARBY_RANGE_QUERY_LIMIT
+                rangeQueryLimit
               )
               .get();
           }
@@ -2528,7 +2559,7 @@ export async function handleImadakePostsNearby(
         )
         .slice(
           0,
-          IMADAKE_NEARBY_CANDIDATE_LIMIT
+          candidateLimit
         );
 
     const postSnapshots =
@@ -2614,7 +2645,7 @@ export async function handleImadakePostsNearby(
       radiusKm: IMADAKE_NEARBY_RADIUS_KM,
       posts:
         cards
-          .slice(0, IMADAKE_NEARBY_LIST_LIMIT)
+          .slice(0, listLimit)
           .map(function(entry) {
             return entry.card;
           })

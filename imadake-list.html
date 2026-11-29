@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今だけ投稿一覧 | マチナウ</title>
+  <meta name="description" content="近くの今だけ投稿を一覧で見られます。">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .list-page { max-width: 720px; margin: 0 auto; padding: 20px 16px 96px; }
+    .list-page h1 { font-size: 22px; font-weight: 900; color: var(--navy, #07304f); margin: 8px 0 6px; }
+    .list-note { font-size: 13px; color: #5a6b7a; margin: 0 0 14px; line-height: 1.6; }
+    .list-location { margin: 0 0 16px; }
+    .list-location-button { min-height: 48px; padding: 12px 22px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--blue), var(--cyan)); color: var(--white); font-size: 15px; font-weight: 900; font-family: inherit; cursor: pointer; }
+    .list-controls { margin: 0 0 6px; }
+    .list-controls-label { font-size: 12px; font-weight: 700; color: #5a6b7a; margin: 10px 0 6px; }
+    .list-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .list-chip { padding: 8px 14px; border: 1.5px solid var(--navy, #07304f); border-radius: 999px; background: var(--white); color: var(--navy, #07304f); font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; }
+    .list-chip[aria-pressed="true"] { background: var(--navy, #07304f); color: var(--white); }
+    .list-count { font-size: 13px; color: #5a6b7a; margin: 14px 0 10px; }
+    .list-status { font-size: 14px; color: #5a6b7a; padding: 24px 0; text-align: center; }
+    .list-more { display: block; margin: 18px auto 0; min-height: 48px; padding: 12px 34px; border: 1.5px solid var(--navy, #07304f); border-radius: 999px; background: var(--white); color: var(--navy, #07304f); font-size: 14px; font-weight: 900; font-family: inherit; cursor: pointer; }
+    a.imadake-read-more { display: flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
+    .back-link-fab { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 40; background: var(--navy); color: var(--white); padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; box-shadow: 0 6px 18px rgba(7, 26, 51, 0.35); }
+  </style>
+</head>
+<body>
+  <main class="list-page">
+    <h1 data-i18n="imadake_list_title">今だけ投稿一覧</h1>
+    <p class="list-note" data-i18n="imadake_list_location_note">今いる場所から15km以内の今だけ投稿を表示します。</p>
+
+    <div class="list-location" id="listLocation" hidden>
+      <button class="list-location-button" id="listLocationButton" type="button" data-i18n="imadake_list_location_button">現在地を取得して探す</button>
+    </div>
+
+    <div class="list-controls" id="listControls" hidden>
+      <p class="list-controls-label" data-i18n="imadake_list_sort_label">並び替え</p>
+      <div class="list-chips" id="listSortChips"></div>
+      <div class="list-chips" id="listCategoryChips" style="margin-top: 8px;"></div>
+    </div>
+
+    <p class="list-count" id="listCount" hidden></p>
+    <p class="list-status" id="listStatus" data-i18n="imadake_list_loading">読み込み中…</p>
+    <div class="imadake-card-list" id="listCards"></div>
+    <button class="list-more" id="listMore" type="button" hidden data-i18n="imadake_list_more">もっと見る</button>
+  </main>
+
+  <a class="back-link-fab" href="index.html" data-i18n="imadake_list_back_top">トップへ戻る</a>
+
+  <script src="translations.js"></script>
+  <script>
+    // 今だけ投稿 専用一覧ページ(2026-11-30 代表決定で新設)。
+    // 一覧の取得は公開GET(認証不要)。詳細はトップページの仕組みで開き、
+    // CV(有効な閲覧)もトップのカードと完全に同じ数え方にするため、
+    // カードのタップは /?imadakePost={postId} へ遷移させる。
+    const LIST_PAGE_SIZE = 20;
+    const LIST_CATEGORY_CODES = ["restaurant", "food_shop", "retail", "event", "other"];
+    const LIST_CATEGORY_EMOJI = { restaurant: "🍽️", food_shop: "🥡", retail: "🛍️", event: "🎪", other: "⏰" };
+    const LIST_SORTS = [
+      { code: "distance", labelKey: "imadake_list_sort_distance" },
+      { code: "newest", labelKey: "imadake_list_sort_newest" },
+      { code: "ending", labelKey: "imadake_list_sort_ending" }
+    ];
+
+    let pageLanguage = "ja";
+    try {
+      const storedLanguage = localStorage.getItem("machinauLanguage");
+      if (storedLanguage === "en" || storedLanguage === "zh-TW" || storedLanguage === "ja") {
+        pageLanguage = storedLanguage;
+      }
+    } catch (error) {
+      pageLanguage = "ja";
+    }
+    document.documentElement.lang = pageLanguage;
+
+    let allPosts = [];
+    let activeCategory = "";
+    let activeSort = "distance";
+    let shownCount = LIST_PAGE_SIZE;
+    let viewerCoords = null;
+
+    function t(key, params) {
+      let text =
+        typeof getMachinauTranslation === "function"
+          ? getMachinauTranslation(key, pageLanguage)
+          : key;
+      if (params) {
+        Object.keys(params).forEach(function(name) {
+          text = text.split("{" + name + "}").join(String(params[name]));
+        });
+      }
+      return text;
+    }
+
+    function escapeHtml(value) {
+      return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function applyStaticTexts() {
+      document.querySelectorAll("[data-i18n]").forEach(function(element) {
+        element.textContent = t(element.getAttribute("data-i18n"));
+      });
+      document.title = t("imadake_list_title") + " | マチナウ";
+    }
+
+    function readCoordsFromUrl() {
+      let params = null;
+      try {
+        params = new URLSearchParams(window.location.search);
+      } catch (error) {
+        return null;
+      }
+      const latitudeText = params.get("lat");
+      const longitudeText = params.get("lng");
+      // APIの入力条件と同じく、小数点以下3桁までの文字列だけを受け付ける。
+      const pattern = /^-?\d{1,3}\.\d{3}$/;
+      if (!latitudeText || !longitudeText || !pattern.test(latitudeText) || !pattern.test(longitudeText)) {
+        return null;
+      }
+      const latitude = Number(latitudeText);
+      const longitude = Number(longitudeText);
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+        return null;
+      }
+      return { latitudeText: latitudeText, longitudeText: longitudeText };
+    }
+
+    function getDisplayText(post) {
+      const translations = post.cardTranslations;
+      const translated =
+        translations && typeof translations === "object" ? translations[pageLanguage] : null;
+      if (translated && typeof translated.headline === "string" && translated.headline !== "") {
+        return {
+          headline: translated.headline,
+          excerpt: typeof translated.excerpt === "string" ? translated.excerpt : "",
+          isOriginal: false
+        };
+      }
+      return {
+        headline: typeof post.headline === "string" ? post.headline : "",
+        excerpt: typeof post.excerpt === "string" ? post.excerpt : "",
+        isOriginal: true
+      };
+    }
+
+    function buildRemainingChip(post) {
+      const expiresMillis = Date.parse(post.expiresAt || "");
+      if (!Number.isFinite(expiresMillis)) {
+        return "";
+      }
+      const remainingMs = expiresMillis - Date.now();
+      if (remainingMs <= 0) {
+        return "";
+      }
+      const remainingMinutes = Math.floor(remainingMs / 60000);
+      if (remainingMinutes >= 60) {
+        return t("imadake_expires_in_hours", { HOURS: Math.floor(remainingMinutes / 60) });
+      }
+      return t("imadake_expires_in_minutes", { MINUTES: Math.max(1, remainingMinutes) });
+    }
+
+    function buildCardHtml(post) {
+      const text = getDisplayText(post);
+      const imageUrl = typeof post.imageUrl === "string" ? post.imageUrl : "";
+      const visualHtml =
+        imageUrl !== ""
+          ? '<img src="' + escapeHtml(imageUrl) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">'
+          : '<span class="imadake-card-emoji" aria-hidden="true">' + (LIST_CATEGORY_EMOJI[post.categoryCode] || LIST_CATEGORY_EMOJI.other) + "</span>";
+      const chips = [];
+      if (Number.isFinite(post.distanceKm)) {
+        chips.push(t("imadake_distance", { KM: String(Math.round(post.distanceKm * 10) / 10) }));
+      }
+      const remainingChip = buildRemainingChip(post);
+      if (remainingChip !== "") {
+        chips.push(remainingChip);
+      }
+      const excerptText =
+        text.excerpt !== "" ? text.excerpt + (post.excerptTruncated === true ? "…" : "") : "";
+      const detailUrl = "/?imadakePost=" + encodeURIComponent(post.postId);
+      return (
+        '<article class="imadake-card imadake-card-openable" data-post-id="' + escapeHtml(post.postId) + '">' +
+          '<div class="imadake-card-visual">' + visualHtml + "</div>" +
+          '<div class="imadake-card-body">' +
+            '<div class="imadake-card-meta">' +
+              '<span class="imadake-pr-badge">' + escapeHtml(t("imadake_pr_label")) + "</span>" +
+              '<span class="imadake-card-store">' + escapeHtml(post.storeName || "") + "</span>" +
+            "</div>" +
+            '<p class="imadake-card-title">' + escapeHtml(text.headline) + "</p>" +
+            (excerptText !== "" ? '<p class="imadake-card-excerpt">' + escapeHtml(excerptText) + "</p>" : "") +
+            (chips.length > 0
+              ? '<div class="imadake-card-chips">' + chips.map(function(chip) { return '<span class="imadake-chip">' + escapeHtml(chip) + "</span>"; }).join("") + "</div>"
+              : "") +
+            (!text.isOriginal ? '<p class="imadake-original-note"><span class="imadake-auto-translated-label">' + escapeHtml(t("imadake_auto_translated")) + "</span></p>" : "") +
+            '<a class="imadake-read-more" href="' + detailUrl + '">' + escapeHtml(t("imadake_read_more")) + "</a>" +
+          "</div>" +
+        "</article>"
+      );
+    }
+
+    function getVisiblePosts() {
+      const nowMillis = Date.now();
+      let posts = allPosts.filter(function(post) {
+        const expiresMillis = Date.parse(post.expiresAt || "");
+        return Number.isFinite(expiresMillis) && expiresMillis > nowMillis;
+      });
+      if (activeCategory !== "") {
+        posts = posts.filter(function(post) { return post.categoryCode === activeCategory; });
+      }
+      if (activeSort === "newest") {
+        posts.sort(function(a, b) { return (Date.parse(b.publishedAt || "") || 0) - (Date.parse(a.publishedAt || "") || 0); });
+      } else if (activeSort === "ending") {
+        posts.sort(function(a, b) { return (Date.parse(a.expiresAt || "") || 0) - (Date.parse(b.expiresAt || "") || 0); });
+      } else {
+        posts.sort(function(a, b) {
+          const distanceA = Number.isFinite(a.distanceKm) ? a.distanceKm : Number.MAX_VALUE;
+          const distanceB = Number.isFinite(b.distanceKm) ? b.distanceKm : Number.MAX_VALUE;
+          return distanceA - distanceB;
+        });
+      }
+      return posts;
+    }
+
+    function renderList() {
+      const statusElement = document.getElementById("listStatus");
+      const countElement = document.getElementById("listCount");
+      const cardsElement = document.getElementById("listCards");
+      const moreButton = document.getElementById("listMore");
+      const visiblePosts = getVisiblePosts();
+      if (visiblePosts.length === 0) {
+        statusElement.hidden = false;
+        statusElement.textContent = t("imadake_list_empty");
+        countElement.hidden = true;
+        cardsElement.innerHTML = "";
+        moreButton.hidden = true;
+        return;
+      }
+      statusElement.hidden = true;
+      const shownPosts = visiblePosts.slice(0, shownCount);
+      countElement.hidden = false;
+      countElement.textContent = t("imadake_list_count", { total: visiblePosts.length, shown: shownPosts.length });
+      cardsElement.innerHTML = shownPosts.map(buildCardHtml).join("");
+      moreButton.hidden = visiblePosts.length <= shownCount;
+    }
+
+    function renderControls() {
+      const sortChips = document.getElementById("listSortChips");
+      sortChips.innerHTML = LIST_SORTS.map(function(sort) {
+        return '<button class="list-chip" type="button" data-sort="' + sort.code + '" aria-pressed="' + (activeSort === sort.code ? "true" : "false") + '">' + escapeHtml(t(sort.labelKey)) + "</button>";
+      }).join("");
+      const categoryChips = document.getElementById("listCategoryChips");
+      const allChip = '<button class="list-chip" type="button" data-category="" aria-pressed="' + (activeCategory === "" ? "true" : "false") + '">' + escapeHtml(t("imadake_list_all")) + "</button>";
+      categoryChips.innerHTML = allChip + LIST_CATEGORY_CODES.map(function(code) {
+        return '<button class="list-chip" type="button" data-category="' + code + '" aria-pressed="' + (activeCategory === code ? "true" : "false") + '">' + (LIST_CATEGORY_EMOJI[code] || "") + " " + escapeHtml(t("imadake_category_" + code)) + "</button>";
+      }).join("");
+    }
+
+    async function fetchPosts() {
+      const statusElement = document.getElementById("listStatus");
+      statusElement.hidden = false;
+      statusElement.textContent = t("imadake_list_loading");
+      try {
+        const response = await fetch(
+          "/api/moderate-submission?" +
+            new URLSearchParams({
+              mode: "imadakePostsNearby",
+              scope: "list",
+              latitude: viewerCoords.latitudeText,
+              longitude: viewerCoords.longitudeText
+            }).toString()
+        );
+        const responseData = await response.json();
+        if (!response.ok || !responseData || responseData.success !== true || !Array.isArray(responseData.posts)) {
+          throw new Error("load_failed");
+        }
+        allPosts = responseData.posts.filter(function(post) {
+          return post && typeof post.postId === "string" && post.postId !== "";
+        });
+        document.getElementById("listControls").hidden = false;
+        renderControls();
+        renderList();
+      } catch (error) {
+        statusElement.hidden = false;
+        statusElement.textContent = t("imadake_list_error");
+      }
+    }
+
+    document.getElementById("listSortChips").addEventListener("click", function(event) {
+      const button = event.target.closest("[data-sort]");
+      if (!button) { return; }
+      activeSort = button.getAttribute("data-sort");
+      shownCount = LIST_PAGE_SIZE;
+      renderControls();
+      renderList();
+    });
+
+    document.getElementById("listCategoryChips").addEventListener("click", function(event) {
+      const button = event.target.closest("[data-category]");
+      if (!button) { return; }
+      activeCategory = button.getAttribute("data-category") || "";
+      shownCount = LIST_PAGE_SIZE;
+      renderControls();
+      renderList();
+    });
+
+    document.getElementById("listMore").addEventListener("click", function() {
+      shownCount += LIST_PAGE_SIZE;
+      renderList();
+    });
+
+    document.getElementById("listCards").addEventListener("click", function(event) {
+      if (event.target.closest("a.imadake-read-more")) { return; }
+      const card = event.target.closest("[data-post-id]");
+      if (!card) { return; }
+      window.location.href = "/?imadakePost=" + encodeURIComponent(card.getAttribute("data-post-id"));
+    });
+
+    document.getElementById("listLocationButton").addEventListener("click", function() {
+      if (!navigator.geolocation) {
+        document.getElementById("listStatus").textContent = t("imadake_list_error");
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        function(position) {
+          viewerCoords = {
+            latitudeText: position.coords.latitude.toFixed(3),
+            longitudeText: position.coords.longitude.toFixed(3)
+          };
+          document.getElementById("listLocation").hidden = true;
+          fetchPosts();
+        },
+        function() {
+          const statusElement = document.getElementById("listStatus");
+          statusElement.hidden = false;
+          statusElement.textContent = t("imadake_list_error");
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+      );
+    });
+
+    applyStaticTexts();
+    viewerCoords = readCoordsFromUrl();
+    if (viewerCoords) {
+      fetchPosts();
+    } else {
+      document.getElementById("listLocation").hidden = false;
+      const statusElement = document.getElementById("listStatus");
+      statusElement.hidden = false;
+      statusElement.textContent = t("imadake_list_location_note");
+    }
+  </script>
+</body>
+</html>
