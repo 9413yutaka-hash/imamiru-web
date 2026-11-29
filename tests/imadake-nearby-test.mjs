@@ -19,14 +19,15 @@ const north = (km) => ({ lat: BASE.lat + km / KM_PER_DEG_LAT, lng: BASE.lng });
 function makeDb({ slots = {}, posts = {}, failOn = null, ignoreRanges = false } = {}) {
   const stats = { slotReads: 0, postReads: 0, queries: 0, writes: 0 };
   const forbidden = (n) => () => { stats.writes++; throw new Error("WRITE CALLED: " + n); };
-  const makeQuery = (filters = [], order = null, lim = Infinity) => ({
-    where: (f, op, v) => makeQuery([...filters, [f, op, v]], order, lim),
-    orderBy: (f) => makeQuery(filters, f, lim),
-    limit: (n) => makeQuery(filters, order, n),
+  // 2026-11-29 複数掲載対応: 近くの投稿は店舗枠ではなく投稿本体(geohash)を引く。
+  const buildQuery = (data, filters = [], order = null, lim = Infinity) => ({
+    where: (f, op, v) => buildQuery(data, [...filters, [f, op, v]], order, lim),
+    orderBy: (f) => buildQuery(data, filters, f, lim),
+    limit: (n) => buildQuery(data, filters, order, n),
     get: async () => {
       stats.queries++;
       if (failOn === "query") throw new Error("simulated read failure");
-      let docs = Object.entries(slots).filter(([, d]) => ignoreRanges || filters.every(([f, op, v]) => {
+      let docs = Object.entries(data).filter(([, d]) => ignoreRanges || filters.every(([f, op, v]) => {
         const x = d[f]; if (typeof x !== "string") return false;
         return op === ">=" ? x >= v : op === "<" ? x < v : op === "==" ? x === v : false;
       }));
@@ -38,8 +39,8 @@ function makeDb({ slots = {}, posts = {}, failOn = null, ignoreRanges = false } 
   });
   const db = {
     collection: (name) => {
-      if (name === "imadakeStoreSlots") return { ...makeQuery(), doc: forbidden("slot.doc") };
-      if (name === "imadakePosts") return { doc: (id) => ({ __post: id, id, set: forbidden("set"), update: forbidden("update") }), where: forbidden("posts.where") };
+      if (name === "imadakeStoreSlots") return { ...buildQuery(slots), doc: forbidden("slot.doc") };
+      if (name === "imadakePosts") return { ...buildQuery(posts), doc: (id) => ({ __post: id, id, set: forbidden("set"), update: forbidden("update") }) };
       throw new Error("unexpected collection " + name);
     },
     getAll: async (...refs) => {
@@ -138,33 +139,33 @@ const Q = { mode: "imadakePostsNearby", latitude: String(BASE.lat), longitude: S
   const r = await call(makeDb(fx).db, Q);
   t("multiple stores; same distance -> newer first", JSON.stringify(r.body.posts.map((p) => p.postId)) === JSON.stringify(["pc", "pb", "pa"]), r.body.posts.map((p) => p.postId));
 }
-// ---------- 5. same store ----------
+// ---------- 5. same store (2026-11-29 複数掲載対応で全件出る) ----------
 {
   const fx = { slots: {}, posts: {} };
   addStore(fx, "s1", "pActive", north(1));
-  // another published post of the same store that is NOT the slot's active one
+  // a second published post of the same store (simultaneous posts are allowed up to 3)
   fx.posts.pOther = { ...fx.posts.pActive, headline: "別の投稿" };
   const r = await call(makeDb(fx).db, Q);
-  t("same store: only the slot's active post", r.body.posts.length === 1 && r.body.posts[0].postId === "pActive");
-  // overlapping ranges returning the same slot several times
+  t("same store: all published posts returned", r.body.posts.length === 2 && r.body.posts.every((p) => p.storeId === "s1"), r.body.posts.map((p) => p.postId));
+  // overlapping ranges returning the same post several times
   const r2 = await call(makeDb({ ...fx, ignoreRanges: true }).db, Q);
-  t("same slot returned by several geohash ranges -> one card", r2.body.posts.length === 1, r2.body.posts.length);
-  // slot points to a post of another store
+  t("same post returned by several geohash ranges -> one card per post", r2.body.posts.length === 2, r2.body.posts.length);
+  // a post without a storeId cannot be attributed -> excluded
   const fx3 = { slots: {}, posts: {} };
   addStore(fx3, "s1", "p1", north(1));
-  fx3.posts.p1.storeId = "someoneElse";
-  t("post.storeId must match slot", (await call(makeDb(fx3).db, Q)).body.posts.length === 0);
+  fx3.posts.p1.storeId = "";
+  t("post without storeId excluded", (await call(makeDb(fx3).db, Q)).body.posts.length === 0);
 }
 // ---------- 6. expiry ----------
 {
   const fx = { slots: {}, posts: {} };
-  addStore(fx, "sExpSlot", "pExpSlot", north(1), { publishedAtMillis: NOW - 30 * H }); // slot+post expired
-  addStore(fx, "sStale", "pStale", north(2), {}, { activeExpiresAt: Timestamp.fromMillis(NOW + H) });
-  fx.posts.pStale.expiresAt = Timestamp.fromMillis(NOW - 1000); // slot says active, post expired
+  addStore(fx, "sExpSlot", "pExpSlot", north(1), { publishedAtMillis: NOW - 30 * H }); // post expired
+  addStore(fx, "sStale", "pStale", north(2));
+  fx.posts.pStale.expiresAt = Timestamp.fromMillis(NOW - 1000); // post expired
   addStore(fx, "sExactNow", "pExactNow", north(3), { expiresAtMillis: NOW - 1 });
   addStore(fx, "sOk", "pOk", north(4));
   const r = await call(makeDb(fx).db, Q);
-  t("expired (slot or post) excluded, valid kept", JSON.stringify(r.body.posts.map((p) => p.postId)) === JSON.stringify(["pOk"]), r.body.posts.map((p) => p.postId));
+  t("expired posts excluded, valid kept", JSON.stringify(r.body.posts.map((p) => p.postId)) === JSON.stringify(["pOk"]), r.body.posts.map((p) => p.postId));
   const fx2 = { slots: {}, posts: {} };
   addStore(fx2, "sNoExp", "pNoExp", north(1));
   fx2.posts.pNoExp.expiresAt = null;
@@ -181,9 +182,9 @@ const Q = { mode: "imadakePostsNearby", latitude: String(BASE.lat), longitude: S
   const fx2 = { slots: {}, posts: {} };
   addStore(fx2, "sGone", "pGone", north(1));
   delete fx2.posts.pGone;
-  t("slot pointing to missing post -> excluded", (await call(makeDb(fx2).db, Q)).body.posts.length === 0);
+  t("missing post -> excluded", (await call(makeDb(fx2).db, Q)).body.posts.length === 0);
   const fx3 = { slots: { empty: { activePostId: "", activeGeohash: "", activeExpiresAt: null, activeLatitude: null, activeLongitude: null } }, posts: {} };
-  t("empty slot ignored", (await call(makeDb({ ...fx3, ignoreRanges: true }).db, Q)).body.posts.length === 0);
+  t("no posts -> empty", (await call(makeDb({ ...fx3, ignoreRanges: true }).db, Q)).body.posts.length === 0);
 }
 // ---------- 8. read failure ----------
 {
@@ -193,7 +194,7 @@ const Q = { mode: "imadakePostsNearby", latitude: String(BASE.lat), longitude: S
   const r1 = await call(makeDb({ ...fx, failOn: "query" }).db, Q);
   const r2 = await call(makeDb({ ...fx, failOn: "getAll" }).db, Q);
   console.error = origErr;
-  t("slot query failure -> 500, generic message", r1.code === 500 && r1.body.success === false && !/simulated/.test(JSON.stringify(r1.body)));
+  t("posts query failure -> 500, generic message", r1.code === 500 && r1.body.success === false && !/simulated/.test(JSON.stringify(r1.body)));
   t("post read failure -> 500, generic message", r2.code === 500 && r2.body.success === false && !/simulated/.test(JSON.stringify(r2.body)));
 }
 // ---------- 9. limits ----------
@@ -204,7 +205,7 @@ const Q = { mode: "imadakePostsNearby", latitude: String(BASE.lat), longitude: S
   const r = await call(db, Q);
   const ranges = TN.computeTownNowGeohashQueryRanges(BASE.lat, BASE.lng, 15000).length;
   t("returns at most 20 cards", r.body.posts.length === 20, r.body.posts.length);
-  t(`slot reads <= ${ranges} ranges x 50`, stats.slotReads <= ranges * 50 && stats.queries === ranges, { slotReads: stats.slotReads, queries: stats.queries, ranges });
+  t(`post query reads <= ${ranges} ranges x 50`, stats.slotReads <= ranges * 50 && stats.queries === ranges, { slotReads: stats.slotReads, queries: stats.queries, ranges });
   t("post reads <= 30 (candidate limit)", stats.postReads === 30, stats.postReads);
   const d = r.body.posts.map((p) => p.distanceKm);
   t("limited result still nearest-first", d.every((x, i) => i === 0 || d[i - 1] <= x));

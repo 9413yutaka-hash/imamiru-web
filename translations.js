@@ -9555,9 +9555,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   imadake_post_about_3: {
-    ja: "1店舗につき、同時に掲載できるのは1件です",
-    en: "Each shop can have one post live at a time",
-    "zh-TW": "每間店家同時只能刊登1則"
+    ja: "1店舗につき、同時に掲載できるのは3件までです",
+    en: "Each shop can have up to 3 posts live at a time",
+    "zh-TW": "每間店家同時最多可刊登3則"
   },
 
   imadake_post_about_4: {
@@ -10059,9 +10059,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   imadake_post_error_active_exists: {
-    ja: "すでに公開中の今だけ投稿があります。1店舗につき同時に掲載できるのは1件です。終了してから新しく投稿できます。",
-    en: "You already have a live post. Each shop can have one post live at a time. End it before creating a new one.",
-    "zh-TW": "已經有一則公開中的今日限定貼文。每間店家同時只能刊登1則。結束刊登後即可新增貼文。"
+    ja: "掲載中・確認中の今だけ投稿が3件あります。同時に掲載できるのは3件までです。どれか終了してから新しく投稿できます。",
+    en: "You already have 3 posts live or under review. Each shop can have up to 3 posts at a time. End one before creating a new one.",
+    "zh-TW": "已有3則公開中或確認中的今日限定貼文。每間店家同時最多可刊登3則。結束其中一則後即可新增貼文。"
   },
 
   imadake_post_error_pending_exists: {
