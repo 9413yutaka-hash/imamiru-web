@@ -23986,9 +23986,11 @@ function buildImadakeCardHtml(
     const viewedRowsHtml =
       buildImadakeDetailRowsHtml(viewedPost, language, sourceLanguage);
 
+    // 閲覧済みでも、写真と見出しから詳細(全写真)を開き直せるようにする
+    // (2026-11-29 代表決定の続き。CVは同じ投稿では追加されない)。
     return (
-      '<article class="imadake-card imadake-card-viewed" data-imadake-post-id="' + escapeHtml(post.postId) + '">' +
-        '<div class="imadake-card-visual">' + visualHtml + "</div>" +
+      '<article class="imadake-card imadake-card-viewed imadake-card-openable" data-imadake-post-id="' + escapeHtml(post.postId) + '">' +
+        '<div class="imadake-card-visual" data-imadake-post-id="' + escapeHtml(post.postId) + '" onclick="openImadakeDetail(this.getAttribute(\'data-imadake-post-id\'))">' + visualHtml + "</div>" +
         '<div class="imadake-card-body">' +
           '<div class="imadake-card-meta">' +
             '<span class="imadake-pr-badge">' +
@@ -23998,7 +24000,7 @@ function buildImadakeCardHtml(
               escapeHtml(post.storeName) +
             "</span>" +
           "</div>" +
-          '<p class="imadake-card-title" lang="' + textLanguage + '">' +
+          '<p class="imadake-card-title" lang="' + textLanguage + '" data-imadake-post-id="' + escapeHtml(post.postId) + '" onclick="openImadakeDetail(this.getAttribute(\'data-imadake-post-id\'))">' +
             escapeHtml(text.headline) +
           "</p>" +
           (chips.length > 0
