@@ -130,9 +130,9 @@ export const IMADAKE_POST_ADDRESS_MAX_LENGTH = 200;
 export const IMADAKE_PLACE_NAME_MAX_LENGTH = 40;
 export const IMADAKE_STOCK_QUANTITY_MAX = 9999;
 
-// 既存Moderationは1リクエストに画像5枚まで(MAX_MODERATION_IMAGE_COUNT)。
-// 今だけ投稿は最大10枚なので、5枚ずつに分けて全画像を確認する。
-const IMADAKE_MODERATION_IMAGES_PER_REQUEST = 5;
+// 安全チェックの送り方は decideImadakeSafety 側のコメント参照：
+// 文章は文章だけ、画像は1枚ずつ別のリクエストで送る(複数画像を
+// 1リクエストに入れるとOpenAI Moderationが400を返すため)。
 
 // 投稿の状態(固定英語コード)。
 //   pending   安全重大語等で人間確認待ち(公開しない)
@@ -901,33 +901,23 @@ async function decideImadakeSafety(
     content: moderationText
   };
 
-  const imageBatches = [];
-
-  for (
-    let index = 0;
-    index < fields.imageUrls.length;
-    index += IMADAKE_MODERATION_IMAGES_PER_REQUEST
-  ) {
-    imageBatches.push(
-      fields.imageUrls.slice(
-        index,
-        index + IMADAKE_MODERATION_IMAGES_PER_REQUEST
-      )
-    );
-  }
-
-  // 1回目：文章＋画像1〜5枚、2回目以降：残りの画像だけ。
+  // 文章と画像は分けて送り、画像は必ず1枚ずつ別のリクエストで確認する。
+  // OpenAI Moderationは、1回のリクエストに画像を複数入れると
+  // 400 invalid_request_error / too_many_images を返すことが実測で分かって
+  // いる(店舗写真の確認と同じ方式。2026-10-10 Preview実測)。
+  // 以前は文章＋最大5枚を1リクエストにまとめていたため、写真付きの
+  // 今だけ投稿が毎回エラーになっていた(2026-11-29 実地テストで判明)。
   const requests = [
     deps.buildModerationInput({
       ...moderationSubject,
-      imageUrls: imageBatches[0] || []
+      imageUrls: []
     })
   ];
 
-  for (const batch of imageBatches.slice(1)) {
+  for (const imageUrl of fields.imageUrls) {
     requests.push(
       deps.buildModerationInput({
-        imageUrls: batch
+        imageUrls: [imageUrl]
       })
     );
   }
