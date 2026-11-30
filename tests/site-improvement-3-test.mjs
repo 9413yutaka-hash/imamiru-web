@@ -285,7 +285,7 @@ try {
         v.text.includes("Details and fees are explained on the next page (in Japanese).") && !/100/.test(v.text) &&
         JSON.stringify(v.links) === JSON.stringify(["index.html", "post.html?mode=street", "town-now-post.html", "shop.html", "terms.html", "privacy.html", "index.html"]) && v.noHScroll, { jpLines, links: v.links });
     } else {
-      t("3f 投稿の入口(日本語)は従来どおり", v.lang === "ja" && v.h1 === "この街で、何か見つけた？" && v.text.includes("1投稿100円・税込") && v.leadBr === 1, v.h1);
+      t("3f 投稿の入口(日本語)は従来どおり", v.lang === "ja" && v.h1 === "この街で、何か見つけた？" && v.text.includes("1店舗100円・税込") && v.leadBr === 1, v.h1);
     }
     await p.close();
   }

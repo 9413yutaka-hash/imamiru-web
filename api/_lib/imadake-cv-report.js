@@ -7,8 +7,10 @@
 // 読み取りだけで、CV記録・料金台帳・投稿には一切書き込まない。
 //
 // 金額は2種類を必ず分けて返す(混同させない)：
-//   referenceAmountJpy  料金目安。有効CVが1件以上ある「投稿×日本時間の1日」につき100円で
-//                       計算した、有料運用時の目安(請求ではない)。CV記録から計算する。
+//   referenceAmountJpy  料金目安。有効CVが1件以上ある「店舗×日本時間の1日」につき100円で
+//                       計算した、有料運用時の目安(請求ではない。2026-11-30 代表決定で
+//                       1投稿単位から店舗単位へ変更)。CV記録から計算し、同じ日の目安は
+//                       最初に並ぶ投稿の日に寄せる(合計は店舗・日で1回だけ)。
 //   actualChargeJpy     実際の請求額。課金開始前(IMADAKE_CV_BILLING_STARTED=false)は常に0。
 //                       課金開始後は、課金対象の投稿の料金台帳(imadakePostDailyCharges)だけから出す。
 //
@@ -324,6 +326,35 @@ export async function buildImadakeStoreCvReport(
       })
     );
 
+  // 料金目安の店舗×日への寄せ(2026-11-30 代表決定)。同じ日に複数の投稿へ
+  // 有効CVがあっても、その日の目安100円は1回だけにする。
+  const referenceAttributedDayKeys =
+    new Set();
+
+  const storeCvDayKeys =
+    new Set();
+
+  posts.forEach(function(post) {
+    post.days.forEach(function(day) {
+      if (day.validCvCount > 0) {
+        storeCvDayKeys.add(day.date);
+
+        if (!referenceAttributedDayKeys.has(day.date)) {
+          referenceAttributedDayKeys.add(day.date);
+          day.referenceAmountJpy = IMADAKE_DAILY_CHARGE_AMOUNT_JPY;
+        } else {
+          day.referenceAmountJpy = 0;
+        }
+      } else {
+        day.referenceAmountJpy = 0;
+      }
+    });
+
+    // 投稿ごとの合計も、寄せた後の日別の値から計算し直す。
+    post.referenceAmountJpy =
+      post.days.reduce(function(sum, day) { return sum + day.referenceAmountJpy; }, 0);
+  });
+
   const monthSummaries =
     period.months.map(function(monthKey) {
       const summary = {
@@ -338,12 +369,17 @@ export async function buildImadakeStoreCvReport(
         post.days.forEach(function(day) {
           if (day.date.slice(0, 7) === monthKey) {
             summary.validCvCount += day.validCvCount;
-            summary.cvDayCount += day.validCvCount > 0 ? 1 : 0;
             summary.referenceAmountJpy += day.referenceAmountJpy;
             summary.actualChargeJpy += day.actualChargeJpy;
           }
         });
       });
+
+      // CVのあった日数は店舗・日で数える(投稿が複数あっても同じ日は1日)。
+      summary.cvDayCount =
+        Array.from(storeCvDayKeys).filter(function(dayKey) {
+          return dayKey.slice(0, 7) === monthKey;
+        }).length;
 
       return summary;
     });

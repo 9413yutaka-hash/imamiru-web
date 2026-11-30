@@ -1957,9 +1957,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "致店家・設施業者"
   },
   contribute_shop_text: {
-    ja: "お店・施設からは、店舗アカウントで今だけ投稿ができます（有効な閲覧があった日だけ1投稿100円・税込）。",
+    ja: "お店・施設からは、店舗アカウントで今だけ投稿ができます（有効な閲覧があった日だけ1店舗100円・税込）。",
     en: "Shops and venues can post \"Just for Now\" updates from a business account. Details and fees are explained on the next page (in Japanese).",
-    "zh-TW": "店家與設施可透過店家帳號發布今日限定貼文（僅在有有效瀏覽的日子收費，每則貼文 100 日圓，含稅）。"
+    "zh-TW": "店家與設施可透過店家帳號發布今日限定貼文（僅在有有效瀏覽的日子收費，每間店家 100 日圓，含稅）。"
   },
   contribute_shop_cta: {
     ja: "投稿について詳しく見る →",
@@ -9336,9 +9336,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   imadake_report_reference_note: {
-    ja: "1投稿×日本時間の1日につき、有効CVが1件以上なら100円。請求額ではありません。",
-    en: "¥100 per post per day (Japan time) with at least one valid CV. This is not a charge.",
-    "zh-TW": "每則貼文×日本時間1天，若有效 CV 達1件以上則為100日圓。這不是收費金額。"
+    ja: "1店舗×日本時間の1日につき、有効CVが1件以上なら100円（投稿が複数でも1日100円が上限）。請求額ではありません。",
+    en: "¥100 per shop per day (Japan time) with at least one valid CV (capped at ¥100 per day even with multiple posts). This is not a charge.",
+    "zh-TW": "每間店家×日本時間1天，若有效 CV 達1件以上則為100日圓（即使有多則貼文，每天上限為100日圓）。這不是收費金額。"
   },
 
   imadake_report_posts_heading: {
@@ -9654,6 +9654,12 @@ const MACHINAU_TRANSLATIONS = {
     ja: "安全確認のあとに公開します（内容によっては運営が確認してから公開します）",
     en: "Posts go live after a safety check (some posts are reviewed by Machinau first)",
     "zh-TW": "通過安全確認後公開（視內容而定，可能會由營運團隊確認後再公開）"
+  },
+
+  imadake_post_about_5: {
+    ja: "利用料金は、投稿に有効な閲覧があった日だけ、1店舗につき1日100円（税込）です（投稿が複数でも上限は1日100円）。請求は2026年12月3日に開始します",
+    en: "The fee is ¥100 (tax incl.) per shop per day, only on days a post receives a valid view (capped at ¥100 per day even with multiple posts). Billing starts on December 3, 2026",
+    "zh-TW": "費用僅於貼文獲得有效瀏覽的日子收取，每間店家每天100日圓（含稅）（即使有多則貼文，每天上限為100日圓）。2026年12月3日起開始收費"
   },
 
   imadake_post_current_heading: {

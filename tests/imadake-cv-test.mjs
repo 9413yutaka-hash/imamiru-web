@@ -61,6 +61,7 @@ async function open(m, postId, travelerToken, o = {}) {
 }
 const day = () => CV.computeImadakeCvDayKey(clock);
 const charge = (m, postId, d = day()) => m.get("imadakePostDailyCharges", postId + "_" + d);
+const storeCharge = (m, storeId, d = day()) => m.get("imadakeStoreDailyCharges", storeId + "_" + d);
 const view = (m, postId, uid) => m.get("imadakeCvViews", postId + "_" + uid);
 // STEP 48-D｜課金対象の投稿でCVの成立を確認できない時：詳細を返さず、再試行できるエラー
 const refused = (r, code, reason) => r.code === code && r.body.success === false && r.body.retryable === true && r.body.reason === reason && !("post" in r.body) && !JSON.stringify(r.body).includes("本文全文");
@@ -78,12 +79,12 @@ const quiet = async (fn) => { const e = console.error; console.error = () => {};
   r = await open(m, "P1", "anonA");
   t("2 same uid + same post again: cv existing, no new record, charge unchanged", r.body.cv.status === "existing" && m.count("imadakeCvViews") === 1 && charge(m, "P1").validCvCount === 1 && r.body.post.body === "本文全文です。");
   r = await open(m, "P2", "anonA");
-  t("3 same uid + another post: new CV and its own charge", r.body.cv.status === "new" && view(m, "P2", "travA") && charge(m, "P2").validCvCount === 1 && charge(m, "P2").amountJpy === 100);
+  t("3 same uid + another post of the same store: new CV, but no second charge (store x day cap, 2026-11-30)", r.body.cv.status === "new" && view(m, "P2", "travA") && !charge(m, "P2") && storeCharge(m, "S1").validCvCount === 2, storeCharge(m, "S1"));
   await open(m, "P1", "anonB"); await open(m, "P1", "anonC");
   t("4 several uids on same post: count 3, still one record per uid", charge(m, "P1").validCvCount === 3 && view(m, "P1", "travB") && view(m, "P1", "travC"));
-  t("7 1 post 1 day max 100 JPY regardless of count", charge(m, "P1").amountJpy === 100 && m.count("imadakePostDailyCharges") === 2);
-  t("7 charges are per post (not merged per store)", charge(m, "P1").storeId === "S1" && charge(m, "P2").storeId === "S1" && charge(m, "P1") !== charge(m, "P2"));
-  t("writes only to imadakeCvViews / imadakePostDailyCharges", [...new Set(m.writeLog)].every((c) => c === "imadakeCvViews" || c === "imadakePostDailyCharges"), [...new Set(m.writeLog)]);
+  t("7 1 store 1 day max 100 JPY regardless of posts/count", charge(m, "P1").amountJpy === 100 && m.count("imadakePostDailyCharges") === 1 && storeCharge(m, "S1").amountJpy === 100 && storeCharge(m, "S1").validCvCount === 4, storeCharge(m, "S1"));
+  t("7 charge is per store per day (gate holds the first post)", storeCharge(m, "S1").storeId === "S1" && storeCharge(m, "S1").firstPostId === "P1" && storeCharge(m, "S1").status === "accrued");
+  t("writes only to imadakeCvViews / imadakePostDailyCharges / imadakeStoreDailyCharges", [...new Set(m.writeLog)].every((c) => c === "imadakeCvViews" || c === "imadakePostDailyCharges" || c === "imadakeStoreDailyCharges"), [...new Set(m.writeLog)]);
 }
 // 5 concurrency
 {
@@ -135,11 +136,11 @@ const quiet = async (fn) => { const e = console.error; console.error = () => {};
   rr = await open(m, "LEGACY", "anonA", { storeToken: "garbage" });
   t("10 [STEP48-D] non-billable + invalid store token: as before (200 + body, not_recorded)", rr.code === 200 && rr.body.post.body === "本文全文です。" && rr.body.cv.status === "not_recorded" && !view(m, "LEGACY", "travA"), rr.body);
   rr = await open(m, "P2", "anonA");
-  t("10 [STEP48-D] same traveler retries without the broken store token -> normal first CV once", rr.code === 200 && rr.body.cv.status === "new" && rr.body.post.body === "本文全文です。" && charge(m, "P2").validCvCount === 1, rr.body.cv);
+  t("10 [STEP48-D] same traveler retries without the broken store token -> normal first CV once (charge stays on the store's first post of the day)", rr.code === 200 && rr.body.cv.status === "new" && rr.body.post.body === "本文全文です。" && !charge(m, "P2") && storeCharge(m, "S1").validCvCount === 2, rr.body.cv);
   await open(m, "SP", "anonA", { storeToken: "ownerSusp" });
   t("10 owner of a suspended store viewing own post -> still excluded", view(m, "SP", "travA").counted === false && !charge(m, "SP"));
   await open(m, "P2", "anonC");
-  t("10 without store token -> counted (exclusion only when verified)", view(m, "P2", "travC").counted === true && charge(m, "P2").validCvCount === 2 && charge(m, "P2").amountJpy === 100);
+  t("10 without store token -> counted (exclusion only when verified; store-day gate counts it, no per-post charge)", view(m, "P2", "travC").counted === true && !charge(m, "P2") && storeCharge(m, "S1").validCvCount === 3 && charge(m, "P1").amountJpy === 100);
 }
 // 11 traveler auth failure
 {

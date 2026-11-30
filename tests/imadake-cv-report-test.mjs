@@ -150,5 +150,18 @@ const dayOf = (p, d) => p.days.find((x) => x.date === d);
   const r = await report(m, { storeId: "S1" }, "owner-u1");
   t("post limit: at most 200 posts, truncated flag set", r.code === 200 && r.body.posts.length === 200 && r.body.truncated === true);
 }
+{
+  // 2026-11-30 代表決定：料金目安は店舗×日。同じ日に2投稿へ有効CVがあっても、その日の目安は100円だけ。
+  const m = makeQueryDb();
+  m.seed("storeAccounts", "S1", { storeName: "店1", registrationStatus: "active", enabled: true });
+  m.seed("storeMembers", "S1_u1", { storeId: "S1", uid: "u1", role: "owner", status: "active" });
+  m.seed("imadakePosts", "X1", post("S1", { headline: "X1", pub: "2026-10-14 09:00" }));
+  m.seed("imadakePosts", "X2", post("S1", { headline: "X2", pub: "2026-10-14 10:00" }));
+  view(m, "X1", "S1", "travA", "2026-10-14"); view(m, "X2", "S1", "travB", "2026-10-14");
+  const r = await report(m, { storeId: "S1" }, "owner-u1");
+  const P = byId(r.body), M = Object.fromEntries(r.body.months.map((x) => [x.month, x]));
+  t("store x day reference: two posts with CVs on the same day -> reference 100 total (not 200), one CV day", r.body.totals.validCvCount === 2 && r.body.totals.referenceAmountJpy === 100 && M["2026-10"].cvDayCount === 1 && M["2026-10"].referenceAmountJpy === 100, r.body.totals);
+  t("store x day reference: attributed to one post only (the other post's day is 0)", [P.X1, P.X2].filter((p) => p.referenceAmountJpy === 100).length === 1 && [P.X1, P.X2].filter((p) => p.referenceAmountJpy === 0).length === 1, [P.X1.referenceAmountJpy, P.X2.referenceAmountJpy]);
+}
 t("billing switch still off in code", IM.IMADAKE_CV_BILLING_STARTED === false);
 console.log(`\nTOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);

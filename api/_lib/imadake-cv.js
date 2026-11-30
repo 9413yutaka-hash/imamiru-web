@@ -1,14 +1,17 @@
 // ==========================================================================
 // 今だけ投稿 収益化 STEP 2｜CV(成果)の記録と、投稿ごとの日次料金台帳(サーバー側のみ)
 // ==========================================================================
-// 正式仕様(2026-10-14 代表決定・C案)：同じ旅行者が同じ今だけ投稿の「続きを見る」を
-// 初めて押した時に1CV。料金は「1投稿・日本時間の1日」に有効CVが1件以上あれば100円、
-// 0件なら0円(同じ日にCVが増えても100円のまま)。事業者単位では合算・上限管理しない。
+// 正式仕様(2026-10-14 代表決定・C案→2026-11-30 代表決定で課金単位を変更)：
+// 同じ旅行者が同じ今だけ投稿の「続きを見る」を初めて押した時に1CV。
+// 料金は「1店舗・日本時間の1日」に有効CVが1件以上あれば100円、0件なら0円。
+// 投稿が複数あっても1店舗・1日100円が上限(2026-10-14の「1投稿・1日」から変更)。
 // POST mode=imadakeDetailOpen から呼ばれ、CVを記録してから詳細本文を返す。
 //
 // 保存先(書き込みはこのファイルのトランザクションだけ)
 //   imadakeCvViews/{postId}_{uid}             旅行者(匿名認証uid)×投稿の初回閲覧(CV)記録
-//   imadakePostDailyCharges/{postId}_{日付}   投稿ごと・日本時間の日次料金台帳(課金対象の時だけ)
+//   imadakePostDailyCharges/{postId}_{日付}   投稿ごと・日本時間の日次料金台帳(課金対象の時だけ。
+//                                            その店舗・その日の最初の課金対象CVの投稿にだけ作る)
+//   imadakeStoreDailyCharges/{storeId}_{日付} 店舗・日本時間の日次の上限管理(1店舗・1日100円の門番)
 //
 // 課金対象(料金台帳を作る)のは、次をすべて満たす時だけ(代表A案・安全側)：
 //   ・投稿にサーバー側で cvBillingEnabled: true が付いている(既存投稿は項目なし＝対象外。
@@ -50,7 +53,10 @@ export const IMADAKE_CV_VIEWS_COLLECTION =
 export const IMADAKE_POST_DAILY_CHARGES_COLLECTION =
   "imadakePostDailyCharges";
 
-// 1投稿・日本時間の1日あたりの料金(有効CVが1件以上の日)。
+export const IMADAKE_STORE_DAILY_CHARGES_COLLECTION =
+  "imadakeStoreDailyCharges";
+
+// 1店舗・日本時間の1日あたりの料金(有効CVが1件以上の日)。
 export const IMADAKE_DAILY_CHARGE_AMOUNT_JPY =
   100;
 
@@ -269,6 +275,23 @@ async function recordImadakeCv(
       const billable =
         counted && eligibility.billable;
 
+      // 1店舗・1日100円の上限管理(2026-11-30 代表決定)。その店舗・その日の
+      // 最初の課金対象CVで門番(imadakeStoreDailyCharges)を作り、料金台帳は
+      // その投稿の分だけを作る。以後の投稿のCVでは台帳を増やさない。
+      let storeChargeRef =
+        null;
+
+      let storeChargeSnapshot =
+        null;
+
+      if (billable && storeId !== "") {
+        storeChargeRef =
+          database.collection(IMADAKE_STORE_DAILY_CHARGES_COLLECTION).doc(storeId + "_" + jstDate);
+
+        storeChargeSnapshot =
+          await transaction.get(storeChargeRef);
+      }
+
       transaction.set(viewRef, {
         postId: postId,
         storeId: storeId,
@@ -287,29 +310,64 @@ async function recordImadakeCv(
       });
 
       if (billable) {
-        const charge =
-          chargeSnapshot.exists
-            ? chargeSnapshot.data() || {}
+        const storeCharge =
+          storeChargeSnapshot && storeChargeSnapshot.exists
+            ? storeChargeSnapshot.data() || {}
             : null;
 
-        if (charge) {
-          transaction.update(chargeRef, {
-            validCvCount: (Number(charge.validCvCount) || 0) + 1,
-            lastCvAt: Timestamp.fromMillis(nowMillis)
-          });
-        } else {
-          transaction.set(chargeRef, {
-            postId: postId,
-            storeId: storeId,
-            jstDate: jstDate,
-            validCvCount: 1,
-            firstCvAt: Timestamp.fromMillis(nowMillis),
-            lastCvAt: Timestamp.fromMillis(nowMillis),
-            amountJpy: IMADAKE_DAILY_CHARGE_AMOUNT_JPY,
-            currency: "JPY",
-            // 発生した料金の記録。決済会社への請求は未実装(別の状態で管理する)。
-            status: "accrued"
-          });
+        const isStoreFirstChargeToday =
+          storeCharge === null;
+
+        if (storeChargeRef) {
+          if (isStoreFirstChargeToday) {
+            transaction.set(storeChargeRef, {
+              storeId: storeId,
+              jstDate: jstDate,
+              firstPostId: postId,
+              validCvCount: 1,
+              firstCvAt: Timestamp.fromMillis(nowMillis),
+              lastCvAt: Timestamp.fromMillis(nowMillis),
+              amountJpy: IMADAKE_DAILY_CHARGE_AMOUNT_JPY,
+              currency: "JPY",
+              status: "accrued"
+            });
+          } else {
+            transaction.update(storeChargeRef, {
+              validCvCount: (Number(storeCharge.validCvCount) || 0) + 1,
+              lastCvAt: Timestamp.fromMillis(nowMillis)
+            });
+          }
+        }
+
+        // 料金台帳(投稿ごと)は、その店舗・その日の最初の課金対象の投稿の分だけ。
+        const isAttributedPost =
+          isStoreFirstChargeToday || (storeCharge && storeCharge.firstPostId === postId);
+
+        if (isAttributedPost) {
+          const charge =
+            chargeSnapshot.exists
+              ? chargeSnapshot.data() || {}
+              : null;
+
+          if (charge) {
+            transaction.update(chargeRef, {
+              validCvCount: (Number(charge.validCvCount) || 0) + 1,
+              lastCvAt: Timestamp.fromMillis(nowMillis)
+            });
+          } else {
+            transaction.set(chargeRef, {
+              postId: postId,
+              storeId: storeId,
+              jstDate: jstDate,
+              validCvCount: 1,
+              firstCvAt: Timestamp.fromMillis(nowMillis),
+              lastCvAt: Timestamp.fromMillis(nowMillis),
+              amountJpy: IMADAKE_DAILY_CHARGE_AMOUNT_JPY,
+              currency: "JPY",
+              // 発生した料金の記録。決済会社への請求は未実装(別の状態で管理する)。
+              status: "accrued"
+            });
+          }
         }
       }
 

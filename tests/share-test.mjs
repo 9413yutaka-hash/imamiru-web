@@ -295,7 +295,7 @@ try {
   m = await modalState(p);
   const afterClickHtml = await p.ev(`document.getElementById("imadakeDetailBody").innerHTML`);
   t("A14a クリック後（CVの判定を経た詳細）：住所・電話・価格・写真2枚を表示", /松尾/.test(afterClickHtml) && /tel:0980000000/.test(afterClickHtml) && /1,000円/.test(afterClickHtml) && (await p.ev("document.querySelectorAll(\"#imadakeDetailBody .imadake-detail-images img\").length")) === 2, afterClickHtml.slice(0, 200));
-  t("A14 課金対象の投稿で「続きを見る」：既存のCVと料金台帳（1投稿・1日100円）がそのまま動く", m.fullBodyInDom && S.docs.has("imadakeCvViews/SHB_B") && charges() === 1 && [...S.docs.entries()].find(([k]) => k.startsWith("imadakePostDailyCharges/SHB_"))[1].amountJpy === 100, [...S.docs.entries()].filter(([k]) => k.startsWith("imadakePostDailyCharges/")));
+  t("A14 課金対象の投稿で「続きを見る」：既存のCVと料金台帳（1店舗・1日100円）がそのまま動く", m.fullBodyInDom && S.docs.has("imadakeCvViews/SHB_B") && charges() === 1 && [...S.docs.entries()].find(([k]) => k.startsWith("imadakePostDailyCharges/SHB_"))[1].amountJpy === 100, [...S.docs.entries()].filter(([k]) => k.startsWith("imadakePostDailyCharges/")));
   const chargeDoc = () => [...S.docs.entries()].find(([k]) => k.startsWith("imadakePostDailyCharges/SHB_"))[1];
   const cvCountBefore = chargeDoc().validCvCount;
   await p.ev(`closeImadakeDetail(); true`);

@@ -219,7 +219,7 @@ try {
   SP.check = "ok"; apiMode = "500"; y = await clickCheck(); apiMode = "real";
   t("Y8 接続確認APIのエラー（500）：「確認できませんでした(500)」・成功とは表示しない", /確認できませんでした\(500\)/.test(y.text) && !/成功/.test(y.text) && y.severe === 1, y);
   process.env.VERCEL_ENV = "production"; const sc1 = stripeCalls; y = await clickCheck(); process.env.VERCEL_ENV = "preview";
-  t("Y9 Production：「設定が無効のため、接続していません」・Stripeに接続しない", /設定が無効のため、接続していません/.test(y.text) && /disabled_in_production/.test(y.text) && stripeCalls === sc1, y);
+  t("Y9 Production＋テスト用キー：「設定が無効のため、接続していません」・Stripeに接続しない", /設定が無効のため、接続していません/.test(y.text) && /not_configured/.test(y.text) && stripeCalls === sc1, y);
   t("Y10 接続確認でもFirestore書き込みゼロ・StripeへはGETだけ", S.writes.length === w2 && nonGet === 0 && stripeCalls > sc0, { writes: S.writes.length - w2, nonGet, stripeCalls: stripeCalls - sc0 });
   await p.close();
   SP.check = "ok";
