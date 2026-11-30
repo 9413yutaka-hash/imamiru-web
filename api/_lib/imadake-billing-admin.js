@@ -24,8 +24,16 @@ import {
 } from "./imadake-cv.js";
 
 import {
-  readStripeChargeConfig
+  readStripeChargeConfig,
+  readStripeLiveChargeConfig
 } from "./store-billing.js";
+
+// Stripeの照合・接続確認に使う設定。Production では本番の請求用、それ以外はテスト用
+// (今だけ投稿の月次請求と同じ設定。2026-11-30 の課金開始の本番化に合わせる)。
+function readImadakeBillingStripeConfig(env) {
+  const production = !!env && env.VERCEL_ENV === "production";
+  return production ? readStripeLiveChargeConfig(env) : readStripeChargeConfig(env);
+}
 
 const INVOICES_COLLECTION =
   "imadakeMonthlyInvoices";
@@ -756,7 +764,7 @@ export async function inspectImadakeInvoice(database, deps, invoiceId, nowMs) {
     verdict: "incomplete"
   };
 
-  const config = readStripeChargeConfig(deps.env);
+  const config = readImadakeBillingStripeConfig(deps.env);
 
   if (!config.ok) {
     findings.push(finding("stripe_unavailable_" + config.reason, "incomplete"));
@@ -1075,7 +1083,7 @@ export async function handleImadakeBillingInspect(request, response, deps) {
 // 請求書もPaymentIntentも作らない。Firestoreには触れない。PaymentIntentの中身は返さない(件数だけ)。
 // Stripeの設定が無効(Production・キー未設定・本番キー等)なら接続しない。
 export async function checkStripeReadConnection(deps, nowMs) {
-  const config = readStripeChargeConfig(deps.env);
+  const config = readImadakeBillingStripeConfig(deps.env);
   const base = { ok: true, checkedAtMs: nowMs, connected: false, testMode: null, mode: "", httpStatus: null, sampleCount: null };
 
   if (!config.ok) {

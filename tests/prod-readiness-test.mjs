@@ -111,7 +111,9 @@ t("12a 請求用キー（STRIPE_CHARGE_RESTRICTED_KEY）が未設定なら、カ
 t("12b カード登録の設定は請求用キーを使わない（カード登録用のキーだけ）・請求用キーだけでは使えない", SB.readStripeCardSetupConfig(PREVIEW_CHARGE).serverKey === RK_TEST && SB.readStripeCardSetupConfig({ ...PREVIEW_CHARGE, STRIPE_RESTRICTED_KEY: "" }).ok === false);
 const before = ST.calls.length;
 const charge = await quiet(() => CH.runImadakeMonthlyCharge(db, { env: PROD_LIVE, fetch: stripeFetch, cardSetupConfigOptions: { liveEnabled: true } }, { month: "2026-10", dryRun: false, gates: { chargeEnabled: true, billingStarted: true } }));
-t("13 請求の処理はカード登録用のキー・設定を使えない：フラグを仮に true にしても Production では stripe_unavailable（Stripe へ送らない）", charge.ok === false && charge.reason === "stripe_unavailable" && charge.unavailableReason === "disabled_in_production" && ST.calls.length === before, charge);
+t("13 請求の処理はカード登録用のキー・設定を使えない：請求用キーが無い Production では stripe_unavailable（charge_key_not_configured・Stripe へ送らない）", charge.ok === false && charge.reason === "stripe_unavailable" && charge.unavailableReason === "charge_key_not_configured" && ST.calls.length === before, charge);
+const chargeLive = await quiet(() => CH.runImadakeMonthlyCharge(db, { env: { ...PROD_LIVE, STRIPE_CHARGE_RESTRICTED_KEY: RK_LIVE }, fetch: stripeFetch, cardSetupConfigOptions: { liveEnabled: true } }, { month: "2026-10", dryRun: false, gates: { chargeEnabled: true, billingStarted: true } }));
+t("13b 2026-11-30 の課金開始：請求用キー（rk_live_）がそろった Production では設定が有効になる（請求書が無い月は請求ゼロ・Stripe へ送らない）", chargeLive.ok === true && ST.calls.length === before, chargeLive);
 const gated = await quiet(() => CH.runImadakeMonthlyCharge(db, { env: PREVIEW_TEST, fetch: stripeFetch }, { month: "2026-10", dryRun: false, gates: CH.readImadakeMonthlyChargeGates() }));
 const beforeNoChargeKey = ST.calls.length;
 const noChargeKey = await quiet(() => CH.runImadakeMonthlyCharge(db, { env: PREVIEW_TEST, fetch: stripeFetch }, { month: "2026-10", dryRun: false, gates: { chargeEnabled: true, billingStarted: true } }));

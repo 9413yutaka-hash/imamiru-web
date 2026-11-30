@@ -155,7 +155,7 @@ t("I13 請求書IDの無い同額の成功した支払い → 参考情報（pos
 reset(); inv(); pi("pi_1");
 const c14 = ST.calls.length;
 r = await run("sa_2027-11", { ...deps, env: { ...ENV, VERCEL_ENV: "production" } });
-t("I14 Productionなど Stripe設定が無効 → incomplete（stripe_unavailable_disabled_in_production）・Stripeに接続しない", r.verdict === "incomplete" && codes(r).includes("stripe_unavailable_disabled_in_production") && ST.calls.length === c14, r.findings);
+t("I14 Production＋テスト用キーなど Stripe設定が無効 → incomplete（stripe_unavailable_not_configured）・Stripeに接続しない", r.verdict === "incomplete" && codes(r).includes("stripe_unavailable_not_configured") && ST.calls.length === c14, r.findings);
 r = await run("zz_2027-11");
 t("I14b 請求書が存在しない → invoice_not_found（読み取り失敗とは区別）", r.ok && r.invoiceFound === false && r.verdict === "invoice_not_found");
 

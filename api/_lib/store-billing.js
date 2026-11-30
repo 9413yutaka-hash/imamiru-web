@@ -307,8 +307,9 @@ export function readStripeCardSetupConfig(env, options) {
   };
 }
 
-// 請求用(今だけ投稿の月次請求・請求の確認画面)の設定。Productionでは常に無効、テストモードだけ。
-// 本番カード登録のスイッチ・本番キーがあっても、ここは有効にならない(本番の課金開始は別の承認・別の変更)。
+// 請求用の設定(テストモード)。Productionでは常に無効、テストモードだけ。
+// Production の請求は readStripeLiveChargeConfig を使う(店舗カード月額は STEP 52-A、
+// 今だけ投稿の月次請求・確認画面は 2026-11-30 の課金開始で各モジュールが切り替える)。
 // STEP 43-M｜キーは請求専用の STRIPE_CHARGE_RESTRICTED_KEY だけ。未設定なら charge_key_not_configured で止まる
 // (カード登録用の STRIPE_RESTRICTED_KEY があっても使わない)。
 export function readStripeChargeConfig(env) {
@@ -332,7 +333,8 @@ export function readStripeChargeConfig(env) {
 // 制限付きの本番キー rk_live_(権限の広い sk_live_ は拒否)・公開可能キー pk_live_ がそろった時だけ ok。
 // Production 以外では使わない(Preview はテストモードの readStripeChargeConfig)。呼び出し元のスイッチ
 // (STORE_CUSTOM_PLAN_CHARGE_ENABLED、代表の課金開始の承認まで false)が true の時だけ呼ばれる。
-// 今だけ投稿の請求・運営の確認画面(readStripeChargeConfig)は、この関数があっても本番では無効のまま。
+// 今だけ投稿の月次請求・運営の確認画面も、2026-11-30 の課金開始以降は Production でこの設定を使う
+// (各モジュールのスイッチと試算が実行を守る)。
 export function readStripeLiveChargeConfig(env) {
   const source = env || {};
 

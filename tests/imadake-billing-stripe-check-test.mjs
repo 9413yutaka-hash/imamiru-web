@@ -93,7 +93,7 @@ const gates = {
   liveKey: (await check("list1", { ...deps, env: { ...ENV, STRIPE_CHARGE_RESTRICTED_KEY: "rk_" + "live_FAKE0000000000000001" } })),
   noKey: (await check("list1", { ...deps, env: { ...ENV, STRIPE_CHARGE_RESTRICTED_KEY: "" } }))
 };
-t("C8 Production では無効（stripe_disabled・disabled_in_production）・Stripeに接続しない", gates.production.status === "stripe_disabled" && gates.production.configReason === "disabled_in_production" && gates.production.connected === false, gates.production);
+t("C8 Production＋テスト用キーでは無効（stripe_disabled・not_configured：本番の請求用設定がそろっていない）・Stripeに接続しない", gates.production.status === "stripe_disabled" && gates.production.configReason === "not_configured" && gates.production.connected === false, gates.production);
 t("C8b STRIPE_MODE が test 以外・本番用キー・請求用キーなし → stripe_disabled（mode_not_allowed / key_mode_mismatch / charge_key_not_configured：STEP 43-M）",
   gates.liveMode.configReason === "mode_not_allowed" && gates.liveKey.configReason === "key_mode_mismatch" && gates.noKey.configReason === "charge_key_not_configured" && [gates.liveMode, gates.liveKey, gates.noKey].every((g) => g.status === "stripe_disabled" && !g.connected), gates);
 t("C8c 設定が無効なときは Stripe への呼び出しゼロ", ST.calls.length === before, ST.calls.length - before);
@@ -122,7 +122,7 @@ t("C9d API：Stripeが403 → 200で status forbidden（APIとしては成功、
 process.env.VERCEL_ENV = "production";
 const n1 = ST.calls.length;
 const h4 = await call("admin");
-t("C9e API：Production では stripe_disabled・Stripeに接続しない", h4.code === 200 && h4.body.status === "stripe_disabled" && h4.body.configReason === "disabled_in_production" && ST.calls.length === n1, h4.body);
+t("C9e API：Production＋テスト用キーでは stripe_disabled（not_configured）・Stripeに接続しない", h4.code === 200 && h4.body.status === "stripe_disabled" && h4.body.configReason === "not_configured" && ST.calls.length === n1, h4.body);
 process.env.VERCEL_ENV = "preview";
 
 // C10 invariants

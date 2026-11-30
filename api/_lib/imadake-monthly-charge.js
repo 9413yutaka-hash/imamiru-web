@@ -34,8 +34,10 @@
 //   ・Stripeの応答が請求書と合わない(金額・通貨・顧客・請求書ID)場合は paid にせず needs_review にする。
 //
 // 実行の許可：IMADAKE_MONTHLY_CHARGE_ENABLED(この工程の新しいフラグ、false)と
-// 課金開始フラグ IMADAKE_CV_BILLING_STARTED(false)の両方が true で、Stripeの設定がテスト用
-// (store-billing.js の readStripeChargeConfig：テストキーのみ・Productionでは無効)のときだけ。
+// 課金開始フラグ IMADAKE_CV_BILLING_STARTED(false)の両方が true のときだけ。
+// Stripeの設定は、Production では本番の請求用(readStripeLiveChargeConfig：rk_live_・
+// STRIPE_MODE live)、それ以外はテスト用(readStripeChargeConfig)を使う
+// (2026-11-30 代表決定の課金開始に伴う本番化。店舗カード月額の STEP 52-A と同じ方式)。
 // 既定は試算(dryRun)：読むだけで書き込まず、Stripeにも接続しない。
 // キーの値・Stripeの応答本文はログ・応答・Firestoreに出さない(状態・コード・IDだけ)。
 // このファイルはVercel Functionではない(api/moderate-submission.js の mode から呼ばれる)。
@@ -52,6 +54,7 @@ import {
 import {
   ACCOUNT_BILLING_COLLECTION,
   readStripeChargeConfig,
+  readStripeLiveChargeConfig,
   resolveStoreBillingAccount
 } from "./store-billing.js";
 
@@ -762,6 +765,13 @@ function describeInvoice(invoiceId, invoice) {
   };
 }
 
+// Stripeの請求に使う設定。Production では本番の請求用、それ以外はテスト用
+// (店舗カード月額の領収書モジュール readReceiptStripeConfig と同じ方式)。
+function readImadakeChargeStripeConfig(env) {
+  const production = !!env && env.VERCEL_ENV === "production";
+  return production ? readStripeLiveChargeConfig(env) : readStripeChargeConfig(env);
+}
+
 // 月次請求の本体。options: { month, dryRun, gates: { chargeEnabled, billingStarted } }
 // deps: { fetch, env, now? }
 export async function runImadakeMonthlyCharge(database, deps, options) {
@@ -773,8 +783,9 @@ export async function runImadakeMonthlyCharge(database, deps, options) {
 
   const dryRun = options.dryRun !== false;
   const gates = options.gates || {};
-  // STEP 43-B｜請求用の設定(Productionでは常に無効)。カード登録用の設定・本番カード登録のスイッチは使わない。
-  const config = readStripeChargeConfig(deps.env);
+  // 請求用の設定。Production では本番の請求用(rk_live_)、それ以外はテスト用。
+  // カード登録用の設定・本番カード登録のスイッチは使わない。
+  const config = readImadakeChargeStripeConfig(deps.env);
 
   if (!dryRun) {
     if (gates.chargeEnabled !== true || gates.billingStarted !== true) {
