@@ -55,7 +55,7 @@ seedStore("S2", "u2", "となりの食堂", 26.22);
 seedStore("S3", "u3", "カードなしの店", 26.23);
 seedStore("S4", "u4", "共同経営の店", 26.24); member("S4", "u5");
 ["u1", "u2", "u4", "u5", "u6"].forEach(card);
-const SUB = (storeId) => ({ mode: "storeCustomPlanSubscribe", storeId, planConsentVersion: "store-card-monthly-2026-10-31" });
+const SUB = (storeId) => ({ mode: "storeCustomPlanSubscribe", storeId, planConsentVersion: "store-card-monthly-2026-12-01" });
 const CANCEL = (storeId) => ({ mode: "storeCustomPlanCancel", storeId });
 const GET = (storeId) => ({ mode: "storeCustomProfileGet", storeId });
 const UPDATE = (storeId, rev, story) => ({ mode: "storeCustomProfileUpdate", storeId, expectedRevision: rev, menuItems: [{ name: "ちんすこうラテ", priceText: "¥650" }], links: [], story });

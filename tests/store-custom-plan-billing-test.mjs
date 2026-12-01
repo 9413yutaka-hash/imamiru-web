@@ -55,7 +55,7 @@ seedStore("S1", "u1"); seedStore("S2", "u2"); seedStore("S5", "u1"); seedStore("
 // an imadake invoice with the same ID shape, to prove the ledgers stay separate
 S.docs.set("imadakeMonthlyInvoices/S1_2026-10", { storeId: "S1", month: "2026-10", status: "closed", lineCount: 2, amountJpy: 200, currency: "JPY", taxIncluded: true });
 const IMADAKE_BEFORE = snapOf("imadakeMonthlyInvoices");
-const SUB = (storeId) => ({ mode: "storeCustomPlanSubscribe", storeId, contractModel: "monthly", planConsentVersion: "store-card-monthly-2026-10-31" });
+const SUB = (storeId) => ({ mode: "storeCustomPlanSubscribe", storeId, contractModel: "monthly", planConsentVersion: "store-card-monthly-2026-12-01" });
 const CANCEL = (storeId) => ({ mode: "storeCustomPlanCancel", storeId });
 const CLOSE = (month, execute) => ({ mode: "adminStoreCustomPlanMonthlyClose", month, ...(execute ? { execute: true } : {}) });
 
@@ -104,7 +104,7 @@ t("A10 S7（u7）・S8（試験店舗）も10月に申込", plan("S7").status ==
 const g = await call({ mode: "storeCustomProfileGet", storeId: "S1" }, "u1");
 t("A11 取得：暦月契約・期限なし・編集できる・Preview の試験用の契約", g.body.plan.state === "active" && g.body.plan.periodKind === "monthly" && g.body.plan.accessUntilMillis === 0 && g.body.plan.createdInPreview === true && g.body.editable === true, g.body.plan);
 NOW = jst(2026, 10, 20);
-r = await call({ mode: "storeCustomPlanSubscribe", storeId: "S9", planConsentVersion: "store-card-monthly-2026-10-31" }, "u9");
+r = await call({ mode: "storeCustomPlanSubscribe", storeId: "S9", planConsentVersion: "store-card-monthly-2026-12-01" }, "u9");
 t("A12 既定（contractModel の指定なし）は STEP 44-B の試験の契約（preview_trial・申込から暦の1か月・利用月の記録なし）", r.code === 200 && plan("S9").periodKind === "preview_trial" && ms(plan("S9").accessUntil) === CP.addOneCalendarMonthJst(NOW) && !usage("S9", "2026-10"), plan("S9"));
 
 // ===================== close October =====================
@@ -222,7 +222,7 @@ t("P2 種別を持たない既存の請求書は self のまま100円（P1 の�
 const MSUB = (storeId) => ({ mode: "storeCustomPlanSubscribe", storeId, contractModel: "monthly", planKind: "managed", planConsentVersion: "store-managed-plan-2026-11-17" });
 seedStore("S13", "u3"); card("u3");
 NOW = jst(2026, 12, 5, 10, 0);
-r = await call({ mode: "storeCustomPlanSubscribe", storeId: "S13", contractModel: "monthly", planKind: "managed", planConsentVersion: "store-card-monthly-2026-10-31" }, "u3");
+r = await call({ mode: "storeCustomPlanSubscribe", storeId: "S13", contractModel: "monthly", planKind: "managed", planConsentVersion: "store-card-monthly-2026-12-01" }, "u3");
 t("M1 運営管理の申込は、運営管理専用の同意の版が無ければ受け付けない", r.code === 400 && r.body.reason === "plan_consent_required" && !plan("S13"), r.body);
 r = await call(MSUB("S13"), "u3");
 t("M2 運営管理の新規申込：契約の種別は managed・同意は500円・運営管理の版、今月の利用月の記録も managed", r.code === 200 && r.body.result === "subscribed" && r.body.planKind === "managed" && plan("S13").planKind === "managed" && plan("S13").consent.feeJpy === 500 && plan("S13").consent.version === "store-managed-plan-2026-11-17" && usage("S13", "2026-12").planKind === "managed" && usage("S13", "2026-12").holderUid === "u3", { body: r.body, plan: plan("S13") });

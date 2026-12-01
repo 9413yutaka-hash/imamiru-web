@@ -385,12 +385,6 @@
     .legal-correction { border: 1px solid #f1c27a; background: #fff8ec; border-radius: 12px; padding: 12px 14px; margin: 12px 0 18px; }
     .legal-correction-title { margin: 0 0 6px; font-weight: 700; }
     .legal-correction p { margin: 0 0 6px; overflow-wrap: anywhere; }
-    /* BILLING-START-NOTICE-CSS｜店舗カードの月額料金の請求の開始と規約B案の告知(施行日の版で外す) */
-    .legal-notice-billing { border: 1px solid #9cc7f0; background: #f2f8fe; border-radius: 12px; padding: 12px 14px; margin: 12px 0 18px; }
-    .legal-notice-billing-title { margin: 0 0 6px; font-weight: 700; }
-    .legal-notice-billing p { margin: 0 0 6px; overflow-wrap: anywhere; }
-    .legal-notice-billing summary { cursor: pointer; font-weight: 700; margin: 4px 0; }
-    .legal-notice-billing-sub { font-weight: 700; margin: 8px 0 4px; }
   </style>
   <!-- サイト全体改善 第2弾｜公開ページの共通の基準(見出し・押せる高さ・帯の色)。このページのスタイルの後に読む。 -->
   <link rel="stylesheet" href="machinau-pages.css">
@@ -474,15 +468,6 @@
       </div>
     </section>
 
-    <!-- BILLING-START-NOTICE:START｜店舗カードの月額料金の請求の開始(2026年11月分・12月2日)と規約B案の事前告知。施行日の版で外す。2026-11-19 代表指示で新規アカウント登録の枠より下へ移動。 -->
-    <div class="panel legal-notice-billing" data-legal-notice="store-card-billing">
-      <p class="legal-notice-billing-title" data-i18n="store_account_billing_notice_title"></p>
-      <p class="note" data-i18n="store_account_billing_notice_start"></p>
-      <p class="note" data-i18n="store_account_billing_notice_revision"></p>
-      <p class="note legal-notice-billing-date" data-i18n="store_account_billing_notice_date"></p>
-      <p class="note"><a href="terms.html" target="_blank" rel="noopener" data-i18n="store_account_agree_terms_link">利用規約</a> ・ <a href="tokushoho.html" target="_blank" rel="noopener" data-i18n="store_account_billing_notice_tokushoho_link">特定商取引法に基づく表記</a></p>
-    </div>
-    <!-- BILLING-START-NOTICE:END -->
 
     <!-- パスワード再設定 -->
     <section class="panel" id="resetView" hidden>
@@ -1034,7 +1019,7 @@
         plan_signup_unavailable: "store_signup_unavailable"
       };
       // STEP 58｜店舗カード月額契約への同意の版(サーバーの STORE_CARD_PLAN_CONSENT_VERSION・店舗プロフィール画面と同じ値)。
-      const STORE_CARD_PLAN_CONSENT_VERSION = "store-card-monthly-2026-10-31";
+      const STORE_CARD_PLAN_CONSENT_VERSION = "store-card-monthly-2026-12-01";
       const STORE_FIELD_ERROR_KEYS = {
         storeName: "store_account_store_err_name",
         categoryCode: "store_account_store_err_category",

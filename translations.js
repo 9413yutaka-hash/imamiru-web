@@ -5276,32 +5276,6 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   // LEGAL-CORRECTION｜STEP 52-F 2026年10月30日の告知（施行予定日 11月7日）の訂正(店舗アカウントの画面)。新しい日付は書かない。
-  // 店舗カードの月額料金の請求の開始と規約B案の事前告知(施行日の版で外す)。
-  store_account_billing_notice_title: {
-    ja: "お知らせ：店舗カードの月額料金の請求の開始と、利用規約・特定商取引法に基づく表記の改定について",
-    en: "Notice: the store card monthly fee will start being charged, and our Terms of Service and Specified Commercial Transactions Act disclosure are being revised",
-    "zh-TW": "公告：關於店家卡片每月費用開始收費，以及使用條款・依特定商取引法之標示的修訂"
-  },
-  store_account_billing_notice_start: {
-    ja: "店舗カードの月額契約（1つのお店・施設につき月額100円・税込）の月額料金は、2026年11月分から請求します。11月分は2026年11月30日に締め、2026年12月2日に、登録されたクレジットカードへ請求します。月額契約を申し込んでいないお店・施設に料金が発生することはありません。申し込みより前の月の月額料金は請求しません。",
-    en: "The store card monthly fee (¥100 per shop or venue per month, tax included) will be charged from November 2026. November is closed on November 30, 2026 and charged to your registered credit card on December 2, 2026. Shops and venues without a monthly plan are not charged. We do not charge for months before you subscribed.",
-    "zh-TW": "店家卡片每月合約（每個店家・設施每月 100 日圓・含稅）的每月費用，將從 2026 年 11 月份開始收費。11 月份將於 2026 年 11 月 30 日結算，並於 2026 年 12 月 2 日向您註冊的信用卡收費。未申請每月合約的店家・設施不會產生費用。申請月份之前的每月費用不會收費。"
-  },
-  store_account_billing_notice_revision: {
-    ja: "あわせて、利用料金をお支払いいただく時期（予定日に請求できなかった場合の扱い）と、店舗カードの月額料金の請求の開始の記載を改定します。改定後の内容は利用規約・特定商取引法に基づく表記の各ページの上部のお知らせのとおりで、下記の施行日から適用します。施行日の前日までは、改定前の内容（現在の本文）が適用されます。",
-    en: "We are also revising when fees are charged (what happens if a charge cannot be made on the scheduled day) and the start of store card billing. The revised text is shown in the notice at the top of the Terms of Service and the Specified Commercial Transactions Act disclosure and applies from the effective date below. Until the day before, the current text applies.",
-    "zh-TW": "同時，我們將修訂支付使用費用的時間（若在預定日期無法收費時的處理方式），以及店家卡片每月費用開始收費的相關記載。修訂後的內容如使用條款・依特定商取引法之標示各頁面上方的公告所示，並自下述生效日期起適用。在生效日期前一天之前，適用修訂前的內容（目前的正文）。"
-  },
-  store_account_billing_notice_date: {
-    ja: "施行日：2026年12月1日",
-    en: "Effective date: December 1, 2026",
-    "zh-TW": "生效日期：2026 年 12 月 1 日"
-  },
-  store_account_billing_notice_tokushoho_link: {
-    ja: "特定商取引法に基づく表記",
-    en: "Specified Commercial Transactions Act disclosure",
-    "zh-TW": "依特定商取引法之標示"
-  },
 
   store_account_legal_correction_title: {
     ja: "お知らせ（訂正）：2026年10月30日の「店舗アカウントの退会機能の追加と、利用規約・プライバシーポリシーの改定」のお知らせについて",
@@ -6884,9 +6858,15 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_card_plan_terms_billing: {
-    ja: "毎月末に締めて、翌月2日に登録したクレジットカードへ請求します。",
-    en: "Each month is closed at month end and charged to your registered credit card on the 2nd of the next month.",
-    "zh-TW": "每月月底結算，於次月 2 日向您註冊的信用卡收費。"
+    ja: "毎月末に締めて、原則として翌月2日に登録したクレジットカードへ請求します。",
+    en: "Each month is closed at month end and charged, as a rule, to your registered credit card on the 2nd of the next month.",
+    "zh-TW": "每月月底結算，原則上於次月 2 日向您註冊的信用卡收費。"
+  },
+
+  store_card_plan_terms_failure: {
+    ja: "お支払いができなかった場合は、3日後と7日後に再度請求します。最初の請求ができなかった日から14日を過ぎても未払いの場合は、店舗カードの公開を停止します。",
+    en: "If a payment fails, we charge again after 3 days and after 7 days. If the fee is still unpaid more than 14 days after the first failed charge, publication of the store card will be suspended.",
+    "zh-TW": "若無法付款，將於 3 天後與 7 天後再次收費。若自首次收費失敗之日起超過 14 天仍未付款，將停止公開店家卡片。"
   },
 
   store_card_plan_terms_proration: {
