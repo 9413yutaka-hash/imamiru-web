@@ -44,7 +44,7 @@ seedStore("CR1", "u1"); seedStore("CR2", "u2");
 card("u1"); card("u2");
 
 const MSUB = (storeId) => ({ mode: "storeCustomPlanSubscribe", storeId, contractModel: "monthly", planKind: "managed", planConsentVersion: "store-managed-plan-2026-11-17" });
-const SUB = (storeId) => ({ mode: "storeCustomPlanSubscribe", storeId, contractModel: "monthly", planConsentVersion: "store-card-monthly-2026-10-31" });
+const SUB = (storeId) => ({ mode: "storeCustomPlanSubscribe", storeId, contractModel: "monthly", planConsentVersion: "store-card-monthly-2026-12-01" });
 const CREATE = (storeId, note) => ({ mode: "adminStoreChangeRequestCreate", storeId, note });
 const COMPLETE = (requestId) => ({ mode: "adminStoreChangeRequestComplete", requestId });
 const CANCELREQ = (requestId) => ({ mode: "adminStoreChangeRequestCancel", requestId });

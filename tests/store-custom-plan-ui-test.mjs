@@ -126,8 +126,8 @@ try {
   t("U2b 申込の後は、店舗情報（紹介文・写真）も編集できる（開き直さなくてよい）・案内は消える", fl.freeSaveDisabled === false && fl.descDisabled === false && fl.photoAddDisabled === false && fl.note === "", fl);
   t("U3 申込の API は1回だけ（ボタンの連打防止・申込後はボタンを隠す）", posts.filter((b) => b.mode === "storeCustomPlanSubscribe").length === 1);
   const subPost = posts.find((b) => b.mode === "storeCustomPlanSubscribe");
-  t("C5 申込は正式な同意の版（store-card-monthly-2026-10-31）を送る", !!subPost && subPost.planConsentVersion === "store-card-monthly-2026-10-31", subPost);
-  t("C6 同意の証跡が契約に保存されている", !!plan1 && !!plan1.consent && plan1.consent.version === "store-card-monthly-2026-10-31" && plan1.consent.feeJpy === 100, plan1 && plan1.consent);
+  t("C5 申込は正式な同意の版（store-card-monthly-2026-12-01）を送る", !!subPost && subPost.planConsentVersion === "store-card-monthly-2026-12-01", subPost);
+  t("C6 同意の証跡が契約に保存されている", !!plan1 && !!plan1.consent && plan1.consent.version === "store-card-monthly-2026-12-01" && plan1.consent.feeJpy === 100, plan1 && plan1.consent);
   pc = await planCond(p);
   t("C7 契約の後は公開の条件の「月額契約」を満たす（公開の状態を読み直す）", !!pc && pc.cls === "met", pc);
   await p.ev(`(() => { const s = document.getElementById("customStoryInput"); s.value = "祖母が始めた喫茶店です。"; s.dispatchEvent(new Event("input", { bubbles: true })); document.getElementById("customSaveButton").click(); return true; })()`);
