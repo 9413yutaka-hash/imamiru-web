@@ -93,6 +93,12 @@ export const STORE_CUSTOM_PLAN_PERIOD_PREVIEW_TRIAL = "preview_trial";
 export const STORE_CUSTOM_PLAN_PERIOD_MONTHLY = "monthly";
 
 export const STORE_CUSTOM_PLAN_MONTHLY_FEE_JPY = 100;
+// 料金改定（代表決定 2026-12-01、2026-12-03から）：新規のセルフ運用契約は初回登録料800円＋月額300円。
+// 改定前に成立した契約は、同意した時の料金（月額100円・初回登録料なし）のまま。契約ごとに申込時の
+// 料金を契約・利用月の記録・請求書へ記録し、締めと請求の検証はその記録で金額を決める。
+export const STORE_CUSTOM_PLAN_NEW_PRICING_FROM_MILLIS = Date.UTC(2026, 11, 2, 15, 0, 0); // 2026-12-03 00:00 JST
+export const STORE_CUSTOM_PLAN_NEW_MONTHLY_FEE_JPY = 300;
+export const STORE_CUSTOM_PLAN_INITIAL_FEE_JPY = 800;
 // 料金の種別(運営管理の追加に伴う基盤)。self＝店主セルフ運用(月額100円)、managed＝運営管理(月額500円、
 // 100円分を含む)。既存の契約・利用月の記録・請求台帳は planKind を持たないため、self として扱う。
 export const STORE_CUSTOM_PLAN_KIND_SELF = "self";
@@ -109,10 +115,41 @@ export function normalizeStoreCustomPlanKind(value) {
 export function storeCustomPlanFeeJpyForKind(value) {
   return STORE_CUSTOM_PLAN_FEE_JPY_BY_KIND[normalizeStoreCustomPlanKind(value)];
 }
+
+// 申込時点の料金（セルフ運用は改定の前後で変わる。運営管理は500円のまま・初回登録料なし）。
+export function storeCustomPlanPricingForSubscribe(planKind, nowMillis) {
+  if (normalizeStoreCustomPlanKind(planKind) === STORE_CUSTOM_PLAN_KIND_MANAGED) {
+    return { monthlyFeeJpy: STORE_CUSTOM_PLAN_FEE_JPY_BY_KIND[STORE_CUSTOM_PLAN_KIND_MANAGED], initialFeeJpy: 0 };
+  }
+  if (Number.isFinite(nowMillis) && nowMillis >= STORE_CUSTOM_PLAN_NEW_PRICING_FROM_MILLIS) {
+    return { monthlyFeeJpy: STORE_CUSTOM_PLAN_NEW_MONTHLY_FEE_JPY, initialFeeJpy: STORE_CUSTOM_PLAN_INITIAL_FEE_JPY };
+  }
+  return { monthlyFeeJpy: STORE_CUSTOM_PLAN_MONTHLY_FEE_JPY, initialFeeJpy: 0 };
+}
+
+// 契約・利用月・請求書に記録された月額（記録が無い古い契約は種別の料金）。
+export function storeCustomPlanMonthlyFeeJpyForRecord(record) {
+  if (record && Number.isInteger(record.monthlyFeeJpy)) {
+    return record.monthlyFeeJpy;
+  }
+  return storeCustomPlanFeeJpyForKind(record && record.planKind);
+}
+
+// その月の店舗カード料金：契約した月は初回登録料（記録がある契約だけ）、それ以外は月額。
+export function storeCustomPlanPlanFeeJpyForMonth(record, monthKey) {
+  const initialFeeJpy = record && Number.isInteger(record.initialFeeJpy) ? record.initialFeeJpy : 0;
+  if (initialFeeJpy > 0 && record.contractSubscribedAt) {
+    const subscribedMs = millisOf(record.contractSubscribedAt);
+    if (subscribedMs > 0 && jstMonthKey(subscribedMs) === monthKey) {
+      return initialFeeJpy;
+    }
+  }
+  return storeCustomPlanMonthlyFeeJpyForRecord(record);
+}
 // STEP 50-B(代表決定 2026-10-31)｜店舗カード月額契約(税込100円／店舗・暦月、月末締め・翌月2日請求・
 // 日割りなし、今だけ投稿とは別の請求)への同意の版。カード登録の同意(STORE_BILLING_CONSENT_VERSION)とは別。
 // 同意の文面を変えた時は版を上げる(古い版の申込は受け付けない)。
-export const STORE_CARD_PLAN_CONSENT_VERSION = "store-card-monthly-2026-12-01";
+export const STORE_CARD_PLAN_CONSENT_VERSION = "store-card-monthly-2026-12-03";
 // 運営管理(月額500円・税込、店舗カードの月額料金100円を含む)への同意の版。セルフ運用の同意とは別に取る。
 export const STORE_MANAGED_PLAN_CONSENT_VERSION = "store-managed-plan-2026-11-17";
 // 運営管理の申込の受付。false の間は Preview 試験の環境でだけ受け付け、本番(Production)では受け付けない。
@@ -264,6 +301,8 @@ export function writeStoreCustomPlanUsage(transaction, usageRef, usageSnapshot, 
     reason: entry.reason,
     firstUsageAt: Timestamp.fromMillis(entry.atMillis),
     contractSubscribedAt: entry.contractSubscribedAt || null,
+    monthlyFeeJpy: Number.isInteger(entry.monthlyFeeJpy) ? entry.monthlyFeeJpy : null,
+    initialFeeJpy: Number.isInteger(entry.initialFeeJpy) ? entry.initialFeeJpy : null,
     createdInPreview: entry.createdInPreview === true,
     status: "accrued",
     invoiceId: null,
@@ -364,6 +403,8 @@ async function ensureContinuationUsage(database, planDocument, monthKey, nowMill
           // 継続中の契約は、その月の初めから利用できた。
           atMillis: monthStart,
           contractSubscribedAt: plan.subscribedAt || null,
+          monthlyFeeJpy: plan.monthlyFeeJpy,
+          initialFeeJpy: plan.initialFeeJpy,
           createdInPreview: plan.createdInPreview === true
         });
       } else if (result === "holder_not_owner" && plan.status !== "ended") {
@@ -413,13 +454,15 @@ async function closeUsageIntoInvoice(database, usageDocument, monthKey, closeRun
 
   const buildInvoice = function(usage, changeRequests) {
     const schedule = storeCustomPlanChargeScheduleFor(monthKey);
-    const planFeeJpy = storeCustomPlanFeeJpyForKind(usage.planKind);
+    const planFeeJpy = storeCustomPlanPlanFeeJpyForMonth(usage, monthKey);
     const changeRequestJpy = STORE_CHANGE_REQUEST_FEE_JPY * changeRequests.length;
 
     return {
       storeId: storeId,
       planKind: normalizeStoreCustomPlanKind(usage.planKind),
       month: monthKey,
+      monthlyFeeJpy: storeCustomPlanMonthlyFeeJpyForRecord(usage),
+      initialFeeJpy: Number.isInteger(usage.initialFeeJpy) ? usage.initialFeeJpy : 0,
       planFeeJpy: planFeeJpy,
       changeRequestJpy: changeRequestJpy,
       changeRequestCount: changeRequests.length,
@@ -498,7 +541,8 @@ async function closeUsageIntoInvoice(database, usageDocument, monthKey, closeRun
   counts[result] = (counts[result] || 0) + 1;
 
   if (result === "create") {
-    counts.amountJpy = (counts.amountJpy || 0) + storeCustomPlanFeeJpyForKind((usageDocument.data() || {}).planKind) + changeRequestTotalJpy;
+    const countUsage = usageDocument.data() || {};
+    counts.amountJpy = (counts.amountJpy || 0) + storeCustomPlanPlanFeeJpyForMonth(countUsage, countUsage.month || monthKey) + changeRequestTotalJpy;
     if (changeRequestTotalJpy > 0) {
       counts.changeRequestJpy = (counts.changeRequestJpy || 0) + changeRequestTotalJpy;
     }

@@ -46,6 +46,7 @@ import {
   STORE_MANAGED_PLAN_SIGNUP_ENABLED,
   normalizeStoreCustomPlanKind,
   storeCustomPlanFeeJpyForKind,
+  storeCustomPlanPricingForSubscribe,
   STORE_CARD_PLAN_CONSENT_VERSION,
   evaluateStoreCustomPlanAccess,
   isMonthlyPlan,
@@ -1079,10 +1080,12 @@ export function writeNewStoreCardPlanInTransaction(transaction, database, params
   const monthly = contractModel === STORE_CUSTOM_PLAN_PERIOD_MONTHLY;
   const accessUntilMillis = monthly ? 0 : addOneCalendarMonthJst(nowMillis);
   const monthKey = jstMonthKey(nowMillis);
+  const pricing = storeCustomPlanPricingForSubscribe(STORE_CUSTOM_PLAN_KIND_SELF, nowMillis);
   const consent = {
     version: STORE_CARD_PLAN_CONSENT_VERSION,
     consentedAt: Timestamp.fromMillis(nowMillis),
-    feeJpy: STORE_CUSTOM_PLAN_MONTHLY_FEE_JPY,
+    feeJpy: pricing.monthlyFeeJpy,
+    initialFeeJpy: pricing.initialFeeJpy,
     taxIncluded: true,
     storeId: storeId,
     uid: uid
@@ -1096,6 +1099,8 @@ export function writeNewStoreCardPlanInTransaction(transaction, database, params
       reason: "subscribed",
       atMillis: nowMillis,
       contractSubscribedAt: Timestamp.fromMillis(nowMillis),
+      monthlyFeeJpy: pricing.monthlyFeeJpy,
+      initialFeeJpy: pricing.initialFeeJpy,
       createdInPreview: createdInPreview
     });
   }
@@ -1112,6 +1117,8 @@ export function writeNewStoreCardPlanInTransaction(transaction, database, params
     accessUntil: monthly ? null : Timestamp.fromMillis(accessUntilMillis),
     canceledAt: null,
     consent: consent,
+    monthlyFeeJpy: pricing.monthlyFeeJpy,
+    initialFeeJpy: pricing.initialFeeJpy,
     signupChannel: params.channel,
     updatedAt: FieldValue.serverTimestamp(),
     revision: 1
@@ -1192,10 +1199,12 @@ export async function handleStoreCustomPlanSubscribe(request, response, deps) {
     const usageRef = storeCustomPlanUsageRef(database, storeId, monthKey);
     // STEP 50-B｜同意の証跡(契約の文書と契約の履歴の両方に残す。退会しても storeCustomPlans・
     // storeCustomPlanEvents は削除の対象ではない)。
+    const pricing = storeCustomPlanPricingForSubscribe(signup.planKind, nowMillis);
     const consent = {
       version: signup.planKind === STORE_CUSTOM_PLAN_KIND_MANAGED ? STORE_MANAGED_PLAN_CONSENT_VERSION : STORE_CARD_PLAN_CONSENT_VERSION,
       consentedAt: Timestamp.fromMillis(nowMillis),
-      feeJpy: storeCustomPlanFeeJpyForKind(signup.planKind),
+      feeJpy: pricing.monthlyFeeJpy,
+      initialFeeJpy: pricing.initialFeeJpy,
       taxIncluded: true,
       storeId: storeId,
       uid: actor.uid
@@ -1247,6 +1256,8 @@ export async function handleStoreCustomPlanSubscribe(request, response, deps) {
           canceledAt: null,
           reactivatedAt: Timestamp.fromMillis(nowMillis),
           consent: consent,
+          monthlyFeeJpy: pricing.monthlyFeeJpy,
+          initialFeeJpy: pricing.initialFeeJpy,
           updatedAt: FieldValue.serverTimestamp(),
           revision: (Number.isInteger(planData.revision) ? planData.revision : 0) + 1
         };
@@ -1262,6 +1273,8 @@ export async function handleStoreCustomPlanSubscribe(request, response, deps) {
             reason: "reactivated",
             atMillis: nowMillis,
             contractSubscribedAt: planData.subscribedAt || null,
+            monthlyFeeJpy: pricing.monthlyFeeJpy,
+            initialFeeJpy: pricing.initialFeeJpy,
             createdInPreview: planData.createdInPreview === true
           });
         }
@@ -1292,6 +1305,8 @@ export async function handleStoreCustomPlanSubscribe(request, response, deps) {
           if (usageData.holderUid === actor.uid && usageData.status === "accrued") {
             transaction.update(usageRef, {
               planKind: STORE_CUSTOM_PLAN_KIND_MANAGED,
+              monthlyFeeJpy: pricing.monthlyFeeJpy,
+              initialFeeJpy: pricing.initialFeeJpy,
               updatedAt: FieldValue.serverTimestamp()
             });
           }
@@ -1304,6 +1319,8 @@ export async function handleStoreCustomPlanSubscribe(request, response, deps) {
             reason: "upgraded",
             atMillis: nowMillis,
             contractSubscribedAt: planData.subscribedAt || null,
+            monthlyFeeJpy: pricing.monthlyFeeJpy,
+            initialFeeJpy: pricing.initialFeeJpy,
             createdInPreview: planData.createdInPreview === true
           });
         }
@@ -1311,6 +1328,8 @@ export async function handleStoreCustomPlanSubscribe(request, response, deps) {
         transaction.update(planRef, {
           planKind: STORE_CUSTOM_PLAN_KIND_MANAGED,
           consent: consent,
+          monthlyFeeJpy: pricing.monthlyFeeJpy,
+          initialFeeJpy: pricing.initialFeeJpy,
           updatedAt: FieldValue.serverTimestamp(),
           revision: (Number.isInteger(planData.revision) ? planData.revision : 0) + 1
         });
@@ -1367,6 +1386,8 @@ export async function handleStoreCustomPlanSubscribe(request, response, deps) {
               reason: "continued",
               atMillis: jstMonthStartMillis(monthKey),
               contractSubscribedAt: planData.subscribedAt || null,
+              monthlyFeeJpy: planData.monthlyFeeJpy,
+              initialFeeJpy: planData.initialFeeJpy,
               createdInPreview: planData.createdInPreview === true
             }
           : {
@@ -1377,6 +1398,8 @@ export async function handleStoreCustomPlanSubscribe(request, response, deps) {
               reason: "subscribed",
               atMillis: nowMillis,
               contractSubscribedAt: Timestamp.fromMillis(nowMillis),
+              monthlyFeeJpy: pricing.monthlyFeeJpy,
+              initialFeeJpy: pricing.initialFeeJpy,
               createdInPreview: createdInPreview
             });
       }
@@ -1393,6 +1416,8 @@ export async function handleStoreCustomPlanSubscribe(request, response, deps) {
         accessUntil: monthly ? null : Timestamp.fromMillis(accessUntilMillis),
         canceledAt: null,
         consent: consent,
+        monthlyFeeJpy: pricing.monthlyFeeJpy,
+        initialFeeJpy: pricing.initialFeeJpy,
         updatedAt: FieldValue.serverTimestamp(),
         revision: (planData && Number.isInteger(planData.revision) ? planData.revision : 0) + 1
       });
@@ -1509,6 +1534,8 @@ export async function cancelStoreCustomPlan(database, storeId, uid, nowMillis) {
         // 前の月から継続していれば今月の初めから、今月の申込ならその時から利用している。
         atMillis: Math.max(jstMonthStartMillis(monthKey), millisOf(planData.subscribedAt)),
         contractSubscribedAt: planData.subscribedAt || null,
+        monthlyFeeJpy: planData.monthlyFeeJpy,
+        initialFeeJpy: planData.initialFeeJpy,
         createdInPreview: planData.createdInPreview === true
       });
     }

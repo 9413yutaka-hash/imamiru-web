@@ -195,8 +195,8 @@
 
       <!-- STEP 44-B｜月額100円カスタマイズの契約一覧（読み取り専用）。契約状態はこの画面から変更できない。 -->
       <div class="panel" id="customPlanPanel">
-        <h2>月額100円カスタマイズの契約（読み取り専用）</h2>
-        <p class="note">店舗の月額100円カスタマイズの契約の状態です。この画面は確認専用で、契約の変更・解約・請求はできません。「試験」はPreview試験の仮の契約（Stripeの請求なし）です。</p>
+        <h2>店舗カード月額の契約（読み取り専用）</h2>
+        <p class="note">店舗カード月額の契約の状態です。金額は契約ごとに記録された料金です（2026-12-02以前の契約は月額100円、2026-12-03以降の新規契約は初回800円・月額300円）。この画面は確認専用で、契約の変更・解約・請求はできません。「試験」はPreview試験の仮の契約（Stripeの請求なし）です。</p>
         <div class="button-row">
           <button id="customPlanReloadButton" class="secondary-button" type="button">契約一覧を読み込み直す</button>
         </div>
@@ -208,7 +208,7 @@
            STEP 53-B｜本番では、請求のスイッチと本番の請求専用キーがそろった時に実際の請求になる。2日を過ぎて確定した請求書は、
            表の「確認して請求」で1件ずつ指定した時だけ請求する。 -->
       <div class="panel" id="customPlanBillingPanel">
-        <h2>月額100円カスタマイズの締め・請求</h2>
+        <h2>店舗カード月額の締め・請求</h2>
         <p class="note">締めは月が終わった後に、対象月（日本時間）の請求書を作ります。請求は請求予定日（翌月2日）以降の請求書、再試行の予定日を過ぎた支払い失敗、結果が分からない請求の照合を行います。結果が分からない請求は自動で送り直しません。実行はサーバーが許可した時だけです。本番では実際の請求になります。請求予定日（翌月2日）を過ぎて確定した請求書は自動では請求しません。内容を確認し、表の「確認して請求」から1件ずつ請求してください。</p>
         <div class="button-row">
           <label>対象月 <input type="month" id="customPlanMonthInput"></label>
@@ -230,7 +230,7 @@
            返金の操作は Stripe の管理画面で行い、ここでは Stripe に照会して記録するだけ(返金は作らない)。
            再提供は、本人確認の方法とメモを入れた時だけ開ける(提供の記録が残る)。 -->
       <div class="panel" id="customPlanReceiptPanel">
-        <h2>月額100円の領収書（返金の記録・退会後の再提供）</h2>
+        <h2>店舗カード月額の領収書（返金の記録・退会後の再提供）</h2>
         <p class="note">返金は Stripe の管理画面で行ってください。ここでは Stripe に照会し、成立した返金（全額・一部・処理中）を請求台帳と領収書に記録します。請求専用キーに返金の読み取りの権限が無い時は記録しません。退会した店主から領収書を求められた時は、本人を確認してから「本人確認のうえ領収書を開く」で表示し、印刷・PDF で渡してください（提供の記録が残ります）。</p>
         <div class="button-row">
           <label>請求書ID <input type="text" id="customPlanReceiptInvoiceInput" placeholder="例：店舗ID_2026-11"></label>
@@ -1512,7 +1512,7 @@
         }
       });
       document.getElementById("managedStoreInfo").textContent =
-        (body.storeName || body.storeId) + "｜契約：" + (body.planKind === "managed" ? "運営管理" : body.planKind === "self" ? "セルフ運用（100円）" : "契約なし") + (body.planStatus ? "（" + body.planStatus + "）" : "");
+        (body.storeName || body.storeId) + "｜契約：" + (body.planKind === "managed" ? "運営管理" : body.planKind === "self" ? "セルフ運用" : "契約なし") + (body.planStatus ? "（" + body.planStatus + "）" : "");
       const isManaged = body.planKind === "managed";
       document.getElementById("managedChangeSection").hidden = !isManaged;
       document.getElementById("managedUpdateSection").hidden = !isManaged;
