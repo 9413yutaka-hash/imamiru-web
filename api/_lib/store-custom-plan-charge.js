@@ -52,6 +52,7 @@ import {
 import {
   STORE_CUSTOM_PLAN_CHARGE_ENABLED,
   STORE_CUSTOM_PLAN_MONTHLY_FEE_JPY,
+  storeCustomPlanPlanFeeJpyForMonth,
   storeCustomPlanFeeJpyForKind,
   STORE_CUSTOM_PLAN_PERIOD_MONTHLY,
   STORE_CUSTOM_PLAN_RETRY_DAYS,
@@ -98,7 +99,7 @@ function invoiceAmountsAreValid(invoice) {
   const planFeeJpy = Number.isInteger(invoice.planFeeJpy) ? invoice.planFeeJpy : Number(invoice.amountJpy);
   const changeRequestJpy = Number.isInteger(invoice.changeRequestJpy) ? invoice.changeRequestJpy : 0;
 
-  return planFeeJpy === storeCustomPlanFeeJpyForKind(invoice.planKind) &&
+  return planFeeJpy === storeCustomPlanPlanFeeJpyForMonth(invoice, invoice.month) &&
     Number(invoice.amountJpy) === planFeeJpy + changeRequestJpy;
 }
 

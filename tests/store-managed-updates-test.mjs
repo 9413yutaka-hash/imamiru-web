@@ -58,7 +58,7 @@ const baseFields = { story: "今のストーリー", menuItems: [{ name: "商品
 S.docs.set("storeCustomProfiles/MU1", { storeId: "MU1", revision: 3, story: baseFields.story, menuItems: [{ name: "商品A", description: "説明A", priceText: "900円", photo: PHOTO }], links: [], moderationStatus: "passed", moderatedText: CP.buildStoreCustomModerationText(baseFields) });
 
 const MSUB = (storeId) => ({ mode: "storeCustomPlanSubscribe", storeId, contractModel: "monthly", planKind: "managed", planConsentVersion: "store-managed-plan-2026-11-17" });
-const SUB = (storeId) => ({ mode: "storeCustomPlanSubscribe", storeId, contractModel: "monthly", planConsentVersion: "store-card-monthly-2026-12-01" });
+const SUB = (storeId) => ({ mode: "storeCustomPlanSubscribe", storeId, contractModel: "monthly", planConsentVersion: "store-card-monthly-2026-12-03" });
 const CREATE = (storeId, customBody) => ({ mode: "adminManagedUpdateCreate", storeId, custom: customBody });
 const SENT = (updateId) => ({ mode: "adminManagedUpdateMarkSent", updateId });
 const APPROVAL = (updateId, approved) => ({ mode: "adminManagedUpdateRecordApproval", updateId, approved });
