@@ -68,7 +68,11 @@ function deps(m, o = {}) {
     classifyModerationError: () => "error", buildReviewReason: () => "review", matchesSafetyCriticalKeywords: () => !!o.keyword, AI_REVIEW_VERSION: "test",
     requireAdmin: async () => ({ ok: false, status: 403 }), findAddressComponentByType: () => null,
     resolveStoreUserActor: o.noLoginDeps ? undefined : resolveStoreUserActor,
-    checkStoreProfileEditor: o.noLoginDeps ? undefined : SP_.checkStoreProfileEditor
+    checkStoreProfileEditor: o.noLoginDeps ? undefined : SP_.checkStoreProfileEditor,
+    // 2026-12-03 課金開始：新規投稿は課金対象になりカード登録が必須のため、この試験ではカード登録済みとして扱う
+    // （カードの確認自体は imadake-card-requirement-test.mjs で確かめる）。
+    checkImadakeBillingCard: async () => ({ ok: true }),
+    checkImadakeBillingCardInTransaction: async () => ({ ok: true })
   };
 }
 const res = () => ({ code: 0, body: null, headers: {}, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }, setHeader(k, v) { this.headers[k] = v; } });
@@ -107,7 +111,7 @@ let selfPostId;
   selfPostId = r.body.postId || (r.body.post && r.body.post.postId);
   const p = selfPostId && m.get("imadakePosts", selfPostId);
   t("2 owner: create 200; post belongs to self1 with server-side name/location", r.code === 200 && p && p.storeId === "self1" && p.storeNameSnapshot === "セルフ店1" && p.latitude === 26.22 && p.status === "published", { code: r.code, body: r.body });
-  t("[CV STEP3] new post: cvBillingEnabled decided by server = false (billing not started)", p && p.cvBillingEnabled === false, p && p.cvBillingEnabled);
+  t("[CV STEP3] new post: cvBillingEnabled decided by server = true (billing started 2026-12-03)", p && p.cvBillingEnabled === true, p && p.cvBillingEnabled);
   const r2 = await quiet(() => op(m, d, "create", { storeId: "self1" }, "u1tok"));
   t("2 owner: up to 3 simultaneous posts allowed (second create -> 200)", r2.code === 200, r2.body);
   const r3 = await quiet(() => op(m, d, "create", { storeId: "self1" }, "u1tok"));
@@ -210,8 +214,8 @@ let selfPostId;
   const r = await quiet(() => op(m, d, "create", { storeId: "self1", cvBillingEnabled: true, billable: true }, "u1tok"));
   const id = r.body.postId || (r.body.post && r.body.post.postId);
   const p = id && m.get("imadakePosts", id);
-  t("[CV STEP3] client-sent cvBillingEnabled:true ignored -> stored false", r.code === 200 && p && p.cvBillingEnabled === false, p && p.cvBillingEnabled);
+  t("[CV STEP3] client-sent cvBillingEnabled:true ignored -> stored true (server decides, billing started)", r.code === 200 && p && p.cvBillingEnabled === true, p && p.cvBillingEnabled);
   await op(m, d, "end", { storeId: "self1", postId: id }, "u1tok");
-  t("[CV STEP3] ending a post does not change cvBillingEnabled", m.get("imadakePosts", id).status === "ended" && m.get("imadakePosts", id).cvBillingEnabled === false);
+  t("[CV STEP3] ending a post does not change cvBillingEnabled", m.get("imadakePosts", id).status === "ended" && m.get("imadakePosts", id).cvBillingEnabled === true);
 }
 console.log(`\nTOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);

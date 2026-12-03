@@ -41,7 +41,7 @@ async function call(body, token) {
 }
 
 // O0 flags / empty
-t("O0 課金関連3フラグは false のまま", IM.IMADAKE_CV_BILLING_STARTED === false && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === false);
+t("O0 課金開始済み（CV課金・月次請求は true）・月末締めの書き込みは false のまま", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === true);
 reset();
 const empty = await run();
 t("O0b 請求書もロックも無い：全件確認できたので complete:true・problemFree:true（読み取り失敗とは区別）", empty.ok && empty.complete === true && empty.problemFree === true && empty.attentionCount === 0 && empty.errors.length === 0, empty);

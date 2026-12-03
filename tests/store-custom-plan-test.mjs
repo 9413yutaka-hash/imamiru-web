@@ -207,7 +207,7 @@ const MC = await import(REPO_URL + "/api/_lib/imadake-monthly-charge.js");
 const MCL = await import(REPO_URL + "/api/_lib/imadake-monthly-close.js");
 const SB = await import(REPO_URL + "/api/_lib/store-billing.js");
 const LC = await import(REPO_URL + "/api/_lib/listing-profile-copy.js");
-t("F1 課金関連のフラグ：本番のカード登録だけ true・ほかは false（STEP 52-F：本番のカード登録・本番の申込は受付開始のため true）", IM.IMADAKE_CV_BILLING_STARTED === false && MC.IMADAKE_MONTHLY_CHARGE_ENABLED === false && MCL.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && SB.STORE_CARD_REGISTRATION_LIVE_ENABLED === true && LC.LISTING_PHOTO_COPY_ENABLED === false && LC.LISTING_PHOTO_COPY_PREVIEW_TRIAL === false);
+t("F1 課金関連のフラグ：本番のカード登録と今だけ投稿の課金開始・月次請求は true・月末締めの書き込みと写真の複製は false（STEP 52-F：本番のカード登録・本番の申込は受付開始のため true）", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CHARGE_ENABLED === true && MCL.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && SB.STORE_CARD_REGISTRATION_LIVE_ENABLED === true && LC.LISTING_PHOTO_COPY_ENABLED === false && LC.LISTING_PHOTO_COPY_PREVIEW_TRIAL === false);
 t("F2 Stripe 等への通信なし（申込・解約は請求しない）", otherNetwork === 0, otherNetwork);
 const imadakeDocs = [...S.docs.keys()].filter((k) => /^(imadake|accountBilling\/.*charge|storeBilling)/.test(k));
 t("F3 今だけ投稿・請求の台帳に書き込まない", imadakeDocs.length === 0, imadakeDocs);

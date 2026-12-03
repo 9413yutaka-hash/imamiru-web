@@ -143,16 +143,12 @@ try {
   const e = await call(Q("s3"), "emptyOwner");
   t("H1 請求書なし：invoices 空・見込み0", e.code === 200 && e.body.available === true && e.body.invoices.length === 0 && e.body.estimate.lineCount === 0 && e.body.estimate.amountJpy === 0 && e.body.estimate.months.length === 0, e.body);
 
-  // ---------------- Production / other envs: hidden and refused ----------------
-  for (const [label, env] of [["課金開始前のProduction", { ...TRIAL, VERCEL_ENV: "production", VERCEL_GIT_COMMIT_REF: "main" }], ["ほかのPreviewブランチ", { ...TRIAL, VERCEL_GIT_COMMIT_REF: "preview/region-profiles-freeze" }], ["Preview専用の鍵が本番を指す", { ...TRIAL, FIREBASE_SERVICE_ACCOUNT_KEY_PREVIEW: sa("chikashoku-app") }], ["環境変数なし（ローカル）", {}]]) {
+  // ---------------- Production / other envs: available now (billing started 2026-12-03) ----------------
+  for (const [label, env] of [["Production", { ...TRIAL, VERCEL_ENV: "production", VERCEL_GIT_COMMIT_REF: "main" }], ["ほかのPreviewブランチ", { ...TRIAL, VERCEL_GIT_COMMIT_REF: "preview/region-profiles-freeze" }], ["Preview専用の鍵が本番を指す", { ...TRIAL, FIREBASE_SERVICE_ACCOUNT_KEY_PREVIEW: sa("chikashoku-app") }], ["環境変数なし（ローカル）", {}]]) {
     setEnv(env);
-    globalThis.__QUERY_FAIL = "imadakeMonthlyInvoices"; // 読もうとしたら500になる(読まないことの確認)
     const p = await call(Q("s1"), "owner");
-    globalThis.__QUERY_FAIL = "imadakePostDailyCharges";
-    const p2 = await call(Q("s1"), "owner");
-    globalThis.__QUERY_FAIL = null;
     const u = await call(Q("s1"), "editor");
-    t("P " + label + "：available false だけ・請求書と台帳を読まない・editorは拒否のまま", p.code === 200 && p2.code === 200 && JSON.stringify(p.body) === JSON.stringify({ success: true, available: false }) && [403, 404].includes(u.code), { p: p.body, p2: p2.body, u: u.code });
+    t("P " + label + "：課金開始後は available true（環境を問わない）・editorは拒否のまま", p.code === 200 && p.body.available === true && [403, 404].includes(u.code), { p: p.body, u: u.code });
   }
   t("P5 公開条件（単体）：Preview試験の判定は Preview・対象ブランチ・machinau-preview だけ true", FT.isPreviewStoreInvoiceHistoryEnabled(TRIAL) === true && FT.isPreviewStoreInvoiceHistoryEnabled({ ...TRIAL, VERCEL_ENV: "production" }) === false && FT.isPreviewStoreInvoiceHistoryEnabled({}) === false);
   t("P6 公開条件（単体）：deps の判定が無い・true以外なら公開しない（安全側）", SB.isStoreInvoiceHistoryAvailable({}) === false && SB.isStoreInvoiceHistoryAvailable({ isStoreInvoiceHistoryAvailable: () => "yes" }) === false && SB.isStoreInvoiceHistoryAvailable(null) === false && SB.isStoreInvoiceHistoryAvailable({ isStoreInvoiceHistoryAvailable: () => true }) === true);
@@ -184,7 +180,7 @@ try {
   t("U2 課金対象外の投稿は見込みに入れない（成果レポートの料金目安には含まれる：差は課金対象外の分だけ）", report.totals.referenceAmountJpy === 200 && u4.body.estimate.amountJpy === 100, { reportTotal: report.totals.referenceAmountJpy });
 
   // ---------------- flags ----------------
-  t("Z1 課金関連3フラグは false のまま", IM.IMADAKE_CV_BILLING_STARTED === false && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === false);
+  t("Z1 課金開始済み（CV課金・月次請求は true）・月末締めの書き込みは false のまま", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === true);
   t("Z2 通信なし（Stripeなし）", network === 0, network);
 } finally {
   setEnv({});

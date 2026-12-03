@@ -78,9 +78,9 @@ t("D4 試験環境でも締めの時期より前（今月分）は 409 month_not
 // ---------------- Stripe charge stays disabled ----------------
 w0 = writesNow();
 const ch = await call({ mode: "imadakeMonthlyCharge", month: "2026-09", dryRun: false }, "admin");
-t("E1 試験環境でも月次請求（Stripe）の実行は 403 charge_disabled・書き込みなし・通信なし", ch.code === 403 && ch.body.reason === "charge_disabled" && writesNow() === w0 && network === 0, { code: ch.code, body: ch.body });
+t("E1 試験環境でも月次請求（Stripe）の実行は 403 stripe_unavailable（請求用キーが無い）・書き込みなし・通信なし", ch.code === 403 && ch.body.reason === "stripe_unavailable" && writesNow() === w0 && network === 0, { code: ch.code, body: ch.body });
 const gates = CH.readImadakeMonthlyChargeGates();
-t("E2 課金関連3フラグは false のまま（請求の実行の許可も false）", IM.IMADAKE_CV_BILLING_STARTED === false && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === false && gates.chargeEnabled === false && gates.billingStarted === false);
+t("E2 課金開始済み（課金開始フラグ・月次請求の実行は true）・月末締めの書き込みは false のまま（請求の実行の許可も true）", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === true && gates.chargeEnabled === true && gates.billingStarted === true);
 setEnv({});
 
 console.log(`\nTOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);

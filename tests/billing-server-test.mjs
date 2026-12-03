@@ -170,6 +170,6 @@ const r4 = await SB.resolveStoreBillingAccount(getFirestore(), "s4"), r5 = await
 t("21 有効な owner が2人なら請求先を決めない（billing_account_ambiguous）・0人なら billing_account_missing（優先順位を独断で決めない）", !r4.ok && r4.reason === "billing_account_ambiguous" && !r5.ok && r5.reason === "billing_account_missing", [r4, r5]);
 const touched = [...new Set(S.writes.map((w) => w.split("/")[0]))].sort();
 t("22 書き込み先は accountBilling と連打防止だけ（storeBilling・店舗情報・CV台帳・料金台帳は変更なし）", JSON.stringify(touched) === JSON.stringify(["accountBilling", "storeBillingRateLimits"]), touched);
-t("23 課金停止フラグは false のまま", (await import(REPO_URL + "/api/_lib/imadake.js")).IMADAKE_CV_BILLING_STARTED === false);
+t("23 今だけ投稿の課金開始フラグは true（2026-12-03 開始済み）", (await import(REPO_URL + "/api/_lib/imadake.js")).IMADAKE_CV_BILLING_STARTED === true);
 console.log(`\nTOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exit(0);

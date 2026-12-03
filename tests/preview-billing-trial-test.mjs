@@ -45,9 +45,9 @@ S.docs.set("storeAccounts/s_test", { storeName: "動作テスト", isTestAccount
 t("D1 試験環境・通常の店舗：新規投稿は課金対象", (await IM.decideImadakeCvBillingForNewPost(db, "s_normal", TRIAL_ENV)) === true);
 t("D2 試験環境でもテスト事業者（isTestAccount）は課金対象外", (await IM.decideImadakeCvBillingForNewPost(db, "s_test", TRIAL_ENV)) === false);
 t("D3 試験環境でも店舗アカウントが無ければ課金対象外", (await IM.decideImadakeCvBillingForNewPost(db, "s_missing", TRIAL_ENV)) === false);
-t("D4 Production：従来どおり課金対象外（課金開始フラグ false）", (await IM.decideImadakeCvBillingForNewPost(db, "s_normal", { ...TRIAL_ENV, VERCEL_ENV: "production", VERCEL_GIT_COMMIT_REF: "main" })) === false);
-t("D5 Preview専用の鍵が無い／接続先が不一致：課金対象外", (await IM.decideImadakeCvBillingForNewPost(db, "s_normal", missing)) === false && (await IM.decideImadakeCvBillingForNewPost(db, "s_normal", { ...TRIAL_ENV, FIREBASE_SERVICE_ACCOUNT_KEY_PREVIEW: sa("chikashoku-app") })) === false);
-t("D6 ほかのPreviewブランチ：課金対象外", (await IM.decideImadakeCvBillingForNewPost(db, "s_normal", { ...TRIAL_ENV, VERCEL_GIT_COMMIT_REF: "preview/town-now-thread-backend" })) === false);
+t("D4 Production：課金開始後はフラグだけで課金対象（試験環境の条件は不要）", (await IM.decideImadakeCvBillingForNewPost(db, "s_normal", { ...TRIAL_ENV, VERCEL_ENV: "production", VERCEL_GIT_COMMIT_REF: "main" })) === true);
+t("D5 課金開始後は、Preview専用の鍵が無くても・接続先が不一致でも、通常の店舗は課金対象", (await IM.decideImadakeCvBillingForNewPost(db, "s_normal", missing)) === true && (await IM.decideImadakeCvBillingForNewPost(db, "s_normal", { ...TRIAL_ENV, FIREBASE_SERVICE_ACCOUNT_KEY_PREVIEW: sa("chikashoku-app") })) === true);
+t("D6 課金開始後は、ほかのPreviewブランチでも通常の店舗は課金対象", (await IM.decideImadakeCvBillingForNewPost(db, "s_normal", { ...TRIAL_ENV, VERCEL_GIT_COMMIT_REF: "preview/town-now-thread-backend" })) === true);
 // env を省略した時は process.env を使う（投稿作成の実際の呼び出しの形）
 const saved = { ...process.env };
 Object.assign(process.env, TRIAL_ENV);
@@ -55,16 +55,16 @@ const viaProcessOn = await IM.decideImadakeCvBillingForNewPost(db, "s_normal");
 process.env.VERCEL_ENV = "production";
 const viaProcessOff = await IM.decideImadakeCvBillingForNewPost(db, "s_normal");
 for (const k of Object.keys(TRIAL_ENV)) { if (saved[k] === undefined) delete process.env[k]; else process.env[k] = saved[k]; }
-t("D7 実際の呼び出し（env省略＝process.env）でも、試験環境だけ有効・Productionでは無効", viaProcessOn === true && viaProcessOff === false, { viaProcessOn, viaProcessOff });
+t("D7 実際の呼び出し（env省略＝process.env）でも、試験環境・Productionとも課金対象（フラグが決める）", viaProcessOn === true && viaProcessOff === true, { viaProcessOn, viaProcessOff });
 
 // ---------------- G: other switches stay off ----------------
 const gates = CH.readImadakeMonthlyChargeGates();
-t("G1 課金開始フラグ・月末締めの書き込み・月次請求の実行は false のまま", IM.IMADAKE_CV_BILLING_STARTED === false && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === false);
-t("G2 月次請求の実行の許可は、試験環境でも無効（請求開始・請求実行とも false）", gates.chargeEnabled === false && gates.billingStarted === false, gates);
+t("G1 課金開始済み（課金開始フラグ・月次請求の実行は true）・月末締めの書き込みは false のまま", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === true);
+t("G2 月次請求の実行の許可は、試験環境でも有効（請求開始・請求実行とも true）", gates.chargeEnabled === true && gates.billingStarted === true, gates);
 const savedEnv = { ...process.env }; Object.assign(process.env, TRIAL_ENV);
 const r = await CH.runImadakeMonthlyCharge(db, { env: TRIAL_ENV, fetch: async () => { throw new Error("no network"); } }, { month: "2026-09", dryRun: false, gates: CH.readImadakeMonthlyChargeGates() });
 for (const k of Object.keys(TRIAL_ENV)) { if (savedEnv[k] === undefined) delete process.env[k]; else process.env[k] = savedEnv[k]; }
-t("G3 試験環境で請求の実行を求めても止まる（charge_disabled）", r.ok === false && r.reason === "charge_disabled", r);
+t("G3 試験環境で請求の実行を求めても、請求用キーが無いため止まる（stripe_unavailable）", r.ok === false && r.reason === "stripe_unavailable", r);
 const c = await MC.runImadakeMonthlyClose(db, { month: "2026-09", dryRun: false, allowWrite: MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED, nowMillis: Date.UTC(2026, 9, 20) });
 t("G4 試験環境でも月末締めの書き込みは止まる（close_writes_disabled）", c.ok === false && c.reason === "close_writes_disabled", c);
 

@@ -119,8 +119,8 @@ const REAL_B = await import(REPO_URL + "/api/_lib/store-custom-plan-billing.js")
 t("S0 この試験は請求のスイッチ true の状態（コピーの中だけ true・本物のコードの値は各スイッチの試験で確かめる）", B.STORE_CUSTOM_PLAN_CHARGE_ENABLED === true && typeof REAL_B.STORE_CUSTOM_PLAN_CHARGE_ENABLED === "boolean");
 t("S1 店舗カードのスイッチ：申込・締め・請求・定期実行の請求は true（STEP 53）・本番のカード登録 true",
   B.STORE_CUSTOM_PLAN_MONTHLY_SIGNUP_ENABLED === true && B.STORE_CUSTOM_PLAN_CLOSE_WRITES_ENABLED === true && B.STORE_CUSTOM_PLAN_CHARGE_ENABLED === true && CR.STORE_CUSTOM_PLAN_CRON_CHARGES_ENABLED === true && SB.STORE_CARD_REGISTRATION_LIVE_ENABLED === true);
-t("S2 今だけ投稿の請求・締め・課金開始と、退会の本番の自動の最終削除は false のまま",
-  IM.IMADAKE_CV_BILLING_STARTED === false && MC.IMADAKE_MONTHLY_CHARGE_ENABLED === false && MCL.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && SD.ACCOUNT_DELETION_SWEEP_PRODUCTION_ENABLED === false && SD.isAccountDeletionSweepAllowed(PROD_ENV) === false);
+t("S2 今だけ投稿の請求・課金開始は true・締めと退会の本番の自動の最終削除は false のまま",
+  IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CHARGE_ENABLED === true && MCL.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && SD.ACCOUNT_DELETION_SWEEP_PRODUCTION_ENABLED === false && SD.isAccountDeletionSweepAllowed(PROD_ENV) === false);
 
 // ===================== K. the key / environment guards =====================
 const gate = (env) => CH.readStoreCustomPlanChargeGate({ env });

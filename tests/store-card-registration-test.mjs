@@ -179,7 +179,7 @@ for (const mode of ["adminCountPendingStoreListingClaims", "storeListingClaimWit
 t("D2 撤去した旧方式の mode はすべて 410（未対応件数・申請の取り下げ・セルフ登録の運営確認・店舗専用URLの確認／投稿）・書き込みなし", removed.every((x) => x[1] === 410 && x[2] === "legacy_feature_removed") && S.writes.length === writesBeforeD, removed);
 
 // ===================== Z: invariants =====================
-t("Z1 課金関連3フラグは false のまま・Stripe／Cloudinary への通信なし（地図の住所確認だけ模擬）", IM.IMADAKE_CV_BILLING_STARTED === false && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === false && otherNetwork === 0 && geocodeCalls > 0);
+t("Z1 課金開始済み（CV課金・月次請求は true）・月末締めの書き込みは false のまま・Stripe／Cloudinary への通信なし（地図の住所確認だけ模擬）", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === true && otherNetwork === 0 && geocodeCalls > 0);
 const touched = [...new Set(S.writes.map((w) => w.split("/")[0]))].sort();
 // 2026-11-18 代表決定(STEP 58の変更)｜新規登録・引き継ぎでは契約を作らない。
 t("Z2 書き込み先は店舗登録・引き継ぎだけ（契約・請求書・カード・submissions は書かない）", !touched.includes("submissions") && !touched.includes("imadakeMonthlyInvoices") && !touched.includes("storeCustomPlanInvoices") && !touched.includes("storeCustomPlans") && !touched.includes("storeCustomPlanEvents") && !touched.includes("storeCustomPlanUsage") && touched.every((c) => ["accountBilling", "storeAccounts", "storeMembers", "storeProfiles", "storeListingLinks", "storeListingClaims", "storeRegistrationRateLimits"].includes(c)), touched);

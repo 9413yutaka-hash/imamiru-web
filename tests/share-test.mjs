@@ -152,7 +152,7 @@ t("P8 再訪問（POST imadakeViewedPosts・読み取りだけ）：CVのある�
 // Z の記録はこの後の画面の試験の件数に入らないよう消す(料金台帳も)
 S.docs.delete("imadakeCvViews/SHB_Z"); S.docs.delete(zCharge[0]);
 const flags = { cv: (await import(REPO_URL + "/api/_lib/imadake.js")).IMADAKE_CV_BILLING_STARTED, charge: (await import(REPO_URL + "/api/_lib/imadake-monthly-charge.js")).IMADAKE_MONTHLY_CHARGE_ENABLED, close: (await import(REPO_URL + "/api/_lib/imadake-monthly-close.js")).IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED, card: (await import(REPO_URL + "/api/_lib/store-billing.js")).STORE_CARD_REGISTRATION_LIVE_ENABLED };
-t("P9 本番の課金のフラグ（CV課金・月次請求・月末締めの書き込み）は false・本番カード登録の一般公開は true（STEP 52-F：本番のカード登録・本番の申込は受付開始のため true）", flags.cv === false && flags.charge === false && flags.close === false && flags.card === true, flags);
+t("P9 本番の課金のフラグ（CV課金・月次請求は true・月末締めの書き込みは false）・本番カード登録の一般公開は true（STEP 52-F：本番のカード登録・本番の申込は受付開始のため true）", flags.cv === true && flags.charge === true && flags.close === false && flags.card === true, flags);
 
 // translations: every share key has ja and en, en has no Japanese
 const sandbox = {}; vm.createContext(sandbox); vm.runInContext(readFileSync(REPO_ROOT + "/translations.js", "utf8") + "\nthis.T = MACHINAU_TRANSLATIONS;", sandbox);

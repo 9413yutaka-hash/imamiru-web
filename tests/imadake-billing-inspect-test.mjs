@@ -59,7 +59,7 @@ async function call(body, token) {
   return r;
 }
 
-t("I0 課金関連3フラグは false のまま", IM.IMADAKE_CV_BILLING_STARTED === false && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === false);
+t("I0 課金開始済み（CV課金・月次請求は true）・月末締めの書き込みは false のまま", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === true);
 
 // I1 verified
 reset(); inv(); pi("pi_1");

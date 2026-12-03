@@ -65,8 +65,8 @@ console.log(`line: ${HAS_NOTICE ? "notice" : "no notice"} / feature ${FEATURE_SH
 
 // ===================== F: flags (both lines) =====================
 const flag = (file, name) => { const m = read(file).match(new RegExp("export const " + name + " =\\s*(true|false);")); return m ? m[1] : null; };
-t("F1 本番課金は始まっていない（請求の開始・月次の請求・月次の締めの書き込みはすべて OFF）",
-  flag("api/_lib/imadake.js", "IMADAKE_CV_BILLING_STARTED") === "false" && flag("api/_lib/imadake-monthly-charge.js", "IMADAKE_MONTHLY_CHARGE_ENABLED") === "false" && flag("api/_lib/imadake-monthly-close.js", "IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED") === "false");
+t("F1 本番課金は開始済み（請求の開始・月次の請求は ON・月次の締めの書き込みは OFF のまま）",
+  flag("api/_lib/imadake.js", "IMADAKE_CV_BILLING_STARTED") === "true" && flag("api/_lib/imadake-monthly-charge.js", "IMADAKE_MONTHLY_CHARGE_ENABLED") === "true" && flag("api/_lib/imadake-monthly-close.js", "IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED") === "false");
 t("F2 本番のカード登録の一般公開は ON（代表限定の試行の設定は変えていない）（STEP 52-F：本番のカード登録・本番の申込は受付開始のため true）", flag("api/_lib/store-billing.js", "STORE_CARD_REGISTRATION_LIVE_ENABLED") === "true" && flag("api/_lib/store-billing.js", "STORE_CARD_LIVE_ADMIN_TRIAL_ENABLED") === "true");
 
 if (HAS_NOTICE) {
