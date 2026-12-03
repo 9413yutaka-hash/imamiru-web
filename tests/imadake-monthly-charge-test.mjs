@@ -6,6 +6,8 @@ import { REPO_URL } from "./_paths.mjs";
 process.env.FIREBASE_SERVICE_ACCOUNT_KEY = "{}"; process.env.RATE_LIMIT_HMAC_SECRET = "fake"; process.env.ADMIN_EMAIL = "admin@example.com";
 const FAKE_SERVER_KEY = "rk_" + "test_FAKEKEYFORLOCALTESTS0001", FAKE_PK = "pk_" + "test_FAKEPUBLISHABLEFORTESTS01";
 const ENV = { STRIPE_MODE: "test", STRIPE_RESTRICTED_KEY: "rk_" + "test_FAKECARDSETUPKEYONLY0001", STRIPE_CHARGE_RESTRICTED_KEY: FAKE_SERVER_KEY, STRIPE_PUBLISHABLE_KEY: FAKE_PK, VERCEL_ENV: "preview" };
+// API経路（moderate-submission.js）は process.env から請求用の Stripe 設定を読むため、試験用のキーを入れておく。
+process.env.STRIPE_MODE = "test"; process.env.STRIPE_CHARGE_RESTRICTED_KEY = FAKE_SERVER_KEY; process.env.STRIPE_PUBLISHABLE_KEY = FAKE_PK;
 const pw = (uid, email) => ({ uid, email, email_verified: true, firebase: { sign_in_provider: "password" } });
 globalThis.__MOCK_TOKENS = { admin: pw("adm1", "admin@example.com"), user: pw("u1", "owner@example.com") };
 const S = globalThis.__MOCK_DB = { docs: new Map(), writes: [], failAddFor: null, seq: 0 };
@@ -15,7 +17,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // ---- Stripe stub ----
 const ST = { pis: new Map(), idem: new Map(), calls: [], creates: 0, modes: [], hold: null, seq: 0, listFail: 0, retrieveFail: 0 };
 let globalFetchCalls = 0;
-globalThis.fetch = async (url) => { globalFetchCalls++; throw new Error("unexpected global fetch " + url); };
+// API経路は global fetch を使うため、Stripe への呼び出しだけ試験のスタブへ振り分ける（それ以外は想定外として数える）。
+globalThis.fetch = async (url, opts) => { if (String(url).startsWith("https://api.stripe.com/")) return stripeFetch(url, opts); globalFetchCalls++; throw new Error("unexpected global fetch " + url); };
 const stripeFetch = async (url, opts = {}) => {
   const u = new URL(String(url));
   if (u.hostname !== "api.stripe.com") throw new Error("unexpected host");
@@ -94,7 +97,7 @@ async function call(body, token) {
 }
 
 // C1 flags and dry-run
-t("C1 実行の許可は無効のまま（IMADAKE_MONTHLY_CHARGE_ENABLED=false・課金開始false・締めの書き込みもfalse）", CH.IMADAKE_MONTHLY_CHARGE_ENABLED === false && IM.IMADAKE_CV_BILLING_STARTED === false && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && JSON.stringify(CH.readImadakeMonthlyChargeGates()) === JSON.stringify({ chargeEnabled: false, billingStarted: false }));
+t("C1 実行の許可は有効（IMADAKE_MONTHLY_CHARGE_ENABLED=true・課金開始true・締めの書き込みはfalseのまま）", CH.IMADAKE_MONTHLY_CHARGE_ENABLED === true && IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && JSON.stringify(CH.readImadakeMonthlyChargeGates()) === JSON.stringify({ chargeEnabled: true, billingStarted: true }));
 const i1 = setup("s1", "2027-11");
 setup("s2", "2027-11", { pm: "" });
 setup("s3", "2027-11", { status: "closing" });
@@ -103,15 +106,16 @@ const dry = await CH.runImadakeMonthlyCharge(db, deps, { month: "2027-11" });
 const pl = (id) => dry.invoices.find((x) => x.invoiceId === id);
 t("C1b 試算：店1は請求予定500円、カード未登録の店2は対象外（no_payment_method）、締め処理中の店3は対象外（not_closed）、書き込み・Stripe通信ゼロ", dry.ok && dry.dryRun && pl(i1).plan === "charge" && pl(i1).amountJpy === 500 && pl("s2_2027-11").plan === "skip" && pl("s2_2027-11").planReason === "no_payment_method" && pl("s3_2027-11").planReason === "not_closed" && dry.totals.plannedChargeAmountJpy === 500 && S.writes.length === w0 && ST.calls.length === 0, dry);
 const h0 = await call({ month: "2027-11" }, null), h1 = await call({ month: "2027-11" }, "user"), h2 = await call({ month: "2027-11" }, "admin"), h3 = await call({ month: "2027-11", dryRun: false }, "admin");
-t("C1c API：未ログイン401・運営以外403・運営の試算200・請求の実行は403（charge_disabled）・Stripe通信ゼロ", h0.code === 401 && h1.code === 403 && h2.code === 200 && h2.body.dryRun === true && h3.code === 403 && h3.body.reason === "charge_disabled" && ST.calls.length === 0 && globalFetchCalls === 0, [h0.code, h1.code, h2.code, h3.code, h3.body]);
+t("C1c API：未ログイン401・運営以外403・運営の試算200・請求の実行は200（課金開始済みのため実行可）・s1が支払い済みに", h0.code === 401 && h1.code === 403 && h2.code === 200 && h2.body.dryRun === true && h3.code === 200 && h3.body.success === true && inv(i1).status === "paid" && ST.creates === 1 && globalFetchCalls === 0, [h0.code, h1.code, h2.code, h3.code, h3.body]);
+const callsBeforeC1d = ST.calls.length;
 const noGate = await CH.runImadakeMonthlyCharge(db, deps, { month: "2027-11", dryRun: false, gates: { chargeEnabled: true, billingStarted: false } });
 const prodEnv = await CH.runImadakeMonthlyCharge(db, { ...deps, env: { ...ENV, VERCEL_ENV: "production" } }, { month: "2027-11", dryRun: false, gates: GATES });
-t("C1d 課金開始フラグがfalseなら実行不可・Productionでは実行不可（Stripe設定が無効）", noGate.ok === false && noGate.reason === "charge_disabled" && prodEnv.ok === false && prodEnv.reason === "stripe_unavailable" && ST.calls.length === 0, [noGate, prodEnv]);
+t("C1d 課金開始フラグがfalseなら実行不可・Productionでは実行不可（Stripe設定が無効）・この2件ではStripe通信を追加しない", noGate.ok === false && noGate.reason === "charge_disabled" && prodEnv.ok === false && prodEnv.reason === "stripe_unavailable" && ST.calls.length === callsBeforeC1d, [noGate, prodEnv]);
 
 // C2 success
 const r2 = await run("2027-11");
 const pi2 = createsFor(i1)[0];
-t("C2 請求成功：PaymentIntent（500円・jpy・顧客・登録カード・off_session・confirm・カードのみ）を1件作り paid に、請求書のロックを外す", inv(i1).status === "paid" && inv(i1).paymentIntentId === pi2.id && pi2.amount === 500 && pi2.currency === "jpy" && pi2.customer === "cus_s1" && pi2.payment_method === "pm_s1a" && pi2.form.off_session === "true" && pi2.form.confirm === "true" && pi2.form["allowed_payment_method_types[]"] === "card" && !("payment_method_types[]" in pi2.form) && !lockOf("s1") && ST.creates === 1, { inv: inv(i1), pi2 });
+t("C2 再実行（C1cのAPI実行で支払い済み）：PaymentIntent（500円・jpy・顧客・登録カード・off_session・confirm・カードのみ）は1件のまま・請求書は paid・ロックなし", inv(i1).status === "paid" && inv(i1).paymentIntentId === pi2.id && pi2.amount === 500 && pi2.currency === "jpy" && pi2.customer === "cus_s1" && pi2.payment_method === "pm_s1a" && pi2.form.off_session === "true" && pi2.form.confirm === "true" && pi2.form["allowed_payment_method_types[]"] === "card" && !("payment_method_types[]" in pi2.form) && !lockOf("s1") && ST.creates === 1, { inv: inv(i1), pi2 });
 t("C2b 冪等キーは machinau-invoice-test-{請求書ID}-1、metadataに請求書ID・試行番号", inv(i1).chargeIdempotencyKey === "machinau-invoice-test-" + i1 + "-1" && pi2.metadata.invoiceId === i1 && pi2.metadata.chargeAttempt === "1" && pi2.metadata.machinauMode === "test", inv(i1));
 const before3 = ST.calls.length;
 await run("2027-11");

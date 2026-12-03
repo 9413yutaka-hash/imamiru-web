@@ -1306,15 +1306,16 @@ export const EMPTY_ACTIVE_SLOT_FIELDS = {
 // ---------------------------------------------------------------------------
 // 収益化 STEP 3｜課金対象(cvBillingEnabled)は投稿作成時にサーバーだけが決め、その投稿では
 // 以後変えない(投稿者・画面からは指定できない。公開・終了・審査の更新でも書き換えない)。
-// 正式な課金開始前のため、現在はすべての新規投稿をfalseにする。課金開始後も、テスト事業者
+// 2026年12月3日に課金開始：現在は通常の事業者の新規投稿をtrueにする。テスト事業者
 // (storeAccounts.isTestAccount: true)の投稿はfalse。既存投稿は項目なし＝課金対象外。
 // ---------------------------------------------------------------------------
 export const IMADAKE_CV_BILLING_STARTED =
-  false;
+  true;
 
 // STEP 34-A｜Preview専用の課金対象判定：対象ブランチのPreviewで、サーバーのFirebase接続先が
 // Preview専用プロジェクト(machinau-preview)だと確認できた時だけ、課金開始前でも新規投稿を課金対象にする
-// (試験用)。Productionでは常に従来どおり IMADAKE_CV_BILLING_STARTED だけで決まる。
+// (試験用。2026年12月3日の課金開始後は IMADAKE_CV_BILLING_STARTED が true のため、試験の判定は結果に影響しない)。
+// Productionでは常に従来どおり IMADAKE_CV_BILLING_STARTED だけで決まる。
 // この判定は投稿の課金対象の印だけに使い、月末締め・月次請求・Stripeの実行には使わない。
 // テスト事業者(isTestAccount)は、どちらの場合も課金対象にしない。
 export async function decideImadakeCvBillingForNewPost(
@@ -1477,9 +1478,9 @@ export async function handleImadakePostCreate(
 
     const effectiveLocation = postLocation || officialLocation;
 
-    // 収益化 STEP 3｜課金対象かどうかは作成時にサーバーで決めて固定する(Productionでは現在常にfalse)。
+    // 収益化 STEP 3｜課金対象かどうかは作成時にサーバーで決めて固定する(2026年12月3日の課金開始後は、通常の事業者の新規投稿は課金対象になる)。
     // STEP 35-A｜回数制限・投稿枠より前に決め、課金対象になる投稿はカード登録(店舗の請求先アカウントの accountBilling、STEP 42-C)を必須にする
-    // (未登録・不整合・期限切れ等は保存せず409。課金対象でない投稿・Productionの現行動作は変えない)。
+    // (未登録・不整合・期限切れ等は保存せず409。課金対象でない投稿は従来どおり)。
     const cvBillingEnabled =
       await decideImadakeCvBillingForNewPost(
         database,

@@ -107,7 +107,11 @@ function imadakeDeps(m) {
     classifyModerationError: () => "error", buildReviewReason: () => "review", matchesSafetyCriticalKeywords: () => false, AI_REVIEW_VERSION: "test",
     requireAdmin: async () => ({ ok: false, status: 403 }), findAddressComponentByType: findComponent,
     resolveStoreUserActor: async () => ({ ok: true, actor: { type: "storeUser", uid: "u1", emailVerified: true } }),
-    checkStoreProfileEditor: SP.checkStoreProfileEditor
+    checkStoreProfileEditor: SP.checkStoreProfileEditor,
+    // 2026-12-03 課金開始：新規投稿は課金対象になりカード登録が必須のため、この試験ではカード登録済みとして扱う
+    // （カードの確認自体は imadake-card-requirement-test.mjs で確かめる）。
+    checkImadakeBillingCard: async () => ({ ok: true }),
+    checkImadakeBillingCardInTransaction: async () => ({ ok: true })
   };
 }
 const POST_BODY = { categoryCode: "restaurant", headline: "本日出店中", body: "タコス販売中です。", sourceLanguage: "ja", imageUrls: [], imagePublicIds: [], actionTargets: {}, categoryFields: {}, paymentMethods: [] };

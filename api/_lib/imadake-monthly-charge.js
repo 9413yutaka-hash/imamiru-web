@@ -33,8 +33,8 @@
 //     一覧を確かめられない時は送らない。支払い済みの記録がある請求書は確保しない。
 //   ・Stripeの応答が請求書と合わない(金額・通貨・顧客・請求書ID)場合は paid にせず needs_review にする。
 //
-// 実行の許可：IMADAKE_MONTHLY_CHARGE_ENABLED(この工程の新しいフラグ、false)と
-// 課金開始フラグ IMADAKE_CV_BILLING_STARTED(false)の両方が true のときだけ。
+// 実行の許可：IMADAKE_MONTHLY_CHARGE_ENABLED(この工程の新しいフラグ。2026年12月3日の課金開始で true)と
+// 課金開始フラグ IMADAKE_CV_BILLING_STARTED(2026年12月3日の課金開始で true)の両方が true のときだけ。
 // Stripeの設定は、Production では本番の請求用(readStripeLiveChargeConfig：rk_live_・
 // STRIPE_MODE live)、それ以外はテスト用(readStripeChargeConfig)を使う
 // (2026-11-30 代表決定の課金開始に伴う本番化。店舗カード月額の STEP 52-A と同じ方式)。
@@ -71,9 +71,9 @@ import {
   IMADAKE_CV_BILLING_STARTED
 } from "./imadake.js";
 
-// 月次請求の実行の許可。代表の承認があるまで false のまま変えない。
+// 月次請求の実行の許可。2026年12月3日に代表の承認で開始（true）。
 export const IMADAKE_MONTHLY_CHARGE_ENABLED =
-  false;
+  true;
 
 // 実行の許可(コード内の固定値。画面や環境変数からは変えられない)。
 export function readImadakeMonthlyChargeGates() {
@@ -871,7 +871,7 @@ export async function runImadakeMonthlyCharge(database, deps, options) {
 
 // mode: imadakeMonthlyCharge (POST、運営のみ)
 //   入力 { month: "YYYY-MM", dryRun?: boolean }。dryRun は省略時 true(試算：読むだけ、Stripeに接続しない)。
-//   請求の実行(dryRun:false)は IMADAKE_MONTHLY_CHARGE_ENABLED と課金開始フラグが true の時だけ(現在は403)。
+//   請求の実行(dryRun:false)は IMADAKE_MONTHLY_CHARGE_ENABLED と課金開始フラグが true の時だけ。
 export async function handleImadakeMonthlyCharge(request, response, deps) {
   try {
     const authResult = await deps.requireAdmin(request);

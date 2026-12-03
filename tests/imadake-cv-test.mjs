@@ -270,12 +270,12 @@ async function publicGet(m, postId) {
   t("S3 imadakePostGet expired: 404", r.code === 404);
   t("S3 imadakePostGet wrote nothing", m.writeLog.length === 0);
 }
-// S3-e: billing decided at creation (fixed)
+// S3-e: billing decided at creation (fixed; billing started 2026-12-03)
 {
-  const m = makeDb({ failGets: new Set(["storeAccounts"]) });
-  t("S3 IMADAKE_CV_BILLING_STARTED is false", IM.IMADAKE_CV_BILLING_STARTED === false);
-  const v = await IM.decideImadakeCvBillingForNewPost(m.db, "S1");
-  t("S3 decideImadakeCvBillingForNewPost -> false without any read (billing not started)", v === false);
+  const m = makeDb(); seedAll(m);
+  t("S3 IMADAKE_CV_BILLING_STARTED is true", IM.IMADAKE_CV_BILLING_STARTED === true);
+  t("S3 decideImadakeCvBillingForNewPost -> true for a normal store (billing started)", (await IM.decideImadakeCvBillingForNewPost(m.db, "S1")) === true);
+  t("S3 decideImadakeCvBillingForNewPost -> false for a test account / missing account", (await IM.decideImadakeCvBillingForNewPost(m.db, "TEST")) === false && (await IM.decideImadakeCvBillingForNewPost(m.db, "NOPE")) === false);
 }
 // S3-f: first view billing state is fixed (no retroactive billing)
 {

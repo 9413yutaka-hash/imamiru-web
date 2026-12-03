@@ -65,10 +65,10 @@ async function open(token, lang = "ja") {
 const sec = (p) => p.ev(`({ shown: !document.getElementById("invoiceHistorySection").hidden, estimate: document.getElementById("invoiceEstimate").textContent, list: document.getElementById("invoiceList").textContent, items: document.querySelectorAll("#invoiceList .invoice-item").length, all: document.getElementById("invoiceHistorySection").textContent, heading: document.querySelector("#invoiceHistorySection h3").textContent, xss: window.__xss || 0, imgs: document.querySelectorAll("#invoiceHistorySection img").length, msg: document.getElementById("invoiceMessage").textContent, billingShown: !document.getElementById("billingSection").hidden, overflow: document.documentElement.scrollWidth > window.innerWidth })`);
 
 try {
-  // Production before billing start, other Preview: hidden
-  for (const [env, label] of [[{ ...TRIAL, VERCEL_ENV: "production", VERCEL_GIT_COMMIT_REF: "main" }, "課金開始前のProduction"], [{ ...TRIAL, VERCEL_GIT_COMMIT_REF: "preview/region-profiles-freeze" }, "ほかのPreview"]]) {
+  // 課金開始後（2026-12-03）は、Production・ほかのPreviewでも請求履歴を表示する
+  for (const [env, label] of [[{ ...TRIAL, VERCEL_ENV: "production", VERCEL_GIT_COMMIT_REF: "main" }, "Production"], [{ ...TRIAL, VERCEL_GIT_COMMIT_REF: "preview/region-profiles-freeze" }, "ほかのPreview"]]) {
     setEnv(env); const p = await open("owner"); const s = await sec(p);
-    t(`V1 ${label}：ご請求の履歴の欄は表示しない（サーバーは available false）`, !s.shown && apiBodies.some((b) => b.mode === "storeBillingInvoices"), s); await p.close();
+    t(`V1 ${label}：課金開始後はご請求の履歴の欄を表示する（サーバーは available true）`, s.shown && apiBodies.some((b) => b.mode === "storeBillingInvoices"), s); await p.close();
   }
   setEnv(TRIAL);
   apiBodies.length = 0;

@@ -373,7 +373,7 @@ const touched = [...new Set(S.writes.map((w) => w.split("/")[0]))].sort();
 t("D17b 書き込み先は accountBilling と連打防止だけ", JSON.stringify(touched) === JSON.stringify(["accountBilling", "storeBillingRateLimits"]), touched);
 t("D17c Stripeへの呼び出しは許可した種類だけ（顧客作成・SetupIntent作成/照会・カード照会・取り外し）", ST.calls.every((x) => /^(POST \/v1\/customers|POST \/v1\/setup_intents|GET \/v1\/setup_intents\/seti_d\d+|GET \/v1\/payment_methods\/pm_[A-Za-z0-9_]+|POST \/v1\/payment_methods\/pm_[A-Za-z0-9_]+\/detach)$/.test(x)), [...new Set(ST.calls.map((x) => x.replace(/pm_[A-Za-z0-9_]+/, "pm_*").replace(/seti_d\d+/, "seti_*")))]);
 t("D17d 現在のカードとして保存されているカードは、どの店舗でも取り外されていない", [...S.docs.entries()].filter(([k]) => k.startsWith("accountBilling/")).every(([, v]) => !v.test || !v.test.paymentMethodId || posts(v.test.paymentMethodId) === 0), [...S.docs.entries()].filter(([k]) => k.startsWith("accountBilling/")).map(([k, v]) => [k, v.test && v.test.paymentMethodId, v.test && posts(v.test.paymentMethodId)]));
-t("D17e 課金停止フラグは false のまま", (await import(REPO_URL + "/api/_lib/imadake.js")).IMADAKE_CV_BILLING_STARTED === false);
+t("D17e 今だけ投稿の課金開始フラグは true（2026-12-03 開始済み）", (await import(REPO_URL + "/api/_lib/imadake.js")).IMADAKE_CV_BILLING_STARTED === true);
 console.log("detach posts=" + ST.detachPosts.length + " tx commits=" + S.txStats.commits + " retries=" + S.txStats.retries);
 console.log(`\nTOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exit(0);

@@ -65,7 +65,7 @@ t("M2c 試算は書き込みゼロ・Stripe呼び出しゼロ", S.writes.length 
 // M3 handler
 const h0 = await call({ month: "2026-11" }, null), h1 = await call({ month: "2026-11" }, "user"), h2 = await call({ month: "2026-11" }, "admin"), h3 = await call({ month: "2026-11", dryRun: false }, "admin"), h4 = await call({ month: "2026/11" }, "admin");
 t("M3 API：未ログイン401・運営以外403・運営の試算200（既定はdryRun）・締めの実行は現在403（close_writes_disabled）・不正な月400", h0.code === 401 && h1.code === 403 && h2.code === 200 && h2.body.dryRun === true && h2.body.totals.expectedAmountJpy === 600 && h3.code === 403 && h3.body.reason === "close_writes_disabled" && h4.code === 400, [h0.code, h1.code, h2.code, h3.code, h3.body, h4.code]);
-t("M3b 書き込みの許可は無効のまま（IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED=false）・課金開始フラグもfalse・API経由でも書き込みゼロ", MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && IM.IMADAKE_CV_BILLING_STARTED === false && S.writes.length === writesBefore);
+t("M3b 書き込みの許可は無効のまま（IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED=false）・課金開始フラグはtrue・API経由でも書き込みゼロ", MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && IM.IMADAKE_CV_BILLING_STARTED === true && S.writes.length === writesBefore);
 
 // M4 month not closable yet
 const early = await MC.runImadakeMonthlyClose(db, { month: "2026-11", nowMillis: jst(2026, 12, 1, 18), dryRun: false, allowWrite: true });

@@ -138,12 +138,17 @@ const r2a = res(); await IM.handleImadakePostCreate({ body: { ...BODY, storeId: 
 const r1a = await create(m, d);
 t("H12 同じアカウント（u1）の2店舗（s1・s2）が1枚のカードを共用して、どちらも投稿できる", r2a.code === 200 && r1a.code === 200 && m.list("imadakePosts").length === 2 && m.list("accountBilling").length === 1, { r2: r2a.body, r1: r1a.body });
 
-withEnv(PROD_ENV);
+// 2026-12-03 課金開始：Production でも新規投稿は課金対象になり、カード登録が必須になる。
+// 本番のカード確認は live の区画と live の Stripe 設定（rk_live_・pk_live_）を使う（試験用の偽物のキーで形だけそろえる。文字列を分割して書くのは、GitHubの秘密情報スキャンに引っかからないため）。
+const PROD_LIVE_ENV = { ...PROD_ENV, STRIPE_MODE: "live", STRIPE_RESTRICTED_KEY: "rk_" + "live_FAKEKEYFORLOCALTESTS0001", STRIPE_PUBLISHABLE_KEY: "pk_" + "live_FAKEKEYFORLOCALTESTS01" };
+withEnv(PROD_LIVE_ENV);
 m = makeDb(); seedStore(m); d = deps(m); r = await create(m, d);
+t("P1 Production（課金開始後）：カードなし → 409 card_required・保存なし", r.code === 409 && r.body.reason === "card_required" && m.list("imadakePosts").length === 0, r.body);
+m = makeDb(); seedStore(m); m.seed("accountBilling", "u1", { uid: "u1", live: SECTION({ card: futureCard }) }); d = deps(m); r = await create(m, d);
 const prodSaved = m.list("imadakePosts").map((k) => m.get("imadakePosts", k.split("/")[1]));
-t("P1 Production（課金開始前）：カードなしでも従来どおり投稿でき、課金対象外", r.code === 200 && r.body.success === true && prodSaved.length === 1 && prodSaved[0].cvBillingEnabled === false && d.calls.rate === 1, { code: r.code, body: r.body });
+t("P1b Production（課金開始後）：live の有効なカードがあれば投稿でき、課金対象（cvBillingEnabled true）で保存", r.code === 200 && r.body.success === true && prodSaved.length === 1 && prodSaved[0].cvBillingEnabled === true && d.calls.rate === 1, { code: r.code, body: r.body });
 m = makeDb(); seedStore(m); d = deps(m, { noCardDeps: true }); r = await create(m, d);
-t("P2 Production：カード確認の部品が無くても従来どおり（カードを確認しない）", r.code === 200 && r.body.success === true, r.body);
+t("P2 Production：カード確認の部品が無い → 409 card_billing_unavailable（安全側）・保存なし", r.code === 409 && r.body.reason === "card_billing_unavailable" && m.list("imadakePosts").length === 0, r.body);
 withEnv({});
 
 // ---------------- W: wiring / scope ----------------
@@ -157,7 +162,7 @@ const fnStart = im.indexOf("export async function handleImadakePostCreate"), fnE
 t("W4 imadake.js でカード確認を呼ぶのは handleImadakePostCreate の中だけ", (im.match(/deps\.checkImadakeBillingCard/g) || []).length === (im.slice(fnStart, fnEnd).match(/deps\.checkImadakeBillingCard/g) || []).length && (im.match(/deps\.checkImadakeBillingCard/g) || []).length >= 2);
 const cr = read("api/_lib/imadake-card-requirement.js");
 t("W5 判定モジュールは書き込み・Stripeへの問い合わせをしない", !/\.(set|update|delete|add)\(/.test(cr) && !/fetch\(|api\.stripe\.com/.test(cr));
-t("W6 課金関連3フラグは false のまま・Functions 11本", /IMADAKE_CV_BILLING_STARTED =\s*false/.test(im) && /IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED =\s*false/.test(read("api/_lib/imadake-monthly-close.js")) && /IMADAKE_MONTHLY_CHARGE_ENABLED =\s*false/.test(read("api/_lib/imadake-monthly-charge.js")) && fs.readdirSync(REPO_ROOT + "/api").filter((f) => f.endsWith(".js")).length === 11);
+t("W6 課金開始済み（CV課金・月次請求は true）・月末締めの書き込みは false のまま・Functions 11本", /IMADAKE_CV_BILLING_STARTED =\s*true/.test(im) && /IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED =\s*false/.test(read("api/_lib/imadake-monthly-close.js")) && /IMADAKE_MONTHLY_CHARGE_ENABLED =\s*true/.test(read("api/_lib/imadake-monthly-charge.js")) && fs.readdirSync(REPO_ROOT + "/api").filter((f) => f.endsWith(".js")).length === 11);
 
 // ---------------- UI: screen and texts ----------------
 const page = read("imadake-post.html"), tr = read("translations.js");

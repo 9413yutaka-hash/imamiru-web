@@ -365,7 +365,7 @@ seedStore("M2", "um", "published", { latitude: 26.40, longitude: 127.90 }); mont
   const toku = readFileSync(join(REPO_ROOT, "tokushoho.html"), "utf8");
   // STEP 59｜17条9項：申し込みは受付中・実際の請求は未開始・初回の請求は2026年12月2日の予定(申し込みと請求を分ける)。
   t("G7 規約は12月3日の改定の版(17条9項は請求の開始・料金は新料金・告知は本文へ反映済み)", terms.includes("最終更新日：2026年12月3日") && terms.includes("初回登録料800円（税込）と月額300円（税込）") && terms.includes("<li>店舗カードの月額料金は、2026年11月分から請求します（11月分は2026年11月30日に締め、2026年12月2日に請求します）。月額契約の申し込みより前の月の月額料金は請求しません。</li>") && !terms.includes("申し込みと月額料金の請求は開始していません") && !terms.includes('data-legal-notice="store-card-billing"') && !toku.includes("data-legal-notice"));
-  t("G8 課金のスイッチ(店舗カードの請求は開始済み・今だけ投稿の請求は OFF のまま)", BL.STORE_CUSTOM_PLAN_CHARGE_ENABLED === true && IM.IMADAKE_CV_BILLING_STARTED === false && MC.IMADAKE_MONTHLY_CHARGE_ENABLED === false && typeof CR.STORE_CUSTOM_PLAN_CRON_CHARGES_ENABLED === "boolean", { charge: BL.STORE_CUSTOM_PLAN_CHARGE_ENABLED });
+  t("G8 課金のスイッチ(店舗カードの請求は開始済み・今だけ投稿の請求も開始済み)", BL.STORE_CUSTOM_PLAN_CHARGE_ENABLED === true && IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CHARGE_ENABLED === true && typeof CR.STORE_CUSTOM_PLAN_CRON_CHARGES_ENABLED === "boolean", { charge: BL.STORE_CUSTOM_PLAN_CHARGE_ENABLED });
   const wf = readFileSync(join(REPO_ROOT, ".github/workflows/store-card-plan-production.yml"), "utf8");
   t("G9 定期実行は1日4回のまま", /cron: "10 1-4 \* \* \*"/.test(wf));
   const rules = readFileSync(join(REPO_ROOT, "firestore.rules"), "utf8");

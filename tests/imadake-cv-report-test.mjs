@@ -91,8 +91,8 @@ const dayOf = (p, d) => p.days.find((x) => x.date === d);
   const M = Object.fromEntries(b.months.map((x) => [x.month, x]));
   t("3 monthly: Aug 1 CV/1 day/100, Sep 2/1/100, Oct 4/3/300", JSON.stringify([M["2026-08"], M["2026-09"], M["2026-10"]].map((x) => [x.validCvCount, x.cvDayCount, x.referenceAmountJpy])) === JSON.stringify([[1, 1, 100], [2, 1, 100], [4, 3, 300]]), b.months);
   t("3 totals: 7 CVs, 5 post×days, 500 JPY reference", b.totals.validCvCount === 7 && b.totals.cvDayCount === 5 && b.totals.referenceAmountJpy === 500, b.totals);
-  t("5 billing stopped: billingStarted false, actualChargeJpy 0 everywhere (even F with a ledger doc), billingTarget false", b.billingStarted === false && b.totals.actualChargeJpy === 0 && b.posts.every((p) => p.actualChargeJpy === 0 && p.billingTarget === false && p.days.every((d) => d.actualChargeJpy === 0)) && b.months.every((x) => x.actualChargeJpy === 0));
-  t("5 billing stopped: the charge ledger is not even read", m.stats.docGets.filter((g) => g.startsWith("imadakePostDailyCharges/")).length === 0, m.stats.docGets);
+  t("5 billing started (2026-12-03): billingStarted true, billable post F shows actual 100 (ledger), others 0, billingTarget only F", b.billingStarted === true && b.totals.actualChargeJpy === 100 && P.F.actualChargeJpy === 100 && P.F.billingTarget === true && dayOf(P.F, "2026-10-12").actualChargeJpy === 100 && dayOf(P.F, "2026-10-13").actualChargeJpy === 0 && [P.A, P.B, P.C].every((p) => p.actualChargeJpy === 0 && p.billingTarget === false && p.days.every((d) => d.actualChargeJpy === 0)) && M["2026-10"].actualChargeJpy === 100 && M["2026-08"].actualChargeJpy === 0 && M["2026-09"].actualChargeJpy === 0);
+  t("5 billing started: the charge ledger is read for the billable post's days only (F: 2 days)", m.stats.docGets.filter((g) => g.startsWith("imadakePostDailyCharges/")).length === 2, m.stats.docGets);
   const json = JSON.stringify(b);
   t("privacy: no traveler uid / owner uid / owner-view count / post body in the response", !/trav[A-E]|"u1"|store_owner_view|excluded|本文（レポートには返さない）/.test(json), json.slice(0, 300));
   t("7 read cost: 1 posts query (storeId equality only) + 1 count() per post×day (7), no per-view reads", m.stats.queries.length === 1 && m.stats.queries[0] === 'imadakePosts [["storeId","==","S1"]]' && m.stats.counts.length === 7 && m.stats.counts.every((c) => /"postId","==".*"jstDate","==".*"counted","==",true/.test(c)), m.stats);
@@ -163,5 +163,5 @@ const dayOf = (p, d) => p.days.find((x) => x.date === d);
   t("store x day reference: two posts with CVs on the same day -> reference 100 total (not 200), one CV day", r.body.totals.validCvCount === 2 && r.body.totals.referenceAmountJpy === 100 && M["2026-10"].cvDayCount === 1 && M["2026-10"].referenceAmountJpy === 100, r.body.totals);
   t("store x day reference: attributed to one post only (the other post's day is 0)", [P.X1, P.X2].filter((p) => p.referenceAmountJpy === 100).length === 1 && [P.X1, P.X2].filter((p) => p.referenceAmountJpy === 0).length === 1, [P.X1.referenceAmountJpy, P.X2.referenceAmountJpy]);
 }
-t("billing switch still off in code", IM.IMADAKE_CV_BILLING_STARTED === false);
+t("billing switch on in code (2026-12-03)", IM.IMADAKE_CV_BILLING_STARTED === true);
 console.log(`\nTOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);

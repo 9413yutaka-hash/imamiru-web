@@ -9637,9 +9637,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   imadake_post_about_5: {
-    ja: "利用料金は、投稿に有効な閲覧があった日だけ、1店舗につき1日100円（税込）です（投稿が複数でも上限は1日100円）。請求は2026年12月3日に開始します",
-    en: "The fee is ¥100 (tax incl.) per shop per day, only on days a post receives a valid view (capped at ¥100 per day even with multiple posts). Billing starts on December 3, 2026",
-    "zh-TW": "費用僅於貼文獲得有效瀏覽的日子收取，每間店家每天100日圓（含稅）（即使有多則貼文，每天上限為100日圓）。2026年12月3日起開始收費"
+    ja: "利用料金は、投稿に有効な閲覧があった日だけ、1店舗につき1日100円（税込）です（投稿が複数でも上限は1日100円）。請求は2026年12月3日に開始しました",
+    en: "The fee is ¥100 (tax incl.) per shop per day, only on days a post receives a valid view (capped at ¥100 per day even with multiple posts). Billing started on December 3, 2026",
+    "zh-TW": "費用僅於貼文獲得有效瀏覽的日子收取，每間店家每天100日圓（含稅）（即使有多則貼文，每天上限為100日圓）。已於2026年12月3日開始收費"
   },
 
   imadake_post_current_heading: {

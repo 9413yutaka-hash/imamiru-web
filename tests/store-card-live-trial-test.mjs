@@ -185,7 +185,7 @@ t("W1 Preview：代表・一般とも従来どおりテストモード（先行�
 setEnv(PROD);
 
 // ===================== F: flags and STEP 44 not mixed in =====================
-t("F1 課金・請求・写真の複製のフラグは false・本番のカード登録の一般公開だけ true（STEP 52-F：本番のカード登録の一般公開）", IM.IMADAKE_CV_BILLING_STARTED === false && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === false && LC.LISTING_PHOTO_COPY_ENABLED === false && LC.LISTING_PHOTO_COPY_PREVIEW_TRIAL === false && SB.STORE_CARD_REGISTRATION_LIVE_ENABLED === true);
+t("F1 今だけ投稿の課金開始・月次請求は true・月末締めの書き込みと写真の複製は false・本番のカード登録の一般公開だけ true（STEP 52-F：本番のカード登録の一般公開）", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === true && LC.LISTING_PHOTO_COPY_ENABLED === false && LC.LISTING_PHOTO_COPY_PREVIEW_TRIAL === false && SB.STORE_CARD_REGISTRATION_LIVE_ENABLED === true);
 // STEP 46｜本番系列(main)の F2・F3 は「STEP 44 のコードが無い」ことを確かめる(代表決定 2026-10-25：STEP 44 を本番へ混ぜない)。
 // Preview 系列は STEP 44 を持つため、ここでは「STEP 44 が本番で動かない」ことを確かめる。
 const CPB = await import(REPO_URL + "/api/_lib/store-custom-plan-billing.js");
