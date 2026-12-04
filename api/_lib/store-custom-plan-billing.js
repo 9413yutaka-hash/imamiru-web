@@ -154,8 +154,10 @@ export const STORE_CARD_PLAN_CONSENT_VERSION = "store-card-monthly-2026-12-03";
 export const STORE_MANAGED_PLAN_CONSENT_VERSION = "store-managed-plan-2026-11-17";
 // 運営管理の申込の受付。false の間は Preview 試験の環境でだけ受け付け、本番(Production)では受け付けない。
 // 2026-11-19、代表の承認で受付を開始した(段階5)。
+// 2026-12-05、代表決定で運営管理プラン自体を廃止したため、受付を終了して false に戻した。
+// 既存の運営管理契約の請求・解約の処理は、このフラグでは止めない(従来どおり動く)。
 export const STORE_MANAGED_PLAN_SIGNUP_ENABLED =
-  true;
+  false;
 // 請求予定日(翌月の何日、日本時間)。
 export const STORE_CUSTOM_PLAN_CHARGE_DAY_OF_MONTH = 2;
 // 決済失敗(代表決定)：初回失敗の3日後・7日後に再試行、初回失敗から14日で有料機能を停止。

@@ -70,6 +70,7 @@ t("K6 料金は100円・税込・翌月2日（定数）", B.STORE_CUSTOM_PLAN_MO
 
 // ===================== flags / environment =====================
 t("F1 月額プラン専用のフラグ：本番の申込・締めの書き込みは true・請求も true（STEP 52-F：申込の受付開始、STEP 53：本番の月末締め、2026-11-14：代表の承認で請求を開始）", B.STORE_CUSTOM_PLAN_MONTHLY_SIGNUP_ENABLED === true && B.STORE_CUSTOM_PLAN_CLOSE_WRITES_ENABLED === true && B.STORE_CUSTOM_PLAN_CHARGE_ENABLED === true);
+t("F1b 運営管理の申込の受付は終了（2026-12-05：代表決定でプラン自体を廃止）。本番では新規申込を受け付けない（既存の運営管理契約の締め・請求は従来どおり）", B.STORE_MANAGED_PLAN_SIGNUP_ENABLED === false);
 process.env.VERCEL_ENV = "production";
 let r = await call(SUB("S1"), "u1");
 t("F2 Production の環境：申込の受付は開いている・本番のカードが無ければ 403 card_required・書き込みなし（STEP 52-F：本番のカード登録・本番の申込は受付開始のため true）", r.code === 403 && r.body.reason === "card_required" && !plan("S1") && docs("storeCustomPlanUsage").length === 0, r.body);
