@@ -25,7 +25,8 @@ const sha = (s) => createHash("sha256").update(s).digest("hex");
 const PAY = "毎月末日に利用料金を締め、原則として翌月2日に登録済みのクレジットカードへ請求します。システム障害、請求処理の遅延その他のやむを得ない事情により予定日に請求できなかった場合は、翌月3日以降に請求することがあります。";
 const START = "店舗カードの月額料金は、2026年11月分から請求します（11月分は2026年11月30日に締め、2026年12月2日に請求します）。月額契約の申し込みより前の月の月額料金は請求しません。";
 // 2026-11-19の運営管理の受付開始の改定で、12月1日施行の18条1項の文に運営管理・変更依頼の料金を合体した。
-const T18_1 = "今だけ投稿の利用料金、店舗カードの月額料金、運営管理の月額料金および変更依頼の料金（以下、総称して「利用料金」といいます）について、運営は、それぞれ本規約に定める発生条件に従って算定し、" + PAY;
+// 2026-12-05の運営管理の廃止の改定（代表決定）で、18条1項の文から運営管理・変更依頼の料金を外した。
+const T18_1 = "今だけ投稿の利用料金および店舗カードの月額料金（以下、総称して「利用料金」といいます）について、運営は、それぞれ本規約に定める発生条件に従って算定し、" + PAY;
 const TK_PRICE = "今だけ投稿の利用料金の請求は、2026年12月3日に開始しました。請求の開始や条件の変更は、開始日の3日前までに本サービス上でお知らせします。" + START + "利用料金の請求には、事業者の明示的な同意が必要です。";
 const TK_PAY = "今だけ投稿の利用料金と店舗カードの月額料金は、それぞれ" + PAY + "（別々に請求します）。";
 // 本番の現行の版の利用規約・特商法(改行は LF)。STEP 58-B｜2026年11月3日の改定(13条3項・15条5項・17条1項・17条5項・販売価格の無料の範囲)の版。
@@ -69,8 +70,9 @@ if (STAGE === "notice") {
   const eff = (serverVersion || "").replace(/^store-card-monthly-/, "");
   t("F1 施行日の版：告知はどこにも残っていない（3ページ・翻訳・CSS）",
     ![TERMS, TOK, ACC, TRJS].some((h) => h.includes(NOTICE_ATTR) || h.includes("BILLING-START-NOTICE") || h.includes("store_account_billing_notice_") || h.includes("legal-notice-billing")));
-  t("F2 最終更新日（利用規約・特商法）と同意の版（画面とサーバー）の日付が施行日で同じ",
-    /^\d{4}-\d{2}-\d{2}$/.test(eff) && eff > "2026-11-01" && pageVersion === serverVersion && ymd(updated(TERMS)) === eff && ymd(updated(TOK)) === eff, { eff, terms: ymd(updated(TERMS)), tok: ymd(updated(TOK)), pageVersion });
+  // 最終更新日は直近の改定（2026-12-05 運営管理の廃止）の日付。同意の版は料金改定（2026-12-03）の版のまま（同意の文は変えていない）。
+  t("F2 最終更新日（利用規約・特商法）は直近の改定の日（2026-12-05）・同意の版（画面とサーバー）は同じ",
+    /^\d{4}-\d{2}-\d{2}$/.test(eff) && eff > "2026-11-01" && pageVersion === serverVersion && ymd(updated(TERMS)) === "2026-12-05" && ymd(updated(TOK)) === "2026-12-05", { eff, terms: ymd(updated(TERMS)), tok: ymd(updated(TOK)), pageVersion });
   t("F3 改定後の文が本文にある：17条9項・18条1項・特商法の販売価格と支払時期・改定前の「申し込みと月額料金の請求は開始していません」は残らない",
     TERMS.includes("<li>" + START + "</li>") && TERMS.includes("<li>" + T18_1 + "</li>") && TOK.includes("<p>" + TK_PRICE + "</p>") && TOK.includes("<p>" + TK_PAY + "</p>") &&
     !/申し込みと月額料金の請求は開始していません/.test(TERMS) && !/申し込みと請求を開始する場合も/.test(TOK));
