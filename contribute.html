@@ -22,6 +22,33 @@
     この街で、何か見つけた？｜マチナウ
   </title>
 
+  <!-- 投稿導線の計測 GA4｜community-board-post.htmlと同じ Measurement ID
+       (G-PGM7GNVQX8)・同じ考え方(machinau.jp/imamiru-web.vercel.app
+       限定でのみ読み込み、Preview/localhostでは送信しない)。このページに
+       他のgtag読み込みは存在しない。 -->
+  <script>
+    (function () {
+      if (location.hostname !== "machinau.jp" && location.hostname !== "imamiru-web.vercel.app") {
+        return;
+      }
+
+      window.dataLayer = window.dataLayer || [];
+
+      window.gtag = function () {
+        dataLayer.push(arguments);
+      };
+
+      gtag("js", new Date());
+      gtag("config", "G-PGM7GNVQX8");
+
+      const gaScript = document.createElement("script");
+      gaScript.async = true;
+      gaScript.src =
+        "https://www.googletagmanager.com/gtag/js?id=G-PGM7GNVQX8";
+      document.head.appendChild(gaScript);
+    })();
+  </script>
+
   <link
     rel="canonical"
     href="https://machinau.jp/contribute.html"
@@ -465,6 +492,25 @@
         });
       });
     })();
+  </script>
+
+  <script>
+    // 投稿導線の計測｜2択のカードのどちらが押されたかを数える
+    // (リンク先・ページ移動は変えない)。投稿本文などの個人情報は
+    // 送らない。gtag未ロード時は何もしない。
+    document.querySelectorAll(".entry-card").forEach(function (card) {
+      card.addEventListener("click", function () {
+        if (typeof gtag !== "function") {
+          return;
+        }
+        const href = card.getAttribute("href") || "";
+        if (href.indexOf("mode=street") !== -1) {
+          gtag("event", "contribute_street_click", { transport_type: "beacon" });
+        } else if (href.indexOf("town-now-post") !== -1) {
+          gtag("event", "contribute_thread_click", { transport_type: "beacon" });
+        }
+      });
+    });
   </script>
 </body>
 </html>

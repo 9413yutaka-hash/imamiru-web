@@ -22,6 +22,33 @@
     今の情報を投稿する｜マチナウ
   </title>
 
+  <!-- 投稿導線の計測 GA4｜community-board-post.htmlと同じ Measurement ID
+       (G-PGM7GNVQX8)・同じ考え方(machinau.jp/imamiru-web.vercel.app
+       限定でのみ読み込み、Preview/localhostでは送信しない)。このページに
+       他のgtag読み込みは存在しない。 -->
+  <script>
+    (function () {
+      if (location.hostname !== "machinau.jp" && location.hostname !== "imamiru-web.vercel.app") {
+        return;
+      }
+
+      window.dataLayer = window.dataLayer || [];
+
+      window.gtag = function () {
+        dataLayer.push(arguments);
+      };
+
+      gtag("js", new Date());
+      gtag("config", "G-PGM7GNVQX8");
+
+      const gaScript = document.createElement("script");
+      gaScript.async = true;
+      gaScript.src =
+        "https://www.googletagmanager.com/gtag/js?id=G-PGM7GNVQX8";
+      document.head.appendChild(gaScript);
+    })();
+  </script>
+
   <link
     rel="icon"
     type="image/png"
@@ -2744,6 +2771,15 @@
       publicationNumber,
       endCode
     ) {
+      // 投稿導線の計測｜街の発見(street)の投稿が受け付けられた件数を数える。
+      // 投稿本文・掲載番号などの個人情報は送らない。gtag未ロード時は何もしない。
+      if (
+        currentPostMode === "street" &&
+        typeof gtag === "function"
+      ) {
+        gtag("event", "street_post_success");
+      }
+
       messageBox.className =
         "message-box visible success";
 
