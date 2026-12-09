@@ -81,6 +81,10 @@ const docsT = AU.buildAreaUsageStatsDocs(mkReport([row("last30Days", "沖縄県"
 t("A11 GA4 のしきい値のある応答：行の無い市町村は0人ではなく「非表示」", docsT[0].data.thresholded === true && docsT[0].data.cities["石垣市"].today.state === "withheld" && docsT[0].data.cities["那覇市"].last30Days.state === "ok");
 const okiList = (readFileSync(REPO_ROOT + "/japan-municipalities.js", "utf8").match(/"沖縄県": (\[[^\]]+\])/) || [])[1];
 t("A12 集計の対象の41市町村は japan-municipalities.js の沖縄県と同じ(店舗の所在地の名前とも同じ形)", okiList && JSON.stringify(JSON.parse(okiList)) === JSON.stringify(AU.AREA_USAGE_TARGETS[0].municipalities) && AU.AREA_USAGE_TARGETS[0].municipalities.length === 41);
+const prefRow = (range, pref, users, events) => ({ dimensionValues: [{ value: range }, { value: pref }], metricValues: [{ value: String(users) }, { value: String(events) }] });
+const prefReportFixture = { dimensionHeaders: [{ name: "dateRange" }, { name: "customEvent:area_prefecture" }], metricHeaders: [{ name: "totalUsers" }, { name: "eventCount" }], rows: [prefRow("today", "沖縄県", 21, 55), prefRow("last30Days", "沖縄県", 300, 910)], metadata: { timeZone: "Asia/Tokyo" } };
+const docsP = AU.buildAreaUsageStatsDocs(mkReport([]), { nowMillis: NOW, runId: "r3", targets: AU.AREA_USAGE_TARGETS, measurementStartDate: "2026-11-01", prefectureReport: prefReportFixture });
+t("A13 県全体の合計：渡した時だけ prefectureTotals を保存(今日21人・約60回／行の無い7日は0人)、渡さない時はキーが無い", docsP[0].data.prefectureTotals.today.users === 21 && docsP[0].data.prefectureTotals.today.events === 60 && docsP[0].data.prefectureTotals.last7Days.state === "zero" && !("prefectureTotals" in docsA[0].data), docsP[0].data.prefectureTotals);
 
 // ---------- B 定期実行 ----------
 let r = await cron("wrong");
@@ -113,9 +117,10 @@ t("B8 1回の runReport で3期間(today・last7Days・last30Days)×市町村・
 t("B9 地域イベント(location_area_resolved)だけ・都道府県で絞る(location_button_click・region_search・IP の地域は使わない)", JSON.stringify(main.body.dimensionFilter).includes('"value":"location_area_resolved"') && JSON.stringify(main.body.dimensionFilter).includes("沖縄県") && !JSON.stringify(main.body).includes("location_button_click") && !JSON.stringify(main.body).includes('"city"') && !JSON.stringify(main.body).includes("region_search"));
 t("B10 計測の開始日＝地域イベントが最初に記録された日(2026-11-01)を保存", state.measurementStartDate === "2026-11-01" && stats.measurementStartDate === "2026-11-01");
 t("B11 保存：那覇市は128人・約360回(30日)、石垣市の今日4人は「10人未満」", stats.cities["那覇市"].last30Days.users === 128 && stats.cities["那覇市"].last30Days.events === 360 && stats.cities["石垣市"].today.state === "under_min" && state.lastErrorCode === "" && state.lockRunId === "");
+t("B15 県全体の合計も保存する(模擬の応答は市町村の行なので合計値：今日16人・40回、30日128人・約360回)", stats.prefectureTotals && stats.prefectureTotals.today.users === 16 && stats.prefectureTotals.today.events === 40 && stats.prefectureTotals.last30Days.users === 128 && stats.prefectureTotals.last30Days.events === 360, stats.prefectureTotals);
 G.calls = []; G.reports = [];
 r = await cron();
-t("B12 2回目：プロパティ・開始日は保存済みを使い、GA4 の問い合わせは1回だけ(Admin API・開始日の問い合わせは無し)", r.status === 200 && G.reports.length === 1 && !G.calls.some((c) => c.url.includes("analyticsadmin")), G.calls.map((c) => c.url));
+t("B12 2回目：プロパティ・開始日は保存済みを使い、GA4 の問い合わせは市町村と県全体の2回だけ(Admin API・開始日の問い合わせは無し)", r.status === 200 && G.reports.length === 2 && !G.calls.some((c) => c.url.includes("analyticsadmin")), G.calls.map((c) => c.url));
 S.docs.set("areaUsageRefreshState/ga4", { ...S.docs.get("areaUsageRefreshState/ga4"), lockRunId: "other", lockLeaseUntil: Timestamp.fromMillis(Date.now() + 60000) });
 G.calls = [];
 r = await cron();
@@ -147,6 +152,7 @@ r = await call({ mode: "storeAreaUsage", storeId: "SN" }, { token: "own" });
 t("C5 owner：店舗の所在地(那覇市)の値・期間(計測の開始日から)・最終更新・失敗の印", r.status === 200 && r.body.status === "ok" && r.body.area.city === "那覇市" && r.body.periods.last30Days.users === 128 && r.body.periods.last30Days.events === 360 && r.body.periods.last30Days.startDate === "2026-11-01" && r.body.periods.last30Days.clipped === true && r.body.updatedAtMillis > 0 && r.body.refreshFailed === true, r.body);
 r = await call({ mode: "storeAreaUsage", storeId: "SI", city: "那覇市", prefecture: "沖縄県" }, { token: "own" });
 t("C6 複数店舗：石垣市の店舗は石垣市の値(画面から送った地域は使わない)・4人は「10人未満」", r.status === 200 && r.body.area.city === "石垣市" && r.body.periods.today.state === "under_min" && r.body.periods.today.users === undefined && r.body.periods.today.events === undefined, r.body);
+t("C6b 県全体の値も併せて返す(画面の切り替え用：県全体の今日は16人・40回)", r.body.prefecturePeriods && r.body.prefecturePeriods.today.state === "ok" && r.body.prefecturePeriods.today.users === 16 && r.body.prefecturePeriods.today.events === 40, r.body.prefecturePeriods);
 r = await call({ mode: "storeAreaUsage", storeId: "SX" }, { token: "own" });
 t("C7 対象外の地域(東京都港区)：not_covered(別の地域の数字を代わりに出さない)", r.status === 200 && r.body.status === "not_covered" && !r.body.periods, r.body);
 r = await call({ mode: "storeAreaUsage", storeId: "SU" }, { token: "own" });
@@ -275,9 +281,8 @@ t("D23 送るのは市町村名・都道府県名の2つだけ(座標・住所�
 t("D17 既存の location_button_click・region_search は変えていない", app.split('"location_button_click"').length === readFileSync(REPO_ROOT + "/app.js", "utf8").split('"location_button_click"').length && app.includes('"region_search"'));
 
 // ---------- E 課金のスイッチ・workflow ----------
-// 2026-11-05 時点の main(5d80ac8)の値が基準。この機能では1つも変えない。
-// IMADAKE_MONTHLY_CHARGE_ENABLED だけ 2026-12-03 の今だけ投稿の課金開始で true へ変わった。
-const FLAGS = [["api/_lib/store-custom-plan-billing.js", "STORE_CUSTOM_PLAN_MONTHLY_SIGNUP_ENABLED", "true"], ["api/_lib/store-custom-plan-billing.js", "STORE_CUSTOM_PLAN_CLOSE_WRITES_ENABLED", "true"], ["api/_lib/store-custom-plan-billing.js", "STORE_CUSTOM_PLAN_CHARGE_ENABLED", "true"], ["api/_lib/store-custom-plan-cron.js", "STORE_CUSTOM_PLAN_CRON_CHARGES_ENABLED", "true"], ["api/_lib/store-custom-plan-charge.js", "STORE_CUSTOM_PLAN_LATE_AUTO_CHARGE_ENABLED", "false"], ["api/_lib/imadake-monthly-charge.js", "IMADAKE_MONTHLY_CHARGE_ENABLED", "true"], ["api/_lib/imadake-monthly-close.js", "IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED", "false"], ["api/_lib/store-account-deletion.js", "ACCOUNT_DELETION_SWEEP_PRODUCTION_ENABLED", "false"], ["api/_lib/store-billing.js", "STORE_CARD_REGISTRATION_LIVE_ENABLED", "true"], ["api/_lib/store-billing.js", "STORE_CARD_LIVE_ADMIN_TRIAL_ENABLED", "true"]];
+// 2026-11-05 時点の main(5d80ac8)の値。この機能では1つも変えない。
+const FLAGS = [["api/_lib/store-custom-plan-billing.js", "STORE_CUSTOM_PLAN_MONTHLY_SIGNUP_ENABLED", "true"], ["api/_lib/store-custom-plan-billing.js", "STORE_CUSTOM_PLAN_CLOSE_WRITES_ENABLED", "true"], ["api/_lib/store-custom-plan-billing.js", "STORE_CUSTOM_PLAN_CHARGE_ENABLED", "true"], ["api/_lib/store-custom-plan-cron.js", "STORE_CUSTOM_PLAN_CRON_CHARGES_ENABLED", "true"], ["api/_lib/store-custom-plan-charge.js", "STORE_CUSTOM_PLAN_LATE_AUTO_CHARGE_ENABLED", "false"], ["api/_lib/imadake-monthly-charge.js", "IMADAKE_MONTHLY_CHARGE_ENABLED", "false"], ["api/_lib/imadake-monthly-close.js", "IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED", "false"], ["api/_lib/store-account-deletion.js", "ACCOUNT_DELETION_SWEEP_PRODUCTION_ENABLED", "false"], ["api/_lib/store-billing.js", "STORE_CARD_REGISTRATION_LIVE_ENABLED", "true"], ["api/_lib/store-billing.js", "STORE_CARD_LIVE_ADMIN_TRIAL_ENABLED", "true"]];
 const flagBad = FLAGS.filter(([f, name, v]) => !new RegExp("export const " + name + " =\\s*" + v + ";").test(readFileSync(REPO_ROOT + "/" + f, "utf8")));
 t("E1 課金・請求・退会の削除のスイッチ10個は承認済みの状態どおり(本番の請求 STORE_CUSTOM_PLAN_CHARGE_ENABLED は2026-11-14の代表承認で true)", flagBad.length === 0, flagBad);
 const au = readFileSync(REPO_ROOT + "/api/_lib/area-usage.js", "utf8");

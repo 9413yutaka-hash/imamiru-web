@@ -7,6 +7,8 @@
 //     利用人数(totalUsers＝そのイベントを送った異なる利用者数。GA4 の推定値)と利用回数(eventCount)を
 //     今日・過去7日間・過去30日間の3期間まとめて1回で取得し、少人数の秘匿をした後の値だけを Firestore に保存する。
 //   ②店主の画面(mode storeAreaUsage)：保存済みの値だけを返す。店主の閲覧で GA4 は呼ばない。
+// 都道府県全体の合計も併せて保存し、その市町村の人数が 0人・10人未満の期間は、店主の画面では
+// 県全体の数字に切り替えて出す(代表決定 2026-12-09。その旨は画面に明記する)。
 //
 // 少人数の秘匿：人数1〜9人は「10人未満」(人数・回数とも返さない)。回数は10回単位に丸める(期間の差から
 // 少人数の行動を割り出しにくくする)。GA4 のしきい値で行が伏せられた可能性がある時は0と区別して「非表示」。
@@ -375,6 +377,24 @@ async function fetchAreaUsageReport(deps, token, propertyId, prefectures) {
   }, "data");
 }
 
+// 都道府県全体の合計(市町村で分けずに取るので、利用人数は GA4 が重複を除いた値)。
+// 店主の画面で、その市町村の人数が 0人・10人未満の時に県全体の数字へ切り替えるために使う
+// (代表決定 2026-12-09)。市町村ごとの行を足し算すると人数が二重に数えられるため、別に取る。
+async function fetchAreaUsagePrefectureReport(deps, token, propertyId, prefectures) {
+  return callGoogleApi(deps, token, GA4_DATA_API + "properties/" + propertyId + ":runReport", "POST", {
+    dateRanges: AREA_USAGE_PERIODS.map(function(period) {
+      return { startDate: PERIOD_DAYS_BACK[period] === 0 ? "today" : PERIOD_DAYS_BACK[period] + "daysAgo", endDate: "today", name: period };
+    }),
+    dimensions: [
+      { name: "customEvent:" + AREA_USAGE_PREFECTURE_PARAM }
+    ],
+    metrics: [{ name: "totalUsers" }, { name: "eventCount" }],
+    dimensionFilter: eventFilter(prefectures),
+    limit: 100,
+    returnPropertyQuota: true
+  }, "data");
+}
+
 // GA4 の応答 → 保存する文書(都道府県ごと)。
 export function buildAreaUsageStatsDocs(report, options) {
   const metadata = report && report.metadata ? report.metadata : {};
@@ -395,6 +415,26 @@ export function buildAreaUsageStatsDocs(report, options) {
     values.set(key, { users: previous.users + readMetric(row, 0), events: previous.events + readMetric(row, 1) });
   });
 
+  // 都道府県全体の合計(任意。渡された時だけ prefectureTotals を保存する)。
+  const prefectureReport = options.prefectureReport || null;
+  const prefectureThresholded = prefectureReport && prefectureReport.metadata
+    ? prefectureReport.metadata.subjectToThresholding === true || prefectureReport.metadata.dataLossFromOtherRow === true
+    : false;
+  const prefectureValues = new Map();
+
+  if (prefectureReport) {
+    const prefHeaders = Array.isArray(prefectureReport.dimensionHeaders) ? prefectureReport.dimensionHeaders.map(function(header) { return header.name; }) : [];
+    const prefRangeIndex = prefHeaders.indexOf("dateRange");
+    const prefNameIndex = prefHeaders.indexOf("customEvent:" + AREA_USAGE_PREFECTURE_PARAM);
+
+    (Array.isArray(prefectureReport.rows) ? prefectureReport.rows : []).forEach(function(row) {
+      const period = prefRangeIndex >= 0 ? readDimension(row, prefRangeIndex) : AREA_USAGE_PERIODS[0];
+      const key = period + "|" + readDimension(row, prefNameIndex);
+      const previous = prefectureValues.get(key) || { users: 0, events: 0 };
+      prefectureValues.set(key, { users: previous.users + readMetric(row, 0), events: previous.events + readMetric(row, 1) });
+    });
+  }
+
   return options.targets.map(function(target) {
     const cities = {};
     target.municipalities.forEach(function(city) {
@@ -404,20 +444,30 @@ export function buildAreaUsageStatsDocs(report, options) {
       });
     });
 
+    const data = {
+      countryCode: target.countryCode,
+      prefecture: target.prefecture,
+      source: "ga4",
+      timeZone: timeZone,
+      periods: periods,
+      thresholded: thresholded,
+      measurementStartDate: options.measurementStartDate || "",
+      cities: cities,
+      refreshedAt: Timestamp.fromMillis(options.nowMillis),
+      runId: options.runId
+    };
+
+    if (prefectureReport) {
+      const prefectureTotals = {};
+      AREA_USAGE_PERIODS.forEach(function(period) {
+        prefectureTotals[period] = suppressAreaUsageValue(prefectureValues.get(period + "|" + target.prefecture) || null, prefectureThresholded);
+      });
+      data.prefectureTotals = prefectureTotals;
+    }
+
     return {
       id: areaUsageStatsDocId(target.countryCode, target.prefecture),
-      data: {
-        countryCode: target.countryCode,
-        prefecture: target.prefecture,
-        source: "ga4",
-        timeZone: timeZone,
-        periods: periods,
-        thresholded: thresholded,
-        measurementStartDate: options.measurementStartDate || "",
-        cities: cities,
-        refreshedAt: Timestamp.fromMillis(options.nowMillis),
-        runId: options.runId
-      }
+      data: data
     };
   });
 }
@@ -489,7 +539,8 @@ export async function runAreaUsageRefresh(database, deps, nowMillis, runId, trig
     }
 
     const report = await fetchAreaUsageReport(deps, token, propertyId, prefectures);
-    const docs = buildAreaUsageStatsDocs(report, { nowMillis: nowMillis, runId: runId, targets: AREA_USAGE_TARGETS, measurementStartDate: measurementStartDate });
+    const prefectureReport = await fetchAreaUsagePrefectureReport(deps, token, propertyId, prefectures);
+    const docs = buildAreaUsageStatsDocs(report, { nowMillis: nowMillis, runId: runId, targets: AREA_USAGE_TARGETS, measurementStartDate: measurementStartDate, prefectureReport: prefectureReport });
     const batch = database.batch();
 
     docs.forEach(function(doc) {
@@ -720,33 +771,42 @@ export function buildStoreAreaUsageResponse(account, statsDoc, stateDoc, nowMill
   }
 
   const cityValues = statsDoc.cities && statsDoc.cities[area.city] ? statsDoc.cities[area.city] : {};
-  const periods = {};
+  const prefectureValues = statsDoc.prefectureTotals || {};
+  const buildPeriods = function(source) {
+    const result = {};
 
-  AREA_USAGE_PERIODS.forEach(function(period) {
-    const value = cityValues[period] || { state: "withheld" };
-    const range = clipPeriod(statsDoc.periods ? statsDoc.periods[period] : null, measurementStartDate);
-    const entry = { state: ["ok", "under_min", "zero", "withheld"].includes(value.state) ? value.state : "withheld" };
+    AREA_USAGE_PERIODS.forEach(function(period) {
+      const value = source[period] || { state: "withheld" };
+      const range = clipPeriod(statsDoc.periods ? statsDoc.periods[period] : null, measurementStartDate);
+      const entry = { state: ["ok", "under_min", "zero", "withheld"].includes(value.state) ? value.state : "withheld" };
 
-    if (entry.state === "ok" && Number.isFinite(value.users) && Number.isFinite(value.events)) {
-      entry.users = value.users;
-      entry.events = value.events;
-    } else if (entry.state === "ok") {
-      entry.state = "withheld";
-    }
+      if (entry.state === "ok" && Number.isFinite(value.users) && Number.isFinite(value.events)) {
+        entry.users = value.users;
+        entry.events = value.events;
+      } else if (entry.state === "ok") {
+        entry.state = "withheld";
+      }
 
-    if (range) {
-      entry.startDate = range.startDate;
-      entry.endDate = range.endDate;
-      entry.clipped = range.clipped;
-    }
+      if (range) {
+        entry.startDate = range.startDate;
+        entry.endDate = range.endDate;
+        entry.clipped = range.clipped;
+      }
 
-    periods[period] = entry;
-  });
+      result[period] = entry;
+    });
+
+    return result;
+  };
+  const periods = buildPeriods(cityValues);
+  // 都道府県全体の値(市町村の人数が 0人・10人未満の時の切り替え用。古い保存文書には無い)。
+  const prefecturePeriods = buildPeriods(prefectureValues);
 
   return {
     status: "ok",
     area: area,
     periods: periods,
+    prefecturePeriods: prefecturePeriods,
     measurementStartDate: measurementStartDate,
     timeZone: typeof statsDoc.timeZone === "string" ? statsDoc.timeZone : "Asia/Tokyo",
     updatedAtMillis: refreshedAtMillis,
