@@ -1318,7 +1318,16 @@
           statusKeys.push("area_usage_status_loading");
           loadAreaUsage(areaUsageStoreId);
         } else if (data.status === "ok") {
-          const entry = data.periods && data.periods[areaUsagePeriod] ? data.periods[areaUsagePeriod] : { state: "withheld" };
+          const cityEntry = data.periods && data.periods[areaUsagePeriod] ? data.periods[areaUsagePeriod] : { state: "withheld" };
+          const prefEntry = data.prefecturePeriods && data.prefecturePeriods[areaUsagePeriod] ? data.prefecturePeriods[areaUsagePeriod] : null;
+          // その街の人数が 0人・10人未満の時は、県全体の数字に切り替える(代表決定 2026-12-09)。
+          // 県全体の値が無い(古い集計の)時は、今までどおりその街の表示のまま。
+          const usePrefecture = (cityEntry.state === "zero" || cityEntry.state === "under_min") && prefEntry !== null;
+          const entry = usePrefecture ? prefEntry : cityEntry;
+          if (usePrefecture) {
+            city.textContent = t("area_usage_prefecture_area").replace("{prefecture}", area.prefecture || "");
+            statusKeys.push("area_usage_status_prefecture_fallback");
+          }
           const users = document.getElementById("areaUsageUsers");
           const events = document.getElementById("areaUsageEvents");
           values.hidden = false;
@@ -1367,7 +1376,7 @@
         }
 
         status.textContent = statusKeys.map(function (key) {
-          return t(key).replace("{city}", area.city || "");
+          return t(key).replace("{city}", area.city || "").replace("{prefecture}", area.prefecture || "");
         }).join(" ");
         status.classList.toggle("show", statusKeys.length > 0);
         status.setAttribute("data-area-usage-status", data ? data.status + (data.periods && data.periods[areaUsagePeriod] ? ":" + data.periods[areaUsagePeriod].state : "") : "loading");

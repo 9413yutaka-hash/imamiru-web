@@ -8745,16 +8745,28 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "無法載入使用狀況。請稍後重新開啟此頁面。"
   },
 
+  area_usage_prefecture_area: {
+    ja: "{prefecture} 全体",
+    en: "All of {prefecture}",
+    "zh-TW": "{prefecture} 全體"
+  },
+
+  area_usage_status_prefecture_fallback: {
+    ja: "{city}の利用がまだ少ないため、{prefecture}全体の利用状況を表示しています。",
+    en: "Usage in {city} is still small, so figures for all of {prefecture} are shown.",
+    "zh-TW": "由於{city}的使用量還少，目前顯示{prefecture}全體的使用狀況。"
+  },
+
   area_usage_note_users: {
-    ja: "利用人数は、この市町村でマチナウの現在地の取得に成功した方の人数です（同じ方は1人として数えます）。Google アナリティクスの集計による推定値です。",
-    en: "People: the number of people whose current location was found in this municipality on Machinau (each person counted once). It is an estimate from Google Analytics.",
-    "zh-TW": "使用人數是指在這個市区町村內，成功取得 Machinau 目前位置的人數（同一人只計算1次）。這是依據 Google Analytics 統計的推估值。"
+    ja: "利用人数は、表示中の地域でマチナウの現在地の取得に成功した方の人数です（同じ方は1人として数えます）。Google アナリティクスの集計による推定値です。",
+    en: "People: the number of people whose current location was found in the area shown on Machinau (each person counted once). It is an estimate from Google Analytics.",
+    "zh-TW": "使用人數是指在顯示的地區內，成功取得 Machinau 目前位置的人數（同一人只計算1次）。這是依據 Google Analytics 統計的推估值。"
   },
 
   area_usage_note_events: {
-    ja: "利用回数は、この市町村で現在地の判定に成功した回数です（同じ方の複数回を含みます）。",
-    en: "Times: how many times a current location was found in this municipality (including repeat times by the same person).",
-    "zh-TW": "使用次數是指在這個市区町村內，成功判定目前位置的次數（包含同一人的多次）。"
+    ja: "利用回数は、表示中の地域で現在地の判定に成功した回数です（同じ方の複数回を含みます）。",
+    en: "Times: how many times a current location was found in the area shown (including repeat times by the same person).",
+    "zh-TW": "使用次數是指在顯示的地區內，成功判定目前位置的次數（包含同一人的多次）。"
   },
 
   area_usage_note_not_visits: {
