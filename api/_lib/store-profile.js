@@ -123,6 +123,8 @@ export const STORE_LODGING_TYPE_CODES = [
   "guesthouse",
   "room_share",
   "condominium",
+  "cottage",
+  "container_house",
   "other"
 ];
 

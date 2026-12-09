@@ -173,6 +173,8 @@ export const STORE_PAGE_LABELS = {
       guesthouse: "ゲストハウス",
       room_share: "ルームシェア",
       condominium: "コンドミニアム",
+      cottage: "コテージ",
+      container_house: "コンテナハウス",
       other: "その他"
     },
     lodgingPriceLabel: "宿泊料金の目安",
@@ -338,6 +340,8 @@ export const STORE_PAGE_LABELS = {
       guesthouse: "Guesthouse",
       room_share: "Room share",
       condominium: "Condominium",
+      cottage: "Cottage",
+      container_house: "Container house",
       other: "Other"
     },
     lodgingPriceLabel: "Rates (guide)",
@@ -504,6 +508,8 @@ export const STORE_PAGE_LABELS = {
       guesthouse: "旅宿",
       room_share: "合租",
       condominium: "公寓",
+      cottage: "小木屋",
+      container_house: "貨櫃屋",
       other: "其他"
     },
     lodgingPriceLabel: "住宿費用（參考）",
