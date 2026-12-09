@@ -389,6 +389,38 @@
           </div>
         </section>
 
+        <!-- 2026-12-10追加｜宿泊の情報(カテゴリ「宿泊」の時だけ表示・保存は常時) -->
+        <section class="panel" id="lodgingPanel" hidden>
+          <h2 data-i18n="store_profile_lodging_heading">宿泊の情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_lodging_hint"></p>
+          <div class="field">
+            <label for="lodgingTypeSelect" data-i18n="store_profile_lodging_type_label">施設タイプ</label>
+            <select id="lodgingTypeSelect"></select>
+          </div>
+          <div class="field">
+            <label for="lodgingPriceInput" data-i18n="store_profile_lodging_price_label">宿泊料金の目安（1泊・円）</label>
+            <input type="number" id="lodgingPriceInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="4500">
+            <p class="hint" data-i18n="store_profile_lodging_price_hint"></p>
+          </div>
+          <div class="field">
+            <label for="lodgingCapacityInput" data-i18n="store_profile_lodging_capacity_label">定員（最大・名）</label>
+            <input type="number" id="lodgingCapacityInput" min="1" max="1000" step="1" inputmode="numeric" placeholder="4">
+          </div>
+          <div class="field">
+            <label for="lodgingCheckInInput" data-i18n="store_profile_lodging_checkin_label">チェックイン</label>
+            <input type="time" id="lodgingCheckInInput">
+          </div>
+          <div class="field">
+            <label for="lodgingCheckOutInput" data-i18n="store_profile_lodging_checkout_label">チェックアウト</label>
+            <input type="time" id="lodgingCheckOutInput">
+          </div>
+          <div class="field">
+            <label for="lodgingLicenseInput" data-i18n="store_profile_lodging_license_label">許可・届出番号（任意）</label>
+            <input type="text" id="lodgingLicenseInput" maxlength="60">
+            <p class="hint" data-i18n="store_profile_lodging_license_hint"></p>
+          </div>
+        </section>
+
         <section class="panel" id="customStoryPanel" hidden></section>
 
         <section class="panel" id="customMenuPanel" hidden></section>
@@ -646,7 +678,13 @@
         address: "store_account_store_err_address",
         activityArea: "store_account_store_err_activity_area",
         "businessHours.note": "store_profile_err_hours_note",
-        photos: "store_profile_photos_err_upload"
+        photos: "store_profile_photos_err_upload",
+        lodgingTypeCode: "store_profile_err_lodging",
+        lodgingPriceFromJpy: "store_profile_err_lodging",
+        lodgingCapacity: "store_profile_err_lodging",
+        lodgingCheckIn: "store_profile_err_lodging",
+        lodgingCheckOut: "store_profile_err_lodging",
+        lodgingLicenseNumber: "store_profile_err_lodging"
       };
 
       let currentLanguage = readLanguage();
@@ -751,6 +789,41 @@
         }
       }
 
+      // 2026-12-10追加｜宿泊の情報：施設タイプの選択肢(サーバーの options から)と、
+      // カテゴリが「宿泊」の時だけパネルを出す切り替え。
+      function buildLodgingTypeOptions() {
+        const select = document.getElementById("lodgingTypeSelect");
+        const selected = select.value;
+        select.textContent = "";
+        const empty = document.createElement("option");
+        empty.value = "";
+        empty.textContent = t("store_profile_lodging_type_unset");
+        select.appendChild(empty);
+        const codes = loaded && loaded.options && Array.isArray(loaded.options.lodgingTypeCodes) ? loaded.options.lodgingTypeCodes : [];
+        codes.forEach(function (code) {
+          const option = document.createElement("option");
+          option.value = code;
+          option.textContent = t("store_lodging_type_" + code);
+          select.appendChild(option);
+        });
+        select.value = selected;
+      }
+
+      function syncLodgingPanel() {
+        const panel = document.getElementById("lodgingPanel");
+        panel.hidden = document.getElementById("categorySelect").value !== "lodging";
+      }
+
+      function readLodgingPrice() {
+        const value = document.getElementById("lodgingPriceInput").value.trim();
+        return value === "" ? null : Number(value);
+      }
+
+      function readLodgingCapacity() {
+        const value = document.getElementById("lodgingCapacityInput").value.trim();
+        return value === "" ? null : Number(value);
+      }
+
       function buildPaymentChecks() {
         const group = document.getElementById("paymentGroup");
         const checked = readPaymentCodes();
@@ -783,6 +856,7 @@
         { key: "kids", codes: ["kid_friendly", "kids_menu", "baby_chair", "diaper_changing"] },
         { key: "smoking", codes: ["no_smoking", "smoking"] },
         { key: "facilities", codes: ["free_wifi", "power_outlets", "pet_friendly", "barrier_free", "wheelchair_accessible", "tax_free"] },
+        { key: "lodging", codes: ["shared_kitchen", "laundry", "shared_bath", "meals_available", "shuttle_service", "long_stay", "women_only"] },
         { key: "other", codes: ["reservations_ok", "private_rental", "english_menu", "allergy_friendly"] }
       ];
 
@@ -1128,6 +1202,14 @@
         const profile = result.profile;
         buildCategoryOptions();
         document.getElementById("categorySelect").value = CATEGORY_CODES.includes(profile.categoryCode) ? profile.categoryCode : "other";
+        buildLodgingTypeOptions();
+        document.getElementById("lodgingTypeSelect").value = profile.lodgingTypeCode || "";
+        document.getElementById("lodgingPriceInput").value = profile.lodgingPriceFromJpy === null || profile.lodgingPriceFromJpy === undefined ? "" : String(profile.lodgingPriceFromJpy);
+        document.getElementById("lodgingCapacityInput").value = profile.lodgingCapacity === null || profile.lodgingCapacity === undefined ? "" : String(profile.lodgingCapacity);
+        document.getElementById("lodgingCheckInInput").value = profile.lodgingCheckIn || "";
+        document.getElementById("lodgingCheckOutInput").value = profile.lodgingCheckOut || "";
+        document.getElementById("lodgingLicenseInput").value = profile.lodgingLicenseNumber || "";
+        syncLodgingPanel();
         document.getElementById("descriptionInput").value = profile.description || "";
         updateDescriptionCounter();
         renderHours(profile.businessHours);
@@ -1858,6 +1940,12 @@
             storeId: storeId,
             expectedRevision: revision,
             categoryCode: document.getElementById("categorySelect").value,
+            lodgingTypeCode: document.getElementById("lodgingTypeSelect").value,
+            lodgingPriceFromJpy: readLodgingPrice(),
+            lodgingCapacity: readLodgingCapacity(),
+            lodgingCheckIn: document.getElementById("lodgingCheckInInput").value,
+            lodgingCheckOut: document.getElementById("lodgingCheckOutInput").value,
+            lodgingLicenseNumber: document.getElementById("lodgingLicenseInput").value.trim(),
             description: description,
             businessHours: hours.value,
             phone: document.getElementById("phoneInput").value.trim(),
@@ -3190,6 +3278,7 @@
           button.textContent = t("store_profile_social_remove");
         });
         buildCategoryOptions();
+        buildLodgingTypeOptions();
         buildPaymentChecks();
         relabelFeatureAndLanguageChecks();
         if (loaded) {
@@ -3254,6 +3343,9 @@
         form.addEventListener("change", function (event) {
           dirty = true;
           renderPublication();
+          if (event.target.id === "categorySelect") {
+            syncLodgingPanel();
+          }
           const row = event.target.closest(".day-row");
           if (row) {
             // 「定休日」と「24時間」は同時に選べない。

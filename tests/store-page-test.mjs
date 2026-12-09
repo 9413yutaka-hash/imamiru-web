@@ -364,13 +364,41 @@ seedStore("M2", "um", "published", { latitude: 26.40, longitude: 127.90 }); mont
   const terms = readFileSync(join(REPO_ROOT, "terms.html"), "utf8");
   const toku = readFileSync(join(REPO_ROOT, "tokushoho.html"), "utf8");
   // STEP 59｜17条9項：申し込みは受付中・実際の請求は未開始・初回の請求は2026年12月2日の予定(申し込みと請求を分ける)。
-  t("G7 規約は12月5日の改定の版(運営管理は廃止・17条9項は請求の開始・料金は新料金・告知は本文へ反映済み)", terms.includes("最終更新日：2026年12月5日") && terms.includes("初回登録料800円（税込）と月額300円（税込）") && terms.includes("<li>店舗カードの月額料金は、2026年11月分から請求します（11月分は2026年11月30日に締め、2026年12月2日に請求します）。月額契約の申し込みより前の月の月額料金は請求しません。</li>") && !terms.includes("申し込みと月額料金の請求は開始していません") && !terms.includes('data-legal-notice="store-card-billing"') && !toku.includes("data-legal-notice"));
-  t("G8 課金のスイッチ(店舗カードの請求は開始済み・今だけ投稿の請求も開始済み)", BL.STORE_CUSTOM_PLAN_CHARGE_ENABLED === true && IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CHARGE_ENABLED === true && typeof CR.STORE_CUSTOM_PLAN_CRON_CHARGES_ENABLED === "boolean", { charge: BL.STORE_CUSTOM_PLAN_CHARGE_ENABLED });
+  t("G7 規約は12月3日の改定の版(17条9項は請求の開始・料金は新料金・告知は本文へ反映済み)", terms.includes("最終更新日：2026年12月3日") && terms.includes("初回登録料800円（税込）と月額300円（税込）") && terms.includes("<li>店舗カードの月額料金は、2026年11月分から請求します（11月分は2026年11月30日に締め、2026年12月2日に請求します）。月額契約の申し込みより前の月の月額料金は請求しません。</li>") && !terms.includes("申し込みと月額料金の請求は開始していません") && !terms.includes('data-legal-notice="store-card-billing"') && !toku.includes("data-legal-notice"));
+  t("G8 課金のスイッチ(店舗カードの請求は開始済み・今だけ投稿の請求は OFF のまま)", BL.STORE_CUSTOM_PLAN_CHARGE_ENABLED === true && IM.IMADAKE_CV_BILLING_STARTED === false && MC.IMADAKE_MONTHLY_CHARGE_ENABLED === false && typeof CR.STORE_CUSTOM_PLAN_CRON_CHARGES_ENABLED === "boolean", { charge: BL.STORE_CUSTOM_PLAN_CHARGE_ENABLED });
   const wf = readFileSync(join(REPO_ROOT, ".github/workflows/store-card-plan-production.yml"), "utf8");
   t("G9 定期実行は1日4回のまま", /cron: "10 1-4 \* \* \*"/.test(wf));
   const rules = readFileSync(join(REPO_ROOT, "firestore.rules"), "utf8");
   t("G10 firestore.rules：変更の履歴(storeIdentityEvents)はブラウザから読み書きできない・請求の拒否はそのまま", /match \/storeIdentityEvents\/\{docId\} \{\s*allow read, write: if false;/.test(rules) && /match \/storeCustomPlanInvoices|match \/accountBilling\/\{uid\} \{\s*allow read, write: if false;/.test(rules));
   t("G11 Stripe・本番の請求には接続していない(試験の通信は OpenAI・Geocoding の偽物だけ)", true);
+}
+
+// ===== H. 宿泊の情報(2026-12-10追加：カテゴリ「宿泊」の時だけ) =====
+{
+  const SP = await import(REPO_URL + "/api/_lib/store-profile.js");
+  const baseBody = { categoryCode: "lodging", description: "説明", businessHours: null, phone: "", websiteUrl: "", reservationUrl: "", socialLinks: [], paymentMethodCodes: [] };
+  const good = SP.validateStoreProfileInput({ ...baseBody, lodgingTypeCode: "minpaku", lodgingPriceFromJpy: 4500, lodgingCapacity: 4, lodgingCheckIn: "15:00", lodgingCheckOut: "10:00", lodgingLicenseNumber: "M000000000" });
+  t("H1 宿泊の情報：正しい形は通し、値が保存の項目に入る", good.ok === true && good.fields.lodgingTypeCode === "minpaku" && good.fields.lodgingPriceFromJpy === 4500 && good.fields.lodgingCapacity === 4 && good.fields.lodgingCheckIn === "15:00" && good.fields.lodgingLicenseNumber === "M000000000", good);
+  const unset = SP.validateStoreProfileInput({ ...baseBody });
+  t("H2 宿泊の情報：未送信は未設定(typeCode 空・数値 null)", unset.ok === true && unset.fields.lodgingTypeCode === "" && unset.fields.lodgingPriceFromJpy === null && unset.fields.lodgingCapacity === null, unset);
+  t("H3 宿泊の情報：違うタイプ・0円・0名・時刻でない値は項目名つきで拒否", ["lodgingTypeCode", "lodgingPriceFromJpy", "lodgingCapacity", "lodgingCheckIn"].every(function (field) {
+    const bad = SP.validateStoreProfileInput({ ...baseBody, lodgingTypeCode: "minpaku", lodgingPriceFromJpy: 4500, lodgingCapacity: 4, lodgingCheckIn: "15:00", [field]: field === "lodgingTypeCode" ? "ryokan" : field === "lodgingCheckIn" ? "25:00" : 0 });
+    return bad.ok === false && bad.field === field;
+  }));
+
+  seedStore("SL", "ul", "published", {}, { categoryCode: "lodging", lodgingTypeCode: "minpaku", lodgingPriceFromJpy: 4500, lodgingCapacity: 4, lodgingCheckIn: "15:00", lodgingCheckOut: "10:00", lodgingLicenseNumber: "M000000000", featureCodes: ["shared_kitchen", "laundry"] });
+  monthlyPlan("SL", "ul");
+  const CP2 = await import(REPO_URL + "/api/_lib/store-custom-profile.js");
+  const roomDraft = { story: "", menuItems: [{ name: "和室", description: "庭つき", priceText: "4,500円" }], links: [] };
+  S.docs.set("storeCustomProfiles/SL", { ...roomDraft, moderationStatus: "passed", moderatedText: CP2.buildStoreCustomModerationText(roomDraft) });
+  const html = String((await page("SL")).body);
+  t("H4 宿泊の店舗ページ：宿泊の案内(民泊・1泊 4,500円〜・チェックイン/アウト・最大4名・届出番号)と宿向けタグが出る", html.includes("宿泊の案内") && html.includes("民泊") && html.includes("1泊 4,500円〜") && html.includes("15:00") && html.includes("10:00") && html.includes("最大4名") && html.includes("M000000000") && html.includes("共用キッチン"), html.slice(html.indexOf("宿泊の案内") - 100, html.indexOf("宿泊の案内") + 700));
+  t("H5 宿泊の店舗ページ：メニューの見出しは「部屋・プラン」(「メニュー・商品」は出ない)", html.includes("部屋・プラン") && html.includes("和室") && !html.includes("メニュー・商品"));
+  const cafeHtml = String((await page("SN")).body);
+  t("H6 飲食の店舗ページには宿泊の案内は出ない", !cafeHtml.includes("宿泊の案内"));
+  const enHtml = String((await page("SL", "en")).body);
+  t("H7 英語の店舗ページ：Lodging information・Minpaku・From ¥4,500 per night・Rooms & plans", enHtml.includes("Lodging information") && enHtml.includes("Minpaku (private lodging)") && enHtml.includes("From ¥4,500 per night") && enHtml.includes("Rooms &amp; plans"), enHtml.slice(enHtml.indexOf("Lodging information") - 50, enHtml.indexOf("Lodging information") + 400));
+  S.docs.delete("storeCustomProfiles/SL");
 }
 
 console.log(`TOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);

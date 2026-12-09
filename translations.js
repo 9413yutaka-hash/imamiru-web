@@ -6464,6 +6464,11 @@ const MACHINAU_TRANSLATIONS = {
     en: "Facilities",
     "zh-TW": "設備"
   },
+  store_profile_feature_group_lodging: {
+    ja: "宿泊",
+    en: "Lodging",
+    "zh-TW": "住宿"
+  },
   store_profile_feature_group_other: {
     ja: "予約・その他",
     en: "Reservations & other",
@@ -6558,6 +6563,143 @@ const MACHINAU_TRANSLATIONS = {
     ja: "アレルギー対応",
     en: "Allergy information available",
     "zh-TW": "提供過敏資訊"
+  },
+  store_feature_shared_kitchen: {
+    ja: "共用キッチン",
+    en: "Shared kitchen",
+    "zh-TW": "共用廚房"
+  },
+  store_feature_laundry: {
+    ja: "洗濯機あり",
+    en: "Laundry",
+    "zh-TW": "有洗衣機"
+  },
+  store_feature_shared_bath: {
+    ja: "共用シャワー・バス",
+    en: "Shared shower & bath",
+    "zh-TW": "共用淋浴・浴室"
+  },
+  store_feature_meals_available: {
+    ja: "食事あり",
+    en: "Meals available",
+    "zh-TW": "有供餐"
+  },
+  store_feature_shuttle_service: {
+    ja: "送迎あり",
+    en: "Shuttle service",
+    "zh-TW": "有接送"
+  },
+  store_feature_long_stay: {
+    ja: "長期滞在可",
+    en: "Long stays welcome",
+    "zh-TW": "可長期住宿"
+  },
+  store_feature_women_only: {
+    ja: "女性専用あり",
+    en: "Women-only options",
+    "zh-TW": "有女性專用"
+  },
+
+  // 宿泊の情報(2026-12-10追加)。カテゴリ「宿泊」の時だけ店舗ページに出る。
+  store_profile_lodging_heading: {
+    ja: "宿泊の情報",
+    en: "Lodging details",
+    "zh-TW": "住宿資訊"
+  },
+  store_profile_lodging_hint: {
+    ja: "カテゴリが「宿泊」の時だけ、店舗ページに表示されます。メニュー欄は「部屋・プラン」として表示されます。",
+    en: "Shown on your store page only when the category is Lodging. The menu section appears as “Rooms & plans”.",
+    "zh-TW": "僅在類別為「住宿」時顯示於店家頁面。菜單欄會以「房型・方案」顯示。"
+  },
+  store_profile_lodging_type_label: {
+    ja: "施設タイプ",
+    en: "Facility type",
+    "zh-TW": "設施類型"
+  },
+  store_profile_lodging_type_unset: {
+    ja: "選ばない",
+    en: "Not specified",
+    "zh-TW": "不指定"
+  },
+  store_profile_lodging_price_label: {
+    ja: "宿泊料金の目安（1泊・円）",
+    en: "Rate guide (per night, JPY)",
+    "zh-TW": "住宿費用參考（每晚・日圓）"
+  },
+  store_profile_lodging_price_hint: {
+    ja: "一番安い泊まり方のお金です。「1泊 ○円〜」と表示されます。",
+    en: "Your lowest nightly rate. Shown as “From ¥○ per night”.",
+    "zh-TW": "最便宜的住宿方式金額。會顯示為「每晚 ○ 日圓起」。"
+  },
+  store_profile_lodging_capacity_label: {
+    ja: "定員（最大・名）",
+    en: "Capacity (max guests)",
+    "zh-TW": "可住人數（最多・人）"
+  },
+  store_profile_lodging_checkin_label: {
+    ja: "チェックイン",
+    en: "Check-in",
+    "zh-TW": "入住"
+  },
+  store_profile_lodging_checkout_label: {
+    ja: "チェックアウト",
+    en: "Check-out",
+    "zh-TW": "退房"
+  },
+  store_profile_lodging_license_label: {
+    ja: "許可・届出番号（任意）",
+    en: "License / registration no. (optional)",
+    "zh-TW": "許可・申報編號（選填）"
+  },
+  store_profile_lodging_license_hint: {
+    ja: "旅館業の許可番号、民泊（住宅宿泊事業）の届出番号など。旅行者の安心のために表示されます。",
+    en: "E.g. your hotel business license number or minpaku registration number. Shown to reassure guests.",
+    "zh-TW": "例如旅館業許可編號或民泊（住宅宿泊事業）申報編號。會顯示出來讓旅客安心。"
+  },
+  store_profile_err_lodging: {
+    ja: "宿泊の情報に問題があります。料金と定員は数字、チェックイン・アウトは時刻で入力してください。",
+    en: "There is a problem with the lodging details. Enter the rate and capacity as numbers and check-in/out as times.",
+    "zh-TW": "住宿資訊有誤。費用與人數請輸入數字，入住・退房請輸入時間。"
+  },
+  store_lodging_type_dormitory: {
+    ja: "ドミトリー",
+    en: "Dormitory",
+    "zh-TW": "多床位宿舍"
+  },
+  store_lodging_type_hotel_ryokan: {
+    ja: "ホテル・旅館",
+    en: "Hotel / ryokan",
+    "zh-TW": "飯店・旅館"
+  },
+  store_lodging_type_minpaku: {
+    ja: "民泊",
+    en: "Minpaku (private lodging)",
+    "zh-TW": "民泊"
+  },
+  store_lodging_type_whole_house: {
+    ja: "一棟貸し（古民家など）",
+    en: "Whole-house rental",
+    "zh-TW": "整棟出租（古民家等）"
+  },
+  store_lodging_type_guesthouse: {
+    ja: "ゲストハウス",
+    en: "Guesthouse",
+    "zh-TW": "旅宿"
+  },
+  store_lodging_type_room_share: {
+    ja: "ルームシェア",
+    en: "Room share",
+    "zh-TW": "合租"
+  },
+  store_lodging_type_condominium: {
+    ja: "コンドミニアム",
+    en: "Condominium",
+    "zh-TW": "公寓"
+  },
+  store_lodging_type_other: {
+    ja: "その他",
+    en: "Other",
+    "zh-TW": "其他"
   },
 
   // 形態タグ(軸2：どう営業しているか)。カテゴリー・設備とは別の軸(2026-11-21)。

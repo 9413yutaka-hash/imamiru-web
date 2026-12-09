@@ -115,7 +115,14 @@ export const STORE_PAGE_LABELS = {
       reservations_ok: "予約可",
       private_rental: "貸切可",
       english_menu: "英語メニュー",
-      allergy_friendly: "アレルギー対応"
+      allergy_friendly: "アレルギー対応",
+      shared_kitchen: "共用キッチン",
+      laundry: "洗濯機あり",
+      shared_bath: "共用シャワー・バス",
+      meals_available: "食事あり",
+      shuttle_service: "送迎あり",
+      long_stay: "長期滞在可",
+      women_only: "女性専用あり"
     },
     social: {
       instagram: "Instagram",
@@ -155,6 +162,26 @@ export const STORE_PAGE_LABELS = {
     businessFormVisitingNote: "訪問・出張型のサービスです。店舗での営業はしていません。",
     headingStory: "こだわり・ストーリー",
     headingMenu: "メニュー・商品",
+    headingRooms: "部屋・プラン",
+    headingLodging: "宿泊の案内",
+    lodgingTypeLabel: "施設タイプ",
+    lodgingType: {
+      dormitory: "ドミトリー",
+      hotel_ryokan: "ホテル・旅館",
+      minpaku: "民泊",
+      whole_house: "一棟貸し（古民家など）",
+      guesthouse: "ゲストハウス",
+      room_share: "ルームシェア",
+      condominium: "コンドミニアム",
+      other: "その他"
+    },
+    lodgingPriceLabel: "宿泊料金の目安",
+    lodgingPriceValue: "1泊 {N}円〜",
+    lodgingCheckInLabel: "チェックイン",
+    lodgingCheckOutLabel: "チェックアウト",
+    lodgingCapacityLabel: "定員",
+    lodgingCapacityValue: "最大{N}名",
+    lodgingLicenseLabel: "許可・届出番号",
     headingLinks: "リンク",
     headingContact: "電話・予約・SNS",
     headingLanguages: "対応言語",
@@ -253,7 +280,14 @@ export const STORE_PAGE_LABELS = {
       reservations_ok: "Reservations accepted",
       private_rental: "Private hire available",
       english_menu: "English menu",
-      allergy_friendly: "Allergy information available"
+      allergy_friendly: "Allergy information available",
+      shared_kitchen: "Shared kitchen",
+      laundry: "Laundry",
+      shared_bath: "Shared shower & bath",
+      meals_available: "Meals available",
+      shuttle_service: "Shuttle service",
+      long_stay: "Long stays welcome",
+      women_only: "Women-only options"
     },
     social: {
       instagram: "Instagram",
@@ -293,6 +327,26 @@ export const STORE_PAGE_LABELS = {
     businessFormVisitingNote: "This is a visiting / on-site service with no storefront.",
     headingStory: "Our story",
     headingMenu: "Menu & products",
+    headingRooms: "Rooms & plans",
+    headingLodging: "Lodging information",
+    lodgingTypeLabel: "Type",
+    lodgingType: {
+      dormitory: "Dormitory",
+      hotel_ryokan: "Hotel / ryokan",
+      minpaku: "Minpaku (private lodging)",
+      whole_house: "Whole-house rental",
+      guesthouse: "Guesthouse",
+      room_share: "Room share",
+      condominium: "Condominium",
+      other: "Other"
+    },
+    lodgingPriceLabel: "Rates (guide)",
+    lodgingPriceValue: "From ¥{N} per night",
+    lodgingCheckInLabel: "Check-in",
+    lodgingCheckOutLabel: "Check-out",
+    lodgingCapacityLabel: "Capacity",
+    lodgingCapacityValue: "Up to {N} guests",
+    lodgingLicenseLabel: "License / registration no.",
     headingLinks: "Links",
     headingContact: "Phone, booking & social media",
     headingLanguages: "Languages spoken",
@@ -392,7 +446,14 @@ export const STORE_PAGE_LABELS = {
       reservations_ok: "可預約",
       private_rental: "可包場",
       english_menu: "英文菜單",
-      allergy_friendly: "提供過敏資訊"
+      allergy_friendly: "提供過敏資訊",
+      shared_kitchen: "共用廚房",
+      laundry: "有洗衣機",
+      shared_bath: "共用淋浴・浴室",
+      meals_available: "有供餐",
+      shuttle_service: "有接送",
+      long_stay: "可長期住宿",
+      women_only: "有女性專用"
     },
     social: {
       instagram: "Instagram",
@@ -432,6 +493,26 @@ export const STORE_PAGE_LABELS = {
     businessFormVisitingNote: "這是到府・外派型服務，沒有店面營業。",
     headingStory: "特色與故事",
     headingMenu: "菜單・商品",
+    headingRooms: "房型・方案",
+    headingLodging: "住宿資訊",
+    lodgingTypeLabel: "類型",
+    lodgingType: {
+      dormitory: "多床位宿舍",
+      hotel_ryokan: "飯店・旅館",
+      minpaku: "民泊",
+      whole_house: "整棟出租（古民家等）",
+      guesthouse: "旅宿",
+      room_share: "合租",
+      condominium: "公寓",
+      other: "其他"
+    },
+    lodgingPriceLabel: "住宿費用（參考）",
+    lodgingPriceValue: "每晚 {N} 日圓起",
+    lodgingCheckInLabel: "入住",
+    lodgingCheckOutLabel: "退房",
+    lodgingCapacityLabel: "可住人數",
+    lodgingCapacityValue: "最多{N}人",
+    lodgingLicenseLabel: "許可・申報編號",
     headingLinks: "連結",
     headingContact: "電話・預約・社群媒體",
     headingLanguages: "支援語言",
@@ -658,6 +739,54 @@ function buildHoursRowsHtml(businessHours, labels, todayCode) {
     "<table class=\"hours\">" + rows.join("") + "</table>" +
     (note !== "" ? "<p class=\"note\">" + escapeStorePageHtml(note) + "</p>" : "")
   );
+}
+
+// 2026-12-10追加｜宿泊の案内(カテゴリ「宿泊」の時だけ・登録がある行だけ)。
+// 営業時間の表と同じ見た目(th/td)で、施設タイプ・料金目安・チェックイン/アウト・定員・番号を出す。
+function formatLodgingNumber(value, language) {
+  try {
+    return new Intl.NumberFormat(language === "en" ? "en-US" : language === "zh-TW" ? "zh-TW" : "ja-JP").format(value);
+  } catch (error) {
+    return String(value);
+  }
+}
+
+function buildLodgingRowsHtml(store, labels, language) {
+  if (!store || store.categoryCode !== "lodging" || !store.lodging) {
+    return "";
+  }
+
+  const lodging = store.lodging;
+  const rows = [];
+  const row = function(label, value) {
+    rows.push("<tr><th scope=\"row\">" + escapeStorePageHtml(label) + "</th><td>" + escapeStorePageHtml(value) + "</td></tr>");
+  };
+
+  if (lodging.typeCode && labels.lodgingType[lodging.typeCode]) {
+    row(labels.lodgingTypeLabel, labels.lodgingType[lodging.typeCode]);
+  }
+
+  if (Number.isInteger(lodging.priceFromJpy) && lodging.priceFromJpy > 0) {
+    row(labels.lodgingPriceLabel, fillLabel(labels.lodgingPriceValue, { name: "", n: formatLodgingNumber(lodging.priceFromJpy, language) }));
+  }
+
+  if (lodging.checkIn) {
+    row(labels.lodgingCheckInLabel, lodging.checkIn);
+  }
+
+  if (lodging.checkOut) {
+    row(labels.lodgingCheckOutLabel, lodging.checkOut);
+  }
+
+  if (Number.isInteger(lodging.capacity) && lodging.capacity > 0) {
+    row(labels.lodgingCapacityLabel, fillLabel(labels.lodgingCapacityValue, { name: "", n: formatLodgingNumber(lodging.capacity, language) }));
+  }
+
+  if (readText(lodging.licenseNumber) !== "") {
+    row(labels.lodgingLicenseLabel, readText(lodging.licenseNumber));
+  }
+
+  return rows.length > 0 ? "<table class=\"hours\">" + rows.join("") + "</table>" : "";
 }
 
 // 構造化データ(schema.org の LocalBusiness)。表示している公開の項目だけを使う。
@@ -1054,7 +1183,7 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
       );
     }).join("");
     sections.push(buildSectionHtml(
-      labels.headingMenu,
+      store.categoryCode === "lodging" ? labels.headingRooms : labels.headingMenu,
       "<ul class=\"menu\"" + jaAttribute + ">" + menuHtml + "</ul>" +
       (anyAllergens ? "<p class=\"note\">" + escapeStorePageHtml(labels.menuAllergyNote) + "</p>" : "")
     ));
@@ -1066,6 +1195,16 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
     sections.push(buildSectionHtml(
       labels.headingHours,
       "<div class=\"panel\">" + hoursHtml + "<p class=\"note\">" + escapeStorePageHtml(labels.hoursNotice) + "</p></div>"
+    ));
+  }
+
+  // ---- 宿泊の案内(カテゴリ「宿泊」・登録がある時だけ) ----
+  const lodgingHtml = buildLodgingRowsHtml(store, labels, language);
+
+  if (lodgingHtml !== "") {
+    sections.push(buildSectionHtml(
+      labels.headingLodging,
+      "<div class=\"panel\">" + lodgingHtml + "</div>"
     ));
   }
 

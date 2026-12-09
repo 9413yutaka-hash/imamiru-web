@@ -101,7 +101,29 @@ export const STORE_FEATURE_CODES = [
   "reservations_ok",
   "private_rental",
   "english_menu",
-  "allergy_friendly"
+  "allergy_friendly",
+  // 2026-12-10追加｜宿泊向けの設備・サービス(codeは追加のみ・改名しない)。
+  "shared_kitchen",
+  "laundry",
+  "shared_bath",
+  "meals_available",
+  "shuttle_service",
+  "long_stay",
+  "women_only"
+];
+
+// 2026-12-10追加｜宿泊施設のタイプ(カテゴリ「宿泊」の時だけ意味を持つ単一選択)。
+// ドミトリー・ホテル/旅館・民泊・一棟貸し・ゲストハウス・ルームシェア等。
+// codeは追加のみ・改名しない。
+export const STORE_LODGING_TYPE_CODES = [
+  "dormitory",
+  "hotel_ryokan",
+  "minpaku",
+  "whole_house",
+  "guesthouse",
+  "room_share",
+  "condominium",
+  "other"
 ];
 
 // 2026-11-21追加｜形態タグ(軸2：どう営業しているか)。カテゴリー(業種)とも
@@ -572,6 +594,14 @@ export function validateStoreProfileInput(body) {
     return { ok: false, field: "supportedLanguageCodes" };
   }
 
+  // 2026-12-10追加｜宿泊の情報(カテゴリ「宿泊」の時だけ店舗ページに出す。それ以外の
+  // カテゴリでも値は保存するが表示しない)。送られてこなければ未設定として扱う。
+  const lodging = readLodgingFields(body);
+
+  if (!lodging.ok) {
+    return lodging;
+  }
+
   // 送られてこなかった項目は保存対象に含めない(保存はmergeのため既存値が残る)。
   const optionalFields = {};
 
@@ -597,8 +627,63 @@ export function validateStoreProfileInput(body) {
       websiteUrl: websiteUrl,
       reservationUrl: reservationUrl,
       socialLinks: social.socialLinks,
-      paymentMethodCodes: paymentMethodCodes
+      paymentMethodCodes: paymentMethodCodes,
+      lodgingTypeCode: lodging.lodgingTypeCode,
+      lodgingPriceFromJpy: lodging.lodgingPriceFromJpy,
+      lodgingCapacity: lodging.lodgingCapacity,
+      lodgingCheckIn: lodging.lodgingCheckIn,
+      lodgingCheckOut: lodging.lodgingCheckOut,
+      lodgingLicenseNumber: lodging.lodgingLicenseNumber
     }, optionalFields)
+  };
+}
+
+// 宿泊の情報の読み取り。未設定は typeCode ""・数値 null・時刻 ""・番号 ""。
+// 形が違うもの(範囲外の数値・時刻でない文字列・長い番号)は { ok:false, field }。
+function readLodgingFields(body) {
+  const typeCode = body.lodgingTypeCode === undefined || body.lodgingTypeCode === null ? "" : body.lodgingTypeCode;
+
+  if (typeof typeCode !== "string" || (typeCode !== "" && !STORE_LODGING_TYPE_CODES.includes(typeCode))) {
+    return { ok: false, field: "lodgingTypeCode" };
+  }
+
+  const price = body.lodgingPriceFromJpy;
+
+  if (price !== undefined && price !== null && price !== "" && (!Number.isInteger(price) || price < 1 || price > 1000000)) {
+    return { ok: false, field: "lodgingPriceFromJpy" };
+  }
+
+  const capacity = body.lodgingCapacity;
+
+  if (capacity !== undefined && capacity !== null && capacity !== "" && (!Number.isInteger(capacity) || capacity < 1 || capacity > 1000)) {
+    return { ok: false, field: "lodgingCapacity" };
+  }
+
+  const checkIn = body.lodgingCheckIn === undefined || body.lodgingCheckIn === null ? "" : body.lodgingCheckIn;
+  const checkOut = body.lodgingCheckOut === undefined || body.lodgingCheckOut === null ? "" : body.lodgingCheckOut;
+
+  if (typeof checkIn !== "string" || (checkIn !== "" && readTimeMinutes(checkIn, false) === null)) {
+    return { ok: false, field: "lodgingCheckIn" };
+  }
+
+  if (typeof checkOut !== "string" || (checkOut !== "" && readTimeMinutes(checkOut, false) === null)) {
+    return { ok: false, field: "lodgingCheckOut" };
+  }
+
+  const licenseNumber = readSingleLineText(body.lodgingLicenseNumber === undefined ? "" : body.lodgingLicenseNumber, 60);
+
+  if (licenseNumber === null) {
+    return { ok: false, field: "lodgingLicenseNumber" };
+  }
+
+  return {
+    ok: true,
+    lodgingTypeCode: typeCode,
+    lodgingPriceFromJpy: price === undefined || price === "" ? null : price,
+    lodgingCapacity: capacity === undefined || capacity === "" ? null : capacity,
+    lodgingCheckIn: checkIn,
+    lodgingCheckOut: checkOut,
+    lodgingLicenseNumber: licenseNumber
   };
 }
 
@@ -656,6 +741,12 @@ function buildProfileResponse(profileData) {
     socialLinks: Array.isArray(data.socialLinks) ? data.socialLinks : [],
     paymentMethodCodes: Array.isArray(data.paymentMethodCodes) ? data.paymentMethodCodes : [],
     featureCodes: Array.isArray(data.featureCodes) ? data.featureCodes : [],
+    lodgingTypeCode: typeof data.lodgingTypeCode === "string" ? data.lodgingTypeCode : "",
+    lodgingPriceFromJpy: Number.isInteger(data.lodgingPriceFromJpy) ? data.lodgingPriceFromJpy : null,
+    lodgingCapacity: Number.isInteger(data.lodgingCapacity) ? data.lodgingCapacity : null,
+    lodgingCheckIn: typeof data.lodgingCheckIn === "string" ? data.lodgingCheckIn : "",
+    lodgingCheckOut: typeof data.lodgingCheckOut === "string" ? data.lodgingCheckOut : "",
+    lodgingLicenseNumber: typeof data.lodgingLicenseNumber === "string" ? data.lodgingLicenseNumber : "",
     businessFormCodes: Array.isArray(data.businessFormCodes) ? data.businessFormCodes : [],
     supportedLanguageCodes: Array.isArray(data.supportedLanguageCodes) ? data.supportedLanguageCodes : [],
     photos: readStoredPhotos(data).map(function(photo) {
@@ -969,6 +1060,7 @@ export async function handleStoreProfileGet(request, response, deps) {
         featureCodes: STORE_FEATURE_CODES,
         businessFormCodes: STORE_BUSINESS_FORM_CODES,
         supportedLanguageCodes: STORE_LANGUAGE_CODES,
+        lodgingTypeCodes: STORE_LODGING_TYPE_CODES,
         photosMax: STORE_PHOTOS_MAX
       }
     });
@@ -1602,6 +1694,15 @@ function buildPublicStoreProfile(storeId, account, profile, linkedListingIds) {
       longitude: account.longitude
     },
     businessHours: readPublicBusinessHours(profile.businessHours),
+    // 2026-12-10追加｜宿泊の情報(表示は店舗ページ側でカテゴリ「宿泊」の時だけ)。
+    lodging: {
+      typeCode: STORE_LODGING_TYPE_CODES.includes(profile.lodgingTypeCode) ? profile.lodgingTypeCode : "",
+      priceFromJpy: Number.isInteger(profile.lodgingPriceFromJpy) && profile.lodgingPriceFromJpy > 0 ? profile.lodgingPriceFromJpy : null,
+      capacity: Number.isInteger(profile.lodgingCapacity) && profile.lodgingCapacity > 0 ? profile.lodgingCapacity : null,
+      checkIn: typeof profile.lodgingCheckIn === "string" && readTimeMinutes(profile.lodgingCheckIn, false) !== null ? profile.lodgingCheckIn : "",
+      checkOut: typeof profile.lodgingCheckOut === "string" && readTimeMinutes(profile.lodgingCheckOut, false) !== null ? profile.lodgingCheckOut : "",
+      licenseNumber: readPublicText(profile.lodgingLicenseNumber)
+    },
     websiteUrl: readPublicText(profile.websiteUrl),
     paymentMethodCodes: readPublicCodes(profile.paymentMethodCodes, STORE_PAYMENT_METHOD_CODES),
     featureCodes: readPublicCodes(profile.featureCodes, STORE_FEATURE_CODES),
