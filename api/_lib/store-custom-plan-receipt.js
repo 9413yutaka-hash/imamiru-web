@@ -30,6 +30,7 @@ import {
 
 import {
   STORE_CUSTOM_PLAN_INVOICES_COLLECTION,
+  STORE_CUSTOM_PLAN_LOCK_PREFIX,
   readStripeChargeConfig,
   readStripeLiveChargeConfig
 } from "./store-billing.js";
@@ -151,6 +152,9 @@ function readReceiptStripeConfig(env) {
 }
 
 // Stripe の PaymentIntent が、台帳の請求書の支払い成功と一致するか。
+// 注意：PaymentIntent の metadata.invoiceId には、請求側がロックキー(storeCustomPlan:＋請求書ID)を
+// 入れている(今だけ投稿の請求書と ID の形が同じための区別)。台帳の請求書IDそのものと比べると
+// 永遠に一致せず、領収書が一切出せなくなる(2026-12-09 本番で発見・修正)。
 export async function verifyReceiptPaymentWithStripe(invoiceId, invoice, deps) {
   const config = readReceiptStripeConfig(deps && deps.env);
 
@@ -173,7 +177,7 @@ export async function verifyReceiptPaymentWithStripe(invoiceId, invoice, deps) {
     pi.status !== "succeeded" ||
     received !== invoice.amountJpy ||
     String(pi.currency || "").toLowerCase() !== "jpy" ||
-    metadata.invoiceId !== invoiceId ||
+    metadata.invoiceId !== STORE_CUSTOM_PLAN_LOCK_PREFIX + invoiceId ||
     metadata.machinauProduct !== "store_custom_plan"
   ) {
     return { ok: false, reason: "payment_unconfirmed", status: 409 };

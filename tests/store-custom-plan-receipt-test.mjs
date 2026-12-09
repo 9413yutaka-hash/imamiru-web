@@ -63,7 +63,7 @@ S.docs.set("storeAccounts/S1", { storeName: "海辺のそば屋", registrationSt
 S.docs.set("storeAccounts/S2", { storeName: "丘の上のカフェ", registrationStatus: "active", enabled: true });
 const inv = (storeId, month, uid, extra = {}) => ({ storeId, month, amountJpy: 100, currency: "JPY", taxIncluded: true, holderUid: uid, billingAccountUid: uid, laterHolderUids: [], chargeMode: "test", createdInPreview: true, status: "closed", chargeScheduledFor: "2026-12-02", ...extra });
 const paid = (pi, extra = {}) => ({ status: "paid", paymentIntentId: pi, paymentIntentStatus: "succeeded", paidAt: Timestamp.fromMillis(PAID_AT), chargeOutcomeUnknown: false, ...extra });
-const pi = (id, invoiceId, extra = {}) => ST.pis.set(id, { id, object: "payment_intent", amount: 100, amount_received: 100, currency: "jpy", status: "succeeded", customer: "cus_x", metadata: { invoiceId, machinauProduct: "store_custom_plan", storeId: invoiceId.split("_")[0], month: invoiceId.slice(-7) }, ...extra });
+const pi = (id, invoiceId, extra = {}) => ST.pis.set(id, { id, object: "payment_intent", amount: 100, amount_received: 100, currency: "jpy", status: "succeeded", customer: "cus_x", metadata: { invoiceId: "storeCustomPlan:" + invoiceId, machinauProduct: "store_custom_plan", storeId: invoiceId.split("_")[0], month: invoiceId.slice(-7) }, ...extra });
 const set = (id, data) => S.docs.set("storeCustomPlanInvoices/" + id, data);
 set("S1_2026-11", inv("S1", "2026-11", "u1", paid("pi_ok1"))); pi("pi_ok1", "S1_2026-11");
 set("S1_2026-10", inv("S1", "2026-10", "u1")); // closed (unpaid)

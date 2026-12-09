@@ -68,7 +68,7 @@ S.docs.set("storeAccounts/S1", { storeName: "海辺のそば屋", registrationSt
 S.docs.set("storeAccounts/S2", { storeName: "丘の上のカフェ", registrationStatus: "active", enabled: true });
 const inv = (storeId, month, uid, extra = {}) => ({ storeId, month, amountJpy: 100, currency: "JPY", taxIncluded: true, holderUid: uid, billingAccountUid: uid, laterHolderUids: [], chargeMode: "test", createdInPreview: true, status: "closed", chargeScheduledFor: "2026-12-02", ...extra });
 const paid = (pi, extra = {}) => ({ status: "paid", paymentIntentId: pi, paymentIntentStatus: "succeeded", paidAt: Timestamp.fromMillis(PAID_AT), chargeOutcomeUnknown: false, ...extra });
-const pi = (id, invoiceId) => ST.pis.set(id, { id, object: "payment_intent", amount: 100, amount_received: 100, currency: "jpy", status: "succeeded", metadata: { invoiceId, machinauProduct: "store_custom_plan" } });
+const pi = (id, invoiceId) => ST.pis.set(id, { id, object: "payment_intent", amount: 100, amount_received: 100, currency: "jpy", status: "succeeded", metadata: { invoiceId: "storeCustomPlan:" + invoiceId, machinauProduct: "store_custom_plan" } });
 const re = (id, piId, amount, status, createdSec = Math.floor(PAID_AT / 1000) + 86400) => ({ id, object: "refund", payment_intent: piId, currency: "jpy", amount, status, created: createdSec });
 const set = (id, data) => S.docs.set("storeCustomPlanInvoices/" + id, data);
 set("S1_2026-11", inv("S1", "2026-11", "u1", paid("pi_full"))); pi("pi_full", "S1_2026-11");
