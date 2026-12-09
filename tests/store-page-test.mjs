@@ -399,6 +399,10 @@ seedStore("M2", "um", "published", { latitude: 26.40, longitude: 127.90 }); mont
   const enHtml = String((await page("SL", "en")).body);
   t("H7 英語の店舗ページ：Lodging information・Minpaku・From ¥4,500 per night・Rooms & plans", enHtml.includes("Lodging information") && enHtml.includes("Minpaku (private lodging)") && enHtml.includes("From ¥4,500 per night") && enHtml.includes("Rooms &amp; plans"), enHtml.slice(enHtml.indexOf("Lodging information") - 50, enHtml.indexOf("Lodging information") + 400));
   S.docs.delete("storeCustomProfiles/SL");
+
+  const cottage = SP.validateStoreProfileInput({ ...baseBody, lodgingTypeCode: "cottage" });
+  const container = SP.validateStoreProfileInput({ ...baseBody, lodgingTypeCode: "container_house" });
+  t("H8 施設タイプ：コテージ・コンテナハウスも選べる", cottage.ok === true && cottage.fields.lodgingTypeCode === "cottage" && container.ok === true && container.fields.lodgingTypeCode === "container_house" && SP.STORE_LODGING_TYPE_CODES.includes("cottage") && SP.STORE_LODGING_TYPE_CODES.includes("container_house"));
 }
 
 console.log(`TOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);

@@ -6696,6 +6696,16 @@ const MACHINAU_TRANSLATIONS = {
     en: "Condominium",
     "zh-TW": "公寓"
   },
+  store_lodging_type_cottage: {
+    ja: "コテージ",
+    en: "Cottage",
+    "zh-TW": "小木屋"
+  },
+  store_lodging_type_container_house: {
+    ja: "コンテナハウス",
+    en: "Container house",
+    "zh-TW": "貨櫃屋"
+  },
   store_lodging_type_other: {
     ja: "その他",
     en: "Other",
