@@ -242,7 +242,7 @@ const LEGACY = "LEGACY1";
   t("J1 本番：同意があれば本番の暦月契約(試験の印なし)・同意が無ければ拒否", BL.STORE_CUSTOM_PLAN_MONTHLY_SIGNUP_ENABLED === true && prod.ok && prod.contractModel === "monthly" && prod.createdInPreview === false && !prodNoConsent.ok && prodNoConsent.reason === "plan_consent_required", { prod, prodNoConsent });
   t("J2 Preview：試験の環境(Preview の Firebase)の時だけ受け付ける(既定は試験の契約)・それ以外は plan_signup_unavailable", !previewOther.ok && previewOther.reason === "plan_signup_unavailable" && trial.ok && trial.contractModel === "preview_trial" && trial.createdInPreview === true, { previewOther, trial });
   const wf = readFileSync(join(REPO_ROOT, ".github/workflows/store-card-plan-production.yml"), "utf8");
-  t("J3 課金のスイッチ(店舗カードの請求は開始済み・遅れた請求の自動は OFF のまま・今だけ投稿の請求も開始済み)・定期実行は1日4回", BL.STORE_CUSTOM_PLAN_CHARGE_ENABLED === true && CH.STORE_CUSTOM_PLAN_LATE_AUTO_CHARGE_ENABLED === false && IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CHARGE_ENABLED === true && /cron: "10 1-4 \* \* \*"/.test(wf));
+  t("J3 課金のスイッチ(店舗カードの請求は開始済み・遅れた請求の自動は OFF のまま・今だけ投稿の請求も開始済み)・定期実行は毎時 :37(UTC)", BL.STORE_CUSTOM_PLAN_CHARGE_ENABLED === true && CH.STORE_CUSTOM_PLAN_LATE_AUTO_CHARGE_ENABLED === false && IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CHARGE_ENABLED === true && /cron: "37 \* \* \* \*"/.test(wf));
   const app = readFileSync(join(REPO_ROOT, "app.js"), "utf8");
   t("J4 運営の無料掲載は従来どおり(近くの店舗の 15km・運営掲載 submissions は書き換えない)", /const NEARBY_SHOP_CARD_RADIUS_KM =\s*15;/.test(app) && doc("submissions/LC").shopName === "掲載中の店LC" && !("storeId" in doc("submissions/LC")));
   const ss = readFileSync(join(REPO_ROOT, "api/_lib/store-self-service.js"), "utf8");
