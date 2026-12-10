@@ -25,6 +25,8 @@
 //   false)も無い → 403(何もしない)。同時に別の実行が動いている → 409(何もしない、ロックは5分で自動的に外れる)。
 // STEP 53-C｜止まった時の検知：実行のたびに storeCustomPlanCronHealth/{production|preview_trial} に最後の実行・最後の成功を残す。
 //   運営の画面(mode adminStoreCustomPlanCronHealth)は、今日の成功(14時以降)・昨日の成功(14時まで)が無ければ「止まっている」と表示する。
+// 2026-12-11代表決定｜呼び出し経路を二重化：GitHub Actions(毎時 :37 UTC)＋Vercel Cron(3時間ごと :17 UTC、
+//   mode storeCustomPlanCronVercel)。入口は冪等で、課金の発生条件・金額・タイミングは変えない。
 //   再開した実行で、前回の成功から1日以上空いていたら cron_gap として運営へ通知する(500、1日1回)。
 // 記録：storeCustomPlanCronRuns/{日本時間の日付}_{実行ID}(手順ごとの結果・件数・失敗の内容)。失敗した手順があれば 500 を返す
 // (cron-job.org 等で失敗に気づけるように)。手順はそれぞれ独立して何度行っても同じ結果のため、途中で止まっても次の実行で続く。
@@ -65,7 +67,7 @@ export const STORE_CUSTOM_PLAN_CRON_RUNS_COLLECTION = "storeCustomPlanCronRuns";
 export const STORE_CUSTOM_PLAN_BILLING_ATTENTION_COLLECTION = "storeCustomPlanBillingAttention";
 export const STORE_CARD_BILLING_CRON_SECRET_ENV = "STORE_CARD_BILLING_CRON_SECRET";
 export const STORE_CUSTOM_PLAN_CRON_HEALTH_COLLECTION = "storeCustomPlanCronHealth";
-// 予約は日本時間の毎日 10:10〜13:10。14時を過ぎて今日の成功が無ければ止まっていると判断する。
+// 呼び出しは毎時(GitHub Actions :37 UTC)＋3時間ごと(Vercel Cron :17 UTC)。14時を過ぎて今日の成功が無ければ止まっていると判断する。
 export const STORE_CUSTOM_PLAN_CRON_HEALTH_DEADLINE_JST_HOUR = 14;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CRON_LOCK_COLLECTION = "storeCustomPlanCronLocks";
@@ -481,4 +483,54 @@ export async function handleStoreCustomPlanCron(request, response, deps) {
       });
     }
   }
+}
+
+// 2026-12-11代表決定｜Vercel Cron からの呼び出し(mode storeCustomPlanCronVercel、GET)。
+// GitHub Actions の定期実行の遅延・欠落(2026-12-10は1回も走らなかった)への二重化で、vercel.json の
+// crons が3時間ごと :17(UTC)に呼ぶ。実行本体は既存の handleStoreCustomPlanCron で、課金の発生条件・
+// 金額・タイミングは変えない。次のどれかなら実行せず失敗を返す(fail closed。Vercelのログで見える)：
+//   ・VERCEL_ENV が production でない(Preview・ローカルでは絶対に本番請求を呼ばない)
+//   ・環境変数 CRON_SECRET が未設定(Vercel は設定されている時だけ Authorization: Bearer を送る。
+//     未設定の間は動かないのが正しい状態。代表が Vercel に設定して初めて有効になる)
+//   ・Authorization: Bearer が CRON_SECRET と一致しない
+//   ・Firebase の接続先が本番(chikashoku-app)と確認できない
+// 委譲時はサーバー側の環境変数 STORE_CARD_BILLING_CRON_SECRET を合言葉ヘッダーに付けて既存ハンドラを
+// 呼ぶため、既存の合言葉検証・スイッチ・実行ロック・要確認通知の仕組みがそのまま効く。
+export async function handleStoreCustomPlanCronVercel(request, response, deps) {
+  const env = deps.env || {};
+
+  if (env.VERCEL_ENV !== "production") {
+    return response.status(403).json({ success: false, reason: "vercel_cron_not_production" });
+  }
+
+  const cronSecret = typeof env.CRON_SECRET === "string" ? env.CRON_SECRET : "";
+
+  if (cronSecret === "") {
+    return response.status(503).json({ success: false, reason: "vercel_cron_secret_not_configured" });
+  }
+
+  const authorization = request.headers && request.headers.authorization;
+  const provided = typeof authorization === "string" && authorization.startsWith("Bearer ")
+    ? authorization.slice("Bearer ".length).trim()
+    : "";
+
+  if (!storeCustomPlanCronSecretsMatch(provided, cronSecret)) {
+    return response.status(401).json({ success: false, reason: "unauthorized" });
+  }
+
+  const target = typeof deps.checkFirebaseTarget === "function" ? deps.checkFirebaseTarget() : null;
+
+  if (!target || target.ok !== true || target.projectId !== "chikashoku-app") {
+    return response.status(503).json({ success: false, reason: "firebase_target_not_production" });
+  }
+
+  const billingSecret = typeof env[STORE_CARD_BILLING_CRON_SECRET_ENV] === "string"
+    ? env[STORE_CARD_BILLING_CRON_SECRET_ENV]
+    : "";
+
+  return handleStoreCustomPlanCron(
+    { method: "POST", headers: { "x-machinau-cron-secret": billingSecret }, body: { mode: "storeCustomPlanCron" }, query: {} },
+    response,
+    deps
+  );
 }
