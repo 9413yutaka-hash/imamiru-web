@@ -2,6 +2,11 @@
 // 運営無料掲載 → 店舗オーナー化 MVP-1(サーバー側)
 // STEP 42-D(代表決定 2026-10-21)：引き継ぎは、アカウント作成・メール確認・クレジットカード登録(1アカウント1枚)を
 // 条件に、運営の個別承認なしで自動で完了する。追加の本人確認(電話・公式サイトの照合等)は行わない。
+// 2026-12-11 代表決定｜引き継ぐ＝契約。引き継ぎ時にカード登録＋店舗カード契約(初回800円・月額300円)の
+// 申込みを必須にする(2026-11-18の「引き継ぎにカード・契約不要、契約は公開申込み時」を置き換える)。
+// 新しい店舗として引き継ぐ時は契約の申込と一体で成立させ、登録済みの自分の店舗につなぐ時はその店舗の
+// 契約が有効な時だけつなぐ(無ければ先にその店舗で申し込んでもらう。途中離脱で掲載は塞がれない)。
+// 無料掲載は専用ページ公開の瞬間に切り替えて消す(suppressedListingIds。公開前はそのまま表示)。
 // 運営掲載の文章・営業時間・カテゴリ等は店主の店舗情報(draft)へ写す(listing-profile-copy.js)。
 // 「1つの無料掲載に有効な紐付けは1つ」「既存の紐付けは奪えない」「解除は Admin だけ」は従来どおり。
 // 以下の MVP-1 の説明のうち「全件運営確認」の部分は、この決定で置き換わった(運営の承認の処理は残す)。
@@ -151,7 +156,8 @@ function isEligibleTargetStore(memberData, accountData, uid, storeId) {
   );
 }
 
-// 2026-11-18 代表決定(STEP 58の変更)｜既存の自店舗への引き継ぎに契約は要らない(候補に出す)。
+// 2026-12-11 代表決定｜既存の自店舗への引き継ぎは、その店舗の店舗カード契約が有効な時だけ。
+// 候補には契約の有無(planActive)を付けて出し、画面が申込みへ案内できるようにする(最終判定は作成時)。
 async function listEligibleStoresForUser(database, uid, deps) {
   const membersSnapshot = await database.collection(STORE_MEMBERS_COLLECTION).where("uid", "==", uid).get();
   const stores = [];
@@ -173,7 +179,10 @@ async function listEligibleStoresForUser(database, uid, deps) {
         storeId: member.storeId,
         storeName: typeof account.storeName === "string" ? account.storeName : "",
         city: account.city || "",
-        prefecture: account.prefecture || ""
+        prefecture: account.prefecture || "",
+        planActive: deps && typeof deps.readStoreCardPlanActive === "function"
+          ? (await deps.readStoreCardPlanActive(database, member.storeId, Date.now())) === true
+          : false
       });
     }
   }
@@ -248,9 +257,14 @@ export async function handleStoreListingClaimPreview(request, response, deps) {
 }
 
 // mode: storeListingClaimCreate
-// { submissionId, targetType: "new_store"|"existing_store", targetStoreId?, role, publicReferenceUrl?, note? }
-// STEP 42-D｜カード登録済み(1アカウント1枚)のアカウントなら、運営の個別承認なしでその場で引き継ぎを完了する。
-// カードが無い・確認できない時は引き継がない(card_*)。申請者の電話番号・メール等の連絡先は受け取らない。
+// { submissionId, targetType: "new_store"|"existing_store", targetStoreId?, role, publicReferenceUrl?, note?,
+//   planConsentVersion? }
+// 2026-12-11 代表決定｜引き継ぐ＝契約。新しい店舗として引き継ぐ時は、カード登録済み(1アカウント1枚)で
+// 店舗カード契約(初回800円・月額300円)への同意がある時だけ、契約の申込と一体でその場で完了する。
+// 登録済みの自分の店舗につなぐ時は、その店舗の契約が有効な時だけつなぐ(無ければ plan_required で返し、
+// 先にその店舗で申し込んでもらう。再申込みは不要)。カードが無い・確認できない時は引き継がない(card_*)。
+// 契約が無い状態では紐付け・店舗・契約のどれも作らない(途中離脱で掲載が塞がれることはない)。
+// 申請者の電話番号・メール等の連絡先は受け取らない。
 export async function handleStoreListingClaimCreate(request, response, deps) {
   try {
     const actor = await requireVerifiedStoreUser(request, response, deps);
@@ -296,8 +310,6 @@ export async function handleStoreListingClaimCreate(request, response, deps) {
       )) {
         return sendError(response, 403, "target_store_not_allowed");
       }
-
-      // 2026-11-18 代表決定(STEP 58の変更)｜既存の自店舗への引き継ぎにも契約は要らない。
     }
 
     const [linkSnapshot, myClaimsSnapshot] = await Promise.all([
@@ -315,8 +327,35 @@ export async function handleStoreListingClaimCreate(request, response, deps) {
       return sendError(response, 409, "listing_already_linked");
     }
 
-    // 2026-11-18 代表決定(STEP 58の変更)｜引き継ぎは新規登録と同じく契約と切り離す。カード登録・
-    // 料金への同意・契約は公開の申込みの時に行う。ここでは下書きへ写すだけ。
+    // 2026-12-11 代表決定｜引き継ぐ＝契約。契約が無い状態では引き継ぎを完了させない。
+    // 登録済みの自分の店舗：その店舗の契約が有効な時だけつなぐ(無ければ先に申し込んでもらう)。
+    if (targetType === "existing_store") {
+      if (typeof deps.readStoreCardPlanActive !== "function" ||
+        !(await deps.readStoreCardPlanActive(database, targetStoreId, Date.now()))) {
+        return sendError(response, 403, "plan_required", { targetStoreId: targetStoreId });
+      }
+    }
+
+    // 新しい店舗：カード登録と契約への同意を確かめ、契約は店舗・紐付けと同じトランザクションで成立させる。
+    let signup = { ok: true };
+
+    if (targetType === "new_store") {
+      const card = typeof deps.checkAccountBillingCard === "function"
+        ? await deps.checkAccountBillingCard(database, actor.uid)
+        : { ok: false, reason: "card_billing_unavailable" };
+
+      if (!card || card.ok !== true) {
+        return sendError(response, 409, card && typeof card.reason === "string" && card.reason !== "" ? card.reason : "card_billing_unavailable");
+      }
+
+      signup = typeof deps.resolveStoreCardPlanSignup === "function" && typeof deps.writeNewStoreCardPlanInTransaction === "function"
+        ? deps.resolveStoreCardPlanSignup(deps, body)
+        : { ok: false, status: 403, reason: "plan_signup_unavailable" };
+
+      if (!signup.ok) {
+        return sendError(response, signup.status, signup.reason, signup.extra);
+      }
+    }
 
     const myClaims = myClaimsSnapshot.docs.map(function(documentSnapshot) { return documentSnapshot.data() || {}; });
 
@@ -372,9 +411,23 @@ export async function handleStoreListingClaimCreate(request, response, deps) {
         newStoreRef: newStoreRef,
         newStoreLocation: newStoreLocation,
         decidedByUid: actor.uid,
-        verificationMethod: "auto_email_verified",
+        verificationMethod: "auto_card_registered",
         verificationChannel: "",
-        reason: ""
+        reason: "",
+        // 2026-12-11 代表決定｜既存の自店舗：同じトランザクションで契約が今も有効か確かめる。
+        // 新しいお店：店舗カード契約(同意の証跡付き)を同時に成立させる。
+        readPlanActive: function(storeId) {
+          return deps.readStoreCardPlanActive(database, storeId, nowMillis, transaction);
+        },
+        writeNewPlan: function(storeId) {
+          return deps.writeNewStoreCardPlanInTransaction(transaction, database, {
+            storeId: storeId,
+            uid: actor.uid,
+            nowMillis: nowMillis,
+            signup: signup,
+            channel: "listing_claim"
+          });
+        }
       });
 
       if (linked.status !== 200) {
@@ -396,7 +449,7 @@ export async function handleStoreListingClaimCreate(request, response, deps) {
         claimCode: claimCode,
         status: "approved",
         linkConflictAtCreation: false,
-        verificationMethod: "auto_email_verified",
+        verificationMethod: "auto_card_registered",
         decidedByType: "auto",
         decidedByUid: actor.uid,
         decidedAt: FieldValue.serverTimestamp(),
@@ -653,6 +706,11 @@ async function linkListingInTransaction(transaction, database, params) {
       return { status: 409, reason: "target_store_not_allowed" };
     }
 
+    // 2026-12-11 代表決定｜契約が有効な店舗だけつなぐ(トランザクションの中でも確かめる)。
+    if (typeof params.readPlanActive !== "function" || !(await params.readPlanActive(storeId))) {
+      return { status: 403, reason: "plan_required" };
+    }
+
     // 既存の自店舗：店主がまだ入れていない項目だけを運営掲載の内容で埋める(入力済みは上書きしない)。
     if (profileSnapshot.exists) {
       const fill = buildEmptyFieldFill(profileSnapshot.data() || {}, copiedFields);
@@ -671,7 +729,9 @@ async function linkListingInTransaction(transaction, database, params) {
       return { status: 500, reason: "store_id_collision" };
     }
 
-    // 2026-11-18 代表決定(STEP 58の変更)｜引き継ぎでは契約を作らない(下書きだけを作る)。
+    // 2026-12-11 代表決定｜店舗カード契約(初回800円・月額300円。同意の証跡・今月の利用の記録)を
+    // 引き継いだ店舗と同時に成立させる。課金の発生は現行の契約仕様のまま(初月は初回登録料のみ)。
+    params.writeNewPlan(storeId);
 
     // Phase 2Aと同じ形の管理情報(tokenHashは作らない)。所在地は掲載の座標を使う。
     transaction.set(params.newStoreRef, Object.assign({

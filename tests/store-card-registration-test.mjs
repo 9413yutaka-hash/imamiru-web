@@ -79,14 +79,24 @@ const sameOwner = await call(REG("新しいカフェ"), "u1");
 t("A9 同じアカウントの同じ店（名前・100m以内）は 409 already_registered（既存の店舗を上書きしない）", sameOwner.code === 409 && sameOwner.body.reason === "already_registered", sameOwner.body);
 
 // ===================== B: automatic takeover =====================
-const CLAIM = (submissionId, extra = {}) => ({ mode: "storeListingClaimCreate", submissionId, targetType: "new_store", role: "owner", publicReferenceUrl: "", note: "", ...extra });
+const CLAIM = (submissionId, extra = {}) => ({ mode: "storeListingClaimCreate", submissionId, targetType: "new_store", role: "owner", publicReferenceUrl: "", note: "", planConsentVersion: CONSENT, contractModel: "monthly", ...extra });
 const storesBefore = docsIn("storeAccounts").length;
 r = await call(CLAIM("L1"), "u3");
-t("B1 カード未登録でも引き継ぎできる（2026-11-18代表決定）：契約は作られない", r.code === 200 && r.body.status === "approved" && !S.docs.get("storeCustomPlans/" + r.body.storeId), r.body);
+t("B1 カード未登録では引き継げない（2026-12-11代表決定：引き継ぐ＝契約）：409 card_required・紐付け・店舗・契約は作られない", r.code === 409 && r.body.reason === "card_required" && !S.docs.get("storeListingLinks/L1") && docsIn("storeAccounts").length === storesBefore && docsIn("storeCustomPlans").length === 0, r.body);
+clearRate();
+r = await call(CLAIM("L1", { planConsentVersion: "" }), "u3");
+t("B1b 同意が無くても引き継げない（カード確認が先・何も作られない）", r.code === 409 && !S.docs.get("storeListingLinks/L1") && docsIn("storeAccounts").length === storesBefore, r.body);
+card("u3"); clearRate();
+r = await call(CLAIM("L1", { planConsentVersion: "" }), "u3");
+t("B1c カードがあっても同意が無ければ 400 plan_consent_required・何も作られない", r.code === 400 && r.body.reason === "plan_consent_required" && !S.docs.get("storeListingLinks/L1") && docsIn("storeAccounts").length === storesBefore && docsIn("storeCustomPlans").length === 0, r.body);
+clearRate();
+r = await call(CLAIM("L1"), "u3");
+const claimPlan = S.docs.get("storeCustomPlans/" + r.body.storeId) || {};
+t("B1d カード＋同意で引き継ぎと同時に契約が成立（初回800円・月額300円・税込・同意の証跡・申込経路 listing_claim）", r.code === 200 && claimPlan.status === "active" && claimPlan.ownerUid === "u3" && claimPlan.monthlyFeeJpy === 300 && claimPlan.initialFeeJpy === 800 && claimPlan.consent.feeJpy === 300 && claimPlan.consent.initialFeeJpy === 800 && claimPlan.consent.version === CONSENT && claimPlan.signupChannel === "listing_claim", { body: r.body, claimPlan });
 const link = S.docs.get("storeListingLinks/L1") || {};
 const newStore = S.docs.get("storeAccounts/" + r.body.storeId) || {};
 const claimDoc = (docsIn("storeListingClaims").find((d) => d.v.submissionId === "L1") || {}).v || {};
-t("B2 運営の承認なしでその場で引き継ぎ完了（approved・自動の記録・紐付け active・新しい店舗 active・owner）", r.code === 200 && r.body.status === "approved" && link.status === "active" && link.storeId === r.body.storeId && link.verificationMethod === "auto_email_verified" && claimDoc.status === "approved" && claimDoc.decidedByType === "auto" && claimDoc.verificationMethod === "auto_email_verified" && newStore.registrationStatus === "active" && newStore.createdByType === "listingClaim" && S.docs.get("storeMembers/" + r.body.storeId + "_u3").role === "owner" && docsIn("storeAccounts").length === storesBefore + 1, { body: r.body, link, claimDoc });
+t("B2 運営の承認なしでその場で引き継ぎ完了（approved・自動の記録・紐付け active・新しい店舗 active・owner）", r.code === 200 && r.body.status === "approved" && link.status === "active" && link.storeId === r.body.storeId && link.verificationMethod === "auto_card_registered" && claimDoc.status === "approved" && claimDoc.decidedByType === "auto" && claimDoc.verificationMethod === "auto_card_registered" && newStore.registrationStatus === "active" && newStore.createdByType === "listingClaim" && S.docs.get("storeMembers/" + r.body.storeId + "_u3").role === "owner" && docsIn("storeAccounts").length === storesBefore + 1, { body: r.body, link, claimDoc });
 const prof = S.docs.get("storeProfiles/" + r.body.storeId) || {};
 t("B3 運営掲載の文章・営業時間（定休日は休み・不定休は補足）・カテゴリ・支払い方法・テイクアウトを店舗情報（下書き）へ写す", prof.status === "draft" && prof.description === LISTING.content && prof.categoryCode === "gourmet" && JSON.stringify(prof.paymentMethodCodes) === '["cash","qr"]' && JSON.stringify(prof.featureCodes) === '["takeout"]' && prof.businessHours && JSON.stringify(prof.businessHours.weekly.tue) === "[]" && JSON.stringify(prof.businessHours.weekly.mon) === '[{"open":"11:00","close":"21:00"}]' && prof.businessHours.note === "不定休" && prof.copiedFromSubmissionId === "L1", prof);
 t("B4 写さないもの：情報元ページ（websiteUrl）・Moderation 済みの記録（公開は店主の保存・公開の確認を通す）", !("websiteUrl" in prof) && !("moderatedText" in prof) && !("moderationStatus" in prof), Object.keys(prof));
@@ -108,6 +118,18 @@ t("B9 運営の常設店舗広告でない投稿は引き継げない（404 list
 S.docs.set("storeProfiles/" + (await (async () => { clearRate(); const rr = await call(REG("既存の店"), "u4"); return rr.body.storeId; })()), {});
 const existingStoreId = docsIn("storeMembers").find((d) => d.v.uid === "u4").v.storeId;
 S.docs.set("storeProfiles/" + existingStoreId, { storeId: existingStoreId, status: "draft", storeName: "既存の店", categoryCode: "cafe_sweets", description: "店主が書いた紹介文", sourceLanguage: "ja" });
+const preview0 = await call({ mode: "storeListingClaimPreview", submissionId: "L3" }, "u4");
+const previewStore0 = ((preview0.body || {}).eligibleStores || []).find((x) => x.storeId === existingStoreId) || {};
+t("B10a 引き継ぎ画面の候補に契約の有無が付く（未契約は planActive: false）", preview0.code === 200 && previewStore0.planActive === false, preview0.body);
+clearRate();
+r = await call(CLAIM("L3", { targetType: "existing_store", targetStoreId: existingStoreId }), "u4");
+t("B10b 契約が無い既存店舗へはつなげない（403 plan_required・紐付けは作られない＝途中離脱で塞がれない）", r.code === 403 && r.body.reason === "plan_required" && !S.docs.get("storeListingLinks/L3"), r.body);
+clearRate();
+const subExisting = await call({ mode: "storeCustomPlanSubscribe", storeId: existingStoreId, contractModel: "monthly", planConsentVersion: CONSENT }, "u4");
+const preview1 = await call({ mode: "storeListingClaimPreview", submissionId: "L3" }, "u4");
+const previewStore1 = ((preview1.body || {}).eligibleStores || []).find((x) => x.storeId === existingStoreId) || {};
+t("B10c その店舗で契約を申し込むと候補が planActive: true になる（再申込み不要でつなげる）", subExisting.code === 200 && previewStore1.planActive === true, { subExisting: subExisting.body, previewStore1 });
+clearRate();
 r = await call(CLAIM("L3", { targetType: "existing_store", targetStoreId: existingStoreId }), "u4");
 const exProf = S.docs.get("storeProfiles/" + existingStoreId);
 t("B10 登録済みの自店舗へつなぐ：紐付け完了・店主が入れた紹介文とカテゴリは上書きしない・空の営業時間等だけ運営掲載で埋める", r.code === 200 && r.body.storeId === existingStoreId && S.docs.get("storeListingLinks/L3").storeId === existingStoreId && exProf.description === "店主が書いた紹介文" && exProf.categoryCode === "cafe_sweets" && exProf.businessHours && JSON.stringify(exProf.paymentMethodCodes) === '["cash","qr"]', exProf);
@@ -182,6 +204,6 @@ t("D2 撤去した旧方式の mode はすべて 410（未対応件数・申請�
 t("Z1 課金開始済み（CV課金・月次請求は true）・月末締めの書き込みは false のまま・Stripe／Cloudinary への通信なし（地図の住所確認だけ模擬）", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === true && otherNetwork === 0 && geocodeCalls > 0);
 const touched = [...new Set(S.writes.map((w) => w.split("/")[0]))].sort();
 // 2026-11-18 代表決定(STEP 58の変更)｜新規登録・引き継ぎでは契約を作らない。
-t("Z2 書き込み先は店舗登録・引き継ぎだけ（契約・請求書・カード・submissions は書かない）", !touched.includes("submissions") && !touched.includes("imadakeMonthlyInvoices") && !touched.includes("storeCustomPlanInvoices") && !touched.includes("storeCustomPlans") && !touched.includes("storeCustomPlanEvents") && !touched.includes("storeCustomPlanUsage") && touched.every((c) => ["accountBilling", "storeAccounts", "storeMembers", "storeProfiles", "storeListingLinks", "storeListingClaims", "storeRegistrationRateLimits"].includes(c)), touched);
+t("Z2 書き込み先は店舗登録・引き継ぎ・契約だけ（請求書・submissions は書かない。2026-12-11代表決定：引き継ぎで契約が成立）", !touched.includes("submissions") && !touched.includes("imadakeMonthlyInvoices") && !touched.includes("storeCustomPlanInvoices") && touched.every((c) => ["accountBilling", "storeAccounts", "storeMembers", "storeProfiles", "storeListingLinks", "storeListingClaims", "storeRegistrationRateLimits", "storeCustomPlans", "storeCustomPlanEvents", "storeCustomPlanUsage"].includes(c)), touched);
 console.log(`\nTOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exit(0);

@@ -719,8 +719,27 @@
               <input type="text" id="claimNoteInput" maxlength="200">
               <p class="hint" data-i18n="store_claim_note_hint"></p>
             </div>
-            <!-- 2026-11-18 代表決定(STEP 58の変更)｜引き継ぎでも契約を申し込まない(下書きに写すだけ)。 -->
-            <p class="hint" data-i18n="store_claim_plan_note"></p>
+            <!-- 2026-12-11 代表決定｜引き継ぐ＝契約。新しい店舗として引き継ぐ時は、カード登録＋
+                 店舗カード契約(初回800円・月額300円)の申込みと一体。登録済みの自分の店舗につなぐ時は、
+                 その店舗の契約が有効な時だけつなげる(無ければ先にその店舗で申し込む)。 -->
+            <div class="plan-terms" id="claimPlanTerms">
+              <p class="plan-terms-heading" data-i18n="store_card_plan_terms_heading">料金と条件（店舗カード）</p>
+              <ul class="plan-terms-list">
+                <li data-i18n="store_card_plan_terms_fee"></li>
+                <li data-i18n="store_card_plan_terms_scope"></li>
+                <li data-i18n="store_card_plan_terms_billing"></li>
+                <li data-i18n="store_card_plan_terms_proration"></li>
+                <li data-i18n="store_card_plan_terms_separate"></li>
+                <li data-i18n="store_card_plan_terms_cancel"></li>
+              </ul>
+              <p class="hint" data-i18n="store_claim_plan_note"></p>
+              <p class="hint"><span data-i18n="store_billing_legal_prefix">料金・お支払いについて：</span><a href="terms.html" target="_blank" rel="noopener" data-i18n="store_billing_legal_terms_link">利用規約</a><span data-i18n="store_billing_legal_and">・</span><a href="tokushoho.html" target="_blank" rel="noopener" data-i18n="store_billing_legal_tokushoho_link">特定商取引法に基づく表記</a></p>
+              <label class="plan-consent"><input type="checkbox" id="claimConsentCheck"> <span data-i18n="store_card_plan_consent_label"></span></label>
+            </div>
+            <p class="message info show" id="claimPlanRequiredNotice" hidden>
+              <span data-i18n="store_claim_err_plan_required"></span>
+              <a id="claimPlanRequiredLink" href="store-profile.html" data-i18n="store_claim_plan_subscribe_link"></a>
+            </p>
             <button type="submit" class="primary-button" id="claimSubmitButton" data-i18n="store_claim_submit">オーナー申請を送る</button>
           </form>
         </div>
@@ -2335,10 +2354,12 @@
         document.getElementById("cardGateNotice").hidden = true;
         document.getElementById("cardGateText").textContent = "";
         document.getElementById("openStoreFormButton").disabled = false;
+        // 2026-12-11 代表決定｜引き継ぎにはカード登録＋契約申込みが必須(新規登録は従来どおり契約前でも可)。
         const claimGate = document.getElementById("claimCardGateNotice");
         if (claimGate) {
-          claimGate.hidden = true;
-          document.getElementById("claimCardGateText").textContent = "";
+          claimGate.hidden = ready;
+          document.getElementById("claimCardGateText").textContent = ready ? "" : t(cardGateMessageKey());
+          document.getElementById("claimCardGateLink").hidden = !(billingStatus && billingStatus.available === true);
         }
         claimCardReady = ready;
         updateClaimSubmitButton();
@@ -2348,13 +2369,40 @@
       // 月額100円の料金と条件への同意が済んでいること(登録済みの自分の店舗につなぐ時は同意の欄を出さない)。
       let claimCardReady = false;
 
+      function selectedClaimStorePlanActive() {
+        const select = document.getElementById("claimTargetStoreSelect");
+        const store = ((claimPreview && claimPreview.eligibleStores) || []).find(function (item) {
+          return item.storeId === (select && select.value);
+        });
+        return !!(store && store.planActive === true);
+      }
+
       function updateClaimSubmitButton() {
-        // 2026-11-18 代表決定(STEP 58の変更)｜引き継ぎにカード登録・料金への同意は要らない。
+        // 2026-12-11 代表決定｜引き継ぐ＝契約。新しい店舗はカード登録＋契約への同意、
+        // 登録済みの店舗はその店舗の契約が有効な時だけ引き継げる(最終判定はサーバー)。
+        const checked = document.querySelector('input[name="claimTarget"]:checked');
+        const newStore = !checked || checked.value === "new_store";
+        const terms = document.getElementById("claimPlanTerms");
+        if (terms) {
+          terms.hidden = !newStore;
+        }
+        const planNotice = document.getElementById("claimPlanRequiredNotice");
+        if (planNotice) {
+          const needsPlan = !newStore && !!claimPreview && !selectedClaimStorePlanActive();
+          planNotice.hidden = !needsPlan;
+          if (needsPlan) {
+            const select = document.getElementById("claimTargetStoreSelect");
+            document.getElementById("claimPlanRequiredLink").href =
+              "store-profile.html?store=" + encodeURIComponent(select ? select.value : "");
+          }
+        }
         const claimButton = document.getElementById("claimSubmitButton");
         if (claimButton) {
           claimButton.disabled =
             claimBusy ||
-            !!(claimPreview && claimPreview.linkState === "linked");
+            !!(claimPreview && claimPreview.linkState === "linked") ||
+            (newStore && (!claimCardReady || document.getElementById("claimConsentCheck").checked !== true)) ||
+            (!newStore && !selectedClaimStorePlanActive());
         }
       }
 
@@ -2767,6 +2815,12 @@
           if (!payload.targetStoreId) {
             return showClaimMessage("store_claim_err_target", "error");
           }
+        } else {
+          // 2026-12-11 代表決定｜新しい店舗としての引き継ぎは店舗カード契約の申込みと一体。
+          if (document.getElementById("claimConsentCheck").checked !== true) {
+            return showClaimMessage("store_signup_consent_required", "error");
+          }
+          payload.planConsentVersion = STORE_CARD_PLAN_CONSENT_VERSION;
         }
         claimBusy = true;
         const button = document.getElementById("claimSubmitButton");
@@ -3429,6 +3483,8 @@
         document.querySelectorAll('input[name="claimTarget"]').forEach(function (radio) {
           radio.addEventListener("change", updateClaimTargetSelect);
         });
+        document.getElementById("claimConsentCheck").addEventListener("change", updateClaimSubmitButton);
+        document.getElementById("claimTargetStoreSelect").addEventListener("change", updateClaimSubmitButton);
         document.getElementById("openStoreFormButton").addEventListener("click", openStoreForm);
         // STEP 42-D｜カード登録へ進む時、登録後に戻る作業を覚えておく。
         document.getElementById("cardGateLink").addEventListener("click", function () {

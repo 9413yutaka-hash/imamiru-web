@@ -5203,15 +5203,20 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_claim_plan_note: {
-    ja: "引き継ぎだけでは契約は成立しません。お店を公開する時に、初回登録料800円・月額300円（税込）の契約を申し込みます。",
-    en: "Taking over a listing alone does not start a contract. When you publish your shop, you subscribe to the plan (¥800 initial fee, ¥300/month, tax included).",
-    "zh-TW": "僅接手並不會成立合約。在公開店家時，才會申請首次註冊費 800 日圓、每月 300 日圓（含稅）的合約。"
+    ja: "引き継ぎと同時に、初回登録料800円・月額300円（税込）の契約が成立します。公開するとお店専用の独自アドレス（URL）がもらえます。",
+    en: "The contract (¥800 initial fee, ¥300/month, tax included) starts when you take over the listing. When you publish, you get your own unique address (URL) for your shop.",
+    "zh-TW": "接手的同時，首次註冊費 800 日圓、每月 300 日圓（含稅）的合約即成立。公開後可獲得店家專屬的獨特網址（URL）。"
   },
 
   store_claim_err_plan_required: {
     ja: "選んだ店舗は店舗カードの契約が有効ではないため、つなげません。新しい店舗として引き継ぐか、その店舗の「店舗カードの編集・申し込み」から申し込んでください。",
     en: "The shop you selected has no active store card contract, so the listing cannot be connected to it. Take it over as a new shop, or subscribe from that shop's \"Edit store card / subscribe\".",
     "zh-TW": "您選擇的店家沒有有效的店家卡合約，因此無法連結。請將其作為新店家接手，或從該店家的「店家卡的編輯・申請」進行申請。"
+  },
+  store_claim_plan_subscribe_link: {
+    ja: "その店舗の契約を申し込む →",
+    en: "Subscribe for that shop →",
+    "zh-TW": "為該店家申請合約 →"
   },
 
   store_account_store_cancel_button: {
@@ -5915,9 +5920,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "只有在公開期間，才能透過此 URL 開啟店家頁面（目前無法開啟）。"
   },
   store_management_pricing_note: {
-    ja: "マチナウの店舗管理サービスは初回登録料800円（税込）と月額300円（税込）です。新規店舗登録も、掲載済み店舗の引き継ぎも、同じ料金・同じ条件です。お店の登録と店舗情報の編集は、メールアドレスの確認だけでできます（下書きとして保存され、旅行者には表示されません）。お店を公開するには、クレジットカードの登録と店舗カードの契約が必要です。アカウントの作成とクレジットカードの登録だけでは料金はかかりません。料金は、公開の申込みの時に申し込む契約からかかります（初回登録料は申し込んだ月の料金として請求します）。",
-    en: "Machinau's shop management service costs a ¥800 initial fee and ¥300 per month (both tax included). The same fees and terms apply whether you register a new shop or take over a listed one. You can register your shop and edit its information with just email verification (saved as a draft, not shown to travelers). To publish your shop, you need a registered credit card and a store card contract. Creating an account and registering a card are free. Fees start with the contract you subscribe to when you apply to publish (the initial fee is charged as part of the subscription month's fee).",
-    "zh-TW": "Machinau 的店家管理服務為首次註冊費 800 日圓（含稅）及每月 300 日圓（含稅）。新註冊店家或接手已刊登店家，費用與條件相同。只需驗證電子郵件即可註冊店家並編輯店家資訊（以草稿儲存，不會向旅客顯示）。若要公開店家，需要註冊信用卡並簽訂店家卡合約。建立帳戶及註冊信用卡不收費。費用自公開申請時所申請的合約起算（首次註冊費將作為申請當月的費用收費）。"
+    ja: "マチナウの店舗管理サービスは初回登録料800円（税込）と月額300円（税込）です。新規店舗登録も、掲載済み店舗の引き継ぎも、同じ料金です。お店の新規登録と店舗情報の編集は、メールアドレスの確認だけでできます（下書きとして保存され、旅行者には表示されません）。掲載済み店舗の引き継ぎは、カード登録と店舗カード契約の申込みと一体です。お店を公開するには、クレジットカードの登録と店舗カードの契約が必要です。アカウントの作成とクレジットカードの登録だけでは料金はかかりません（初回登録料は申し込んだ月の料金として請求します）。",
+    en: "Machinau's shop management service costs a ¥800 initial fee and ¥300 per month (both tax included). The same fees apply whether you register a new shop or take over a listed one. You can register a new shop and edit its information with just email verification (saved as a draft, not shown to travelers). Taking over a listed shop is combined with registering a card and subscribing to the store card contract. To publish your shop, you need a registered credit card and a store card contract. Creating an account and registering a card are free (the initial fee is charged as part of the subscription month's fee).",
+    "zh-TW": "Machinau 的店家管理服務為首次註冊費 800 日圓（含稅）及每月 300 日圓（含稅）。新註冊店家或接手已刊登店家，費用相同。只需驗證電子郵件即可新註冊店家並編輯店家資訊（以草稿儲存，不會向旅客顯示）。接手已刊登店家時，需同時註冊信用卡並申請店家卡合約。若要公開店家，需要註冊信用卡並簽訂店家卡合約。建立帳戶及註冊信用卡不收費（首次註冊費將作為申請當月的費用收費）。"
   },
 
   store_profile_description_label: {
@@ -8030,9 +8035,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_profile_publish_fix_duplicates: {
-    ja: "マチナウに掲載中の同じ店舗・施設がある可能性があります。運営へお問い合わせください。",
-    en: "The same business may already be listed on Machinau. Please contact the Machinau team.",
-    "zh-TW": "Machinau 上可能已有刊登中的相同店家・設施。請聯絡營運團隊。"
+    ja: "マチナウに掲載中の同じ店舗・施設がある可能性があります。お店の詳細画面の「このお店の方へ：お店の情報を管理する」から「登録済みの自分の店舗につなぐ」を選ぶと解消できます。分からない場合は公式LINE（https://lin.ee/zjtyOaQ）でご相談ください。",
+    en: "The same business may already be listed on Machinau. Open the listing's detail page, choose \"Own this business? Manage this listing\", then link it to your registered business to resolve this. If you need help, contact us on LINE: https://lin.ee/zjtyOaQ",
+    "zh-TW": "Machinau 上可能已有刊登中的相同店家・設施。請從店家詳細畫面的「這間店家的業者：管理店家資訊」選擇連結到已註冊的我的店家，即可解除。如需協助，請透過官方LINE（https://lin.ee/zjtyOaQ）聯絡我們。"
   },
 
   store_profile_publish_fix_plan: {
@@ -8141,9 +8146,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_claim_process_note: {
-    ja: "申請すると、マチナウ運営の確認なしで、すぐに引き継ぎが完了します。掲載中の紹介文・営業時間などは、あなたの店舗情報（非公開の下書き）に引き継がれます。旅行者への表示は、店舗情報を公開するまで変わりません。引き継ぎだけでは契約は成立せず、契約はお店を公開する時に申し込みます。",
-    en: "When you apply, the takeover completes immediately without Machinau's review. The published description, business hours, etc. are carried into your shop information (an unpublished draft). What travelers see does not change until you publish the shop information. A takeover alone does not start a contract; you subscribe when you publish your shop.",
-    "zh-TW": "申請後，無需 Machinau 營運方確認即可立即完成接手。刊登中的介紹文、營業時間等，將繼承至您的店家資訊（未公開的草稿）。在公開店家資訊之前，旅客看到的內容不會改變。僅接手不會成立合約，合約將於公開店家時申請。"
+    ja: "引き継ぎは店舗カードの契約（初回登録料800円・月額300円・税込）の申込みと一体です。カード登録と下の同意が済むと、マチナウ運営の確認なしで、すぐに引き継ぎが完了します。掲載中の紹介文・営業時間などは、あなたの店舗情報（非公開の下書き）に引き継がれます。公開すると、お店専用の独自アドレス（URL）がもらえ、マップやSNSから直接リンクできます。旅行者への表示は、店舗情報を公開するまで変わりません（公開の瞬間に無料掲載と切り替わります）。",
+    en: "Taking over a listing is combined with subscribing to the store card plan (¥800 initial fee, ¥300/month, tax included). Once your card is registered and you agree below, the takeover completes immediately without Machinau's review. The published description, business hours, etc. are carried into your shop information (an unpublished draft). When you publish, you get your own unique address (URL) for your shop, which you can link directly from maps and social media. What travelers see does not change until you publish (the free listing switches over at the moment you publish).",
+    "zh-TW": "接手與店家卡合約（首次註冊費 800 日圓、每月 300 日圓，含稅）的申請同時進行。完成信用卡註冊並同意下方條款後，無需 Machinau 營運方確認即可立即完成接手。刊登中的介紹文、營業時間等，將繼承至您的店家資訊（未公開的草稿）。公開後，您將獲得店家專屬的獨特網址（URL），可從地圖或社群媒體直接連結。在公開店家資訊之前，旅客看到的內容不會改變（公開的瞬間會與免費刊登切換）。"
   },
 
   store_claim_target_label: {
@@ -8316,9 +8321,9 @@ const MACHINAU_TRANSLATIONS = {
 
   // STEP 42-D｜カード登録 → 店舗の登録・引き継ぎ
   store_claim_completed: {
-    ja: "引き継ぎが完了しました。「あなたの店舗・施設」の「店舗カードの編集・申し込み」から店舗情報を編集し、店舗カードの契約（初回登録料800円・月額300円・税込）を申し込んで公開すると、旅行者に表示されます。公開するまでは、運営による無料掲載がそのまま表示されます。",
-    en: "The takeover is complete. Edit your store details from \"Edit / subscribe to the store card\" under \"Your shops & venues\", subscribe to the store card plan (¥800 initial fee, ¥300/month, tax included) and publish to show it to travelers. Until you publish, the free listing by Machinau stays as it is.",
-    "zh-TW": "接手已完成。請從「您的店家・設施」中的「店家卡片的編輯・申請」編輯店家資訊，申請店家卡合約（首次註冊費 800 日圓、每月 300 日圓，含稅）並公開後，就會顯示給遊客看。在公開之前，營運團隊的免費刊登會維持原樣顯示。"
+    ja: "引き継ぎが完了しました。「あなたの店舗・施設」の「店舗カードの編集・申し込み」から店舗情報を編集して公開すると、お店専用の独自アドレス（URL）で旅行者に表示されます。公開するまでは、運営による無料掲載がそのまま表示され、公開の瞬間に切り替わります。",
+    en: "The takeover is complete. Edit your store details from \"Edit / subscribe to the store card\" under \"Your shops & venues\" and publish to show it to travelers at your own unique address (URL). Until you publish, the free listing by Machinau stays as it is, and switches over at the moment you publish.",
+    "zh-TW": "接手已完成。請從「您的店家・設施」中的「店家卡片的編輯・申請」編輯店家資訊並公開，就會以店家專屬的獨特網址（URL）顯示給遊客看。在公開之前，營運團隊的免費刊登會維持原樣顯示，並在公開的瞬間切換。"
   },
 
   store_claim_err_already_linked: {
@@ -8328,9 +8333,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_card_gate_needed: {
-    ja: "お店の登録・引き継ぎの前に、クレジットカードの登録が必要です（1つのアカウントに1枚、すべての店舗で共通）。",
-    en: "Please register a credit card before registering or taking over a store (one card per account, shared by all your stores).",
-    "zh-TW": "在註冊・接手店家之前，需要先註冊信用卡（每個帳號 1 張，所有店家共用）。"
+    ja: "引き継ぎの前に、クレジットカードの登録が必要です（1つのアカウントに1枚、すべての店舗で共通）。",
+    en: "Please register a credit card before taking over a store (one card per account, shared by all your stores).",
+    "zh-TW": "在接手店家之前，需要先註冊信用卡（每個帳號 1 張，所有店家共用）。"
   },
 
   store_card_gate_expired: {
