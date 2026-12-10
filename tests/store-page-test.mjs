@@ -144,7 +144,7 @@ seedStore("M2", "um", "published", { latitude: 26.40, longitude: 127.90 }); mont
   const r = await page("SN");
   const html = String(r.body || "");
   t("B1 /shop/SN：200・店名・紹介文・カテゴリ・地域を表示", r.code === 200 && html.includes("<h1>店SN</h1>") && html.includes("紹介文SN") && html.includes("カフェ・スイーツ") && html.includes("沖縄県那覇市"), html.slice(0, 400));
-  t("B2 SEO：title・description・canonical・og:url は店舗ごと(固定の URL)", html.includes("<title>店SN（沖縄県那覇市）｜マチナウ</title>") && html.includes('<meta name="description" content="紹介文SN">') && html.includes('<link rel="canonical" href="https://machinau.jp/shop/SN">') && html.includes('<meta property="og:url" content="https://machinau.jp/shop/SN">'));
+  t("B2 SEO：title・description・canonical・og:url は店舗ごと(固定の URL)", html.includes("<title>店SN｜カフェ・スイーツ・沖縄県那覇市｜マチナウ</title>") && html.includes('<meta name="description" content="紹介文SN">') && html.includes('<link rel="canonical" href="https://machinau.jp/shop/SN">') && html.includes('<meta property="og:url" content="https://machinau.jp/shop/SN">'));
   t("B3 OGP：og:image は審査を通過した店舗の写真の1枚目・twitter は大きい画像", html.includes('<meta property="og:image" content="' + CLD + 'v1/machinau_store_profiles/SN/a.webp">') && html.includes('content="summary_large_image"'));
   t("B4 検索に載せる(公開中の日本語のページは noindex を付けない)", !/noindex/.test(html) && r.headers["X-Robots-Tag"] === undefined && r.headers["Cache-Control"] === PG.STORE_PAGE_CACHE_CONTROL);
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);

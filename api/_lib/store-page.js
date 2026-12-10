@@ -1068,7 +1068,11 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
   const areaText = buildAreaText(location);
   const categoryText = labels.category[store.categoryCode] || labels.category.other;
   const name = readText(store.storeName);
-  const title = name + (areaText !== "" ? "（" + areaText + "）" : "") + "｜" + SITE_NAME;
+  // SEO改善(2026-12-11代表承認)｜titleにカテゴリ語を入れる。
+  // 形式は全言語共通で「店名｜カテゴリ・エリア｜マチナウ」
+  // (エリアが無い店舗は「店名｜カテゴリ｜マチナウ」)。
+  const title =
+    name + "｜" + categoryText + (areaText !== "" ? "・" + areaText : "") + "｜" + SITE_NAME;
   const fallbackDescription = name + (areaText !== "" ? "（" + areaText + "・" + categoryText + "）" : "（" + categoryText + "）");
   const description = buildStorePageDescription(store.description, fallbackDescription);
   const photos = (store.photos || []).map(function(photo) { return photo && photo.url; }).filter(isSafeImageUrl);
