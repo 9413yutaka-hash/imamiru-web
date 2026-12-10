@@ -116,7 +116,7 @@ let NEW_ID = "";
   card("ua"); clearRate();
   const sub1 = await call({ mode: "storeCustomPlanSubscribe", storeId: NEW_ID, contractModel: "monthly", planConsentVersion: CONSENT }, "ua");
   const plan0 = doc("storeCustomPlans/" + NEW_ID) || {};
-  t("B1b 公開の申込みで契約が成立(同意の証跡・月額100円・税込)", sub1.code === 200 && plan0.status === "active" && plan0.ownerUid === "ua" && plan0.consent.feeJpy === 100 && plan0.consent.taxIncluded === true && plan0.consent.version === CONSENT, { sub1: sub1.body, plan0 });
+  t("B1b 公開の申込みで契約が成立(同意の証跡・初回800円・月額300円・税込)", sub1.code === 200 && plan0.status === "active" && plan0.ownerUid === "ua" && plan0.consent.feeJpy === 300 && plan0.consent.initialFeeJpy === 800 && plan0.consent.taxIncluded === true && plan0.consent.version === CONSENT, { sub1: sub1.body, plan0 });
   clearRate();
   const sub2 = await call({ mode: "storeCustomPlanSubscribe", storeId: NEW_ID, contractModel: "monthly", planConsentVersion: CONSENT }, "ua");
   const usage = [...S.docs.keys()].filter((k) => k.startsWith("storeCustomPlanUsage/") && doc(k).storeId === NEW_ID);
@@ -146,24 +146,28 @@ let NEW_ID = "";
   t("B15 旧い共有リンク(/share/shop/sp_{ID})は店舗ページへ移る(互換)", share.includes('location.replace("/shop/' + NEW_ID + '")'));
 }
 
-// ===== C. 引き継ぎ(ub)：新規登録と同じく契約と切り離す。運営掲載は書き換えない =====
+// ===== C. 引き継ぎ(ub)：引き継ぐ＝契約(2026-12-11代表決定)。カード＋同意で契約と一体。運営掲載は書き換えない =====
 let CLAIM_ID = "";
 {
   clearRate();
-  const CLAIM_UB = { mode: "storeListingClaimCreate", submissionId: "LA", targetType: "new_store", role: "owner", publicReferenceUrl: "", note: "" };
+  const CLAIM_UB = { mode: "storeListingClaimCreate", submissionId: "LA", targetType: "new_store", role: "owner", publicReferenceUrl: "", note: "", planConsentVersion: CONSENT, contractModel: "monthly" };
+  const noCard = await call(CLAIM_UB, "ub");
+  t("C0 カード未登録では引き継げない(409 card_required・紐付けも契約も作られない)", noCard.code === 409 && noCard.body.reason === "card_required" && !doc("storeListingLinks/LA"), noCard.body);
+  card("ub"); clearRate();
   const r = await call(CLAIM_UB, "ub");
   CLAIM_ID = r.body && r.body.storeId;
-  t("C1 引き継ぎ：運営の承認・電話確認・運営配布の URL なしで、その場で引き継ぎ(approved)・契約は作られない", r.code === 200 && r.body.status === "approved" && doc("storeListingLinks/LA").storeId === CLAIM_ID && !doc("storeCustomPlans/" + CLAIM_ID), r.body);
+  const claimPlan = doc("storeCustomPlans/" + CLAIM_ID) || {};
+  t("C1 引き継ぎ：運営の承認・電話確認・運営配布の URL なしで、その場で引き継ぎ(approved)・契約も同時に成立(初回800円・月額300円)", r.code === 200 && r.body.status === "approved" && doc("storeListingLinks/LA").storeId === CLAIM_ID && claimPlan.status === "active" && claimPlan.monthlyFeeJpy === 300 && claimPlan.initialFeeJpy === 800 && claimPlan.signupChannel === "listing_claim", { body: r.body, claimPlan });
   t("C2 運営掲載(submissions)は書き換えない", JSON.stringify(doc("submissions/LA")) === listingBefore);
   clearRate();
   const again = await call(CLAIM_UB, "ua");
-  t("C3 二重の引き継ぎは 409 listing_already_linked(契約も作られない)", again.code === 409 && again.body.reason === "listing_already_linked" && [...S.docs.keys()].filter((k) => k.startsWith("storeCustomPlans/")).length === 1, again.body);
+  t("C3 二重の引き継ぎは 409 listing_already_linked(契約も増えない)", again.code === 409 && again.body.reason === "listing_already_linked" && [...S.docs.keys()].filter((k) => k.startsWith("storeCustomPlans/")).length === 2, again.body);
   let s = (await myStores("ub")).find((x) => x.storeId === CLAIM_ID) || {};
-  t("C4 引き継いだ店舗も一覧に同じ形(契約なし・まだ非公開・固定の URL)", s.planState === "none" && s.publiclyVisible === false && s.storePageUrl === "https://machinau.jp/shop/" + CLAIM_ID, s);
-  card("ub"); clearRate();
+  t("C4 引き継いだ店舗も一覧に同じ形(契約中・まだ非公開・固定の URL)", s.planState === "active" && s.publiclyVisible === false && s.storePageUrl === "https://machinau.jp/shop/" + CLAIM_ID, s);
+  clearRate();
   const sub = await call({ mode: "storeCustomPlanSubscribe", storeId: CLAIM_ID, contractModel: "monthly", planConsentVersion: CONSENT }, "ub");
-  const pick = (p) => p && { status: p.status, periodKind: p.periodKind, fee: p.consent.feeJpy, tax: p.consent.taxIncluded, version: p.consent.version };
-  t("C6 引き継ぎの後の申込でできる契約は、新規登録の後の契約と同じ(月額100円・税込・同じ同意の版・暦月)", sub.code === 200 && JSON.stringify(pick(doc("storeCustomPlans/" + CLAIM_ID))) === JSON.stringify(pick(doc("storeCustomPlans/" + NEW_ID))), { a: pick(doc("storeCustomPlans/" + NEW_ID)), b: pick(doc("storeCustomPlans/" + CLAIM_ID)) });
+  const pick = (p) => p && { status: p.status, periodKind: p.periodKind, fee: p.consent.feeJpy, initial: p.consent.initialFeeJpy, tax: p.consent.taxIncluded, version: p.consent.version };
+  t("C6 引き継ぎで成立した契約は、新規登録の後の契約と同じ(初回800円・月額300円・税込・同じ同意の版・暦月)・再申込みは 409", sub.code === 409 && sub.body.reason === "already_subscribed" && JSON.stringify(pick(doc("storeCustomPlans/" + CLAIM_ID))) === JSON.stringify(pick(doc("storeCustomPlans/" + NEW_ID))), { sub: sub.body, a: pick(doc("storeCustomPlans/" + NEW_ID)), b: pick(doc("storeCustomPlans/" + CLAIM_ID)) });
   clearRate();
   const u = await call(PROFILE(CLAIM_ID, rev(CLAIM_ID), { description: "引き継いだ店主の紹介文。" }), "ub");
   addPhoto(CLAIM_ID);
@@ -239,7 +243,7 @@ let CLAIM_ID = "";
   t("G3 店舗アカウント画面：手順は⑤公開まで(登録・引き継ぎ→カード→申込み・公開)・店舗ごとの公開/契約の状態・固定の URL とコピー・管理の案内", !acc.includes('key: "store_steps_plan"') && acc.includes('key: "store_steps_register"') && acc.includes('key: "store_steps_publish"') && !("store_steps_plan" in T) && acc.includes("appendStoreCardStates(item, store)") && acc.includes('data-store-page-copy') && acc.includes('data-i18n="store_management_help_note"'));
   t("G4 引き継ぎの途中のメール確認から戻れる(掲載 ID だけをこの端末に24時間)・確認の後の自動の取り直し", acc.includes('CLAIM_RESUME_STORAGE_KEY = "machinauPendingClaim"') && acc.includes("rememberPendingClaim(CLAIM_SUBMISSION_ID)") && acc.includes("forgetPendingClaim();") && acc.includes('addEventListener("visibilitychange", refreshVerificationQuietly)'));
   // STEP 58(代表最終決定)｜契約の前に入力を途中保存する機能は残さない(STEP 57 の入力の保持は撤去)。新規登録・引き継ぎは同意と一体。
-  t("G5 新規登録の入力を端末に残さない(途中保存なし・前の版の値も消す)・登録と引き継ぎに同意のチェックは無い(同意と同意の版は公開の申込みの時だけ)", !acc.includes("STORE_FORM_DRAFT_STORAGE_KEY") && !acc.includes("restoreStoreFormDraft") && !acc.includes("sessionStorage.setItem(\"machinauStoreFormDraft\"") && acc.includes('sessionStorage.removeItem("machinauStoreFormDraft")') && !acc.includes('id="storeConsentCheck"') && !acc.includes('id="claimConsentCheck"') && !/mode: "storeSelfRegister",[\s\S]{0,400}planConsentVersion/.test(acc) && !acc.includes("payload.planConsentVersion = STORE_CARD_PLAN_CONSENT_VERSION") && acc.includes('STORE_CARD_PLAN_CONSENT_VERSION = "' + CONSENT + '"'));
+  t("G5 新規登録の入力を端末に残さない(途中保存なし・前の版の値も消す)・登録に同意のチェックは無く、引き継ぎにはある(2026-12-11代表決定：引き継ぐ＝契約)", !acc.includes("STORE_FORM_DRAFT_STORAGE_KEY") && !acc.includes("restoreStoreFormDraft") && !acc.includes("sessionStorage.setItem(\"machinauStoreFormDraft\"") && acc.includes('sessionStorage.removeItem("machinauStoreFormDraft")') && !acc.includes('id="storeConsentCheck"') && acc.includes('id="claimConsentCheck"') && !/mode: "storeSelfRegister",[\s\S]{0,400}planConsentVersion/.test(acc) && acc.includes("payload.planConsentVersion = STORE_CARD_PLAN_CONSENT_VERSION") && acc.includes('STORE_CARD_PLAN_CONSENT_VERSION = "' + CONSENT + '"'));
   t("G6 LINE の登録・ログインを必須にしていない・架空の公式アカウントの URL を置いていない", !/line\.me\/R\/ti|lin\.ee\//.test(acc) && !/LINE(で|に)ログイン/.test(acc));
 
   const apply = readFileSync(join(REPO_ROOT, "shop-apply.html"), "utf8");
