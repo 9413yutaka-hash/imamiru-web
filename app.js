@@ -4645,6 +4645,18 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
   const language =
     getCurrentMachinauLanguage();
 
+  // SEO改善(2026-12-11代表承認)｜正式店舗カードは店舗ページへの通常の
+  // リンク(a要素)を持つ。カード全体を覆うリンク(stretched link)で、
+  // Googlebotが /shop/{storeId} を発見できるようにする。お気に入り・
+  // 地図・詳細ボタンはリンクより手前に置き、従来どおり押せる。
+  // 無料掲載カードはこの関数を通らないため、リンクは付かない。
+  const storePagePath =
+    typeof shop.firestoreId === "string" &&
+    shop.firestoreId.indexOf("sp_") === 0 &&
+    shop.firestoreId.length > 3
+      ? "/shop/" + encodeURIComponent(shop.firestoreId.slice(3))
+      : "";
+
   return `
     <article
       class="shop-card store-profile-card"
@@ -4664,6 +4676,11 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
         );
       "
     >
+      ${
+        storePagePath
+          ? `<a class="store-profile-card-link" href="${escapeHtml(storePagePath)}" aria-label="${escapeHtml(shop.name)}"></a>`
+          : ""
+      }
       <div class="shop-visual ${escapeHtml(shop.visualClass)}">
         <div class="shop-badges">
           ${getStoreBusinessFormBadgeHtml(shop, language)}
@@ -4724,13 +4741,22 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
             : ""
         }
         <div class="shop-actions">
-          <button
+          ${
+            storePagePath
+              ? `<a
+            class="shop-button detail-button"
+            href="${escapeHtml(storePagePath)}"
+          >
+            ${getMachinauTranslation("shop_detail_button", language)}
+          </a>`
+              : `<button
             class="shop-button detail-button"
             type="button"
             onclick="openStoreProfilePage('${escapeHtml(shop.firestoreId)}')"
           >
             ${getMachinauTranslation("shop_detail_button", language)}
-          </button>
+          </button>`
+          }
           ${getMapButtonHtml(shop)}
         </div>
       </div>

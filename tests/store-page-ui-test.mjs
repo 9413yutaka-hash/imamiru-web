@@ -110,7 +110,7 @@ try {
   t("P1 スマートフォン(375px)：店名・写真4枚・紹介/写真/営業時間/所在地/お店の情報(支払い・設備・対応言語)/電話・予約・SNS/共有・すぐ下の操作(地図・電話・予約・共有)・横にはみ出さない", v.h1 === "海辺のカフェ" && v.imgs === 4 && JSON.stringify(v.sections) === JSON.stringify(["お店・施設の紹介", "写真", "営業時間", "所在地", "お店の情報", "電話・予約・SNS", "このページを共有"]) && JSON.stringify(v.facts) === JSON.stringify(["支払い方法", "設備・サービス", "対応言語"]) && JSON.stringify(v.quick) === JSON.stringify(["map", "phone", "reservation", "share"]) && v.noHScroll && v.lang === "ja", v);
   const contact = await p.ev(`[...document.querySelectorAll("ul.contact a")].map((a) => ({ href: a.getAttribute("href"), kind: a.getAttribute("data-contact"), target: a.target, h: a.getBoundingClientRect().height, w: a.getBoundingClientRect().width }))`);
   t("P7 電話(tel:)・予約先・公式サイト・SNS は押しやすい大きさ(高さ44px以上・幅いっぱい)・外部のリンクは新しいタブ", contact.length === 4 && contact[0].href === "tel:0981234567" && contact[0].kind === "phone" && contact.slice(1).every((x) => x.target === "_blank") && contact.every((x) => x.h >= 44 && x.w >= 300), contact);
-  t("P2 title・canonical(固定の URL)", v.title === "海辺のカフェ（沖縄県那覇市）｜マチナウ" && v.canonical === "https://machinau.jp/shop/S1", v);
+  t("P2 title・canonical(固定の URL)", v.title === "海辺のカフェ｜カフェ・スイーツ・沖縄県那覇市｜マチナウ" && v.canonical === "https://machinau.jp/shop/S1", v);
   t("P3 JavaScript のエラーなし(店舗ページはスクリプトを使わない)", p.log.errors.length === 0 && (await p.ev(`document.querySelectorAll("script:not([type='application/ld+json'])").length`)) === 0, p.log.errors);
   await p.ev(`document.querySelector('nav.lang a[hreflang="en"]').click(); true`);
   await p.waitFor(`document.documentElement.lang === "en"`, 10000); await sleep(200);
