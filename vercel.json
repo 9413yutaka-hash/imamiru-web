@@ -28,5 +28,11 @@
       "source": "/share/post/:postId",
       "destination": "/api/moderate-submission?mode=renderSharePost&postId=:postId"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/moderate-submission?mode=storeCustomPlanCronVercel",
+      "schedule": "17 */3 * * *"
+    }
   ]
 }
