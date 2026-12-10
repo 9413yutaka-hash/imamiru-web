@@ -194,7 +194,9 @@ import {
 import {
   handleAdminStoreCustomPlanCronHealth,
   handleStoreCardCronStatus,
-  handleStoreCustomPlanCron
+  handleStoreCustomPlanCron,
+  // 2026-12-11代表決定｜Vercel Cron からの定期実行の呼び出し(GitHub Actions との二重化)。
+  handleStoreCustomPlanCronVercel
 } from "./_lib/store-custom-plan-cron.js";
 
 // 店主向け「この街のマチナウ利用状況」(GA4 の地域イベントの30分ごとの集計と、店主の画面の読み取り)。
@@ -31824,6 +31826,33 @@ export default async function handler(
         request,
         response,
         { env: process.env, getFirestore: getFirestore, getFirebaseAdminApp: getFirebaseAdminApp }
+      );
+    }
+
+    // 2026-12-11代表決定｜Vercel Cron(vercel.json、3時間ごと :17 UTC)からの店舗カード定期実行。
+    // GitHub Actions の遅延・欠落への二重化。本番環境・CRON_SECRET の一致・接続先が本番Firebaseの
+    // 確認がすべて通った時だけ、既存の定期実行ハンドラへ委譲する(それ以外は実行せず失敗を返す)。
+    if (
+      request.query &&
+      request.query.mode === "storeCustomPlanCronVercel"
+    ) {
+      const vercelCronDeps = buildStoreSelfServiceDeps();
+      vercelCronDeps.checkFirebaseTarget = function() {
+        return checkFirebaseTargetFromEnv(process.env);
+      };
+
+      // STEP 47-C ②｜GitHub Actions 経由と同じく、定期実行の最後に退会の最終削除を行う
+      // (STEP 47-D｜本番では自動の最終削除の許可が true になるまでこの手順を渡さない)。
+      if (isAccountDeletionSweepAllowed(process.env)) {
+        vercelCronDeps.runAccountDeletionSweep = function(database) {
+          return runAccountDeletionSweep(database, buildStoreAccountDeletionDeps());
+        };
+      }
+
+      return handleStoreCustomPlanCronVercel(
+        request,
+        response,
+        vercelCronDeps
       );
     }
 
