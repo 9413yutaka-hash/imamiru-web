@@ -22,7 +22,7 @@ name: Store card plan (Production)
 
 on:
   schedule:
-    - cron: "10 1-4 * * *"  # 01:10〜04:10(UTC)＝日本時間 10:10〜13:10。月末締め・2日の請求の判断はサーバーが日本時間で行う。
+    - cron: "37 * * * *"  # 毎時 :37(UTC)。月末締め・2日の請求の判断はサーバーが日本時間で行う。
   workflow_dispatch:
 
 concurrency:
