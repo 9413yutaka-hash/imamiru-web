@@ -5919,6 +5919,26 @@ const MACHINAU_TRANSLATIONS = {
     en: "Your shop page opens at this URL only while it is published (it can't be opened right now).",
     "zh-TW": "只有在公開期間，才能透過此 URL 開啟店家頁面（目前無法開啟）。"
   },
+  store_page_placement_heading: {
+    ja: "最後に1つだけ。あなたのページのURLを載せてください",
+    en: "One last step: put your page URL where people look",
+    "zh-TW": "最後一個步驟：請放上您頁面的 URL"
+  },
+  store_page_placement_body: {
+    ja: "あなたの専用ページができました。Googleマップ（ビジネスプロフィール）の「ウェブサイト」欄と、Instagram・LINEのプロフィールに、このURLを載せてください。お店を探した人が、そのまま「今日の情報」にたどり着けるようになります。",
+    en: "Your dedicated page is ready. Please put this URL in the \"Website\" field of your Google Maps (Business Profile) listing and in your Instagram and LINE profiles, so people who find your shop can reach today's information directly.",
+    "zh-TW": "您的專屬頁面已經完成。請將這個 URL 放在 Google 地圖（商家檔案）的「網站」欄位，以及 Instagram、LINE 的個人檔案中，讓找到您店家的人能直接看到「今天的資訊」。"
+  },
+  store_page_placement_note: {
+    ja: "検索結果への表示を保証するものではありません。載せておくと、お客様とGoogleの両方があなたのページを見つけやすくなります。",
+    en: "This does not guarantee that your page will appear in search results. Putting the URL there makes your page easier for both customers and Google to find.",
+    "zh-TW": "這並不保證您的頁面會出現在搜尋結果中。放上 URL 能讓顧客和 Google 都更容易找到您的頁面。"
+  },
+  store_page_placement_hint: {
+    ja: "Googleマップの「ウェブサイト」欄やInstagram・LINEのプロフィールにこのURLを載せると、お店を探した人が直接たどり着けます。",
+    en: "Put this URL in the \"Website\" field on Google Maps and in your Instagram and LINE profiles, so people who find your shop can reach this page directly.",
+    "zh-TW": "將這個 URL 放在 Google 地圖的「網站」欄位及 Instagram、LINE 的個人檔案中，找到您店家的人就能直接來到這個頁面。"
+  },
   store_management_pricing_note: {
     ja: "マチナウの店舗管理サービスは初回登録料800円（税込）と月額300円（税込）です。新規店舗登録も、掲載済み店舗の引き継ぎも、同じ料金です。お店の新規登録と店舗情報の編集は、メールアドレスの確認だけでできます（下書きとして保存され、旅行者には表示されません）。掲載済み店舗の引き継ぎは、カード登録と店舗カード契約の申込みと一体です。お店を公開するには、クレジットカードの登録と店舗カードの契約が必要です。アカウントの作成とクレジットカードの登録だけでは料金はかかりません（初回登録料は申し込んだ月の料金として請求します）。",
     en: "Machinau's shop management service costs a ¥800 initial fee and ¥300 per month (both tax included). The same fees apply whether you register a new shop or take over a listed one. You can register a new shop and edit its information with just email verification (saved as a draft, not shown to travelers). Taking over a listed shop is combined with registering a card and subscribing to the store card contract. To publish your shop, you need a registered credit card and a store card contract. Creating an account and registering a card are free (the initial fee is charged as part of the subscription month's fee).",
