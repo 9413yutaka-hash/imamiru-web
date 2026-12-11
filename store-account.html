@@ -1471,6 +1471,15 @@
           hint.className = "store-card-note";
           hint.textContent = t(store.publiclyVisible === true ? "store_page_note_published" : "store_page_note_draft");
           box.appendChild(hint);
+          // SEO改善③(2026-12-11代表承認)｜契約中の店舗だけに、URLをGoogleマップ・SNSへ載せる案内を出す
+          // (引き継ぎ＝契約の完了直後も、店舗一覧の再表示でここに出る)。未契約には出さない。
+          if (store.planState === "active" || store.planState === "canceling") {
+            const placement = document.createElement("div");
+            placement.className = "store-card-note";
+            placement.setAttribute("data-store-page-placement", store.storeId);
+            placement.textContent = t("store_page_placement_hint");
+            box.appendChild(placement);
+          }
           const copy = document.createElement("button");
           copy.type = "button";
           copy.textContent = t("store_page_copy_button");

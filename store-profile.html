@@ -554,6 +554,8 @@
           <span class="readonly-label" data-i18n="store_page_url_label">お店のページ（固定のURL）</span>
           <a class="readonly-value" id="storePageLink" href="#" target="_blank" rel="noopener"></a>
           <p class="hint" id="storePageNote"></p>
+          <!-- SEO改善③(2026-12-11代表承認)｜契約中の店舗だけに、URLをGoogleマップ・SNSへ載せる案内を常設する。 -->
+          <p class="hint" id="storePagePlacementHint" hidden data-i18n="store_page_placement_hint"></p>
           <button type="button" class="small-button" id="storePageCopyButton" data-i18n="store_page_copy_button">URLをコピー</button>
           <span class="hint" id="storePageCopyStatus" role="status" aria-live="polite"></span>
         </div>
@@ -590,6 +592,16 @@
             <label class="plan-consent"><input type="checkbox" id="customPlanConsentCheck"> <span data-i18n="store_card_plan_consent_label"></span></label>
           </div>
           <div id="customPlanMessage" class="message" role="status" aria-live="polite"></div>
+          <!-- SEO改善③(2026-12-11代表承認)｜店舗カード契約の申込完了直後だけ出す、URL掲載の案内。
+               検索結果への表示は保証しない旨を注記する。 -->
+          <div class="plan-terms" id="planPlacementGuide" hidden>
+            <p class="plan-terms-heading" data-i18n="store_page_placement_heading"></p>
+            <p class="hint" data-i18n="store_page_placement_body"></p>
+            <p class="hint"><a id="planPlacementLink" href="#" target="_blank" rel="noopener"></a></p>
+            <button type="button" class="small-button" id="planPlacementCopyButton" data-i18n="store_page_copy_button">URLをコピー</button>
+            <span class="hint" id="planPlacementCopyStatus" role="status" aria-live="polite"></span>
+            <p class="hint" data-i18n="store_page_placement_note"></p>
+          </div>
           <button type="button" class="primary-button" id="customSubscribeButton" hidden></button>
           <button type="button" class="secondary-button" id="customCancelButton" hidden data-i18n="store_custom_plan_cancel_button">解約する</button>
         </div>
@@ -2108,7 +2120,49 @@
           });
       }
 
+      // SEO改善③｜URL掲載の案内(編集画面の常設ヒント)は契約中の店舗だけに出す。
+      // 無料掲載・未契約・期限切れには出さない(判定はサーバーが返した plan.state に従う)。
+      function renderStorePagePlacementHint() {
+        const plan = customLoaded && customLoaded.plan;
+        const contracted = !!plan && (plan.state === "active" || plan.state === "canceling");
+        document.getElementById("storePagePlacementHint").hidden = !contracted;
+      }
+
+      // SEO改善③｜契約の申込完了直後の案内ブロック。URLが取れない時は出さない。
+      function showPlanPlacementGuide() {
+        const url = loaded && typeof loaded.storePageUrl === "string" ? loaded.storePageUrl : "";
+        const guide = document.getElementById("planPlacementGuide");
+        if (url.indexOf("https://machinau.jp/shop/") !== 0) {
+          guide.hidden = true;
+          return;
+        }
+        const link = document.getElementById("planPlacementLink");
+        link.textContent = url;
+        link.href = url;
+        guide.hidden = false;
+      }
+
+      function copyPlanPlacementUrl() {
+        const url = loaded && loaded.storePageUrl;
+        const status = document.getElementById("planPlacementCopyStatus");
+        if (!url) {
+          return;
+        }
+        const done = function () { status.textContent = t("store_page_copied"); };
+        const failed = function () { status.textContent = t("store_page_copy_failed"); };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(done, failed);
+            return;
+          }
+        } catch (error) {
+          // 下の案内(手でコピー)へ
+        }
+        failed();
+      }
+
       function renderCustomPlanNote() {
+        renderStorePagePlacementHint();
         const note = document.getElementById("customPlanNote");
         const plan = customLoaded && customLoaded.plan;
         if (!plan) {
@@ -2366,6 +2420,10 @@
                 ? (hasUntil ? "store_custom_plan_reactivated" : "store_custom_plan_reactivated_monthly")
                 : (hasUntil ? "store_custom_plan_subscribed" : "store_custom_plan_subscribed_monthly"));
             showPlanMessage(key, "success", "", { date: date });
+            // SEO改善③｜申込(再開含む)完了直後に、URLを載せる案内を出す。解約時は出さない。
+            if (mode === "storeCustomPlanSubscribe") {
+              showPlanPlacementGuide();
+            }
           } else {
             showPlanMessage(PLAN_ERROR_KEYS[result.reason] || "store_account_err_generic", "error", result.reason || "http_" + response.status);
           }
@@ -3411,6 +3469,7 @@
         document.getElementById("identitySaveButton").addEventListener("click", handleIdentitySave);
         document.getElementById("identityActivityPrefectureSelect").addEventListener("change", populateIdentityActivityCities);
         document.getElementById("storePageCopyButton").addEventListener("click", copyStorePageUrl);
+        document.getElementById("planPlacementCopyButton").addEventListener("click", copyPlanPlacementUrl);
         relocateCustomMenuField();
         bindCustomEvents();
         document.getElementById("unpublishButton").addEventListener("click", handleUnpublish);
