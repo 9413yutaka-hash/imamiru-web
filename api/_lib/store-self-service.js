@@ -58,6 +58,8 @@ export const STORE_CATEGORY_CODES = [
   "gourmet",
   "cafe_sweets",
   "shopping",
+  // 2026-12-13追加｜ハンドメイド・工房(物販系のためショッピングの次)。
+  "handmade",
   "sightseeing_experience",
   "nightlife",
   "beauty_relaxation",

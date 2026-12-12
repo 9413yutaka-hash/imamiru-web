@@ -1040,6 +1040,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "購物"
   },
 
+  category_handmade: {
+    ja: "ハンドメイド・工房",
+    en: "Handmade & Crafts",
+    "zh-TW": "手作・工房"
+  },
+
   category_event: {
     ja: "イベント",
     en: "Events",
@@ -5243,6 +5249,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "購物"
   },
 
+  store_account_category_handmade: {
+    ja: "ハンドメイド・工房",
+    en: "Handmade & Crafts",
+    "zh-TW": "手作・工房"
+  },
+
   store_account_category_sightseeing_experience: {
     ja: "観光・体験",
     en: "Sightseeing & experiences",
@@ -6732,6 +6744,184 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "貨櫃屋"
   },
   store_lodging_type_other: {
+    ja: "その他",
+    en: "Other",
+    "zh-TW": "其他"
+  },
+
+
+  // 工房の情報(2026-12-13追加)。カテゴリ「ハンドメイド・工房」の時だけ店舗ページに出る。
+  store_profile_handmade_heading: {
+    ja: "工房の情報",
+    en: "Workshop details",
+    "zh-TW": "工房資訊"
+  },
+  store_profile_handmade_hint: {
+    ja: "カテゴリが「ハンドメイド・工房」の時だけ、店舗ページに表示されます。メニュー欄は「作品」として表示されます。",
+    en: "Shown on your store page only when the category is Handmade & Crafts. The menu section appears as “Works”.",
+    "zh-TW": "僅在類別為「手作・工房」時顯示於店家頁面。菜單欄會以「作品」顯示。"
+  },
+  store_profile_handmade_genre_label: {
+    ja: "作品ジャンル",
+    en: "What you make",
+    "zh-TW": "作品類型"
+  },
+  store_profile_handmade_price_label: {
+    ja: "作品の価格目安（円）",
+    en: "Price guide (JPY)",
+    "zh-TW": "作品價格參考（日圓）"
+  },
+  store_profile_handmade_price_hint: {
+    ja: "一番手に取りやすい作品の価格です。「○円〜」と表示されます。",
+    en: "Your most affordable piece. Shown as “From ¥○”.",
+    "zh-TW": "最容易入手的作品價格。會顯示為「○ 日圓起」。"
+  },
+  store_profile_handmade_workshop_label: {
+    ja: "体験・ワークショップ",
+    en: "Workshop",
+    "zh-TW": "體驗・工作坊"
+  },
+  store_profile_handmade_workshop_price_label: {
+    ja: "体験料金の目安（1人・円）",
+    en: "Workshop fee guide (per person, JPY)",
+    "zh-TW": "體驗費用參考（每人・日圓）"
+  },
+  store_profile_handmade_workshop_duration_label: {
+    ja: "所要時間（分）",
+    en: "Duration (minutes)",
+    "zh-TW": "所需時間（分鐘）"
+  },
+  store_profile_handmade_workshop_reservation_label: {
+    ja: "予約",
+    en: "Reservation",
+    "zh-TW": "預約"
+  },
+  store_profile_handmade_unset: {
+    ja: "選ばない",
+    en: "Not specified",
+    "zh-TW": "不指定"
+  },
+  store_profile_handmade_available: {
+    ja: "あり",
+    en: "Available",
+    "zh-TW": "有"
+  },
+  store_profile_handmade_unavailable: {
+    ja: "なし",
+    en: "Not available",
+    "zh-TW": "無"
+  },
+  store_profile_handmade_reservation_required: {
+    ja: "予約が必要",
+    en: "Reservation required",
+    "zh-TW": "需要預約"
+  },
+  store_profile_handmade_reservation_recommended: {
+    ja: "予約がおすすめ",
+    en: "Reservation recommended",
+    "zh-TW": "建議預約"
+  },
+  store_profile_handmade_reservation_not_required: {
+    ja: "予約不要",
+    en: "No reservation needed",
+    "zh-TW": "無需預約"
+  },
+  store_profile_handmade_custom_order_label: {
+    ja: "オーダーメイド",
+    en: "Custom orders",
+    "zh-TW": "訂製"
+  },
+  store_profile_handmade_name_engraving_label: {
+    ja: "名入れ",
+    en: "Name engraving",
+    "zh-TW": "刻名"
+  },
+  store_profile_handmade_custom_order_available: {
+    ja: "受け付けている",
+    en: "Accepted",
+    "zh-TW": "可接受訂製"
+  },
+  store_profile_handmade_custom_order_unavailable: {
+    ja: "受け付けていない",
+    en: "Not accepted",
+    "zh-TW": "不接受訂製"
+  },
+  store_profile_handmade_shipping_label: {
+    ja: "県外への発送",
+    en: "Shipping outside Okinawa",
+    "zh-TW": "寄送至縣外"
+  },
+  store_profile_handmade_shipping_available: {
+    ja: "発送できる",
+    en: "Available",
+    "zh-TW": "可寄送"
+  },
+  store_profile_handmade_shipping_unavailable: {
+    ja: "発送できない",
+    en: "Not available",
+    "zh-TW": "無法寄送"
+  },
+  store_profile_handmade_overseas_shipping_label: {
+    ja: "海外への発送",
+    en: "International shipping",
+    "zh-TW": "寄送至海外"
+  },
+  store_profile_err_handmade: {
+    ja: "工房の情報に問題があります。価格と所要時間は数字で入力してください。",
+    en: "There is a problem with the workshop details. Enter prices and duration as numbers.",
+    "zh-TW": "工房資訊有誤。價格與所需時間請輸入數字。"
+  },
+  store_handmade_genre_pottery: {
+    ja: "陶器・焼き物",
+    en: "Pottery",
+    "zh-TW": "陶器"
+  },
+  store_handmade_genre_dyeing_weaving: {
+    ja: "染め・織り",
+    en: "Dyeing & weaving",
+    "zh-TW": "染織"
+  },
+  store_handmade_genre_glass: {
+    ja: "ガラス",
+    en: "Glass",
+    "zh-TW": "玻璃"
+  },
+  store_handmade_genre_woodwork: {
+    ja: "木工",
+    en: "Woodwork",
+    "zh-TW": "木工"
+  },
+  store_handmade_genre_leather: {
+    ja: "革",
+    en: "Leather",
+    "zh-TW": "皮革"
+  },
+  store_handmade_genre_accessory: {
+    ja: "アクセサリー",
+    en: "Accessories",
+    "zh-TW": "飾品"
+  },
+  store_handmade_genre_shell_seaglass: {
+    ja: "貝・珊瑚・シーグラス",
+    en: "Shell, coral & sea glass",
+    "zh-TW": "貝殼・珊瑚・海玻璃"
+  },
+  store_handmade_genre_basketry: {
+    ja: "かご・編み物",
+    en: "Basketry & knitting",
+    "zh-TW": "編織"
+  },
+  store_handmade_genre_paper: {
+    ja: "紙",
+    en: "Paper crafts",
+    "zh-TW": "紙藝"
+  },
+  store_handmade_genre_metalwork: {
+    ja: "金工",
+    en: "Metalwork",
+    "zh-TW": "金工"
+  },
+  store_handmade_genre_other: {
     ja: "その他",
     en: "Other",
     "zh-TW": "其他"

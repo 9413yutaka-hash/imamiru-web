@@ -421,6 +421,56 @@
           </div>
         </section>
 
+
+        <!-- 2026-12-13追加｜工房の情報(カテゴリ「ハンドメイド・工房」の時だけ表示・保存は常時) -->
+        <section class="panel" id="handmadePanel" hidden>
+          <h2 data-i18n="store_profile_handmade_heading">工房の情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_handmade_hint"></p>
+          <div class="field">
+            <label data-i18n="store_profile_handmade_genre_label">作品ジャンル</label>
+            <div class="check-group" id="handmadeGenreGroup"></div>
+          </div>
+          <div class="field">
+            <label for="handmadePriceInput" data-i18n="store_profile_handmade_price_label">作品の価格目安（円）</label>
+            <input type="number" id="handmadePriceInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="800">
+            <p class="hint" data-i18n="store_profile_handmade_price_hint"></p>
+          </div>
+          <div class="field">
+            <label for="handmadeWorkshopSelect" data-i18n="store_profile_handmade_workshop_label">体験・ワークショップ</label>
+            <select id="handmadeWorkshopSelect"></select>
+          </div>
+          <div id="handmadeWorkshopDetailFields" hidden>
+            <div class="field">
+              <label for="handmadeWorkshopPriceInput" data-i18n="store_profile_handmade_workshop_price_label">体験料金の目安（1人・円）</label>
+              <input type="number" id="handmadeWorkshopPriceInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="2000">
+            </div>
+            <div class="field">
+              <label for="handmadeWorkshopDurationInput" data-i18n="store_profile_handmade_workshop_duration_label">所要時間（分）</label>
+              <input type="number" id="handmadeWorkshopDurationInput" min="5" max="480" step="1" inputmode="numeric" placeholder="60">
+            </div>
+            <div class="field">
+              <label for="handmadeWorkshopReservationSelect" data-i18n="store_profile_handmade_workshop_reservation_label">予約</label>
+              <select id="handmadeWorkshopReservationSelect"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="handmadeCustomOrderSelect" data-i18n="store_profile_handmade_custom_order_label">オーダーメイド</label>
+            <select id="handmadeCustomOrderSelect"></select>
+          </div>
+          <div class="field">
+            <label for="handmadeNameEngravingSelect" data-i18n="store_profile_handmade_name_engraving_label">名入れ</label>
+            <select id="handmadeNameEngravingSelect"></select>
+          </div>
+          <div class="field">
+            <label for="handmadeShippingSelect" data-i18n="store_profile_handmade_shipping_label">県外への発送</label>
+            <select id="handmadeShippingSelect"></select>
+          </div>
+          <div class="field">
+            <label for="handmadeOverseasShippingSelect" data-i18n="store_profile_handmade_overseas_shipping_label">海外への発送</label>
+            <select id="handmadeOverseasShippingSelect"></select>
+          </div>
+        </section>
+
         <section class="panel" id="customStoryPanel" hidden></section>
 
         <section class="panel" id="customMenuPanel" hidden></section>
@@ -650,7 +700,7 @@
       const SOCIAL_LINKS_MAX = 3;
 
       // サーバー(api/_lib/store-profile.js・store-self-service.js)と同じcode。
-      const CATEGORY_CODES = ["gourmet", "cafe_sweets", "shopping", "sightseeing_experience", "nightlife", "beauty_relaxation", "lodging", "other"];
+      const CATEGORY_CODES = ["gourmet", "cafe_sweets", "shopping", "handmade", "sightseeing_experience", "nightlife", "beauty_relaxation", "lodging", "other"];
       const WEEKDAY_CODES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
       const SOCIAL_TYPES = ["instagram", "x", "facebook", "tiktok", "youtube", "threads", "line", "other"];
       const PAYMENT_CODES = ["cash", "card", "qr"];
@@ -696,7 +746,17 @@
         lodgingCapacity: "store_profile_err_lodging",
         lodgingCheckIn: "store_profile_err_lodging",
         lodgingCheckOut: "store_profile_err_lodging",
-        lodgingLicenseNumber: "store_profile_err_lodging"
+        lodgingLicenseNumber: "store_profile_err_lodging",
+        handmadeGenreCodes: "store_profile_err_handmade",
+        handmadePriceFromJpy: "store_profile_err_handmade",
+        handmadeWorkshopCode: "store_profile_err_handmade",
+        handmadeWorkshopPriceJpy: "store_profile_err_handmade",
+        handmadeWorkshopDurationMinutes: "store_profile_err_handmade",
+        handmadeWorkshopReservationCode: "store_profile_err_handmade",
+        handmadeCustomOrderCode: "store_profile_err_handmade",
+        handmadeNameEngravingCode: "store_profile_err_handmade",
+        handmadeShippingCode: "store_profile_err_handmade",
+        handmadeOverseasShippingCode: "store_profile_err_handmade"
       };
 
       let currentLanguage = readLanguage();
@@ -833,6 +893,76 @@
 
       function readLodgingCapacity() {
         const value = document.getElementById("lodgingCapacityInput").value.trim();
+        return value === "" ? null : Number(value);
+      }
+
+      // 2026-12-13追加｜工房の情報：作品ジャンル(サーバーの options からチェック欄)と、
+      // 有無・予約の選択肢、カテゴリが「ハンドメイド・工房」の時だけパネルを出す切り替え。
+      // 体験が「あり」の時だけ料金・所要時間・予約の入力欄を出す(保存値は消さない)。
+      function buildHandmadeGenreChecks(profile, options) {
+        const group = document.getElementById("handmadeGenreGroup");
+        const checked = profile && Array.isArray(profile.handmadeGenreCodes)
+          ? profile.handmadeGenreCodes
+          : readCheckedCodes("data-handmade-genre", options && options.handmadeGenreCodes);
+        group.textContent = "";
+        ((options && options.handmadeGenreCodes) || []).forEach(function (code) {
+          group.appendChild(createCodeCheckbox("data-handmade-genre", code, t("store_handmade_genre_" + code) || code, checked.includes(code)));
+        });
+      }
+
+      function buildHandmadeSelectOptions() {
+        const availability = [
+          ["", "store_profile_handmade_unset"],
+          ["available", "store_profile_handmade_available"],
+          ["unavailable", "store_profile_handmade_unavailable"]
+        ];
+        const customOrder = [
+          ["", "store_profile_handmade_unset"],
+          ["available", "store_profile_handmade_custom_order_available"],
+          ["unavailable", "store_profile_handmade_custom_order_unavailable"]
+        ];
+        const shipping = [
+          ["", "store_profile_handmade_unset"],
+          ["available", "store_profile_handmade_shipping_available"],
+          ["unavailable", "store_profile_handmade_shipping_unavailable"]
+        ];
+        const reservation = [
+          ["", "store_profile_handmade_unset"],
+          ["required", "store_profile_handmade_reservation_required"],
+          ["recommended", "store_profile_handmade_reservation_recommended"],
+          ["not_required", "store_profile_handmade_reservation_not_required"]
+        ];
+        [["handmadeWorkshopSelect", availability], ["handmadeCustomOrderSelect", customOrder],
+         ["handmadeNameEngravingSelect", customOrder],
+         ["handmadeShippingSelect", shipping], ["handmadeOverseasShippingSelect", shipping],
+         ["handmadeWorkshopReservationSelect", reservation]
+        ].forEach(function (pair) {
+          const select = document.getElementById(pair[0]);
+          const selected = select.value;
+          select.textContent = "";
+          pair[1].forEach(function (entry) {
+            const option = document.createElement("option");
+            option.value = entry[0];
+            option.textContent = t(entry[1]);
+            select.appendChild(option);
+          });
+          select.value = selected;
+        });
+        syncHandmadeWorkshopDetailFields();
+      }
+
+      function syncHandmadePanel() {
+        const panel = document.getElementById("handmadePanel");
+        panel.hidden = document.getElementById("categorySelect").value !== "handmade";
+      }
+
+      function syncHandmadeWorkshopDetailFields() {
+        const fields = document.getElementById("handmadeWorkshopDetailFields");
+        fields.hidden = document.getElementById("handmadeWorkshopSelect").value !== "available";
+      }
+
+      function readHandmadeNumber(id) {
+        const value = document.getElementById(id).value.trim();
         return value === "" ? null : Number(value);
       }
 
@@ -1222,6 +1352,19 @@
         document.getElementById("lodgingCheckOutInput").value = profile.lodgingCheckOut || "";
         document.getElementById("lodgingLicenseInput").value = profile.lodgingLicenseNumber || "";
         syncLodgingPanel();
+        buildHandmadeGenreChecks(profile, result.options || {});
+        buildHandmadeSelectOptions();
+        document.getElementById("handmadePriceInput").value = profile.handmadePriceFromJpy === null || profile.handmadePriceFromJpy === undefined ? "" : String(profile.handmadePriceFromJpy);
+        document.getElementById("handmadeWorkshopSelect").value = profile.handmadeWorkshopCode || "";
+        document.getElementById("handmadeWorkshopPriceInput").value = profile.handmadeWorkshopPriceJpy === null || profile.handmadeWorkshopPriceJpy === undefined ? "" : String(profile.handmadeWorkshopPriceJpy);
+        document.getElementById("handmadeWorkshopDurationInput").value = profile.handmadeWorkshopDurationMinutes === null || profile.handmadeWorkshopDurationMinutes === undefined ? "" : String(profile.handmadeWorkshopDurationMinutes);
+        document.getElementById("handmadeWorkshopReservationSelect").value = profile.handmadeWorkshopReservationCode || "";
+        document.getElementById("handmadeCustomOrderSelect").value = profile.handmadeCustomOrderCode || "";
+        document.getElementById("handmadeNameEngravingSelect").value = profile.handmadeNameEngravingCode || "";
+        document.getElementById("handmadeShippingSelect").value = profile.handmadeShippingCode || "";
+        document.getElementById("handmadeOverseasShippingSelect").value = profile.handmadeOverseasShippingCode || "";
+        syncHandmadePanel();
+        syncHandmadeWorkshopDetailFields();
         document.getElementById("descriptionInput").value = profile.description || "";
         updateDescriptionCounter();
         renderHours(profile.businessHours);
@@ -1958,6 +2101,16 @@
             lodgingCheckIn: document.getElementById("lodgingCheckInInput").value,
             lodgingCheckOut: document.getElementById("lodgingCheckOutInput").value,
             lodgingLicenseNumber: document.getElementById("lodgingLicenseInput").value.trim(),
+            handmadeGenreCodes: readCheckedCodes("data-handmade-genre", loaded.options && loaded.options.handmadeGenreCodes),
+            handmadePriceFromJpy: readHandmadeNumber("handmadePriceInput"),
+            handmadeWorkshopCode: document.getElementById("handmadeWorkshopSelect").value,
+            handmadeWorkshopPriceJpy: readHandmadeNumber("handmadeWorkshopPriceInput"),
+            handmadeWorkshopDurationMinutes: readHandmadeNumber("handmadeWorkshopDurationInput"),
+            handmadeWorkshopReservationCode: document.getElementById("handmadeWorkshopReservationSelect").value,
+            handmadeCustomOrderCode: document.getElementById("handmadeCustomOrderSelect").value,
+            handmadeNameEngravingCode: document.getElementById("handmadeNameEngravingSelect").value,
+            handmadeShippingCode: document.getElementById("handmadeShippingSelect").value,
+            handmadeOverseasShippingCode: document.getElementById("handmadeOverseasShippingSelect").value,
             description: description,
             businessHours: hours.value,
             phone: document.getElementById("phoneInput").value.trim(),
@@ -3337,6 +3490,8 @@
         });
         buildCategoryOptions();
         buildLodgingTypeOptions();
+        buildHandmadeGenreChecks(null, loaded && loaded.options ? loaded.options : {});
+        buildHandmadeSelectOptions();
         buildPaymentChecks();
         relabelFeatureAndLanguageChecks();
         if (loaded) {
@@ -3403,6 +3558,10 @@
           renderPublication();
           if (event.target.id === "categorySelect") {
             syncLodgingPanel();
+            syncHandmadePanel();
+          }
+          if (event.target.id === "handmadeWorkshopSelect") {
+            syncHandmadeWorkshopDetailFields();
           }
           const row = event.target.closest(".day-row");
           if (row) {

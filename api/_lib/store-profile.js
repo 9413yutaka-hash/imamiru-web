@@ -128,6 +128,27 @@ export const STORE_LODGING_TYPE_CODES = [
   "other"
 ];
 
+// 2026-12-13追加｜作品ジャンル(カテゴリ「ハンドメイド・工房」の時だけ意味を持つ複数選択)。
+// 紅型・ミンサーは dyeing_weaving、シーグラス雑貨は shell_seaglass。codeは追加のみ・改名しない。
+export const STORE_HANDMADE_GENRE_CODES = [
+  "pottery",
+  "dyeing_weaving",
+  "glass",
+  "woodwork",
+  "leather",
+  "accessory",
+  "shell_seaglass",
+  "basketry",
+  "paper",
+  "metalwork",
+  "other"
+];
+
+// 2026-12-13追加｜工房の有無項目は三値(""=未設定 / "available"=あり / "unavailable"=なし)。
+// 未設定は表示せず、「なし」は明示された時だけ表示する(未入力の店を「体験なし」と断定しない)。
+export const STORE_HANDMADE_AVAILABILITY_CODES = ["available", "unavailable"];
+export const STORE_HANDMADE_RESERVATION_CODES = ["required", "recommended", "not_required"];
+
 // 2026-11-21追加｜形態タグ(軸2：どう営業しているか)。カテゴリー(業種)とも
 // 設備・サービス(featureCodes)とも別の軸。「ある」ものだけを保存する(codeなし＝
 // 固定店舗などの通常形態・未登録)。一度使ったcodeは改名・意味変更しない(追加のみ)。
@@ -604,6 +625,14 @@ export function validateStoreProfileInput(body) {
     return lodging;
   }
 
+  // 2026-12-13追加｜工房の情報(カテゴリ「ハンドメイド・工房」の時だけ店舗ページに出す。
+  // それ以外のカテゴリでも値は保存するが表示しない)。送られてこなければ未設定として扱う。
+  const handmade = readHandmadeFields(body);
+
+  if (!handmade.ok) {
+    return handmade;
+  }
+
   // 送られてこなかった項目は保存対象に含めない(保存はmergeのため既存値が残る)。
   const optionalFields = {};
 
@@ -635,7 +664,17 @@ export function validateStoreProfileInput(body) {
       lodgingCapacity: lodging.lodgingCapacity,
       lodgingCheckIn: lodging.lodgingCheckIn,
       lodgingCheckOut: lodging.lodgingCheckOut,
-      lodgingLicenseNumber: lodging.lodgingLicenseNumber
+      lodgingLicenseNumber: lodging.lodgingLicenseNumber,
+      handmadeGenreCodes: handmade.handmadeGenreCodes,
+      handmadePriceFromJpy: handmade.handmadePriceFromJpy,
+      handmadeWorkshopCode: handmade.handmadeWorkshopCode,
+      handmadeWorkshopPriceJpy: handmade.handmadeWorkshopPriceJpy,
+      handmadeWorkshopDurationMinutes: handmade.handmadeWorkshopDurationMinutes,
+      handmadeWorkshopReservationCode: handmade.handmadeWorkshopReservationCode,
+      handmadeCustomOrderCode: handmade.handmadeCustomOrderCode,
+      handmadeNameEngravingCode: handmade.handmadeNameEngravingCode,
+      handmadeShippingCode: handmade.handmadeShippingCode,
+      handmadeOverseasShippingCode: handmade.handmadeOverseasShippingCode
     }, optionalFields)
   };
 }
@@ -687,6 +726,96 @@ function readLodgingFields(body) {
     lodgingCheckOut: checkOut,
     lodgingLicenseNumber: licenseNumber
   };
+}
+
+// 工房の情報の読み取り。未設定はジャンル []・数値 null・三値 ""。
+// 形が違うもの(許可外コード・範囲外の数値)は { ok:false, field }。
+function readHandmadeFields(body) {
+  const genreValue = body.handmadeGenreCodes === "" ? [] : body.handmadeGenreCodes;
+  const genreCodes = readOptionalCodeList(genreValue, STORE_HANDMADE_GENRE_CODES);
+
+  if (genreCodes === null) {
+    return { ok: false, field: "handmadeGenreCodes" };
+  }
+
+  const price = body.handmadePriceFromJpy;
+
+  if (price !== undefined && price !== null && price !== "" && (!Number.isInteger(price) || price < 1 || price > 1000000)) {
+    return { ok: false, field: "handmadePriceFromJpy" };
+  }
+
+  const workshopCode = readHandmadeAvailabilityCode(body.handmadeWorkshopCode);
+
+  if (workshopCode === null) {
+    return { ok: false, field: "handmadeWorkshopCode" };
+  }
+
+  const workshopPrice = body.handmadeWorkshopPriceJpy;
+
+  if (workshopPrice !== undefined && workshopPrice !== null && workshopPrice !== "" && (!Number.isInteger(workshopPrice) || workshopPrice < 1 || workshopPrice > 1000000)) {
+    return { ok: false, field: "handmadeWorkshopPriceJpy" };
+  }
+
+  const duration = body.handmadeWorkshopDurationMinutes;
+
+  if (duration !== undefined && duration !== null && duration !== "" && (!Number.isInteger(duration) || duration < 5 || duration > 480)) {
+    return { ok: false, field: "handmadeWorkshopDurationMinutes" };
+  }
+
+  const reservationCode = body.handmadeWorkshopReservationCode === undefined || body.handmadeWorkshopReservationCode === null
+    ? ""
+    : body.handmadeWorkshopReservationCode;
+
+  if (typeof reservationCode !== "string" || (reservationCode !== "" && !STORE_HANDMADE_RESERVATION_CODES.includes(reservationCode))) {
+    return { ok: false, field: "handmadeWorkshopReservationCode" };
+  }
+
+  const customOrderCode = readHandmadeAvailabilityCode(body.handmadeCustomOrderCode);
+
+  if (customOrderCode === null) {
+    return { ok: false, field: "handmadeCustomOrderCode" };
+  }
+
+  const nameEngravingCode = readHandmadeAvailabilityCode(body.handmadeNameEngravingCode);
+
+  if (nameEngravingCode === null) {
+    return { ok: false, field: "handmadeNameEngravingCode" };
+  }
+
+  const shippingCode = readHandmadeAvailabilityCode(body.handmadeShippingCode);
+
+  if (shippingCode === null) {
+    return { ok: false, field: "handmadeShippingCode" };
+  }
+
+  const overseasShippingCode = readHandmadeAvailabilityCode(body.handmadeOverseasShippingCode);
+
+  if (overseasShippingCode === null) {
+    return { ok: false, field: "handmadeOverseasShippingCode" };
+  }
+
+  return {
+    ok: true,
+    handmadeGenreCodes: genreCodes === undefined ? [] : genreCodes,
+    handmadePriceFromJpy: price === undefined || price === "" ? null : price,
+    handmadeWorkshopCode: workshopCode,
+    handmadeWorkshopPriceJpy: workshopPrice === undefined || workshopPrice === "" ? null : workshopPrice,
+    handmadeWorkshopDurationMinutes: duration === undefined || duration === "" ? null : duration,
+    handmadeWorkshopReservationCode: reservationCode,
+    handmadeCustomOrderCode: customOrderCode,
+    handmadeNameEngravingCode: nameEngravingCode,
+    handmadeShippingCode: shippingCode,
+    handmadeOverseasShippingCode: overseasShippingCode
+  };
+}
+
+// 三値コード(""=未設定 / available / unavailable)。未送信・null は ""、許可外は null。
+function readHandmadeAvailabilityCode(value) {
+  const code = value === undefined || value === null ? "" : value;
+
+  return typeof code === "string" && (code === "" || STORE_HANDMADE_AVAILABILITY_CODES.includes(code))
+    ? code
+    : null;
 }
 
 function readStoreId(body) {
@@ -749,6 +878,16 @@ function buildProfileResponse(profileData) {
     lodgingCheckIn: typeof data.lodgingCheckIn === "string" ? data.lodgingCheckIn : "",
     lodgingCheckOut: typeof data.lodgingCheckOut === "string" ? data.lodgingCheckOut : "",
     lodgingLicenseNumber: typeof data.lodgingLicenseNumber === "string" ? data.lodgingLicenseNumber : "",
+    handmadeGenreCodes: Array.isArray(data.handmadeGenreCodes) ? data.handmadeGenreCodes : [],
+    handmadePriceFromJpy: Number.isInteger(data.handmadePriceFromJpy) ? data.handmadePriceFromJpy : null,
+    handmadeWorkshopCode: typeof data.handmadeWorkshopCode === "string" ? data.handmadeWorkshopCode : "",
+    handmadeWorkshopPriceJpy: Number.isInteger(data.handmadeWorkshopPriceJpy) ? data.handmadeWorkshopPriceJpy : null,
+    handmadeWorkshopDurationMinutes: Number.isInteger(data.handmadeWorkshopDurationMinutes) ? data.handmadeWorkshopDurationMinutes : null,
+    handmadeWorkshopReservationCode: typeof data.handmadeWorkshopReservationCode === "string" ? data.handmadeWorkshopReservationCode : "",
+    handmadeCustomOrderCode: typeof data.handmadeCustomOrderCode === "string" ? data.handmadeCustomOrderCode : "",
+    handmadeNameEngravingCode: typeof data.handmadeNameEngravingCode === "string" ? data.handmadeNameEngravingCode : "",
+    handmadeShippingCode: typeof data.handmadeShippingCode === "string" ? data.handmadeShippingCode : "",
+    handmadeOverseasShippingCode: typeof data.handmadeOverseasShippingCode === "string" ? data.handmadeOverseasShippingCode : "",
     businessFormCodes: Array.isArray(data.businessFormCodes) ? data.businessFormCodes : [],
     supportedLanguageCodes: Array.isArray(data.supportedLanguageCodes) ? data.supportedLanguageCodes : [],
     photos: readStoredPhotos(data).map(function(photo) {
@@ -1063,6 +1202,7 @@ export async function handleStoreProfileGet(request, response, deps) {
         businessFormCodes: STORE_BUSINESS_FORM_CODES,
         supportedLanguageCodes: STORE_LANGUAGE_CODES,
         lodgingTypeCodes: STORE_LODGING_TYPE_CODES,
+        handmadeGenreCodes: STORE_HANDMADE_GENRE_CODES,
         photosMax: STORE_PHOTOS_MAX
       }
     });
@@ -1704,6 +1844,19 @@ function buildPublicStoreProfile(storeId, account, profile, linkedListingIds) {
       checkIn: typeof profile.lodgingCheckIn === "string" && readTimeMinutes(profile.lodgingCheckIn, false) !== null ? profile.lodgingCheckIn : "",
       checkOut: typeof profile.lodgingCheckOut === "string" && readTimeMinutes(profile.lodgingCheckOut, false) !== null ? profile.lodgingCheckOut : "",
       licenseNumber: readPublicText(profile.lodgingLicenseNumber)
+    },
+    // 2026-12-13追加｜工房の情報(表示は店舗ページ側でカテゴリ「ハンドメイド・工房」の時だけ)。
+    handmade: {
+      genreCodes: readPublicCodes(profile.handmadeGenreCodes, STORE_HANDMADE_GENRE_CODES),
+      priceFromJpy: Number.isInteger(profile.handmadePriceFromJpy) && profile.handmadePriceFromJpy > 0 ? profile.handmadePriceFromJpy : null,
+      workshopCode: STORE_HANDMADE_AVAILABILITY_CODES.includes(profile.handmadeWorkshopCode) ? profile.handmadeWorkshopCode : "",
+      workshopPriceJpy: Number.isInteger(profile.handmadeWorkshopPriceJpy) && profile.handmadeWorkshopPriceJpy > 0 ? profile.handmadeWorkshopPriceJpy : null,
+      workshopDurationMinutes: Number.isInteger(profile.handmadeWorkshopDurationMinutes) && profile.handmadeWorkshopDurationMinutes >= 5 && profile.handmadeWorkshopDurationMinutes <= 480 ? profile.handmadeWorkshopDurationMinutes : null,
+      workshopReservationCode: STORE_HANDMADE_RESERVATION_CODES.includes(profile.handmadeWorkshopReservationCode) ? profile.handmadeWorkshopReservationCode : "",
+      customOrderCode: STORE_HANDMADE_AVAILABILITY_CODES.includes(profile.handmadeCustomOrderCode) ? profile.handmadeCustomOrderCode : "",
+      nameEngravingCode: STORE_HANDMADE_AVAILABILITY_CODES.includes(profile.handmadeNameEngravingCode) ? profile.handmadeNameEngravingCode : "",
+      shippingCode: STORE_HANDMADE_AVAILABILITY_CODES.includes(profile.handmadeShippingCode) ? profile.handmadeShippingCode : "",
+      overseasShippingCode: STORE_HANDMADE_AVAILABILITY_CODES.includes(profile.handmadeOverseasShippingCode) ? profile.handmadeOverseasShippingCode : ""
     },
     websiteUrl: readPublicText(profile.websiteUrl),
     paymentMethodCodes: readPublicCodes(profile.paymentMethodCodes, STORE_PAYMENT_METHOD_CODES),
