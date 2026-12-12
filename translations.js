@@ -5174,9 +5174,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_account_store_register_with_plan: {
-    ja: "同意して登録し、店舗カード（初回登録料800円・月額300円・税込）を申し込む",
-    en: "Agree, register, and subscribe to the store card (¥800 initial fee, ¥300/month, tax included)",
-    "zh-TW": "同意並註冊，申請店家卡（首次註冊費 800 日圓、每月 300 日圓，含稅）"
+    ja: "同意して登録し、店舗カード（初月800円のみ、2か月目から月額300円・税込）を申し込む",
+    en: "Agree, register, and subscribe to the store card (¥800 for the first month only, then ¥300/month from the second month, tax included)",
+    "zh-TW": "同意並註冊，申請店家卡（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）"
   },
   store_account_store_register_submit: {
     ja: "お店を登録する",
@@ -5185,15 +5185,15 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_signup_plan_note: {
-    ja: "登録だけでは契約は成立しません。お店を公開する時に、初回登録料800円・月額300円（税込）の契約を申し込みます。",
-    en: "Registering alone does not start a contract. When you publish your shop, you subscribe to the plan (¥800 initial fee, ¥300/month, tax included).",
-    "zh-TW": "僅註冊並不會成立合約。在公開店家時，才會申請首次註冊費 800 日圓、每月 300 日圓（含稅）的合約。"
+    ja: "登録だけでは契約は成立しません。お店を公開する時に、初月800円のみ、2か月目から月額300円（税込）の契約を申し込みます。",
+    en: "Registering alone does not start a contract. When you publish your shop, you subscribe to the plan (¥800 for the first month only, then ¥300/month from the second month, tax included).",
+    "zh-TW": "僅註冊並不會成立合約。在公開店家時，才會申請首月僅 800 日圓、第二個月起每月 300 日圓（含稅）的合約。"
   },
 
   store_signup_consent_required: {
-    ja: "初回登録料800円・月額300円（税込）の料金と条件を確認し、同意のチェックを入れてください。",
-    en: "Please review the fees and terms (¥800 initial fee, ¥300/month, tax included) and tick the box to agree.",
-    "zh-TW": "請確認首次註冊費 800 日圓、每月 300 日圓（含稅）的費用與條件，並勾選同意。"
+    ja: "初月800円のみ、2か月目から月額300円（税込）の料金と条件を確認し、同意のチェックを入れてください。",
+    en: "Please review the fees and terms (¥800 for the first month only, then ¥300/month from the second month, tax included) and tick the box to agree.",
+    "zh-TW": "請確認首月僅 800 日圓、第二個月起每月 300 日圓（含稅）的費用與條件，並勾選同意。"
   },
 
   store_signup_unavailable: {
@@ -5203,9 +5203,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_claim_plan_note: {
-    ja: "引き継ぎと同時に、初回登録料800円・月額300円（税込）の契約が成立します。公開するとお店専用の独自アドレス（URL）がもらえます。",
-    en: "The contract (¥800 initial fee, ¥300/month, tax included) starts when you take over the listing. When you publish, you get your own unique address (URL) for your shop.",
-    "zh-TW": "接手的同時，首次註冊費 800 日圓、每月 300 日圓（含稅）的合約即成立。公開後可獲得店家專屬的獨特網址（URL）。"
+    ja: "引き継ぎと同時に、初月800円のみ、2か月目から月額300円（税込）の契約が成立します。公開するとお店専用の独自アドレス（URL）がもらえます。",
+    en: "The contract (¥800 for the first month only, then ¥300/month from the second month, tax included) starts when you take over the listing. When you publish, you get your own unique address (URL) for your shop.",
+    "zh-TW": "接手的同時，首月僅 800 日圓、第二個月起每月 300 日圓（含稅）的合約即成立。公開後可獲得店家專屬的獨特網址（URL）。"
   },
 
   store_claim_err_plan_required: {
@@ -5304,9 +5304,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_billing_intro: {
-    ja: "店舗カードの料金（初回登録料800円・月額300円・税込）と、今だけ投稿の利用料金（有効な閲覧があった日は1店舗につき1日100円・税込）のお支払いに使うカードを登録します。どちらも月末締め・翌月2日にカードへ請求します（別々に請求します）。カードは1つのアカウントに1枚で、このアカウントで管理するすべてのお店・施設に共通です。お店・施設を公開する時の月額契約の申込みにも、カードの登録が必要です。カードを登録しただけでは料金は発生しません。店舗カードの料金は、月額契約を申し込んだお店・施設についてだけ請求します。カード番号は決済会社（Stripe）が直接受け取り、マチナウには保存されません（保存するのは、カードのブランド・下4桁・有効期限だけです）。",
-    en: "Register the card used to pay the store card fees (¥800 initial fee, ¥300/month, tax included) and Just for Now fees (¥100 incl. tax per shop for each day with a valid view). Both are closed at month end and charged to the card on the 2nd of the next month (billed separately). One card per account, shared by all the shops and venues you manage with this account. A card is also required when you subscribe to the monthly plan to publish a shop or venue. Registering a card does not by itself incur any fee. Store card fees are charged only for shops and venues that have a monthly contract. Your card number goes directly to our payment provider (Stripe) and is not stored by Machinau (we keep only the card brand, last 4 digits and expiry date).",
-    "zh-TW": "註冊用於支付店家卡費用（首次註冊費 800 日圓、每月 300 日圓，含稅），以及今日限定貼文使用費（有有效瀏覽的日子，每間店家每天 100 日圓・含稅）的信用卡。兩者皆為每月月底結算，於次月 2 日向信用卡收費（分別收費）。每個帳號只能註冊一張信用卡，且為此帳號所管理的所有店家・設施共用。在公開店家・設施申請每月合約時，也需要註冊信用卡。僅註冊信用卡不會產生費用。店家卡費用，僅向已申請每月合約的店家・設施收費。卡號由支付公司（Stripe）直接接收，Machinau 不會儲存（僅儲存卡片品牌、末 4 碼與有效期限）。"
+    ja: "店舗カードの料金（初月800円のみ、2か月目から月額300円・税込）と、今だけ投稿の利用料金（有効な閲覧があった日は1店舗につき1日100円・税込）のお支払いに使うカードを登録します。どちらも月末締め・翌月2日にカードへ請求します（別々に請求します）。カードは1つのアカウントに1枚で、このアカウントで管理するすべてのお店・施設に共通です。お店・施設を公開する時の月額契約の申込みにも、カードの登録が必要です。カードを登録しただけでは料金は発生しません。店舗カードの料金は、月額契約を申し込んだお店・施設についてだけ請求します。カード番号は決済会社（Stripe）が直接受け取り、マチナウには保存されません（保存するのは、カードのブランド・下4桁・有効期限だけです）。",
+    en: "Register the card used to pay the store card fees (¥800 for the first month only, then ¥300/month from the second month, tax included) and Just for Now fees (¥100 incl. tax per shop for each day with a valid view). Both are closed at month end and charged to the card on the 2nd of the next month (billed separately). One card per account, shared by all the shops and venues you manage with this account. A card is also required when you subscribe to the monthly plan to publish a shop or venue. Registering a card does not by itself incur any fee. Store card fees are charged only for shops and venues that have a monthly contract. Your card number goes directly to our payment provider (Stripe) and is not stored by Machinau (we keep only the card brand, last 4 digits and expiry date).",
+    "zh-TW": "註冊用於支付店家卡費用（首月僅 800 日圓、第二個月起每月 300 日圓，含稅），以及今日限定貼文使用費（有有效瀏覽的日子，每間店家每天 100 日圓・含稅）的信用卡。兩者皆為每月月底結算，於次月 2 日向信用卡收費（分別收費）。每個帳號只能註冊一張信用卡，且為此帳號所管理的所有店家・設施共用。在公開店家・設施申請每月合約時，也需要註冊信用卡。僅註冊信用卡不會產生費用。店家卡費用，僅向已申請每月合約的店家・設施收費。卡號由支付公司（Stripe）直接接收，Machinau 不會儲存（僅儲存卡片品牌、末 4 碼與有效期限）。"
   },
 
   store_billing_store_label: {
@@ -5636,9 +5636,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_account_store_note_active: {
-    ja: "店舗カードを編集できます。旅行者への公開には、店舗カードの契約（初回登録料800円・月額300円・税込）の申し込みが必要です。",
-    en: "You can edit your store card. To show it to travelers, a store card subscription (¥800 initial fee, ¥300/month, tax included) is required.",
-    "zh-TW": "可以編輯店家卡。若要向旅客公開，需要申請店家卡合約（首次註冊費 800 日圓、每月 300 日圓，含稅）。"
+    ja: "店舗カードを編集できます。旅行者への公開には、店舗カードの契約（初月800円のみ、2か月目から月額300円・税込）の申し込みが必要です。",
+    en: "You can edit your store card. To show it to travelers, a store card subscription (¥800 for the first month only, then ¥300/month from the second month, tax included) is required.",
+    "zh-TW": "可以編輯店家卡。若要向旅客公開，需要申請店家卡合約（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）。"
   },
 
   store_account_store_note_active_contracted: {
@@ -5666,9 +5666,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_account_store_registered_active: {
-    ja: "店舗・施設を登録しました（下書き）。「店舗カードの編集・申し込み」から店舗情報を編集し、店舗カードの契約（初回登録料800円・月額300円・税込）を申し込んで公開すると、旅行者に表示されます。",
-    en: "Your shop/facility has been registered (draft). Edit the shop information from \"Store card editing / subscription\" and subscribe to the store card plan (¥800 initial fee, ¥300/month, tax included) to publish it to travelers.",
-    "zh-TW": "已註冊店家・設施（草稿）。請從「店家卡編輯・申請」編輯店家資訊，申請店家卡合約（首次註冊費 800 日圓、每月 300 日圓，含稅）並公開後，即會向旅客顯示。"
+    ja: "店舗・施設を登録しました（下書き）。「店舗カードの編集・申し込み」から店舗情報を編集し、店舗カードの契約（初月800円のみ、2か月目から月額300円・税込）を申し込んで公開すると、旅行者に表示されます。",
+    en: "Your shop/facility has been registered (draft). Edit the shop information from \"Store card editing / subscription\" and subscribe to the store card plan (¥800 for the first month only, then ¥300/month from the second month, tax included) to publish it to travelers.",
+    "zh-TW": "已註冊店家・設施（草稿）。請從「店家卡編輯・申請」編輯店家資訊，申請店家卡合約（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）並公開後，即會向旅客顯示。"
   },
 
   store_account_store_registered_pending: {
@@ -5940,9 +5940,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "將這個 URL 放在 Google 地圖的「網站」欄位及 Instagram、LINE 的個人檔案中，找到您店家的人就能直接來到這個頁面。"
   },
   store_management_pricing_note: {
-    ja: "マチナウの店舗管理サービスは初回登録料800円（税込）と月額300円（税込）です。新規店舗登録も、掲載済み店舗の引き継ぎも、同じ料金です。お店の新規登録と店舗情報の編集は、メールアドレスの確認だけでできます（下書きとして保存され、旅行者には表示されません）。掲載済み店舗の引き継ぎは、カード登録と店舗カード契約の申込みと一体です。お店を公開するには、クレジットカードの登録と店舗カードの契約が必要です。アカウントの作成とクレジットカードの登録だけでは料金はかかりません（初回登録料は申し込んだ月の料金として請求します）。",
-    en: "Machinau's shop management service costs a ¥800 initial fee and ¥300 per month (both tax included). The same fees apply whether you register a new shop or take over a listed one. You can register a new shop and edit its information with just email verification (saved as a draft, not shown to travelers). Taking over a listed shop is combined with registering a card and subscribing to the store card contract. To publish your shop, you need a registered credit card and a store card contract. Creating an account and registering a card are free (the initial fee is charged as part of the subscription month's fee).",
-    "zh-TW": "Machinau 的店家管理服務為首次註冊費 800 日圓（含稅）及每月 300 日圓（含稅）。新註冊店家或接手已刊登店家，費用相同。只需驗證電子郵件即可新註冊店家並編輯店家資訊（以草稿儲存，不會向旅客顯示）。接手已刊登店家時，需同時註冊信用卡並申請店家卡合約。若要公開店家，需要註冊信用卡並簽訂店家卡合約。建立帳戶及註冊信用卡不收費（首次註冊費將作為申請當月的費用收費）。"
+    ja: "マチナウの店舗管理サービスは、初月800円のみ（税込）、2か月目から月額300円（税込）です。新規店舗登録も、掲載済み店舗の引き継ぎも、同じ料金です。お店の新規登録と店舗情報の編集は、メールアドレスの確認だけでできます（下書きとして保存され、旅行者には表示されません）。掲載済み店舗の引き継ぎは、カード登録と店舗カード契約の申込みと一体です。お店を公開するには、クレジットカードの登録と店舗カードの契約が必要です。アカウントの作成とクレジットカードの登録だけでは料金はかかりません（初回登録料は申し込んだ月の料金として請求します）。",
+    en: "Machinau's shop management service costs ¥800 for the first month only, then ¥300 per month from the second month (both tax included). The same fees apply whether you register a new shop or take over a listed one. You can register a new shop and edit its information with just email verification (saved as a draft, not shown to travelers). Taking over a listed shop is combined with registering a card and subscribing to the store card contract. To publish your shop, you need a registered credit card and a store card contract. Creating an account and registering a card are free (the initial fee is charged as part of the subscription month's fee).",
+    "zh-TW": "Machinau 的店家管理服務為首月僅 800 日圓（含稅）、第二個月起每月 300 日圓（含稅）。新註冊店家或接手已刊登店家，費用相同。只需驗證電子郵件即可新註冊店家並編輯店家資訊（以草稿儲存，不會向旅客顯示）。接手已刊登店家時，需同時註冊信用卡並申請店家卡合約。若要公開店家，需要註冊信用卡並簽訂店家卡合約。建立帳戶及註冊信用卡不收費（首次註冊費將作為申請當月的費用收費）。"
   },
 
   store_profile_description_label: {
@@ -6317,9 +6317,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_profile_not_editable_plan: {
-    ja: "店舗情報の保存・編集は、このお店の店舗カードの契約中だけできます。下の「店舗カード（初回登録料800円・月額300円・税込）」から料金と条件を確認して申し込んでください。",
-    en: "Shop information can be saved and edited only while this shop has an active store card contract. Review the fees and terms under \"Store card (¥800 initial fee, ¥300/month, tax included)\" below and subscribe.",
-    "zh-TW": "只有在該店家的店家卡合約期間內，才能儲存與編輯店家資訊。請從下方的「店家卡（首次註冊費 800 日圓、每月 300 日圓，含稅）」確認費用與條件後申請。"
+    ja: "店舗情報の保存・編集は、このお店の店舗カードの契約中だけできます。下の「店舗カード（初月800円のみ、2か月目から月額300円・税込）」から料金と条件を確認して申し込んでください。",
+    en: "Shop information can be saved and edited only while this shop has an active store card contract. Review the fees and terms under \"Store card (¥800 for the first month only, then ¥300/month from the second month, tax included)\" below and subscribe.",
+    "zh-TW": "只有在該店家的店家卡合約期間內，才能儲存與編輯店家資訊。請從下方的「店家卡（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）」確認費用與條件後申請。"
   },
 
   store_profile_err_not_editable: {
@@ -6861,9 +6861,9 @@ const MACHINAU_TRANSLATIONS = {
   // STEP 44-A｜月額100円カスタマイズ(店主の編集画面 store_custom_*・旅行者の詳細 shop_custom_*)。
   // STEP 44-B｜月額100円プランの申込・解約(店主の編集画面)。
   store_custom_plan_none_signup: {
-    ja: "未契約です。店舗カードは旅行者に表示されていません（非公開）。店舗情報の保存・編集には店舗カードの契約（初回登録料800円・月額300円・税込）が必要です。料金と条件を確認して申し込むと、編集・公開できるようになります。",
-    en: "Not subscribed. The store card is not shown to travelers (unpublished). Saving and editing shop information requires a store card subscription (¥800 initial fee, ¥300/month, tax included). Review the fees and terms and subscribe to edit and publish.",
-    "zh-TW": "尚未簽約。店家卡未向旅客顯示（未公開）。儲存與編輯店家資訊需要店家卡合約（首次註冊費 800 日圓、每月 300 日圓，含稅）。確認費用與條件並申請後，即可編輯與公開。"
+    ja: "未契約です。店舗カードは旅行者に表示されていません（非公開）。店舗情報の保存・編集には店舗カードの契約（初月800円のみ、2か月目から月額300円・税込）が必要です。料金と条件を確認して申し込むと、編集・公開できるようになります。",
+    en: "Not subscribed. The store card is not shown to travelers (unpublished). Saving and editing shop information requires a store card subscription (¥800 for the first month only, then ¥300/month from the second month, tax included). Review the fees and terms and subscribe to edit and publish.",
+    "zh-TW": "尚未簽約。店家卡未向旅客顯示（未公開）。儲存與編輯店家資訊需要店家卡合約（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）。確認費用與條件並申請後，即可編輯與公開。"
   },
 
   store_custom_plan_canceling: {
@@ -6927,9 +6927,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_custom_plan_subscribe_button: {
-    ja: "店舗カードを申し込む（初回登録料800円・月額300円・税込）",
-    en: "Subscribe to the store card (¥800 initial fee, ¥300/month, tax included)",
-    "zh-TW": "申請店家卡（首次註冊費 800 日圓、每月 300 日圓，含稅）"
+    ja: "店舗カードを申し込む（初月800円のみ、2か月目から月額300円・税込）",
+    en: "Subscribe to the store card (¥800 for the first month only, then ¥300/month from the second month, tax included)",
+    "zh-TW": "申請店家卡（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）"
   },
 
   store_custom_plan_reactivate_button: {
@@ -7023,9 +7023,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_card_plan_terms_fee: {
-    ja: "料金は1店舗につき初回登録料800円（税込）と月額300円（税込）です。初回登録料は、申し込んだ月の料金として月額料金と同じ方法で請求します。店舗カードの新規作成・引き継ぎのどちらも同じ料金です。",
-    en: "The fee is a ¥800 initial fee plus ¥300 per month per shop (tax included). The initial fee is charged as the subscription month's fee, in the same way as the monthly fee. The same fees apply whether you create a new store card or take over a listing.",
-    "zh-TW": "費用為每家店首次註冊費 800 日圓（含稅）及每月 300 日圓（含稅）。首次註冊費將作為申請當月的費用，以與月費相同的方式收費。無論是新建立店家卡或接手既有店家卡，價格都相同。"
+    ja: "料金は1店舗につき初月800円のみ（税込）、2か月目から月額300円（税込）です。初回登録料は、申し込んだ月の料金として月額料金と同じ方法で請求します。店舗カードの新規作成・引き継ぎのどちらも同じ料金です。",
+    en: "The fee is ¥800 for the first month only, then ¥300 per month from the second month, per shop (tax included). The initial fee is charged as the subscription month's fee, in the same way as the monthly fee. The same fees apply whether you create a new store card or take over a listing.",
+    "zh-TW": "費用為每家店首月僅 800 日圓（含稅）、第二個月起每月 300 日圓（含稅）。首次註冊費將作為申請當月的費用，以與月費相同的方式收費。無論是新建立店家卡或接手既有店家卡，價格都相同。"
   },
 
   store_card_plan_terms_scope: {
@@ -7065,9 +7065,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_card_plan_consent_label: {
-    ja: "上の料金と条件を確認し、店舗カードの契約（初回登録料800円・月額300円・税込）に同意します。",
-    en: "I have reviewed the fees and terms above and agree to the store card contract (¥800 initial fee, ¥300/month, tax included).",
-    "zh-TW": "我已確認上述費用與條件，並同意店家卡合約（首次註冊費 800 日圓、每月 300 日圓，含稅）。"
+    ja: "上の料金と条件を確認し、店舗カードの契約（初月800円のみ、2か月目から月額300円・税込）に同意します。",
+    en: "I have reviewed the fees and terms above and agree to the store card contract (¥800 for the first month only, then ¥300/month from the second month, tax included).",
+    "zh-TW": "我已確認上述費用與條件，並同意店家卡合約（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）。"
   },
 
   // STEP 44-C③｜本番の暦月契約・未払いの表示(店主の編集画面)。
@@ -7368,15 +7368,15 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_custom_heading: {
-    ja: "店舗カード（初回登録料800円・月額300円・税込）",
-    en: "Store card (¥800 initial fee, ¥300/month, tax included)",
-    "zh-TW": "店家卡（首次註冊費 800 日圓、每月 300 日圓，含稅）"
+    ja: "店舗カード（初月800円のみ、2か月目から月額300円・税込）",
+    en: "Store card (¥800 for the first month only, then ¥300/month from the second month, tax included)",
+    "zh-TW": "店家卡（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）"
   },
 
   store_custom_intro: {
-    ja: "店主が作成・引き継ぎ・管理する店舗カードは、1店舗につき初回登録料800円（税込）と月額300円（税込）です。基本情報（紹介文・写真・営業時間など）と、メニュー・商品紹介、追加リンク、お店のこだわり・ストーリーをすべて含みます。契約が有効な間だけ、店舗カードを旅行者に公開できます。",
-    en: "A store card that the owner creates, takes over, and manages costs a ¥800 initial fee plus ¥300 per month per shop (tax included). It includes everything: basic information (description, photos, business hours, etc.), menu and product introductions, extra links, and the shop's story. The store card can be shown to travelers only while the contract is active.",
-    "zh-TW": "由店主建立、接手並管理的店家卡，每家店首次註冊費 800 日圓（含稅）及每月 300 日圓（含稅）。包含基本資訊（介紹文、照片、營業時間等）、菜單・商品介紹、追加連結，以及店家的堅持・故事。僅在合約有效期間內，才能向旅客公開店家卡。"
+    ja: "店主が作成・引き継ぎ・管理する店舗カードは、1店舗につき初月800円のみ（税込）、2か月目から月額300円（税込）です。基本情報（紹介文・写真・営業時間など）と、メニュー・商品紹介、追加リンク、お店のこだわり・ストーリーをすべて含みます。契約が有効な間だけ、店舗カードを旅行者に公開できます。",
+    en: "A store card that the owner creates, takes over, and manages costs ¥800 for the first month only, then ¥300 per month from the second month, per shop (tax included). It includes everything: basic information (description, photos, business hours, etc.), menu and product introductions, extra links, and the shop's story. The store card can be shown to travelers only while the contract is active.",
+    "zh-TW": "由店主建立、接手並管理的店家卡，每家店首月僅 800 日圓（含稅）、第二個月起每月 300 日圓（含稅）。包含基本資訊（介紹文、照片、營業時間等）、菜單・商品介紹、追加連結，以及店家的堅持・故事。僅在合約有效期間內，才能向旅客公開店家卡。"
   },
 
   store_custom_plan_active: {
@@ -8061,9 +8061,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_profile_publish_fix_plan: {
-    ja: "店舗カードの契約の申込が必要です。このページの『店舗カード（初回登録料800円・月額300円・税込）』から申し込んでください。",
-    en: "A store card subscription is required. Please subscribe from \"Store card (¥800 initial fee, ¥300/month, tax included)\" on this page.",
-    "zh-TW": "需要申請店家卡合約。請從本頁的『店家卡（首次註冊費 800 日圓、每月 300 日圓，含稅）』申請。"
+    ja: "店舗カードの契約の申込が必要です。このページの『店舗カード（初月800円のみ、2か月目から月額300円・税込）』から申し込んでください。",
+    en: "A store card subscription is required. Please subscribe from \"Store card (¥800 for the first month only, then ¥300/month from the second month, tax included)\" on this page.",
+    "zh-TW": "需要申請店家卡合約。請從本頁的『店家卡（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）』申請。"
   },
   store_profile_publish_fix_photo_unsaved: {
     ja: "写真は入っていますが、まだ保存されていません。『下書きを保存する』を押してください。",
@@ -8166,9 +8166,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_claim_process_note: {
-    ja: "引き継ぎは店舗カードの契約（初回登録料800円・月額300円・税込）の申込みと一体です。カード登録と下の同意が済むと、マチナウ運営の確認なしで、すぐに引き継ぎが完了します。掲載中の紹介文・営業時間などは、あなたの店舗情報（非公開の下書き）に引き継がれます。公開すると、お店専用の独自アドレス（URL）がもらえ、マップやSNSから直接リンクできます。旅行者への表示は、店舗情報を公開するまで変わりません（公開の瞬間に無料掲載と切り替わります）。",
-    en: "Taking over a listing is combined with subscribing to the store card plan (¥800 initial fee, ¥300/month, tax included). Once your card is registered and you agree below, the takeover completes immediately without Machinau's review. The published description, business hours, etc. are carried into your shop information (an unpublished draft). When you publish, you get your own unique address (URL) for your shop, which you can link directly from maps and social media. What travelers see does not change until you publish (the free listing switches over at the moment you publish).",
-    "zh-TW": "接手與店家卡合約（首次註冊費 800 日圓、每月 300 日圓，含稅）的申請同時進行。完成信用卡註冊並同意下方條款後，無需 Machinau 營運方確認即可立即完成接手。刊登中的介紹文、營業時間等，將繼承至您的店家資訊（未公開的草稿）。公開後，您將獲得店家專屬的獨特網址（URL），可從地圖或社群媒體直接連結。在公開店家資訊之前，旅客看到的內容不會改變（公開的瞬間會與免費刊登切換）。"
+    ja: "引き継ぎは店舗カードの契約（初月800円のみ、2か月目から月額300円・税込）の申込みと一体です。カード登録と下の同意が済むと、マチナウ運営の確認なしで、すぐに引き継ぎが完了します。掲載中の紹介文・営業時間などは、あなたの店舗情報（非公開の下書き）に引き継がれます。公開すると、お店専用の独自アドレス（URL）がもらえ、マップやSNSから直接リンクできます。旅行者への表示は、店舗情報を公開するまで変わりません（公開の瞬間に無料掲載と切り替わります）。",
+    en: "Taking over a listing is combined with subscribing to the store card plan (¥800 for the first month only, then ¥300/month from the second month, tax included). Once your card is registered and you agree below, the takeover completes immediately without Machinau's review. The published description, business hours, etc. are carried into your shop information (an unpublished draft). When you publish, you get your own unique address (URL) for your shop, which you can link directly from maps and social media. What travelers see does not change until you publish (the free listing switches over at the moment you publish).",
+    "zh-TW": "接手與店家卡合約（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）的申請同時進行。完成信用卡註冊並同意下方條款後，無需 Machinau 營運方確認即可立即完成接手。刊登中的介紹文、營業時間等，將繼承至您的店家資訊（未公開的草稿）。公開後，您將獲得店家專屬的獨特網址（URL），可從地圖或社群媒體直接連結。在公開店家資訊之前，旅客看到的內容不會改變（公開的瞬間會與免費刊登切換）。"
   },
 
   store_claim_target_label: {
@@ -8699,9 +8699,9 @@ const MACHINAU_TRANSLATIONS = {
   // STEP 57｜手順の続き(月額プランの申し込みと公開)・店舗ごとの状態・引き継ぎの再開・管理の案内
 
   store_steps_publish: {
-    ja: "⑤ 店舗カードの契約（初回登録料800円・月額300円・税込）に同意して申し込み、お店を公開する",
-    en: "5. Agree to the store card plan (¥800 initial fee, ¥300/month, tax included), subscribe, and publish your shop",
-    "zh-TW": "⑤ 同意店家卡合約（首次註冊費 800 日圓、每月 300 日圓，含稅）並申請，公開您的店家"
+    ja: "⑤ 店舗カードの契約（初月800円のみ、2か月目から月額300円・税込）に同意して申し込み、お店を公開する",
+    en: "5. Agree to the store card plan (¥800 for the first month only, then ¥300/month from the second month, tax included), subscribe, and publish your shop",
+    "zh-TW": "⑤ 同意店家卡合約（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）並申請，公開您的店家"
   },
 
   store_list_public_visible: {
