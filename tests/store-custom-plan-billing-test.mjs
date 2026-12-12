@@ -256,7 +256,7 @@ const MC = await import(REPO_URL + "/api/_lib/imadake-monthly-charge.js");
 const MCL = await import(REPO_URL + "/api/_lib/imadake-monthly-close.js");
 const SB = await import(REPO_URL + "/api/_lib/store-billing.js");
 const LC = await import(REPO_URL + "/api/_lib/listing-profile-copy.js");
-t("R1 既存の課金関連のフラグ：本番のカード登録と今だけ投稿の課金開始・月次請求は true・月末締めの書き込みと写真の複製は false（STEP 52-F：本番のカード登録・本番の申込は受付開始のため true）", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CHARGE_ENABLED === true && MCL.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && SB.STORE_CARD_REGISTRATION_LIVE_ENABLED === true && LC.LISTING_PHOTO_COPY_ENABLED === false && LC.LISTING_PHOTO_COPY_PREVIEW_TRIAL === false);
+t("R1 既存の課金関連のフラグ：本番のカード登録と今だけ投稿の課金開始・月次請求は true・月末締めの書き込みと写真の複製は true（2026-12-12代表承認）（STEP 52-F：本番のカード登録・本番の申込は受付開始のため true）", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CHARGE_ENABLED === true && MCL.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && SB.STORE_CARD_REGISTRATION_LIVE_ENABLED === true && LC.LISTING_PHOTO_COPY_ENABLED === true && LC.LISTING_PHOTO_COPY_PREVIEW_TRIAL === false);
 t("R2 今だけ投稿の台帳（請求書・日別の料金）は変わらない", snapOf("imadakeMonthlyInvoices") === IMADAKE_BEFORE && docs("imadakePostDailyCharges").length === 0);
 t("R3 storeBilling（廃止済み）を作らない・accountBilling（カード）を変えない", docs("storeBilling").length === 0 && ["u1", "u2", "u6"].every((u) => S.docs.get("accountBilling/" + u).test.paymentMethodId === "pm_" + u && !S.docs.get("accountBilling/" + u).test.billingLocks));
 const pl = await publicList();

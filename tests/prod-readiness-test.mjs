@@ -118,7 +118,7 @@ const gated = await quiet(() => CH.runImadakeMonthlyCharge(db, { env: PREVIEW_TE
 const beforeNoChargeKey = ST.calls.length;
 const noChargeKey = await quiet(() => CH.runImadakeMonthlyCharge(db, { env: PREVIEW_TEST, fetch: stripeFetch }, { month: "2026-10", dryRun: false, gates: { chargeEnabled: true, billingStarted: true } }));
 t("14a 請求用キーが未設定なら、フラグを仮に true にしても月次請求は止まる（stripe_unavailable／charge_key_not_configured）・Stripe へ送らない", noChargeKey.ok === false && noChargeKey.reason === "stripe_unavailable" && noChargeKey.unavailableReason === "charge_key_not_configured" && ST.calls.length === beforeNoChargeKey, noChargeKey);
-t("14 課金開始済み（CV課金・月次請求は true）・月末締めの書き込みは false のまま・写真の複製も false・請求用キーが無い試験の環境では月次請求は stripe_unavailable で止まる", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === true && LC.LISTING_PHOTO_COPY_ENABLED === false && gated.ok === false && gated.reason === "stripe_unavailable", gated);
+t("14 課金開始済み（CV課金・月次請求は true）・月末締めの書き込みは false のまま・写真の複製は true（2026-12-12代表承認）・請求用キーが無い試験の環境では月次請求は stripe_unavailable で止まる", IM.IMADAKE_CV_BILLING_STARTED === true && MC.IMADAKE_MONTHLY_CLOSE_WRITES_ENABLED === false && CH.IMADAKE_MONTHLY_CHARGE_ENABLED === true && LC.LISTING_PHOTO_COPY_ENABLED === true && gated.ok === false && gated.reason === "stripe_unavailable", gated);
 t("15 カード登録で請求は発生しない（請求書・日別課金の記録を作らない）", ![...S.docs.keys()].some((k) => k.startsWith("imadakeMonthlyInvoices/") || k.startsWith("imadakePostDailyCharges/")));
 
 // ===================== 4. old methods removed / kept functions =====================
