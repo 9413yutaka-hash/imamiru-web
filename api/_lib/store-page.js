@@ -65,6 +65,7 @@ export const STORE_PAGE_LABELS = {
       gourmet: "グルメ",
       cafe_sweets: "カフェ・スイーツ",
       shopping: "ショッピング",
+      handmade: "ハンドメイド・工房",
       sightseeing_experience: "観光・体験",
       nightlife: "ナイトスポット",
       beauty_relaxation: "美容・リラクゼーション",
@@ -184,6 +185,42 @@ export const STORE_PAGE_LABELS = {
     lodgingCapacityLabel: "定員",
     lodgingCapacityValue: "最大{N}名",
     lodgingLicenseLabel: "許可・届出番号",
+    headingWorks: "作品",
+    headingHandmade: "工房の案内",
+    handmadeGenreLabel: "作品ジャンル",
+    handmadeGenre: {
+      pottery: "陶器・焼き物",
+      dyeing_weaving: "染め・織り",
+      glass: "ガラス",
+      woodwork: "木工",
+      leather: "革",
+      accessory: "アクセサリー",
+      shell_seaglass: "貝・珊瑚・シーグラス",
+      basketry: "かご・編み物",
+      paper: "紙",
+      metalwork: "金工",
+      other: "その他"
+    },
+    handmadePriceLabel: "作品の価格目安",
+    handmadePriceValue: "{N}円〜",
+    handmadeWorkshopLabel: "体験・ワークショップ",
+    handmadeAvailable: "あり",
+    handmadeUnavailable: "なし",
+    handmadeWorkshopPriceValue: "1人 {N}円〜",
+    handmadeWorkshopDurationValue: "約{N}分",
+    handmadeReservation: {
+      required: "予約が必要",
+      recommended: "予約がおすすめ",
+      not_required: "予約不要"
+    },
+    handmadeCustomOrderLabel: "オーダーメイド",
+    handmadeNameEngravingLabel: "名入れ",
+    handmadeCustomOrderAvailable: "受け付けている",
+    handmadeCustomOrderUnavailable: "受け付けていない",
+    handmadeShippingLabel: "県外発送",
+    handmadeOverseasShippingLabel: "海外発送",
+    handmadeShippingAvailable: "発送できる",
+    handmadeShippingUnavailable: "発送できない",
     headingLinks: "リンク",
     headingContact: "電話・予約・SNS",
     headingLanguages: "対応言語",
@@ -232,6 +269,7 @@ export const STORE_PAGE_LABELS = {
       gourmet: "Food & dining",
       cafe_sweets: "Cafés & sweets",
       shopping: "Shopping",
+      handmade: "Handmade & Crafts",
       sightseeing_experience: "Sightseeing & experiences",
       nightlife: "Nightlife",
       beauty_relaxation: "Beauty & relaxation",
@@ -351,6 +389,42 @@ export const STORE_PAGE_LABELS = {
     lodgingCapacityLabel: "Capacity",
     lodgingCapacityValue: "Up to {N} guests",
     lodgingLicenseLabel: "License / registration no.",
+    headingWorks: "Works",
+    headingHandmade: "Workshop details",
+    handmadeGenreLabel: "Crafts",
+    handmadeGenre: {
+      pottery: "Pottery",
+      dyeing_weaving: "Dyeing & weaving",
+      glass: "Glass",
+      woodwork: "Woodwork",
+      leather: "Leather",
+      accessory: "Accessories",
+      shell_seaglass: "Shell, coral & sea glass",
+      basketry: "Basketry & knitting",
+      paper: "Paper crafts",
+      metalwork: "Metalwork",
+      other: "Other"
+    },
+    handmadePriceLabel: "Price guide for works",
+    handmadePriceValue: "From ¥{N}",
+    handmadeWorkshopLabel: "Workshop",
+    handmadeAvailable: "Available",
+    handmadeUnavailable: "Not available",
+    handmadeWorkshopPriceValue: "¥{N} per person and up",
+    handmadeWorkshopDurationValue: "about {N} min",
+    handmadeReservation: {
+      required: "reservation required",
+      recommended: "reservation recommended",
+      not_required: "no reservation needed"
+    },
+    handmadeCustomOrderLabel: "Custom orders",
+    handmadeNameEngravingLabel: "Name engraving",
+    handmadeCustomOrderAvailable: "Accepted",
+    handmadeCustomOrderUnavailable: "Not accepted",
+    handmadeShippingLabel: "Shipping outside Okinawa",
+    handmadeOverseasShippingLabel: "International shipping",
+    handmadeShippingAvailable: "Available",
+    handmadeShippingUnavailable: "Not available",
     headingLinks: "Links",
     headingContact: "Phone, booking & social media",
     headingLanguages: "Languages spoken",
@@ -400,6 +474,7 @@ export const STORE_PAGE_LABELS = {
       gourmet: "美食",
       cafe_sweets: "咖啡・甜點",
       shopping: "購物",
+      handmade: "手作・工房",
       sightseeing_experience: "觀光・體驗",
       nightlife: "夜生活景點",
       beauty_relaxation: "美容・放鬆",
@@ -519,6 +594,42 @@ export const STORE_PAGE_LABELS = {
     lodgingCapacityLabel: "可住人數",
     lodgingCapacityValue: "最多{N}人",
     lodgingLicenseLabel: "許可・申報編號",
+    headingWorks: "作品",
+    headingHandmade: "工房資訊",
+    handmadeGenreLabel: "作品類型",
+    handmadeGenre: {
+      pottery: "陶器",
+      dyeing_weaving: "染織",
+      glass: "玻璃",
+      woodwork: "木工",
+      leather: "皮革",
+      accessory: "飾品",
+      shell_seaglass: "貝殼・珊瑚・海玻璃",
+      basketry: "編織",
+      paper: "紙藝",
+      metalwork: "金工",
+      other: "其他"
+    },
+    handmadePriceLabel: "作品價格參考",
+    handmadePriceValue: "{N} 日圓起",
+    handmadeWorkshopLabel: "體驗・工作坊",
+    handmadeAvailable: "有",
+    handmadeUnavailable: "無",
+    handmadeWorkshopPriceValue: "每人 {N} 日圓起",
+    handmadeWorkshopDurationValue: "約 {N} 分鐘",
+    handmadeReservation: {
+      required: "需要預約",
+      recommended: "建議預約",
+      not_required: "無需預約"
+    },
+    handmadeCustomOrderLabel: "訂製",
+    handmadeNameEngravingLabel: "刻名",
+    handmadeCustomOrderAvailable: "可接受訂製",
+    handmadeCustomOrderUnavailable: "不接受訂製",
+    handmadeShippingLabel: "寄送至縣外",
+    handmadeOverseasShippingLabel: "寄送至海外",
+    handmadeShippingAvailable: "可寄送",
+    handmadeShippingUnavailable: "無法寄送",
     headingLinks: "連結",
     headingContact: "電話・預約・社群媒體",
     headingLanguages: "支援語言",
@@ -790,6 +901,88 @@ function buildLodgingRowsHtml(store, labels, language) {
 
   if (readText(lodging.licenseNumber) !== "") {
     row(labels.lodgingLicenseLabel, readText(lodging.licenseNumber));
+  }
+
+  return rows.length > 0 ? "<table class=\"hours\">" + rows.join("") + "</table>" : "";
+}
+
+// 2026-12-13追加｜工房の案内(カテゴリ「ハンドメイド・工房」の時だけ・登録がある行だけ)。
+// 有無項目は三値：未設定は行を出さず、「なし」は明示された時だけ出す。
+function buildHandmadeRowsHtml(store, labels, language) {
+  if (!store || store.categoryCode !== "handmade" || !store.handmade) {
+    return "";
+  }
+
+  const handmade = store.handmade;
+  const rows = [];
+  const row = function(label, value) {
+    rows.push("<tr><th scope=\"row\">" + escapeStorePageHtml(label) + "</th><td>" + escapeStorePageHtml(value) + "</td></tr>");
+  };
+  const joiner = language === "en" ? " · " : "・";
+
+  const genres = (Array.isArray(handmade.genreCodes) ? handmade.genreCodes : [])
+    .map(function(code) { return labels.handmadeGenre[code]; })
+    .filter(Boolean);
+
+  if (genres.length > 0) {
+    row(labels.handmadeGenreLabel, genres.join(language === "en" ? ", " : "、"));
+  }
+
+  if (Number.isInteger(handmade.priceFromJpy) && handmade.priceFromJpy > 0) {
+    row(labels.handmadePriceLabel, fillLabel(labels.handmadePriceValue, { name: "", n: formatLodgingNumber(handmade.priceFromJpy, language) }));
+  }
+
+  if (handmade.workshopCode === "available") {
+    const details = [];
+
+    if (Number.isInteger(handmade.workshopPriceJpy) && handmade.workshopPriceJpy > 0) {
+      details.push(fillLabel(labels.handmadeWorkshopPriceValue, { name: "", n: formatLodgingNumber(handmade.workshopPriceJpy, language) }));
+    }
+
+    if (Number.isInteger(handmade.workshopDurationMinutes) && handmade.workshopDurationMinutes > 0) {
+      details.push(fillLabel(labels.handmadeWorkshopDurationValue, { name: "", n: formatLodgingNumber(handmade.workshopDurationMinutes, language) }));
+    }
+
+    if (handmade.workshopReservationCode && labels.handmadeReservation[handmade.workshopReservationCode]) {
+      details.push(labels.handmadeReservation[handmade.workshopReservationCode]);
+    }
+
+    row(
+      labels.handmadeWorkshopLabel,
+      details.length > 0
+        ? labels.handmadeAvailable + (language === "en" ? " (" + details.join(joiner) + ")" : "（" + details.join(joiner) + "）")
+        : labels.handmadeAvailable
+    );
+  } else if (handmade.workshopCode === "unavailable") {
+    row(labels.handmadeWorkshopLabel, labels.handmadeUnavailable);
+  }
+
+  if (handmade.customOrderCode === "available" || handmade.customOrderCode === "unavailable") {
+    row(
+      labels.handmadeCustomOrderLabel,
+      handmade.customOrderCode === "available" ? labels.handmadeCustomOrderAvailable : labels.handmadeCustomOrderUnavailable
+    );
+  }
+
+  if (handmade.nameEngravingCode === "available" || handmade.nameEngravingCode === "unavailable") {
+    row(
+      labels.handmadeNameEngravingLabel,
+      handmade.nameEngravingCode === "available" ? labels.handmadeCustomOrderAvailable : labels.handmadeCustomOrderUnavailable
+    );
+  }
+
+  if (handmade.shippingCode === "available" || handmade.shippingCode === "unavailable") {
+    row(
+      labels.handmadeShippingLabel,
+      handmade.shippingCode === "available" ? labels.handmadeShippingAvailable : labels.handmadeShippingUnavailable
+    );
+  }
+
+  if (handmade.overseasShippingCode === "available" || handmade.overseasShippingCode === "unavailable") {
+    row(
+      labels.handmadeOverseasShippingLabel,
+      handmade.overseasShippingCode === "available" ? labels.handmadeShippingAvailable : labels.handmadeShippingUnavailable
+    );
   }
 
   return rows.length > 0 ? "<table class=\"hours\">" + rows.join("") + "</table>" : "";
@@ -1193,7 +1386,11 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
       );
     }).join("");
     sections.push(buildSectionHtml(
-      store.categoryCode === "lodging" ? labels.headingRooms : labels.headingMenu,
+      store.categoryCode === "lodging"
+        ? labels.headingRooms
+        : store.categoryCode === "handmade"
+          ? labels.headingWorks
+          : labels.headingMenu,
       "<ul class=\"menu\"" + jaAttribute + ">" + menuHtml + "</ul>" +
       (anyAllergens ? "<p class=\"note\">" + escapeStorePageHtml(labels.menuAllergyNote) + "</p>" : "")
     ));
@@ -1215,6 +1412,16 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
     sections.push(buildSectionHtml(
       labels.headingLodging,
       "<div class=\"panel\">" + lodgingHtml + "</div>"
+    ));
+  }
+
+  // ---- 工房の案内(カテゴリ「ハンドメイド・工房」・登録がある時だけ) ----
+  const handmadeHtml = buildHandmadeRowsHtml(store, labels, language);
+
+  if (handmadeHtml !== "") {
+    sections.push(buildSectionHtml(
+      labels.headingHandmade,
+      "<div class=\"panel\">" + handmadeHtml + "</div>"
     ));
   }
 

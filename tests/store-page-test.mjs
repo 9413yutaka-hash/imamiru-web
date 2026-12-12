@@ -405,5 +405,44 @@ seedStore("M2", "um", "published", { latitude: 26.40, longitude: 127.90 }); mont
   t("H8 施設タイプ：コテージ・コンテナハウスも選べる", cottage.ok === true && cottage.fields.lodgingTypeCode === "cottage" && container.ok === true && container.fields.lodgingTypeCode === "container_house" && SP.STORE_LODGING_TYPE_CODES.includes("cottage") && SP.STORE_LODGING_TYPE_CODES.includes("container_house"));
 }
 
+// ===== I. 工房の情報(2026-12-13追加：カテゴリ「ハンドメイド・工房」の時だけ) =====
+{
+  const SP = await import(REPO_URL + "/api/_lib/store-profile.js");
+  const baseBody = { categoryCode: "handmade", description: "説明", businessHours: null, phone: "", websiteUrl: "", reservationUrl: "", socialLinks: [], paymentMethodCodes: [] };
+  const good = SP.validateStoreProfileInput({ ...baseBody, handmadeGenreCodes: ["shell_seaglass", "pottery"], handmadePriceFromJpy: 800, handmadeWorkshopCode: "available", handmadeWorkshopPriceJpy: 2000, handmadeWorkshopDurationMinutes: 60, handmadeWorkshopReservationCode: "recommended", handmadeCustomOrderCode: "available", handmadeNameEngravingCode: "unavailable", handmadeShippingCode: "unavailable", handmadeOverseasShippingCode: "available" });
+  t("I1 工房の情報：正しい形は通し、ジャンルは許可リスト順に並んで保存の項目に入る", good.ok === true && JSON.stringify(good.fields.handmadeGenreCodes) === JSON.stringify(["pottery", "shell_seaglass"]) && good.fields.handmadePriceFromJpy === 800 && good.fields.handmadeWorkshopCode === "available" && good.fields.handmadeWorkshopDurationMinutes === 60 && good.fields.handmadeShippingCode === "unavailable" && good.fields.handmadeNameEngravingCode === "unavailable" && good.fields.handmadeOverseasShippingCode === "available", good);
+  const unset = SP.validateStoreProfileInput({ ...baseBody });
+  t("I2 工房の情報：未送信は未設定(ジャンル空・数値 null・三値 空)", unset.ok === true && unset.fields.handmadeGenreCodes.length === 0 && unset.fields.handmadePriceFromJpy === null && unset.fields.handmadeWorkshopCode === "" && unset.fields.handmadeCustomOrderCode === "", unset);
+  t("I3 工房の情報：許可外ジャンル・0円・所要時間の範囲外・許可外の三値は項目名つきで拒否", [["handmadeGenreCodes", ["ryukyu"]], ["handmadePriceFromJpy", 0], ["handmadeWorkshopDurationMinutes", 4], ["handmadeWorkshopDurationMinutes", 481], ["handmadeWorkshopCode", "yes"], ["handmadeWorkshopReservationCode", "maybe"], ["handmadeNameEngravingCode", "yes"], ["handmadeOverseasShippingCode", "yes"]].every(function (pair) {
+    const bad = SP.validateStoreProfileInput({ ...baseBody, [pair[0]]: pair[1] });
+    return bad.ok === false && bad.field === pair[0];
+  }));
+
+  seedStore("SH", "uh", "published", {}, { categoryCode: "handmade", handmadeGenreCodes: ["pottery", "shell_seaglass"], handmadePriceFromJpy: 800, handmadeWorkshopCode: "available", handmadeWorkshopPriceJpy: 2000, handmadeWorkshopDurationMinutes: 60, handmadeWorkshopReservationCode: "recommended", handmadeCustomOrderCode: "available", handmadeNameEngravingCode: "unavailable", handmadeShippingCode: "unavailable", handmadeOverseasShippingCode: "available" });
+  monthlyPlan("SH", "uh");
+  const CP3 = await import(REPO_URL + "/api/_lib/store-custom-profile.js");
+  const workDraft = { story: "", menuItems: [{ name: "シーグラスのピアス", description: "一点物", priceText: "2,500円" }], links: [] };
+  S.docs.set("storeCustomProfiles/SH", { ...workDraft, moderationStatus: "passed", moderatedText: CP3.buildStoreCustomModerationText(workDraft) });
+  const html = String((await page("SH")).body);
+  t("I4 工房の店舗ページ：工房の案内(ジャンル・作品の価格目安800円〜・体験ありの詳細・オーダー・名入れ・県外/海外発送)が出る", html.includes("工房の案内") && html.includes("陶器・焼き物、貝・珊瑚・シーグラス") && html.includes("作品の価格目安") && html.includes("800円〜") && html.includes("あり（1人 2,000円〜・約60分・予約がおすすめ）") && html.includes("オーダーメイド") && html.includes("受け付けている") && html.includes("名入れ") && html.includes("受け付けていない") && html.includes("県外発送") && html.includes("発送できない") && html.includes("海外発送") && html.includes("発送できる"), html.slice(html.indexOf("工房の案内") - 100, html.indexOf("工房の案内") + 700));
+  t("I5 工房の店舗ページ：メニューの見出しは「作品」(「メニュー・商品」は出ない)", html.includes(">作品<") && html.includes("シーグラスのピアス") && !html.includes("メニュー・商品"));
+  const enHtml = String((await page("SH", "en")).body);
+  t("I6 英語の店舗ページ：Workshop details・Pottery・From ¥800・Works", enHtml.includes("Workshop details") && enHtml.includes("Pottery, Shell, coral &amp; sea glass") && enHtml.includes("From ¥800") && enHtml.includes("Available (¥2,000 per person and up · about 60 min · reservation recommended)") && enHtml.includes(">Works<"), enHtml.slice(enHtml.indexOf("Workshop details") - 50, enHtml.indexOf("Workshop details") + 500));
+  const zhHtml = String((await page("SH", "zh-TW")).body);
+  t("I7 繁体字の店舗ページ：工房資訊・陶器・800 日圓起・作品", zhHtml.includes("工房資訊") && zhHtml.includes("陶器、貝殼・珊瑚・海玻璃") && zhHtml.includes("800 日圓起") && zhHtml.includes(">作品<"), zhHtml.slice(zhHtml.indexOf("工房資訊") - 50, zhHtml.indexOf("工房資訊") + 500));
+  S.docs.delete("storeCustomProfiles/SH");
+
+  seedStore("SH2", "uh2", "published", {}, { categoryCode: "handmade" });
+  monthlyPlan("SH2", "uh2");
+  const emptyHtml = String((await page("SH2")).body);
+  t("I8 工房でも未設定だけなら工房の案内は出ない(「体験なし」と断定しない)", !emptyHtml.includes("工房の案内") && !emptyHtml.includes("体験・ワークショップ"));
+  seedStore("SH3", "uh3", "published", {}, { categoryCode: "handmade", handmadeWorkshopCode: "unavailable", handmadeWorkshopPriceJpy: 2000 });
+  monthlyPlan("SH3", "uh3");
+  const noHtml = String((await page("SH3")).body);
+  t("I9 体験「なし」明示の時だけ「なし」が出て、料金の詳細は出ない", noHtml.includes("工房の案内") && noHtml.includes("体験・ワークショップ") && noHtml.includes(">なし<") && !noHtml.includes("2,000円"));
+  const cafeHtml = String((await page("SN")).body);
+  t("I10 飲食の店舗ページには工房の案内は出ない", !cafeHtml.includes("工房の案内"));
+}
+
 console.log(`TOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exit(fail ? 1 : 0);

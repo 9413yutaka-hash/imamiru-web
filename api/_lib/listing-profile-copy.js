@@ -67,6 +67,7 @@ export const LISTING_CATEGORY_TO_CODE = {
   "カフェ": "cafe_sweets",
   "カフェ・スイーツ": "cafe_sweets",
   "ショッピング": "shopping",
+  "ハンドメイド・工房": "handmade",
   "観光・体験": "sightseeing_experience",
   "ナイトスポット": "nightlife",
   "居酒屋": "nightlife",

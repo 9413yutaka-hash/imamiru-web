@@ -735,6 +735,7 @@ const CATEGORY_TRANSLATION_KEYS_BY_INTERNAL_CATEGORY = {
   カフェ: "category_cafe_sweets",
   "カフェ・スイーツ": "category_cafe_sweets",
   ショッピング: "category_shopping",
+  "ハンドメイド・工房": "category_handmade",
   イベント: "category_event",
   "観光・体験": "category_sightseeing",
   ナイトスポット: "category_nightlife",
@@ -780,6 +781,17 @@ function getCategoryDisplay(
 
       visualClass:
         "visual-shopping"
+    },
+
+    "ハンドメイド・工房": {
+      categoryText:
+        "ハンドメイド・工房",
+
+      emoji:
+        "🧶",
+
+      visualClass:
+        "visual-handmade"
     },
 
     イベント: {
@@ -3680,6 +3692,7 @@ const STORE_PROFILE_CATEGORY_TO_INTERNAL = {
   gourmet: "グルメ",
   cafe_sweets: "カフェ・スイーツ",
   shopping: "ショッピング",
+  handmade: "ハンドメイド・工房",
   sightseeing_experience: "観光・体験",
   nightlife: "ナイトスポット",
   beauty_relaxation: "美容・リラクゼーション",
