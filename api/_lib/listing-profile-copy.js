@@ -12,7 +12,7 @@
 //   写真 imageUrls                             → photos(店舗専用の Cloudinary フォルダーへ複製。最大10枚)
 // 写さない：情報元ページ websiteUrl(公式サイトとは限らないため)。運営掲載(submissions)は書き換えない。
 // 紹介文の Moderation 済みの記録(moderatedText)は作らない(公開は店主が保存・公開する時の既存の確認を通す)。
-// 写真の複製は Cloudinary への書き込みになるため、代表の承認があるまで止める(LISTING_PHOTO_COPY_ENABLED)。
+// 写真の複製は Cloudinary への書き込みになるため止めていたが、2026-12-12代表承認で有効化した(LISTING_PHOTO_COPY_ENABLED)。
 // このファイルはVercel Functionではない。
 // ==========================================================================
 
@@ -24,9 +24,9 @@ import {
   isStorePhotoPublicId
 } from "./store-profile.js";
 
-// 運営掲載の写真を店舗の写真フォルダーへ複製してよいか(Cloudinary への書き込み)。代表の承認があるまで false。
+// 運営掲載の写真を店舗の写真フォルダーへ複製してよいか(Cloudinary への書き込み)。2026-12-12代表承認で true。
 export const LISTING_PHOTO_COPY_ENABLED =
-  false;
+  true;
 
 // STEP 42-F｜写真の複製の Preview 実証(代表決定 2026-10-22)。true の間も、次をすべて満たす時だけ複製する：
 //   ・運営掲載に試験の印 previewTrial: "STEP42-F" がある(実証用に作った試験の掲載だけ)

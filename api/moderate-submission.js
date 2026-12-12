@@ -31503,7 +31503,7 @@ function buildStoreSelfServiceDeps() {
       return checkAccountBillingCard(database, uid, { env: process.env });
     },
     // STEP 42-D｜引き継ぎ時の運営掲載の写真の複製(listing-profile-copy.js の LISTING_PHOTO_COPY_ENABLED が
-    // true の時だけ呼ばれる。代表の承認があるまで false＝Cloudinary へは書き込まない)。
+    // true の時だけ呼ばれる。2026-12-12代表承認で true＝引き継ぎ時に Cloudinary へ複製する)。
     copyListingPhotoToStore: copyListingPhotoToStore,
     // STEP 42-F｜写真の複製の Preview 実証の環境の判定(Preview・対象ブランチ・machinau-preview の時だけ true)。
     isListingPhotoCopyTrialEnabled: function() {

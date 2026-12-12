@@ -50,7 +50,7 @@ import {
   readAccountDeletion
 } from "./account-deletion-state.js";
 
-// STEP 42-D｜運営掲載の情報を店主の店舗情報へ写す(写真の複製は代表の承認まで止める)。
+// STEP 42-D｜運営掲載の情報を店主の店舗情報へ写す(写真の複製は2026-12-12代表承認で有効化)。
 import {
   buildEmptyFieldFill,
   buildProfileFieldsFromListing,
@@ -465,7 +465,7 @@ export async function handleStoreListingClaimCreate(request, response, deps) {
       return sendError(response, outcome.status, outcome.reason);
     }
 
-    // STEP 42-D｜写真の複製(代表の承認まで止める。失敗しても引き継ぎは成立したまま)。
+    // STEP 42-D｜写真の複製(2026-12-12代表承認で有効化。失敗しても引き継ぎは成立したまま)。
     const photoCopy = await copyListingPhotosToProfile(database, outcome.storeId, outcome.listing, deps);
 
     return response.status(200).json({
