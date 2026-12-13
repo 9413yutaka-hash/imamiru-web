@@ -736,6 +736,16 @@ export function validateStoreProfileInput(body) {
     return { ok: false, field: "reservationUrl" };
   }
 
+  // 2026-12-13追加｜外部ショップ(BASE・minne・自店のネットショップ等)への購入ボタン。
+  // 全カテゴリ共通・任意。送られてこなければ保存済みの値を変えない(古い画面対策)。
+  const shopUrl = body.shopUrl === undefined || body.shopUrl === null
+    ? undefined
+    : validateImadakeUrl(body.shopUrl);
+
+  if (shopUrl === null) {
+    return { ok: false, field: "shopUrl" };
+  }
+
   const social = readSocialLinks(body.socialLinks);
 
   if (!social.ok) {
@@ -870,6 +880,10 @@ export function validateStoreProfileInput(body) {
 
   if (supportedLanguageCodes !== undefined) {
     optionalFields.supportedLanguageCodes = supportedLanguageCodes;
+  }
+
+  if (shopUrl !== undefined) {
+    optionalFields.shopUrl = shopUrl;
   }
 
   return {
@@ -1683,6 +1697,7 @@ function buildProfileResponse(profileData) {
     phone: typeof data.phone === "string" ? data.phone : "",
     websiteUrl: typeof data.websiteUrl === "string" ? data.websiteUrl : "",
     reservationUrl: typeof data.reservationUrl === "string" ? data.reservationUrl : "",
+    shopUrl: typeof data.shopUrl === "string" ? data.shopUrl : "",
     socialLinks: Array.isArray(data.socialLinks) ? data.socialLinks : [],
     paymentMethodCodes: Array.isArray(data.paymentMethodCodes) ? data.paymentMethodCodes : [],
     featureCodes: Array.isArray(data.featureCodes) ? data.featureCodes : [],
@@ -2864,6 +2879,7 @@ export function buildPublicStoreContact(profile) {
   const source = profile || {};
   const phone = validateImadakePhone(source.phone);
   const reservationUrl = readPublicContactUrl(source.reservationUrl);
+  const shopUrl = readPublicContactUrl(source.shopUrl);
   const socialLinks = (Array.isArray(source.socialLinks) ? source.socialLinks : [])
     .slice(0, STORE_SOCIAL_LINKS_MAX)
     .map(function(link) {
@@ -2879,6 +2895,7 @@ export function buildPublicStoreContact(profile) {
   return {
     phone: typeof phone === "string" ? phone : "",
     reservationUrl: reservationUrl,
+    shopUrl: shopUrl,
     socialLinks: socialLinks,
     supportedLanguageCodes: readPublicCodes(source.supportedLanguageCodes, STORE_LANGUAGE_CODES)
   };

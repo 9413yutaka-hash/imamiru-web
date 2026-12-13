@@ -826,6 +826,11 @@
             <p class="hint" data-i18n="store_profile_reservation_hint"></p>
           </div>
           <div class="field">
+            <label for="shopInput" data-i18n="store_profile_shop_label">購入ページのURL（任意）</label>
+            <input type="url" id="shopInput" maxlength="500" placeholder="https://">
+            <p class="hint" data-i18n="store_profile_shop_hint"></p>
+          </div>
+          <div class="field">
             <span class="field-label" data-i18n="store_profile_social_label">SNS（最大3件）</span>
             <div id="socialRows"></div>
             <button type="button" class="small-button" id="addSocialButton" data-i18n="store_profile_social_add">＋ SNSを追加</button>
@@ -1055,6 +1060,7 @@
         phone: "store_profile_err_phone",
         websiteUrl: "store_profile_err_website",
         reservationUrl: "store_profile_err_reservation",
+        shopUrl: "store_profile_err_shop",
         socialLinks: "store_profile_err_social",
         paymentMethodCodes: "store_account_err_generic",
         storeName: "store_account_store_err_name",
@@ -1995,6 +2001,7 @@
         document.getElementById("phoneInput").value = profile.phone || "";
         document.getElementById("websiteInput").value = profile.websiteUrl || "";
         document.getElementById("reservationInput").value = profile.reservationUrl || "";
+        document.getElementById("shopInput").value = profile.shopUrl || "";
         renderSocialRows(profile.socialLinks);
         document.querySelectorAll("[data-payment]").forEach(function (input) {
           input.checked = (profile.paymentMethodCodes || []).includes(input.value);
@@ -2799,6 +2806,7 @@
             phone: document.getElementById("phoneInput").value.trim(),
             websiteUrl: document.getElementById("websiteInput").value.trim(),
             reservationUrl: document.getElementById("reservationInput").value.trim(),
+            shopUrl: document.getElementById("shopInput").value.trim(),
             socialLinks: readSocialLinks(),
             paymentMethodCodes: readPaymentCodes(),
             featureCodes: readCheckedCodes("data-feature", loaded.options && loaded.options.featureCodes),
@@ -4111,6 +4119,9 @@
         }
         if (document.getElementById("reservationInput").value.trim()) {
           contactLines.push(t("store_profile_reservation_label"));
+        }
+        if (document.getElementById("shopInput").value.trim()) {
+          contactLines.push(t("store_profile_shop_label"));
         }
         if (document.getElementById("websiteInput").value.trim()) {
           contactLines.push(t("store_profile_website_label"));
