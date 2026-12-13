@@ -883,9 +883,9 @@
             <p class="hint" id="customStoryHint"></p>
           </div>
           <div class="field" id="customMenuField">
-            <span class="field-label" data-i18n="store_custom_menu_label">メニュー・商品紹介</span>
+            <span class="field-label" id="customMenuLabel" data-i18n="store_custom_menu_label">メニュー・商品紹介</span>
             <p class="hint" style="margin: 0 0 8px;" id="customMenuHint"></p>
-            <p class="hint" style="margin: 0 0 8px;" data-i18n="store_custom_menu_allergens_hint">含まれるものだけを選んでください。分かる範囲で正確に。分からないものは選ばなくて大丈夫です。選ばなかったものが「含まれていない」という意味にはなりません。</p>
+            <p class="hint" style="margin: 0 0 8px;" id="customMenuAllergensHint" data-i18n="store_custom_menu_allergens_hint">含まれるものだけを選んでください。分かる範囲で正確に。分からないものは選ばなくて大丈夫です。選ばなかったものが「含まれていない」という意味にはなりません。</p>
             <p class="photo-count" id="customPhotoCount"></p>
             <div id="customMenuList"></div>
             <input type="file" id="customPhotoInput" accept="image/jpeg,image/png,image/webp" hidden>
@@ -1501,6 +1501,39 @@
         });
       }
 
+      // アレルギー案内・選択は飲食系だけに出す(料理教室を含む習い事も対象)。
+      // 既存のアレルギーデータは消さない(表示制御のみ)。
+      function allergensVisible() {
+        const category = document.getElementById("categorySelect").value;
+        if (category === "gourmet" || category === "cafe_sweets") return true;
+        if (category === "lessons") {
+          const cooking = document.querySelector('[data-lesson-genre="cooking"]');
+          return !!(cooking && cooking.checked);
+        }
+        return false;
+      }
+
+      const CUSTOM_MENU_LABEL_KEYS = {
+        lodging: "store_custom_menu_label_rooms",
+        handmade: "store_custom_menu_label_works",
+        sightseeing_experience: "store_custom_menu_label_experience",
+        fitness: "store_custom_menu_label_fitness",
+        pet_service: "store_custom_menu_label_pet",
+        photo: "store_custom_menu_label_photo",
+        lessons: "store_custom_menu_label_lessons",
+        rental: "store_custom_menu_label_rental"
+      };
+
+      function syncCustomMenuCategory() {
+        const category = document.getElementById("categorySelect").value;
+        const label = document.getElementById("customMenuLabel");
+        if (label) {
+          label.textContent = t(CUSTOM_MENU_LABEL_KEYS[category] || "store_custom_menu_label");
+        }
+        const hint = document.getElementById("customMenuAllergensHint");
+        if (hint) hint.hidden = !allergensVisible();
+      }
+
       function readCategoryNumber(id) {
         const value = document.getElementById(id).value.trim();
         return value === "" ? null : Number(value);
@@ -1955,6 +1988,7 @@
         document.getElementById("otherPriceInput").value = profile.otherPriceFromJpy === null || profile.otherPriceFromJpy === undefined ? "" : String(profile.otherPriceFromJpy);
         document.getElementById("otherReservationSelect").value = profile.otherReservationCode || "";
         syncCategoryPanels();
+        syncCustomMenuCategory();
         document.getElementById("descriptionInput").value = profile.description || "";
         updateDescriptionCounter();
         renderHours(profile.businessHours);
@@ -3290,6 +3324,7 @@
           card.appendChild(customInput("input", "priceText", index, item.priceText, limits.menuPriceMaxLength || 20, "store_custom_menu_price", "store_custom_menu_price_placeholder"));
           card.appendChild(customInput("textarea", "description", index, item.description, limits.menuDescriptionMaxLength || 300, "store_custom_menu_description"));
           const allergenBox = document.createElement("div");
+          allergenBox.hidden = !allergensVisible();
           allergenBox.className = "custom-item-allergens";
           const allergenLabel = document.createElement("p");
           allergenLabel.className = "field-label";
@@ -4171,6 +4206,7 @@
           renderPublication();
         }
         renderCustom();
+        syncCustomMenuCategory();
         if (lastCustomMessage) {
           showCustomMessage(lastCustomMessage.key, lastCustomMessage.type, lastCustomMessage.code, lastCustomMessage.replacements);
         }
@@ -4211,6 +4247,12 @@
             syncLodgingPanel();
             syncHandmadePanel();
             syncCategoryPanels();
+            syncCustomMenuCategory();
+            renderCustomMenu();
+          }
+          if (event.target.hasAttribute && event.target.hasAttribute("data-lesson-genre")) {
+            syncCustomMenuCategory();
+            renderCustomMenu();
           }
           if (event.target.id === "handmadeWorkshopSelect") {
             syncHandmadeWorkshopDetailFields();

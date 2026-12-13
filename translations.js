@@ -8693,6 +8693,54 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "菜單・商品介紹"
   },
 
+  store_custom_menu_label_rooms: {
+    ja: "部屋・プラン",
+    en: "Rooms & plans",
+    "zh-TW": "房型・方案"
+  },
+
+  store_custom_menu_label_works: {
+    ja: "作品",
+    en: "Works",
+    "zh-TW": "作品"
+  },
+
+  store_custom_menu_label_experience: {
+    ja: "体験プラン",
+    en: "Experience plans",
+    "zh-TW": "體驗方案"
+  },
+
+  store_custom_menu_label_fitness: {
+    ja: "レッスン・プラン",
+    en: "Lessons & plans",
+    "zh-TW": "課程・方案"
+  },
+
+  store_custom_menu_label_pet: {
+    ja: "料金・プラン",
+    en: "Prices & plans",
+    "zh-TW": "費用・方案"
+  },
+
+  store_custom_menu_label_photo: {
+    ja: "撮影プラン",
+    en: "Photo plans",
+    "zh-TW": "拍攝方案"
+  },
+
+  store_custom_menu_label_lessons: {
+    ja: "レッスン・コース",
+    en: "Lessons & courses",
+    "zh-TW": "課程"
+  },
+
+  store_custom_menu_label_rental: {
+    ja: "レンタル料金",
+    en: "Rental fees",
+    "zh-TW": "租借費用"
+  },
+
   store_custom_menu_allergens_label: {
     ja: "含まれる原材料（アレルギー）",
     en: "Contains (allergens)",
