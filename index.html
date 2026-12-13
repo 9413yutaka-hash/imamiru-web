@@ -1962,6 +1962,10 @@
     #shopsList .shop-visual.visual-sightseeing { background: linear-gradient(160deg, #e2f6ec, #b9e5cf); }
     #shopsList .shop-visual.visual-beauty { background: linear-gradient(160deg, #f8e6f6, #ecc6e5); }
     #shopsList .shop-visual.visual-fitness { background: linear-gradient(160deg, #e2f2e4, #bfe3c6); }
+    #shopsList .shop-visual.visual-pet { background: linear-gradient(160deg, #fff3e0, #ffd9ae); }
+    #shopsList .shop-visual.visual-photo { background: linear-gradient(160deg, #e8eef7, #c9d8ee); }
+    #shopsList .shop-visual.visual-lessons { background: linear-gradient(160deg, #f6ecd9, #ecd9ae); }
+    #shopsList .shop-visual.visual-rental { background: linear-gradient(160deg, #e3f0ee, #bfe0da); }
     #shopsList .shop-visual.visual-stay { background: linear-gradient(160deg, #e6eefb, #c4d5f2); }
     #shopsList .shop-visual.visual-official { background: linear-gradient(160deg, #ffe7e1, #ffc6b8); }
 
@@ -3696,6 +3700,42 @@
           onclick="selectCategory('フィットネス・運動指導', this)"
         >
           <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg> <span data-i18n="category_fitness">フィットネス・運動指導</span>
+        </button>
+
+        <button
+          class="category-button"
+          type="button"
+          data-category="ペットサービス"
+          onclick="selectCategory('ペットサービス', this)"
+        >
+          <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5.5" cy="10" r="1.8"/><circle cx="9.5" cy="5.5" r="1.8"/><circle cx="14.5" cy="5.5" r="1.8"/><circle cx="18.5" cy="10" r="1.8"/><path d="M12 11.5c2.9 0 5.5 2.3 5.5 4.9 0 1.8-1.4 3.1-3.3 3.1-1 0-1.4-.3-2.2-.3s-1.2.3-2.2.3c-1.9 0-3.3-1.3-3.3-3.1 0-2.6 2.6-4.9 5.5-4.9z"/></svg> <span data-i18n="category_pet_service">ペットサービス</span>
+        </button>
+
+        <button
+          class="category-button"
+          type="button"
+          data-category="写真・撮影"
+          onclick="selectCategory('写真・撮影', this)"
+        >
+          <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/></svg> <span data-i18n="category_photo">写真・撮影</span>
+        </button>
+
+        <button
+          class="category-button"
+          type="button"
+          data-category="習い事・教室"
+          onclick="selectCategory('習い事・教室', this)"
+        >
+          <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v14M4 5h16v14H4z"/><path d="M8 5v7M12 5v7M16 5v7"/></svg> <span data-i18n="category_lessons">習い事・教室</span>
+        </button>
+
+        <button
+          class="category-button"
+          type="button"
+          data-category="レンタル"
+          onclick="selectCategory('レンタル', this)"
+        >
+          <svg class="line-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16l1.5-6A2 2 0 0 1 8.4 8.5h7.2a2 2 0 0 1 1.9 1.5L19 16"/><path d="M4 16h16v3h-2.5M4 19h2.5"/><circle cx="7.5" cy="18.5" r="1.6"/><circle cx="16.5" cy="18.5" r="1.6"/></svg> <span data-i18n="category_rental">レンタル</span>
         </button>
 
         <button

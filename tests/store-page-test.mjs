@@ -561,5 +561,98 @@ seedStore("M2", "um", "published", { latitude: 26.40, longitude: 127.90 }); mont
   t("K4 未設定だけなら指導の案内は出ない・編集画面の読み込みで保存値と選択肢(options)を返す", !emptyHtml.includes("指導の案内") && get3.code === 200 && get3.body.profile.fitnessPriceFromJpy === 5000 && get3.body.profile.fitnessFormatCode === "both" && JSON.stringify(get3.body.options.fitnessGenreCodes) === JSON.stringify(SP.STORE_FITNESS_GENRE_CODES) && JSON.stringify(get3.body.options.fitnessAudienceCodes) === JSON.stringify(SP.STORE_FITNESS_AUDIENCE_CODES), get3.body && get3.body.options);
 }
 
+// ===== L. ペットサービス(2026-12-13追加：新カテゴリ・三値は未設定を出さない) =====
+{
+  const SP = await import(REPO_URL + "/api/_lib/store-profile.js");
+  const base = (categoryCode) => ({ categoryCode, description: "説明", businessHours: null, phone: "", websiteUrl: "", reservationUrl: "", socialLinks: [], paymentMethodCodes: [] });
+
+  const pet = SP.validateStoreProfileInput({ ...base("pet_service"), petGenreCodes: ["pet_hotel", "trimming"], petPriceFromJpy: 4000, petAnimalCodes: ["cat", "dog"], petPickupCode: "unavailable", petReservationCode: "required", petLicenseNumber: "沖縄県指令第123号" });
+  const unset = SP.validateStoreProfileInput({ ...base("pet_service") });
+  t("L1 ペットの情報：ジャンル・対応動物は許可リスト順、未送信は未設定(数値 null・三値 空・複数選択 空・登録番号 空)", pet.ok === true && JSON.stringify(pet.fields.petGenreCodes) === JSON.stringify(["trimming", "pet_hotel"]) && JSON.stringify(pet.fields.petAnimalCodes) === JSON.stringify(["dog", "cat"]) && pet.fields.petLicenseNumber === "沖縄県指令第123号" && unset.ok === true && unset.fields.petPriceFromJpy === null && unset.fields.petPickupCode === "" && unset.fields.petLicenseNumber === "" && JSON.stringify(unset.fields.petGenreCodes) === "[]", { pet, unset });
+
+  t("L2 ペットの情報：許可外コード・範囲外の料金・長すぎる登録番号は項目名つきで拒否", [
+    ["petGenreCodes", ["vet"]], ["petPriceFromJpy", 0],
+    ["petAnimalCodes", ["fish"]], ["petPickupCode", "maybe"],
+    ["petReservationCode", "maybe"], ["petLicenseNumber", "あ".repeat(61)]
+  ].every(function (row) {
+    const bad = SP.validateStoreProfileInput({ ...base("pet_service"), [row[0]]: row[1] });
+    return bad.ok === false && bad.field === row[0];
+  }));
+
+  seedStore("SPet", "un", "published", {}, { categoryCode: "pet_service", petGenreCodes: ["trimming", "pet_hotel"], petPriceFromJpy: 4000, petAnimalCodes: ["dog", "cat"], petPickupCode: "unavailable", petReservationCode: "required", petLicenseNumber: "<b>沖縄県</b>指令第123号" });
+  monthlyPlan("SPet", "un");
+  const CP6 = await import(REPO_URL + "/api/_lib/store-custom-profile.js");
+  const planDraft = { story: "", menuItems: [{ name: "シャンプーコース", description: "小型犬", priceText: "4,000円" }], links: [] };
+  S.docs.set("storeCustomProfiles/SPet", { ...planDraft, moderationStatus: "passed", moderatedText: CP6.buildStoreCustomModerationText(planDraft) });
+  const petHtml = String((await page("SPet")).body);
+  const petEn = String((await page("SPet", "en")).body);
+  t("L3 ペットの店舗ページ：ペットサービスの案内(ジャンル・料金・対応動物・送迎なし明示・予約・登録番号は文字として)と見出し「料金・プラン」(日英)", petHtml.includes("ペットサービス") && petHtml.includes("ペットサービスの案内") && petHtml.includes("トリミング、ペットホテル") && petHtml.includes("4,000円〜") && petHtml.includes("犬、猫") && petHtml.includes("送迎") && petHtml.includes(">できない<") && petHtml.includes("予約が必要") && petHtml.includes("動物取扱業登録番号") && petHtml.includes("&lt;b&gt;沖縄県&lt;/b&gt;指令第123号") && !petHtml.includes("<b>沖縄県</b>") && petHtml.includes(">料金・プラン<") && !petHtml.includes("メニュー・商品") && petEn.includes("Pet service details") && petEn.includes("Grooming, Pet hotel") && petEn.includes("Prices &amp; plans"), petHtml.slice(petHtml.indexOf("ペットサービスの案内") - 50, petHtml.indexOf("ペットサービスの案内") + 700));
+  S.docs.delete("storeCustomProfiles/SPet");
+
+  seedStore("SPetEmpty", "un", "published", {}, { categoryCode: "pet_service" });
+  monthlyPlan("SPetEmpty", "un");
+  const emptyHtml = String((await page("SPetEmpty")).body);
+  const get4 = await call({ mode: "storeProfileGet", storeId: "SPet" }, "un");
+  t("L4 未設定だけならペットサービスの案内は出ない・編集画面の読み込みで保存値と選択肢(options)を返す", !emptyHtml.includes("ペットサービスの案内") && get4.code === 200 && get4.body.profile.petPriceFromJpy === 4000 && get4.body.profile.petPickupCode === "unavailable" && JSON.stringify(get4.body.options.petGenreCodes) === JSON.stringify(SP.STORE_PET_GENRE_CODES) && JSON.stringify(get4.body.options.petAnimalCodes) === JSON.stringify(SP.STORE_PET_ANIMAL_CODES), get4.body && get4.body.options);
+}
+
+// ===== M. 写真・撮影／習い事・教室／レンタル(2026-12-13追加：新カテゴリ・三値は未設定を出さない) =====
+{
+  const SP = await import(REPO_URL + "/api/_lib/store-profile.js");
+  const base = (categoryCode) => ({ categoryCode, description: "説明", businessHours: null, phone: "", websiteUrl: "", reservationUrl: "", socialLinks: [], paymentMethodCodes: [] });
+
+  const photo = SP.validateStoreProfileInput({ ...base("photo"), photoGenreCodes: ["wedding", "family"], photoPriceFromJpy: 30000, photoVisitingCode: "available", photoDeliveryCode: "both", photoReservationCode: "required" });
+  const lesson = SP.validateStoreProfileInput({ ...base("lessons"), lessonGenreCodes: ["language", "music"], lessonMonthlyFeeFromJpy: 8000, lessonAudienceCodes: ["adults", "children"], lessonTrialCode: "available", lessonFormatCode: "group", lessonReservationCode: "recommended" });
+  const rental = SP.validateStoreProfileInput({ ...base("rental"), rentalGenreCodes: ["costume_kimono", "car"], rentalPriceFromJpy: 5000, rentalSameDayCode: "available", rentalDeliveryCode: "unavailable", rentalReservationCode: "not_required", rentalLicenseNumber: "沖運輸第123号" });
+  const unset = SP.validateStoreProfileInput({ ...base("rental") });
+  t("M1 3カテゴリの情報：ジャンル・対象年齢は許可リスト順、未送信は未設定(数値 null・三値 空・複数選択 空・番号 空)", photo.ok === true && JSON.stringify(photo.fields.photoGenreCodes) === JSON.stringify(["family", "wedding"]) && lesson.ok === true && JSON.stringify(lesson.fields.lessonGenreCodes) === JSON.stringify(["music", "language"]) && JSON.stringify(lesson.fields.lessonAudienceCodes) === JSON.stringify(["children", "adults"]) && rental.ok === true && JSON.stringify(rental.fields.rentalGenreCodes) === JSON.stringify(["car", "costume_kimono"]) && rental.fields.rentalLicenseNumber === "沖運輸第123号" && unset.ok === true && unset.fields.rentalPriceFromJpy === null && unset.fields.rentalSameDayCode === "" && JSON.stringify(unset.fields.rentalGenreCodes) === "[]" && unset.fields.rentalLicenseNumber === "", { photo, lesson, rental, unset });
+
+  t("M2 3カテゴリの情報：許可外コード・範囲外の料金・長すぎる番号は項目名つきで拒否", [
+    ["photo", "photoGenreCodes", ["drone"]], ["photo", "photoPriceFromJpy", 0],
+    ["photo", "photoVisitingCode", "yes"], ["photo", "photoDeliveryCode", "usb"],
+    ["photo", "photoReservationCode", "maybe"],
+    ["lessons", "lessonGenreCodes", ["dance"]], ["lessons", "lessonMonthlyFeeFromJpy", -1],
+    ["lessons", "lessonAudienceCodes", ["pets"]], ["lessons", "lessonTrialCode", "free"],
+    ["lessons", "lessonFormatCode", "online"], ["lessons", "lessonReservationCode", "maybe"],
+    ["rental", "rentalGenreCodes", ["boat"]], ["rental", "rentalPriceFromJpy", 1000001],
+    ["rental", "rentalSameDayCode", "maybe"], ["rental", "rentalDeliveryCode", "yes"],
+    ["rental", "rentalReservationCode", "maybe"], ["rental", "rentalLicenseNumber", "あ".repeat(61)]
+  ].every(function (row) {
+    const bad = SP.validateStoreProfileInput({ ...base(row[0]), [row[1]]: row[2] });
+    return bad.ok === false && bad.field === row[1];
+  }));
+
+  const CP6 = await import(REPO_URL + "/api/_lib/store-custom-profile.js");
+  const seedCat = (id, profile, menuName) => {
+    seedStore(id, "un", "published", {}, profile);
+    monthlyPlan(id, "un");
+    const draft = { story: "紹介文", menuItems: [{ name: menuName, description: "説明", priceText: "5,000円" }], links: [] };
+    S.docs.set("storeCustomProfiles/" + id, { ...draft, moderationStatus: "passed", moderatedText: CP6.buildStoreCustomModerationText(draft) });
+  };
+  seedCat("SPH", { categoryCode: "photo", photoGenreCodes: ["family", "wedding"], photoPriceFromJpy: 30000, photoVisitingCode: "available", photoDeliveryCode: "both", photoReservationCode: "required" }, "家族写真プラン");
+  const photoHtml = String((await page("SPH")).body);
+  const photoEn = String((await page("SPH", "en")).body);
+  t("M3 写真・撮影の店舗ページ：撮影の案内(ジャンル・料金・出張・納品形式・予約)と見出し「撮影プラン」(日英)", photoHtml.includes("写真・撮影") && photoHtml.includes("撮影の案内") && photoHtml.includes("家族写真、ウェディング") && photoHtml.includes("30,000円〜") && photoHtml.includes("出張撮影") && photoHtml.includes("データ・プリント両方") && photoHtml.includes("予約が必要") && photoHtml.includes(">撮影プラン<") && !photoHtml.includes("メニュー・商品") && photoEn.includes("Photo details") && photoEn.includes("Family photos, Weddings") && photoEn.includes("Photo plans"), photoHtml.slice(photoHtml.indexOf("撮影の案内") - 50, photoHtml.indexOf("撮影の案内") + 700));
+  S.docs.delete("storeCustomProfiles/SPH");
+
+  seedCat("SLE", { categoryCode: "lessons", lessonGenreCodes: ["music", "language"], lessonMonthlyFeeFromJpy: 8000, lessonAudienceCodes: ["children", "adults"], lessonTrialCode: "available", lessonFormatCode: "group", lessonReservationCode: "recommended" }, "ピアノコース");
+  const lessonHtml = String((await page("SLE")).body);
+  const lessonEn = String((await page("SLE", "en")).body);
+  t("M4 習い事・教室の店舗ページ：教室の案内(ジャンル・月謝・対象年齢・無料体験・形式・予約)と見出し「レッスン・コース」(日英)", lessonHtml.includes("習い事・教室") && lessonHtml.includes("教室の案内") && lessonHtml.includes("ピアノ・音楽、英会話・語学") && lessonHtml.includes("月謝の目安") && lessonHtml.includes("8,000円〜") && lessonHtml.includes("子ども、大人") && lessonHtml.includes("無料体験") && lessonHtml.includes(">グループ<") && lessonHtml.includes(">レッスン・コース<") && lessonEn.includes("Class details") && lessonEn.includes("Piano &amp; music, English &amp; languages") && lessonEn.includes("Lessons &amp; courses"), lessonHtml.slice(lessonHtml.indexOf("教室の案内") - 50, lessonHtml.indexOf("教室の案内") + 700));
+  S.docs.delete("storeCustomProfiles/SLE");
+
+  seedCat("SRE", { categoryCode: "rental", rentalGenreCodes: ["car", "costume_kimono"], rentalPriceFromJpy: 5000, rentalSameDayCode: "available", rentalDeliveryCode: "unavailable", rentalReservationCode: "not_required", rentalLicenseNumber: "沖運輸第123号" }, "コンパクトカー1日");
+  const rentalHtml = String((await page("SRE")).body);
+  const rentalEn = String((await page("SRE", "en")).body);
+  t("M5 レンタルの店舗ページ：レンタルの案内(ジャンル・料金・当日貸出・配達なし明示・予約・許可番号)と見出し「レンタル料金」(日英)", rentalHtml.includes("レンタルの案内") && rentalHtml.includes("レンタカー、衣装・着物") && rentalHtml.includes("5,000円〜") && rentalHtml.includes("当日貸出") && rentalHtml.includes("配達・送迎") && rentalHtml.includes(">できない<") && rentalHtml.includes("許可・登録番号") && rentalHtml.includes("沖運輸第123号") && rentalHtml.includes(">レンタル料金<") && rentalEn.includes("Rental details") && rentalEn.includes("Rental cars, Costumes &amp; kimono") && rentalEn.includes("Rental fees"), rentalHtml.slice(rentalHtml.indexOf("レンタルの案内") - 50, rentalHtml.indexOf("レンタルの案内") + 700));
+  S.docs.delete("storeCustomProfiles/SRE");
+
+  seedStore("SREEmpty", "un", "published", {}, { categoryCode: "rental" });
+  monthlyPlan("SREEmpty", "un");
+  const emptyHtml = String((await page("SREEmpty")).body);
+  const get4 = await call({ mode: "storeProfileGet", storeId: "SRE" }, "un");
+  t("M6 未設定だけならレンタルの案内は出ない・編集画面の読み込みで保存値と選択肢(options)を返す", !emptyHtml.includes("レンタルの案内") && get4.code === 200 && get4.body.profile.rentalPriceFromJpy === 5000 && get4.body.profile.rentalLicenseNumber === "沖運輸第123号" && JSON.stringify(get4.body.options.photoGenreCodes) === JSON.stringify(SP.STORE_PHOTO_GENRE_CODES) && JSON.stringify(get4.body.options.lessonGenreCodes) === JSON.stringify(SP.STORE_LESSON_GENRE_CODES) && JSON.stringify(get4.body.options.lessonAudienceCodes) === JSON.stringify(SP.STORE_LESSON_AUDIENCE_CODES) && JSON.stringify(get4.body.options.rentalGenreCodes) === JSON.stringify(SP.STORE_RENTAL_GENRE_CODES), get4.body && get4.body.options);
+}
+
 console.log(`TOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exit(fail ? 1 : 0);
