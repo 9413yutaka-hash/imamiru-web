@@ -65,8 +65,10 @@ export const STORE_CATEGORY_CODES = [
   "beauty_relaxation",
   // 2026-12-13追加｜フィットネス・運動指導(パーソナルトレーナー・ヨガ・教室等)。
   "fitness",
-  // 2026-12-13追加｜ペットサービス(トリミング・ペットホテル・シッター等。動物病院は含めない)。
-  "pet_service",
+  // 2026-12-13追加｜写真・撮影／習い事・教室／レンタル(チャッピー提示の業種拡充)。
+  "photo",
+  "lessons",
+  "rental",
   "lodging",
   "other"
 ];

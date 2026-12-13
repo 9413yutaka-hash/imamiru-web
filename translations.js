@@ -1076,10 +1076,22 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "健身・運動指導"
   },
 
-  category_pet_service: {
-    ja: "ペットサービス",
-    en: "Pet services",
-    "zh-TW": "寵物服務"
+  category_photo: {
+    ja: "写真・撮影",
+    en: "Photography",
+    "zh-TW": "攝影・拍攝"
+  },
+
+  category_lessons: {
+    ja: "習い事・教室",
+    en: "Lessons & classes",
+    "zh-TW": "才藝・教室"
+  },
+
+  category_rental: {
+    ja: "レンタル",
+    en: "Rentals",
+    "zh-TW": "租借"
   },
 
   category_lodging: {
@@ -5291,10 +5303,22 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "健身・運動指導"
   },
 
-  store_account_category_pet_service: {
-    ja: "ペットサービス",
-    en: "Pet services",
-    "zh-TW": "寵物服務"
+  store_account_category_photo: {
+    ja: "写真・撮影",
+    en: "Photography",
+    "zh-TW": "攝影・拍攝"
+  },
+
+  store_account_category_lessons: {
+    ja: "習い事・教室",
+    en: "Lessons & classes",
+    "zh-TW": "才藝・教室"
+  },
+
+  store_account_category_rental: {
+    ja: "レンタル",
+    en: "Rentals",
+    "zh-TW": "租借"
   },
 
   store_account_category_lodging: {
@@ -7292,45 +7316,150 @@ const MACHINAU_TRANSLATIONS = {
     en: "Reservation",
     "zh-TW": "預約"
   },
-  store_profile_pet_heading: {
-    ja: "ペットサービスの情報",
-    en: "Pet service details",
-    "zh-TW": "寵物服務資訊"
+  store_profile_photo_heading: {
+    ja: "撮影の情報",
+    en: "Photo details",
+    "zh-TW": "拍攝資訊"
   },
-  store_profile_pet_hint: {
-    ja: "カテゴリが「ペットサービス」の時だけ、店舗ページに表示されます。メニュー欄は「料金・プラン」として表示されます。",
-    en: "Shown on your store page only when the category is Pet services. The menu section appears as “Prices & plans”.",
-    "zh-TW": "僅在類別為「寵物服務」時顯示於店家頁面。菜單欄會以「費用・方案」顯示。"
+  store_profile_photo_hint: {
+    ja: "カテゴリが「写真・撮影」の時だけ、店舗ページに表示されます。メニュー欄は「撮影プラン」として表示されます。作品や実績は写真と「こだわり・ストーリー」で紹介できます。",
+    en: "Shown on your store page only when the category is Photography. The menu section appears as “Photo plans”. Your work and experience can be shown with photos and “Our story”.",
+    "zh-TW": "僅在類別為「攝影・拍攝」時顯示於店家頁面。菜單欄會以「拍攝方案」顯示。作品與經歷可用照片和「堅持・故事」介紹。"
   },
-  store_profile_pet_genre_label: {
-    ja: "サービス内容",
-    en: "Services",
-    "zh-TW": "服務內容"
+  store_profile_photo_genre_label: {
+    ja: "撮影ジャンル",
+    en: "Photo services",
+    "zh-TW": "拍攝項目"
   },
-  store_profile_pet_price_label: {
+  store_profile_photo_price_label: {
     ja: "料金の目安（円）",
     en: "Fee guide (JPY)",
     "zh-TW": "費用參考（日圓）"
   },
-  store_profile_pet_animal_label: {
-    ja: "対応動物",
-    en: "Animals accepted",
-    "zh-TW": "接受的動物"
+  store_profile_photo_visiting_label: {
+    ja: "出張撮影",
+    en: "On-location shoots",
+    "zh-TW": "到府拍攝"
   },
-  store_profile_pet_pickup_label: {
-    ja: "送迎",
-    en: "Pickup & drop-off",
-    "zh-TW": "接送"
+  store_profile_photo_delivery_label: {
+    ja: "納品形式",
+    en: "Delivery format",
+    "zh-TW": "交付形式"
   },
-  store_profile_pet_reservation_label: {
+  store_profile_photo_delivery_data: {
+    ja: "データ",
+    en: "Digital data",
+    "zh-TW": "數位檔案"
+  },
+  store_profile_photo_delivery_print: {
+    ja: "プリント",
+    en: "Prints",
+    "zh-TW": "沖印照片"
+  },
+  store_profile_photo_delivery_both: {
+    ja: "データ・プリント両方",
+    en: "Data and prints",
+    "zh-TW": "檔案與沖印皆可"
+  },
+  store_profile_photo_reservation_label: {
     ja: "予約",
     en: "Reservation",
     "zh-TW": "預約"
   },
-  store_profile_pet_license_label: {
-    ja: "動物取扱業登録番号（任意）",
-    en: "Animal handling business registration no. (optional)",
-    "zh-TW": "動物取扱業登記編號（選填）"
+  store_profile_lesson_heading: {
+    ja: "教室の情報",
+    en: "Class details",
+    "zh-TW": "教室資訊"
+  },
+  store_profile_lesson_hint: {
+    ja: "カテゴリが「習い事・教室」の時だけ、店舗ページに表示されます。メニュー欄は「レッスン・コース」として表示されます。先生の紹介・経歴は「こだわり・ストーリー」に書けます。",
+    en: "Shown on your store page only when the category is Lessons & classes. The menu section appears as “Lessons & courses”. Teacher introductions and experience can go in “Our story”.",
+    "zh-TW": "僅在類別為「才藝・教室」時顯示於店家頁面。菜單欄會以「課程」顯示。老師介紹與經歷可寫在「堅持・故事」中。"
+  },
+  store_profile_lesson_genre_label: {
+    ja: "レッスンジャンル",
+    en: "Lesson types",
+    "zh-TW": "課程項目"
+  },
+  store_profile_lesson_monthly_fee_label: {
+    ja: "月謝の目安（円）",
+    en: "Monthly fee guide (JPY)",
+    "zh-TW": "月費參考（日圓）"
+  },
+  store_profile_lesson_audience_label: {
+    ja: "対象年齢",
+    en: "Ages",
+    "zh-TW": "適合年齡"
+  },
+  store_profile_lesson_trial_label: {
+    ja: "無料体験",
+    en: "Free trial",
+    "zh-TW": "免費體驗"
+  },
+  store_profile_lesson_format_label: {
+    ja: "指導形式",
+    en: "Format",
+    "zh-TW": "指導形式"
+  },
+  store_profile_lesson_format_one_on_one: {
+    ja: "マンツーマン",
+    en: "One-on-one",
+    "zh-TW": "一對一"
+  },
+  store_profile_lesson_format_group: {
+    ja: "グループ",
+    en: "Group",
+    "zh-TW": "團體"
+  },
+  store_profile_lesson_format_both: {
+    ja: "マンツーマン・グループ両方",
+    en: "One-on-one and group",
+    "zh-TW": "一對一與團體皆可"
+  },
+  store_profile_lesson_reservation_label: {
+    ja: "予約",
+    en: "Reservation",
+    "zh-TW": "預約"
+  },
+  store_profile_rental_heading: {
+    ja: "レンタルの情報",
+    en: "Rental details",
+    "zh-TW": "租借資訊"
+  },
+  store_profile_rental_hint: {
+    ja: "カテゴリが「レンタル」の時だけ、店舗ページに表示されます。メニュー欄は「レンタル料金」として表示されます。許可・登録番号は任意です。",
+    en: "Shown on your store page only when the category is Rentals. The menu section appears as “Rental fees”. The license / registration number is optional.",
+    "zh-TW": "僅在類別為「租借」時顯示於店家頁面。菜單欄會以「租借費用」顯示。許可・登錄編號為選填。"
+  },
+  store_profile_rental_genre_label: {
+    ja: "取扱ジャンル",
+    en: "What we rent",
+    "zh-TW": "租借項目"
+  },
+  store_profile_rental_price_label: {
+    ja: "料金の目安（円）",
+    en: "Fee guide (JPY)",
+    "zh-TW": "費用參考（日圓）"
+  },
+  store_profile_rental_same_day_label: {
+    ja: "当日貸出",
+    en: "Same-day rental",
+    "zh-TW": "當日租借"
+  },
+  store_profile_rental_delivery_label: {
+    ja: "配達・送迎",
+    en: "Delivery / pickup",
+    "zh-TW": "配送・接送"
+  },
+  store_profile_rental_reservation_label: {
+    ja: "予約",
+    en: "Reservation",
+    "zh-TW": "預約"
+  },
+  store_profile_rental_license_label: {
+    ja: "許可・登録番号（任意）",
+    en: "License / registration no. (optional)",
+    "zh-TW": "許可・登錄編號（選填）"
   },
   store_profile_other_heading: {
     ja: "ご案内の情報",
@@ -7637,62 +7766,127 @@ const MACHINAU_TRANSLATIONS = {
     en: "Athletes",
     "zh-TW": "運動員"
   },
-  store_pet_genre_trimming: {
-    ja: "トリミング",
-    en: "Grooming",
-    "zh-TW": "美容修剪"
+  store_photo_genre_family: {
+    ja: "家族写真",
+    en: "Family photos",
+    "zh-TW": "家庭照"
   },
-  store_pet_genre_pet_hotel: {
-    ja: "ペットホテル",
-    en: "Pet hotel",
-    "zh-TW": "寵物旅館"
+  store_photo_genre_wedding: {
+    ja: "ウェディング",
+    en: "Weddings",
+    "zh-TW": "婚禮"
   },
-  store_pet_genre_day_care: {
-    ja: "一時預かり",
-    en: "Day care",
-    "zh-TW": "臨時寄養"
+  store_photo_genre_ceremony: {
+    ja: "成人式・七五三",
+    en: "Coming-of-age & Shichi-Go-San",
+    "zh-TW": "成人式・七五三"
   },
-  store_pet_genre_pet_sitting: {
-    ja: "ペットシッター",
-    en: "Pet sitting",
-    "zh-TW": "寵物保姆"
+  store_photo_genre_product_store: {
+    ja: "商品・店舗撮影",
+    en: "Product & store photos",
+    "zh-TW": "商品・店家拍攝"
   },
-  store_pet_genre_training: {
-    ja: "しつけ教室",
-    en: "Training lessons",
-    "zh-TW": "訓練教室"
+  store_photo_genre_event: {
+    ja: "イベント撮影",
+    en: "Event photography",
+    "zh-TW": "活動拍攝"
   },
-  store_pet_genre_pickup: {
-    ja: "送迎",
-    en: "Pickup & drop-off",
-    "zh-TW": "接送"
+  store_photo_genre_id_photo: {
+    ja: "証明写真",
+    en: "ID photos",
+    "zh-TW": "證件照"
   },
-  store_pet_genre_other: {
+  store_photo_genre_other: {
     ja: "その他",
     en: "Other",
     "zh-TW": "其他"
   },
-  store_pet_animal_dog: {
-    ja: "犬",
-    en: "Dogs",
-    "zh-TW": "狗"
+  store_lesson_genre_music: {
+    ja: "ピアノ・音楽",
+    en: "Piano & music",
+    "zh-TW": "鋼琴・音樂"
   },
-  store_pet_animal_cat: {
-    ja: "猫",
-    en: "Cats",
-    "zh-TW": "貓"
+  store_lesson_genre_language: {
+    ja: "英会話・語学",
+    en: "English & languages",
+    "zh-TW": "英語・語言"
   },
-  store_pet_animal_small_animals: {
-    ja: "小動物",
-    en: "Small animals",
-    "zh-TW": "小動物"
+  store_lesson_genre_calligraphy: {
+    ja: "書道",
+    en: "Calligraphy",
+    "zh-TW": "書法"
   },
-  store_pet_animal_birds: {
-    ja: "鳥",
-    en: "Birds",
-    "zh-TW": "鳥類"
+  store_lesson_genre_abacus: {
+    ja: "そろばん",
+    en: "Abacus",
+    "zh-TW": "珠算"
   },
-  store_pet_animal_other: {
+  store_lesson_genre_cooking: {
+    ja: "料理",
+    en: "Cooking",
+    "zh-TW": "料理"
+  },
+  store_lesson_genre_cram_school: {
+    ja: "学習塾",
+    en: "Tutoring school",
+    "zh-TW": "補習班"
+  },
+  store_lesson_genre_programming: {
+    ja: "プログラミング",
+    en: "Programming",
+    "zh-TW": "程式設計"
+  },
+  store_lesson_genre_other: {
+    ja: "その他",
+    en: "Other",
+    "zh-TW": "其他"
+  },
+  store_lesson_audience_children: {
+    ja: "子ども",
+    en: "Children",
+    "zh-TW": "兒童"
+  },
+  store_lesson_audience_adults: {
+    ja: "大人",
+    en: "Adults",
+    "zh-TW": "成人"
+  },
+  store_lesson_audience_seniors: {
+    ja: "シニア",
+    en: "Seniors",
+    "zh-TW": "銀髮族"
+  },
+  store_lesson_audience_beginners: {
+    ja: "初心者",
+    en: "Beginners",
+    "zh-TW": "初學者"
+  },
+  store_rental_genre_car: {
+    ja: "レンタカー",
+    en: "Rental cars",
+    "zh-TW": "租車"
+  },
+  store_rental_genre_bike_bicycle: {
+    ja: "バイク・自転車",
+    en: "Motorbikes & bicycles",
+    "zh-TW": "機車・自行車"
+  },
+  store_rental_genre_costume_kimono: {
+    ja: "衣装・着物",
+    en: "Costumes & kimono",
+    "zh-TW": "服裝・和服"
+  },
+  store_rental_genre_camping_gear: {
+    ja: "キャンプ用品",
+    en: "Camping gear",
+    "zh-TW": "露營用品"
+  },
+  store_rental_genre_rental_space: {
+    ja: "レンタルスペース",
+    en: "Rental spaces",
+    "zh-TW": "租借空間"
+  },
+  store_rental_genre_other: {
     ja: "その他",
     en: "Other",
     "zh-TW": "其他"

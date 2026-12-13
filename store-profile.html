@@ -657,34 +657,92 @@
           </div>
         </section>
 
-        <!-- 2026-12-13追加｜ペットサービスの情報(該当カテゴリの時だけ表示・保存は常時) -->
-        <section class="panel" id="petPanel" hidden>
-          <h2 data-i18n="store_profile_pet_heading">ペットサービスの情報</h2>
-          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_pet_hint"></p>
+        <!-- 2026-12-13追加｜写真・撮影の情報(該当カテゴリの時だけ表示・保存は常時) -->
+        <section class="panel" id="photoPanel" hidden>
+          <h2 data-i18n="store_profile_photo_heading">撮影の情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_photo_hint"></p>
           <div class="field">
-            <label data-i18n="store_profile_pet_genre_label">サービス内容</label>
-            <div class="check-group" id="petGenreGroup"></div>
+            <label data-i18n="store_profile_photo_genre_label">撮影ジャンル</label>
+            <div class="check-group" id="photoGenreGroup"></div>
           </div>
           <div class="field">
-            <label for="petPriceInput" data-i18n="store_profile_pet_price_label">料金の目安（円）</label>
-            <input type="number" id="petPriceInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="4000">
+            <label for="photoPriceInput" data-i18n="store_profile_photo_price_label">料金の目安（円）</label>
+            <input type="number" id="photoPriceInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="10000">
             <p class="hint" data-i18n="store_profile_cat_price_hint"></p>
           </div>
           <div class="field">
-            <label data-i18n="store_profile_pet_animal_label">対応動物</label>
-            <div class="check-group" id="petAnimalGroup"></div>
+            <label for="photoVisitingSelect" data-i18n="store_profile_photo_visiting_label">出張撮影</label>
+            <select id="photoVisitingSelect"></select>
           </div>
           <div class="field">
-            <label for="petPickupSelect" data-i18n="store_profile_pet_pickup_label">送迎</label>
-            <select id="petPickupSelect"></select>
+            <label for="photoDeliverySelect" data-i18n="store_profile_photo_delivery_label">納品形式</label>
+            <select id="photoDeliverySelect"></select>
           </div>
           <div class="field">
-            <label for="petReservationSelect" data-i18n="store_profile_pet_reservation_label">予約</label>
-            <select id="petReservationSelect"></select>
+            <label for="photoReservationSelect" data-i18n="store_profile_photo_reservation_label">予約</label>
+            <select id="photoReservationSelect"></select>
+          </div>
+        </section>
+
+        <!-- 2026-12-13追加｜習い事・教室の情報(該当カテゴリの時だけ表示・保存は常時) -->
+        <section class="panel" id="lessonPanel" hidden>
+          <h2 data-i18n="store_profile_lesson_heading">教室の情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_lesson_hint"></p>
+          <div class="field">
+            <label data-i18n="store_profile_lesson_genre_label">レッスンジャンル</label>
+            <div class="check-group" id="lessonGenreGroup"></div>
           </div>
           <div class="field">
-            <label for="petLicenseInput" data-i18n="store_profile_pet_license_label">動物取扱業登録番号（任意）</label>
-            <input type="text" id="petLicenseInput" maxlength="60">
+            <label for="lessonMonthlyFeeInput" data-i18n="store_profile_lesson_monthly_fee_label">月謝の目安（円）</label>
+            <input type="number" id="lessonMonthlyFeeInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="8000">
+            <p class="hint" data-i18n="store_profile_cat_price_hint"></p>
+          </div>
+          <div class="field">
+            <label data-i18n="store_profile_lesson_audience_label">対象年齢</label>
+            <div class="check-group" id="lessonAudienceGroup"></div>
+          </div>
+          <div class="field">
+            <label for="lessonTrialSelect" data-i18n="store_profile_lesson_trial_label">無料体験</label>
+            <select id="lessonTrialSelect"></select>
+          </div>
+          <div class="field">
+            <label for="lessonFormatSelect" data-i18n="store_profile_lesson_format_label">指導形式</label>
+            <select id="lessonFormatSelect"></select>
+          </div>
+          <div class="field">
+            <label for="lessonReservationSelect" data-i18n="store_profile_lesson_reservation_label">予約</label>
+            <select id="lessonReservationSelect"></select>
+          </div>
+        </section>
+
+        <!-- 2026-12-13追加｜レンタルの情報(該当カテゴリの時だけ表示・保存は常時) -->
+        <section class="panel" id="rentalPanel" hidden>
+          <h2 data-i18n="store_profile_rental_heading">レンタルの情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_rental_hint"></p>
+          <div class="field">
+            <label data-i18n="store_profile_rental_genre_label">取扱ジャンル</label>
+            <div class="check-group" id="rentalGenreGroup"></div>
+          </div>
+          <div class="field">
+            <label for="rentalPriceInput" data-i18n="store_profile_rental_price_label">料金の目安（円）</label>
+            <input type="number" id="rentalPriceInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="5000">
+            <p class="hint" data-i18n="store_profile_cat_price_hint"></p>
+          </div>
+          <div class="field">
+            <label for="rentalSameDaySelect" data-i18n="store_profile_rental_same_day_label">当日貸出</label>
+            <select id="rentalSameDaySelect"></select>
+          </div>
+          <div class="field">
+            <label for="rentalDeliverySelect" data-i18n="store_profile_rental_delivery_label">配達・送迎</label>
+            <select id="rentalDeliverySelect"></select>
+          </div>
+          <div class="field">
+            <label for="rentalReservationSelect" data-i18n="store_profile_rental_reservation_label">予約</label>
+            <select id="rentalReservationSelect"></select>
+          </div>
+          <div class="field">
+            <label for="rentalLicenseInput" data-i18n="store_profile_rental_license_label">許可・登録番号（任意）</label>
+            <input type="text" id="rentalLicenseInput" maxlength="60">
           </div>
         </section>
 
@@ -932,7 +990,7 @@
       const SOCIAL_LINKS_MAX = 3;
 
       // サーバー(api/_lib/store-profile.js・store-self-service.js)と同じcode。
-      const CATEGORY_CODES = ["gourmet", "cafe_sweets", "shopping", "handmade", "sightseeing_experience", "nightlife", "beauty_relaxation", "fitness", "pet_service", "lodging", "other"];
+      const CATEGORY_CODES = ["gourmet", "cafe_sweets", "shopping", "handmade", "sightseeing_experience", "nightlife", "beauty_relaxation", "fitness", "photo", "lessons", "rental", "lodging", "other"];
       const WEEKDAY_CODES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
       const SOCIAL_TYPES = ["instagram", "x", "facebook", "tiktok", "youtube", "threads", "line", "other"];
       const PAYMENT_CODES = ["cash", "card", "qr"];
@@ -1023,12 +1081,23 @@
         fitnessVisitingCode: "store_profile_err_category_detail",
         fitnessAudienceCodes: "store_profile_err_category_detail",
         fitnessReservationCode: "store_profile_err_category_detail",
-        petGenreCodes: "store_profile_err_category_detail",
-        petPriceFromJpy: "store_profile_err_category_detail",
-        petAnimalCodes: "store_profile_err_category_detail",
-        petPickupCode: "store_profile_err_category_detail",
-        petReservationCode: "store_profile_err_category_detail",
-        petLicenseNumber: "store_profile_err_category_detail",
+        photoGenreCodes: "store_profile_err_category_detail",
+        photoPriceFromJpy: "store_profile_err_category_detail",
+        photoVisitingCode: "store_profile_err_category_detail",
+        photoDeliveryCode: "store_profile_err_category_detail",
+        photoReservationCode: "store_profile_err_category_detail",
+        lessonGenreCodes: "store_profile_err_category_detail",
+        lessonMonthlyFeeFromJpy: "store_profile_err_category_detail",
+        lessonAudienceCodes: "store_profile_err_category_detail",
+        lessonTrialCode: "store_profile_err_category_detail",
+        lessonFormatCode: "store_profile_err_category_detail",
+        lessonReservationCode: "store_profile_err_category_detail",
+        rentalGenreCodes: "store_profile_err_category_detail",
+        rentalPriceFromJpy: "store_profile_err_category_detail",
+        rentalSameDayCode: "store_profile_err_category_detail",
+        rentalDeliveryCode: "store_profile_err_category_detail",
+        rentalReservationCode: "store_profile_err_category_detail",
+        rentalLicenseNumber: "store_profile_err_category_detail",
         otherPriceFromJpy: "store_profile_err_category_detail",
         otherReservationCode: "store_profile_err_category_detail"
       };
@@ -1250,7 +1319,9 @@
         ["nightlife", "nightlifePanel"],
         ["beauty_relaxation", "beautyPanel"],
         ["fitness", "fitnessPanel"],
-        ["pet_service", "petPanel"],
+        ["photo", "photoPanel"],
+        ["lessons", "lessonPanel"],
+        ["rental", "rentalPanel"],
         ["other", "otherPanel"]
       ];
 
@@ -1267,10 +1338,14 @@
           profile ? profile.fitnessGenreCodes : null, options && options.fitnessGenreCodes);
         buildGenreChecks("fitnessAudienceGroup", "data-fitness-audience", "store_fitness_audience_",
           profile ? profile.fitnessAudienceCodes : null, options && options.fitnessAudienceCodes);
-        buildGenreChecks("petGenreGroup", "data-pet-genre", "store_pet_genre_",
-          profile ? profile.petGenreCodes : null, options && options.petGenreCodes);
-        buildGenreChecks("petAnimalGroup", "data-pet-animal", "store_pet_animal_",
-          profile ? profile.petAnimalCodes : null, options && options.petAnimalCodes);
+        buildGenreChecks("photoGenreGroup", "data-photo-genre", "store_photo_genre_",
+          profile ? profile.photoGenreCodes : null, options && options.photoGenreCodes);
+        buildGenreChecks("lessonGenreGroup", "data-lesson-genre", "store_lesson_genre_",
+          profile ? profile.lessonGenreCodes : null, options && options.lessonGenreCodes);
+        buildGenreChecks("lessonAudienceGroup", "data-lesson-audience", "store_lesson_audience_",
+          profile ? profile.lessonAudienceCodes : null, options && options.lessonAudienceCodes);
+        buildGenreChecks("rentalGenreGroup", "data-rental-genre", "store_rental_genre_",
+          profile ? profile.rentalGenreCodes : null, options && options.rentalGenreCodes);
       }
 
       function buildGenreChecks(groupId, attribute, keyPrefix, profileCodes, optionCodes) {
@@ -1317,6 +1392,18 @@
           ["group", "store_profile_fitness_format_group"],
           ["both", "store_profile_fitness_format_both"]
         ];
+        const categoryPhotoDelivery = [
+          ["", "store_profile_cat_unset"],
+          ["data", "store_profile_photo_delivery_data"],
+          ["print", "store_profile_photo_delivery_print"],
+          ["both", "store_profile_photo_delivery_both"]
+        ];
+        const categoryLessonFormat = [
+          ["", "store_profile_cat_unset"],
+          ["one_on_one", "store_profile_lesson_format_one_on_one"],
+          ["group", "store_profile_lesson_format_group"],
+          ["both", "store_profile_lesson_format_both"]
+        ];
         const categoryWeather = [
           ["", "store_profile_cat_unset"],
           ["weather_dependent", "store_profile_cat_weather_dependent"],
@@ -1339,8 +1426,15 @@
           ["fitnessFormatSelect", categoryFitnessFormat],
           ["fitnessVisitingSelect", categoryCan],
           ["fitnessReservationSelect", categoryReservation],
-          ["petPickupSelect", categoryCan],
-          ["petReservationSelect", categoryReservation],
+          ["photoVisitingSelect", categoryCan],
+          ["photoDeliverySelect", categoryPhotoDelivery],
+          ["photoReservationSelect", categoryReservation],
+          ["lessonTrialSelect", categoryAvailability],
+          ["lessonFormatSelect", categoryLessonFormat],
+          ["lessonReservationSelect", categoryReservation],
+          ["rentalSameDaySelect", categoryCan],
+          ["rentalDeliverySelect", categoryCan],
+          ["rentalReservationSelect", categoryReservation],
           ["otherReservationSelect", categoryReservationAvailability]
         ].forEach(function (pair) {
           const select = document.getElementById(pair[0]);
@@ -1797,10 +1891,19 @@
         document.getElementById("fitnessFormatSelect").value = profile.fitnessFormatCode || "";
         document.getElementById("fitnessVisitingSelect").value = profile.fitnessVisitingCode || "";
         document.getElementById("fitnessReservationSelect").value = profile.fitnessReservationCode || "";
-        document.getElementById("petPriceInput").value = profile.petPriceFromJpy === null || profile.petPriceFromJpy === undefined ? "" : String(profile.petPriceFromJpy);
-        document.getElementById("petPickupSelect").value = profile.petPickupCode || "";
-        document.getElementById("petReservationSelect").value = profile.petReservationCode || "";
-        document.getElementById("petLicenseInput").value = profile.petLicenseNumber || "";
+        document.getElementById("photoPriceInput").value = profile.photoPriceFromJpy === null || profile.photoPriceFromJpy === undefined ? "" : String(profile.photoPriceFromJpy);
+        document.getElementById("photoVisitingSelect").value = profile.photoVisitingCode || "";
+        document.getElementById("photoDeliverySelect").value = profile.photoDeliveryCode || "";
+        document.getElementById("photoReservationSelect").value = profile.photoReservationCode || "";
+        document.getElementById("lessonMonthlyFeeInput").value = profile.lessonMonthlyFeeFromJpy === null || profile.lessonMonthlyFeeFromJpy === undefined ? "" : String(profile.lessonMonthlyFeeFromJpy);
+        document.getElementById("lessonTrialSelect").value = profile.lessonTrialCode || "";
+        document.getElementById("lessonFormatSelect").value = profile.lessonFormatCode || "";
+        document.getElementById("lessonReservationSelect").value = profile.lessonReservationCode || "";
+        document.getElementById("rentalPriceInput").value = profile.rentalPriceFromJpy === null || profile.rentalPriceFromJpy === undefined ? "" : String(profile.rentalPriceFromJpy);
+        document.getElementById("rentalSameDaySelect").value = profile.rentalSameDayCode || "";
+        document.getElementById("rentalDeliverySelect").value = profile.rentalDeliveryCode || "";
+        document.getElementById("rentalReservationSelect").value = profile.rentalReservationCode || "";
+        document.getElementById("rentalLicenseInput").value = profile.rentalLicenseNumber || "";
         document.getElementById("otherPriceInput").value = profile.otherPriceFromJpy === null || profile.otherPriceFromJpy === undefined ? "" : String(profile.otherPriceFromJpy);
         document.getElementById("otherReservationSelect").value = profile.otherReservationCode || "";
         syncCategoryPanels();
@@ -2584,12 +2687,23 @@
             fitnessVisitingCode: document.getElementById("fitnessVisitingSelect").value,
             fitnessAudienceCodes: readCheckedCodes("data-fitness-audience", loaded.options && loaded.options.fitnessAudienceCodes),
             fitnessReservationCode: document.getElementById("fitnessReservationSelect").value,
-            petGenreCodes: readCheckedCodes("data-pet-genre", loaded.options && loaded.options.petGenreCodes),
-            petPriceFromJpy: readCategoryNumber("petPriceInput"),
-            petAnimalCodes: readCheckedCodes("data-pet-animal", loaded.options && loaded.options.petAnimalCodes),
-            petPickupCode: document.getElementById("petPickupSelect").value,
-            petReservationCode: document.getElementById("petReservationSelect").value,
-            petLicenseNumber: document.getElementById("petLicenseInput").value.trim(),
+            photoGenreCodes: readCheckedCodes("data-photo-genre", loaded.options && loaded.options.photoGenreCodes),
+            photoPriceFromJpy: readCategoryNumber("photoPriceInput"),
+            photoVisitingCode: document.getElementById("photoVisitingSelect").value,
+            photoDeliveryCode: document.getElementById("photoDeliverySelect").value,
+            photoReservationCode: document.getElementById("photoReservationSelect").value,
+            lessonGenreCodes: readCheckedCodes("data-lesson-genre", loaded.options && loaded.options.lessonGenreCodes),
+            lessonMonthlyFeeFromJpy: readCategoryNumber("lessonMonthlyFeeInput"),
+            lessonAudienceCodes: readCheckedCodes("data-lesson-audience", loaded.options && loaded.options.lessonAudienceCodes),
+            lessonTrialCode: document.getElementById("lessonTrialSelect").value,
+            lessonFormatCode: document.getElementById("lessonFormatSelect").value,
+            lessonReservationCode: document.getElementById("lessonReservationSelect").value,
+            rentalGenreCodes: readCheckedCodes("data-rental-genre", loaded.options && loaded.options.rentalGenreCodes),
+            rentalPriceFromJpy: readCategoryNumber("rentalPriceInput"),
+            rentalSameDayCode: document.getElementById("rentalSameDaySelect").value,
+            rentalDeliveryCode: document.getElementById("rentalDeliverySelect").value,
+            rentalReservationCode: document.getElementById("rentalReservationSelect").value,
+            rentalLicenseNumber: document.getElementById("rentalLicenseInput").value.trim(),
             otherPriceFromJpy: readCategoryNumber("otherPriceInput"),
             otherReservationCode: document.getElementById("otherReservationSelect").value,
             description: description,
