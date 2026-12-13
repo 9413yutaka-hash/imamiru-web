@@ -31,9 +31,13 @@ const LEGAL = {
 };
 
 // ---------- 純粋関数の検証 ----------
-t("P1 フラグは初期状態オフ", SP.STORE_PAYMENT_ENABLED === false);
-t("P2 フラグオフでは設定が無効", SP.readStorePaymentConfig(
-  { VERCEL_ENV: "preview", STRIPE_MODE: "test", STRIPE_CONNECT_RESTRICTED_KEY: "rk_test_fake" }
+t("P1 フラグは有効（テスト通し確認のため）", SP.STORE_PAYMENT_ENABLED === true);
+t("P2 Productionで専用キー未設定は無効", SP.readStorePaymentConfig(
+  { VERCEL_ENV: "production", STRIPE_MODE: "live" }
+).reason === "connect_key_not_configured");
+t("P2b フラグオフでは設定が無効", SP.readStorePaymentConfig(
+  { VERCEL_ENV: "preview", STRIPE_MODE: "test", STRIPE_CONNECT_RESTRICTED_KEY: "rk_test_fake" },
+  { enabled: false }
 ).reason === "payment_disabled");
 t("P3 Production以外はテストのみ（live拒否）", SP.readStorePaymentConfig(
   { VERCEL_ENV: "preview", STRIPE_MODE: "live", STRIPE_CONNECT_RESTRICTED_KEY: "rk_live_fake" },
@@ -414,7 +418,8 @@ const gourmetOnboard = await call(SP.handleStorePaymentOnboardStart, { storeId: 
 t("P56 handmade以外はオンボーディング開始不可",
   gourmetOnboard.code === 403 && gourmetOnboard.body.reason === "category_not_supported", gourmetOnboard.body);
 
-// 入口（moderate-submission の実ハンドラー）経由でもフラグオフは無効応答
+// 入口（moderate-submission の実ハンドラー）経由でも、専用キー未設定なら無効応答
+// （本番で rk_live_ 未設定の間、フラグが true でも決済が動かないことの確認）
 {
   const sa = (id) => JSON.stringify({ type: "service_account", project_id: id, private_key: "-----FAKE-KEY-FOR-TESTS-----" });
   Object.assign(process.env, {
@@ -435,15 +440,17 @@ t("P56 handmade以外はオンボーディング開始不可",
     } finally { console.error = e; }
     return r;
   };
+  delete process.env.STRIPE_CONNECT_RESTRICTED_KEY;
+  delete process.env.STRIPE_MODE;
   const viaStatus = await callHandler({ mode: "storePaymentStatus", storeId: "S1" });
-  t("P60 入口経由：フラグオフではpaymentEnabled:false",
+  t("P60 入口経由：専用キー未設定ではpaymentEnabled:false",
     viaStatus.code === 200 && viaStatus.body.paymentEnabled === false, viaStatus.body);
   const viaCheckout = await callHandler({
     mode: "publicStorePaymentCheckout", storeId: "S1", itemIndex: 0, quantity: 1,
     personalInfoConsent: true
   });
-  t("P61 入口経由：フラグオフでは購入手続き503",
-    viaCheckout.code === 503 && viaCheckout.body.reason === "payment_disabled", viaCheckout.body);
+  t("P61 入口経由：専用キー未設定では購入手続き503",
+    viaCheckout.code === 503 && viaCheckout.body.reason === "connect_key_not_configured", viaCheckout.body);
 }
 
 // 静的ファイルの確認（購入画面・編集画面・ルール）
