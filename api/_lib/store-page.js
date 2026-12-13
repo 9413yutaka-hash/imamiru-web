@@ -221,6 +221,112 @@ export const STORE_PAGE_LABELS = {
     handmadeOverseasShippingLabel: "海外発送",
     handmadeShippingAvailable: "発送できる",
     handmadeShippingUnavailable: "発送できない",
+    headingExperiencePlans: "体験プラン",
+    categoryBudgetLabel: "予算の目安",
+    categoryPriceLabel: "価格の目安",
+    categoryFeeLabel: "料金の目安",
+    categoryPriceValue: "{N}円〜",
+    categoryPricePerPersonValue: "1人 {N}円〜",
+    categoryDurationMinutesValue: "約{N}分",
+    categoryDurationHoursValue: "約{N}時間",
+    categoryDurationHoursMinutesValue: "約{H}時間{M}分",
+    categoryAvailable: "あり",
+    categoryUnavailable: "なし",
+    categoryCan: "できる",
+    categoryCannot: "できない",
+    categoryReservationLabel: "予約",
+    categoryReservationAvailable: "予約できる",
+    categoryReservationUnavailable: "予約は受け付けていない",
+    categoryShippingAvailable: "発送できる",
+    categoryShippingUnavailable: "発送できない",
+    headingGourmet: "お食事の案内",
+    headingCafe: "カフェの案内",
+    cafeLongStayLabel: "長居・作業",
+    cafeLongStayAvailable: "長居できる",
+    cafeLongStayUnavailable: "長居できない",
+    headingShopping: "お買い物の案内",
+    shoppingGenreLabel: "取扱ジャンル",
+    shoppingShippingLabel: "県外発送",
+    shoppingOverseasShippingLabel: "海外発送",
+    shoppingGiftWrappingLabel: "ギフト包装",
+    headingSightseeing: "体験の案内",
+    sightseeingGenreLabel: "体験ジャンル",
+    sightseeingDurationLabel: "所要時間",
+    sightseeingMeetingPlaceLabel: "集合場所",
+    sightseeingPickupLabel: "送迎",
+    sightseeingMinAgeLabel: "参加できる年齢",
+    sightseeingMinAgeValue: "{N}歳から",
+    sightseeingWeatherLabel: "天候による中止",
+    headingNightlife: "夜のお店の案内",
+    nightlifeTypeLabel: "業態",
+    nightlifeChargeLabel: "チャージの目安",
+    nightlifeKaraokeLabel: "カラオケ",
+    nightlifeLiveLabel: "ライブ",
+    nightlifeLateNightLabel: "深夜営業",
+    nightlifeLateNightValue: "{N}まで",
+    headingBeauty: "サロンの案内",
+    beautyGenreLabel: "施術ジャンル",
+    beautyDurationLabel: "施術時間の目安",
+    beautyNominationLabel: "指名",
+    headingOther: "ご案内",
+    categoryReservation: {
+      required: "予約が必要",
+      recommended: "予約がおすすめ",
+      not_required: "予約不要"
+    },
+    sightseeingWeather: {
+      weather_dependent: "天候により中止の場合あり",
+      rain_or_shine: "雨天でも実施"
+    },
+    shoppingGenre: {
+      souvenirs: "お土産",
+      local_food: "食品・特産品",
+      sweets: "お菓子・スイーツ",
+      liquor: "お酒",
+      apparel: "アパレル",
+      accessories: "アクセサリー",
+      general_goods: "雑貨",
+      cosmetics: "コスメ・美容",
+      crafts: "工芸品",
+      sports_outdoor: "スポーツ・アウトドア",
+      books_music: "本・音楽",
+      other: "その他"
+    },
+    sightseeingGenre: {
+      diving: "ダイビング",
+      snorkeling: "シュノーケル",
+      sup: "SUP",
+      kayak: "カヤック・カヌー",
+      fishing: "釣り",
+      cruise: "クルーズ・遊覧船",
+      whale_watching: "ホエールウォッチング",
+      guided_tour: "ガイドツアー",
+      cultural_experience: "文化体験",
+      nature_tour: "自然・トレッキング",
+      rental: "レンタル",
+      other: "その他"
+    },
+    nightlifeType: {
+      bar: "バー",
+      izakaya: "居酒屋",
+      dining_bar: "ダイニングバー",
+      music_bar: "ミュージックバー",
+      live_house: "ライブハウス",
+      club: "クラブ",
+      pub: "パブ",
+      other: "その他"
+    },
+    beautyGenre: {
+      hair_salon: "美容室",
+      barber: "理容室",
+      esthetic: "エステ",
+      massage: "マッサージ",
+      seitai: "整体・鍼灸",
+      nail: "ネイル",
+      eyelash: "まつげ・眉",
+      spa: "スパ",
+      other: "その他"
+    },
     headingLinks: "リンク",
     headingContact: "電話・予約・SNS",
     headingLanguages: "対応言語",
@@ -425,6 +531,112 @@ export const STORE_PAGE_LABELS = {
     handmadeOverseasShippingLabel: "International shipping",
     handmadeShippingAvailable: "Available",
     handmadeShippingUnavailable: "Not available",
+    headingExperiencePlans: "Experience plans",
+    categoryBudgetLabel: "Budget guide",
+    categoryPriceLabel: "Price guide",
+    categoryFeeLabel: "Fee guide",
+    categoryPriceValue: "From ¥{N}",
+    categoryPricePerPersonValue: "¥{N} per person and up",
+    categoryDurationMinutesValue: "about {N} min",
+    categoryDurationHoursValue: "about {N} hr",
+    categoryDurationHoursMinutesValue: "about {H} hr {M} min",
+    categoryAvailable: "Available",
+    categoryUnavailable: "Not available",
+    categoryCan: "Available",
+    categoryCannot: "Not available",
+    categoryReservationLabel: "Reservations",
+    categoryReservationAvailable: "Reservations accepted",
+    categoryReservationUnavailable: "Reservations not accepted",
+    categoryShippingAvailable: "Available",
+    categoryShippingUnavailable: "Not available",
+    headingGourmet: "Dining details",
+    headingCafe: "Café details",
+    cafeLongStayLabel: "Long stays & working",
+    cafeLongStayAvailable: "Long stays welcome",
+    cafeLongStayUnavailable: "Please keep visits short",
+    headingShopping: "Shopping details",
+    shoppingGenreLabel: "What we sell",
+    shoppingShippingLabel: "Shipping outside Okinawa",
+    shoppingOverseasShippingLabel: "International shipping",
+    shoppingGiftWrappingLabel: "Gift wrapping",
+    headingSightseeing: "Experience details",
+    sightseeingGenreLabel: "Experience types",
+    sightseeingDurationLabel: "Duration",
+    sightseeingMeetingPlaceLabel: "Meeting point",
+    sightseeingPickupLabel: "Pickup",
+    sightseeingMinAgeLabel: "Minimum age",
+    sightseeingMinAgeValue: "Ages {N} and up",
+    sightseeingWeatherLabel: "Weather cancellations",
+    headingNightlife: "Nightlife details",
+    nightlifeTypeLabel: "Type",
+    nightlifeChargeLabel: "Cover charge guide",
+    nightlifeKaraokeLabel: "Karaoke",
+    nightlifeLiveLabel: "Live music",
+    nightlifeLateNightLabel: "Late-night hours",
+    nightlifeLateNightValue: "Until {N}",
+    headingBeauty: "Salon details",
+    beautyGenreLabel: "Services",
+    beautyDurationLabel: "Treatment time guide",
+    beautyNominationLabel: "Requesting a specific staff member",
+    headingOther: "Details",
+    categoryReservation: {
+      required: "Reservation required",
+      recommended: "Reservation recommended",
+      not_required: "No reservation needed"
+    },
+    sightseeingWeather: {
+      weather_dependent: "May be cancelled due to weather",
+      rain_or_shine: "Held rain or shine"
+    },
+    shoppingGenre: {
+      souvenirs: "Souvenirs",
+      local_food: "Local food & specialties",
+      sweets: "Sweets & snacks",
+      liquor: "Alcohol",
+      apparel: "Apparel",
+      accessories: "Accessories",
+      general_goods: "General goods",
+      cosmetics: "Cosmetics & beauty",
+      crafts: "Crafts",
+      sports_outdoor: "Sports & outdoors",
+      books_music: "Books & music",
+      other: "Other"
+    },
+    sightseeingGenre: {
+      diving: "Diving",
+      snorkeling: "Snorkeling",
+      sup: "SUP (stand-up paddleboard)",
+      kayak: "Kayaking & canoeing",
+      fishing: "Fishing",
+      cruise: "Cruises & sightseeing boats",
+      whale_watching: "Whale watching",
+      guided_tour: "Guided tours",
+      cultural_experience: "Cultural experiences",
+      nature_tour: "Nature & trekking",
+      rental: "Rentals",
+      other: "Other"
+    },
+    nightlifeType: {
+      bar: "Bar",
+      izakaya: "Izakaya",
+      dining_bar: "Dining bar",
+      music_bar: "Music bar",
+      live_house: "Live music venue",
+      club: "Club",
+      pub: "Pub",
+      other: "Other"
+    },
+    beautyGenre: {
+      hair_salon: "Hair salon",
+      barber: "Barbershop",
+      esthetic: "Esthetic salon",
+      massage: "Massage",
+      seitai: "Seitai & acupuncture",
+      nail: "Nails",
+      eyelash: "Eyelashes & brows",
+      spa: "Spa",
+      other: "Other"
+    },
     headingLinks: "Links",
     headingContact: "Phone, booking & social media",
     headingLanguages: "Languages spoken",
@@ -630,6 +842,112 @@ export const STORE_PAGE_LABELS = {
     handmadeOverseasShippingLabel: "寄送至海外",
     handmadeShippingAvailable: "可寄送",
     handmadeShippingUnavailable: "無法寄送",
+    headingExperiencePlans: "體驗方案",
+    categoryBudgetLabel: "預算參考",
+    categoryPriceLabel: "價格參考",
+    categoryFeeLabel: "費用參考",
+    categoryPriceValue: "{N} 日圓起",
+    categoryPricePerPersonValue: "每人 {N} 日圓起",
+    categoryDurationMinutesValue: "約 {N} 分鐘",
+    categoryDurationHoursValue: "約 {N} 小時",
+    categoryDurationHoursMinutesValue: "約 {H} 小時 {M} 分鐘",
+    categoryAvailable: "有",
+    categoryUnavailable: "無",
+    categoryCan: "可提供",
+    categoryCannot: "無法提供",
+    categoryReservationLabel: "預約",
+    categoryReservationAvailable: "可預約",
+    categoryReservationUnavailable: "不接受預約",
+    categoryShippingAvailable: "可寄送",
+    categoryShippingUnavailable: "無法寄送",
+    headingGourmet: "用餐資訊",
+    headingCafe: "咖啡廳資訊",
+    cafeLongStayLabel: "久坐・工作",
+    cafeLongStayAvailable: "可久坐",
+    cafeLongStayUnavailable: "不適合久坐",
+    headingShopping: "購物資訊",
+    shoppingGenreLabel: "販售類型",
+    shoppingShippingLabel: "寄送至縣外",
+    shoppingOverseasShippingLabel: "寄送至海外",
+    shoppingGiftWrappingLabel: "禮品包裝",
+    headingSightseeing: "體驗資訊",
+    sightseeingGenreLabel: "體驗類型",
+    sightseeingDurationLabel: "所需時間",
+    sightseeingMeetingPlaceLabel: "集合地點",
+    sightseeingPickupLabel: "接送",
+    sightseeingMinAgeLabel: "參加年齡",
+    sightseeingMinAgeValue: "{N} 歲以上",
+    sightseeingWeatherLabel: "天候取消",
+    headingNightlife: "夜生活資訊",
+    nightlifeTypeLabel: "類型",
+    nightlifeChargeLabel: "入場費參考",
+    nightlifeKaraokeLabel: "卡拉OK",
+    nightlifeLiveLabel: "現場演出",
+    nightlifeLateNightLabel: "深夜營業",
+    nightlifeLateNightValue: "至 {N}",
+    headingBeauty: "美容資訊",
+    beautyGenreLabel: "服務項目",
+    beautyDurationLabel: "療程時間參考",
+    beautyNominationLabel: "指定服務人員",
+    headingOther: "資訊",
+    categoryReservation: {
+      required: "需要預約",
+      recommended: "建議預約",
+      not_required: "無需預約"
+    },
+    sightseeingWeather: {
+      weather_dependent: "可能因天候取消",
+      rain_or_shine: "雨天照常舉行"
+    },
+    shoppingGenre: {
+      souvenirs: "伴手禮",
+      local_food: "食品・特產",
+      sweets: "點心・甜點",
+      liquor: "酒類",
+      apparel: "服飾",
+      accessories: "飾品",
+      general_goods: "雜貨",
+      cosmetics: "美妝保養",
+      crafts: "工藝品",
+      sports_outdoor: "運動・戶外",
+      books_music: "書籍・音樂",
+      other: "其他"
+    },
+    sightseeingGenre: {
+      diving: "潛水",
+      snorkeling: "浮潛",
+      sup: "立式划槳（SUP）",
+      kayak: "獨木舟・划艇",
+      fishing: "釣魚",
+      cruise: "遊船",
+      whale_watching: "賞鯨",
+      guided_tour: "導覽行程",
+      cultural_experience: "文化體驗",
+      nature_tour: "自然・健行",
+      rental: "租賃",
+      other: "其他"
+    },
+    nightlifeType: {
+      bar: "酒吧",
+      izakaya: "居酒屋",
+      dining_bar: "餐酒館",
+      music_bar: "音樂酒吧",
+      live_house: "Live House",
+      club: "夜店",
+      pub: "英式酒吧",
+      other: "其他"
+    },
+    beautyGenre: {
+      hair_salon: "美容院",
+      barber: "理髮店",
+      esthetic: "美容護膚",
+      massage: "按摩",
+      seitai: "整體・針灸",
+      nail: "美甲",
+      eyelash: "睫毛・眉毛",
+      spa: "水療",
+      other: "其他"
+    },
     headingLinks: "連結",
     headingContact: "電話・預約・社群媒體",
     headingLanguages: "支援語言",
@@ -986,6 +1304,136 @@ function buildHandmadeRowsHtml(store, labels, language) {
   }
 
   return rows.length > 0 ? "<table class=\"hours\">" + rows.join("") + "</table>" : "";
+}
+
+
+// 2026-12-13追加｜カテゴリ別細分化の案内(該当カテゴリの時だけ・登録がある行だけ)。
+// 有無項目は三値：未設定は行を出さず、「なし」は明示された時だけ出す。
+function formatCategoryDuration(minutes, labels, language) {
+  if (minutes < 60) {
+    return fillLabel(labels.categoryDurationMinutesValue, { name: "", n: formatLodgingNumber(minutes, language) });
+  }
+
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+
+  return rest === 0
+    ? fillLabel(labels.categoryDurationHoursValue, { name: "", n: formatLodgingNumber(hours, language) })
+    : labels.categoryDurationHoursMinutesValue
+        .replace("{H}", formatLodgingNumber(hours, language))
+        .replace("{M}", formatLodgingNumber(rest, language));
+}
+
+function buildCategoryGuideHtml(store, labels, language) {
+  if (!store) {
+    return null;
+  }
+
+  const rows = [];
+  const row = function(label, value) {
+    rows.push("<tr><th scope=\"row\">" + escapeStorePageHtml(label) + "</th><td>" + escapeStorePageHtml(value) + "</td></tr>");
+  };
+  const genreRow = function(label, codes, labelMap) {
+    const names = (Array.isArray(codes) ? codes : [])
+      .map(function(code) { return labelMap[code]; })
+      .filter(Boolean);
+
+    if (names.length > 0) {
+      row(label, names.join(language === "en" ? ", " : "、"));
+    }
+  };
+  const priceRow = function(label, value, template) {
+    if (Number.isInteger(value) && value > 0) {
+      row(label, fillLabel(template, { name: "", n: formatLodgingNumber(value, language) }));
+    }
+  };
+  const availabilityRow = function(label, code, availableText, unavailableText) {
+    if (code === "available" || code === "unavailable") {
+      row(label, code === "available" ? availableText : unavailableText);
+    }
+  };
+  const reservationRow = function(code) {
+    if (code && labels.categoryReservation[code]) {
+      row(labels.categoryReservationLabel, labels.categoryReservation[code]);
+    }
+  };
+  const durationRow = function(label, minutes) {
+    if (Number.isInteger(minutes) && minutes > 0) {
+      row(label, formatCategoryDuration(minutes, labels, language));
+    }
+  };
+  let heading = "";
+
+  if (store.categoryCode === "gourmet" && store.gourmet) {
+    heading = labels.headingGourmet;
+    priceRow(labels.categoryBudgetLabel, store.gourmet.budgetFromJpy, labels.categoryPricePerPersonValue);
+    availabilityRow(labels.categoryReservationLabel, store.gourmet.reservationCode,
+      labels.categoryReservationAvailable, labels.categoryReservationUnavailable);
+  } else if (store.categoryCode === "cafe_sweets" && store.cafe) {
+    heading = labels.headingCafe;
+    priceRow(labels.categoryBudgetLabel, store.cafe.budgetFromJpy, labels.categoryPricePerPersonValue);
+    availabilityRow(labels.cafeLongStayLabel, store.cafe.longStayCode,
+      labels.cafeLongStayAvailable, labels.cafeLongStayUnavailable);
+  } else if (store.categoryCode === "shopping" && store.shopping) {
+    heading = labels.headingShopping;
+    genreRow(labels.shoppingGenreLabel, store.shopping.genreCodes, labels.shoppingGenre);
+    priceRow(labels.categoryPriceLabel, store.shopping.priceFromJpy, labels.categoryPriceValue);
+    availabilityRow(labels.shoppingShippingLabel, store.shopping.shippingCode,
+      labels.categoryShippingAvailable, labels.categoryShippingUnavailable);
+    availabilityRow(labels.shoppingOverseasShippingLabel, store.shopping.overseasShippingCode,
+      labels.categoryShippingAvailable, labels.categoryShippingUnavailable);
+    availabilityRow(labels.shoppingGiftWrappingLabel, store.shopping.giftWrappingCode,
+      labels.categoryCan, labels.categoryCannot);
+  } else if (store.categoryCode === "sightseeing_experience" && store.sightseeing) {
+    heading = labels.headingSightseeing;
+    genreRow(labels.sightseeingGenreLabel, store.sightseeing.genreCodes, labels.sightseeingGenre);
+    priceRow(labels.categoryFeeLabel, store.sightseeing.priceFromJpy, labels.categoryPricePerPersonValue);
+    durationRow(labels.sightseeingDurationLabel, store.sightseeing.durationMinutes);
+    if (readText(store.sightseeing.meetingPlace) !== "") {
+      row(labels.sightseeingMeetingPlaceLabel, readText(store.sightseeing.meetingPlace));
+    }
+    availabilityRow(labels.sightseeingPickupLabel, store.sightseeing.pickupCode,
+      labels.categoryAvailable, labels.categoryUnavailable);
+    if (Number.isInteger(store.sightseeing.minAge) && store.sightseeing.minAge >= 0) {
+      row(labels.sightseeingMinAgeLabel,
+        fillLabel(labels.sightseeingMinAgeValue, { name: "", n: formatLodgingNumber(store.sightseeing.minAge, language) }));
+    }
+    reservationRow(store.sightseeing.reservationCode);
+    if (store.sightseeing.weatherCode && labels.sightseeingWeather[store.sightseeing.weatherCode]) {
+      row(labels.sightseeingWeatherLabel, labels.sightseeingWeather[store.sightseeing.weatherCode]);
+    }
+  } else if (store.categoryCode === "nightlife" && store.nightlife) {
+    heading = labels.headingNightlife;
+    genreRow(labels.nightlifeTypeLabel, store.nightlife.typeCodes, labels.nightlifeType);
+    priceRow(labels.nightlifeChargeLabel, store.nightlife.chargeFromJpy, labels.categoryPriceValue);
+    availabilityRow(labels.nightlifeKaraokeLabel, store.nightlife.karaokeCode,
+      labels.categoryAvailable, labels.categoryUnavailable);
+    availabilityRow(labels.nightlifeLiveLabel, store.nightlife.liveCode,
+      labels.categoryAvailable, labels.categoryUnavailable);
+    if (readText(store.nightlife.lateNightUntil) !== "") {
+      row(labels.nightlifeLateNightLabel,
+        fillLabel(labels.nightlifeLateNightValue, { name: "", n: readText(store.nightlife.lateNightUntil) }));
+    }
+  } else if (store.categoryCode === "beauty_relaxation" && store.beauty) {
+    heading = labels.headingBeauty;
+    genreRow(labels.beautyGenreLabel, store.beauty.genreCodes, labels.beautyGenre);
+    priceRow(labels.categoryFeeLabel, store.beauty.priceFromJpy, labels.categoryPriceValue);
+    durationRow(labels.beautyDurationLabel, store.beauty.durationMinutes);
+    reservationRow(store.beauty.reservationCode);
+    availabilityRow(labels.beautyNominationLabel, store.beauty.nominationCode,
+      labels.categoryCan, labels.categoryCannot);
+  } else if (store.categoryCode === "other" && store.other) {
+    heading = labels.headingOther;
+    priceRow(labels.categoryPriceLabel, store.other.priceFromJpy, labels.categoryPriceValue);
+    availabilityRow(labels.categoryReservationLabel, store.other.reservationCode,
+      labels.categoryReservationAvailable, labels.categoryReservationUnavailable);
+  } else {
+    return null;
+  }
+
+  return rows.length > 0
+    ? { heading: heading, html: "<table class=\"hours\">" + rows.join("") + "</table>" }
+    : null;
 }
 
 // 構造化データ(schema.org の LocalBusiness)。表示している公開の項目だけを使う。
@@ -1390,7 +1838,9 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
         ? labels.headingRooms
         : store.categoryCode === "handmade"
           ? labels.headingWorks
-          : labels.headingMenu,
+          : store.categoryCode === "sightseeing_experience"
+            ? labels.headingExperiencePlans
+            : labels.headingMenu,
       "<ul class=\"menu\"" + jaAttribute + ">" + menuHtml + "</ul>" +
       (anyAllergens ? "<p class=\"note\">" + escapeStorePageHtml(labels.menuAllergyNote) + "</p>" : "")
     ));
@@ -1422,6 +1872,16 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
     sections.push(buildSectionHtml(
       labels.headingHandmade,
       "<div class=\"panel\">" + handmadeHtml + "</div>"
+    ));
+  }
+
+  // ---- カテゴリ別細分化の案内(該当カテゴリ・登録がある時だけ) ----
+  const categoryGuide = buildCategoryGuideHtml(store, labels, language);
+
+  if (categoryGuide) {
+    sections.push(buildSectionHtml(
+      categoryGuide.heading,
+      "<div class=\"panel\">" + categoryGuide.html + "</div>"
     ));
   }
 

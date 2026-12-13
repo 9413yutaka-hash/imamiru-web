@@ -444,5 +444,86 @@ seedStore("M2", "um", "published", { latitude: 26.40, longitude: 127.90 }); mont
   t("I10 飲食の店舗ページには工房の案内は出ない", !cafeHtml.includes("工房の案内"));
 }
 
+// ===== J. カテゴリ別細分化(2026-12-13追加：全カテゴリ・三値は未設定を出さない) =====
+{
+  const SP = await import(REPO_URL + "/api/_lib/store-profile.js");
+  const base = (categoryCode) => ({ categoryCode, description: "説明", businessHours: null, phone: "", websiteUrl: "", reservationUrl: "", socialLinks: [], paymentMethodCodes: [] });
+
+  const gourmet = SP.validateStoreProfileInput({ ...base("gourmet"), gourmetBudgetFromJpy: 1500, gourmetReservationCode: "available" });
+  const cafe = SP.validateStoreProfileInput({ ...base("cafe_sweets"), cafeBudgetFromJpy: 1000, cafeLongStayCode: "unavailable" });
+  const unset = SP.validateStoreProfileInput({ ...base("gourmet") });
+  t("J1 グルメ・カフェの情報：正しい形は通り、未送信は未設定(数値 null・三値 空)", gourmet.ok === true && gourmet.fields.gourmetBudgetFromJpy === 1500 && gourmet.fields.gourmetReservationCode === "available" && cafe.ok === true && cafe.fields.cafeLongStayCode === "unavailable" && unset.ok === true && unset.fields.gourmetBudgetFromJpy === null && unset.fields.gourmetReservationCode === "" && unset.fields.cafeBudgetFromJpy === null, { gourmet, cafe, unset });
+
+  const shopping = SP.validateStoreProfileInput({ ...base("shopping"), shoppingGenreCodes: ["general_goods", "souvenirs"], shoppingPriceFromJpy: 500, shoppingShippingCode: "available", shoppingOverseasShippingCode: "unavailable", shoppingGiftWrappingCode: "available" });
+  t("J2 ショッピングの情報：ジャンルは許可リスト順に並び、発送・包装の三値が保存の項目に入る", shopping.ok === true && JSON.stringify(shopping.fields.shoppingGenreCodes) === JSON.stringify(["souvenirs", "general_goods"]) && shopping.fields.shoppingShippingCode === "available" && shopping.fields.shoppingOverseasShippingCode === "unavailable" && shopping.fields.shoppingGiftWrappingCode === "available", shopping);
+
+  const sightseeing = SP.validateStoreProfileInput({ ...base("sightseeing_experience"), sightseeingGenreCodes: ["sup", "diving"], sightseeingPriceFromJpy: 8000, sightseeingDurationMinutes: 150, sightseeingMeetingPlace: "那覇港とまりん前", sightseeingPickupCode: "available", sightseeingMinAge: 0, sightseeingReservationCode: "required", sightseeingWeatherCode: "weather_dependent" });
+  t("J3 観光・体験の情報：全項目が通り、年齢制限は0歳からも受け付ける", sightseeing.ok === true && JSON.stringify(sightseeing.fields.sightseeingGenreCodes) === JSON.stringify(["diving", "sup"]) && sightseeing.fields.sightseeingDurationMinutes === 150 && sightseeing.fields.sightseeingMeetingPlace === "那覇港とまりん前" && sightseeing.fields.sightseeingMinAge === 0 && sightseeing.fields.sightseeingWeatherCode === "weather_dependent", sightseeing);
+
+  const nightlife = SP.validateStoreProfileInput({ ...base("nightlife"), nightlifeTypeCodes: ["izakaya", "bar"], nightlifeChargeFromJpy: 1000, nightlifeKaraokeCode: "available", nightlifeLiveCode: "unavailable", nightlifeLateNightUntil: "03:00" });
+  const beauty = SP.validateStoreProfileInput({ ...base("beauty_relaxation"), beautyGenreCodes: ["nail", "hair_salon"], beautyPriceFromJpy: 3000, beautyDurationMinutes: 90, beautyReservationCode: "recommended", beautyNominationCode: "available" });
+  const other = SP.validateStoreProfileInput({ ...base("other"), otherPriceFromJpy: 2000, otherReservationCode: "unavailable" });
+  t("J4 ナイトスポット・美容・その他の情報：業態/施術ジャンル・チャージ・深夜時刻・指名が保存の項目に入る", nightlife.ok === true && JSON.stringify(nightlife.fields.nightlifeTypeCodes) === JSON.stringify(["bar", "izakaya"]) && nightlife.fields.nightlifeLateNightUntil === "03:00" && beauty.ok === true && JSON.stringify(beauty.fields.beautyGenreCodes) === JSON.stringify(["hair_salon", "nail"]) && beauty.fields.beautyNominationCode === "available" && other.ok === true && other.fields.otherReservationCode === "unavailable", { nightlife, beauty, other });
+
+  t("J5 カテゴリ別情報：許可外コード・範囲外の数値・時刻でない値・改行入り集合場所は項目名つきで拒否", [
+    ["gourmet", "gourmetBudgetFromJpy", 0], ["gourmet", "gourmetReservationCode", "yes"],
+    ["cafe_sweets", "cafeLongStayCode", "maybe"], ["shopping", "shoppingGenreCodes", ["ryukyu"]],
+    ["shopping", "shoppingGiftWrappingCode", "yes"], ["sightseeing_experience", "sightseeingDurationMinutes", 1441],
+    ["sightseeing_experience", "sightseeingMinAge", -1], ["sightseeing_experience", "sightseeingMeetingPlace", "港\n前"],
+    ["sightseeing_experience", "sightseeingReservationCode", "maybe"], ["sightseeing_experience", "sightseeingWeatherCode", "sunny"],
+    ["nightlife", "nightlifeTypeCodes", ["snack"]], ["nightlife", "nightlifeLateNightUntil", "25:00"],
+    ["beauty_relaxation", "beautyDurationMinutes", 481], ["beauty_relaxation", "beautyNominationCode", "yes"],
+    ["other", "otherPriceFromJpy", 1000001]
+  ].every(function (row) {
+    const bad = SP.validateStoreProfileInput({ ...base(row[0]), [row[1]]: row[2] });
+    return bad.ok === false && bad.field === row[1];
+  }));
+
+  seedStore("SG", "un", "published", {}, { categoryCode: "gourmet", gourmetBudgetFromJpy: 1500, gourmetReservationCode: "available" });
+  monthlyPlan("SG", "un");
+  seedStore("SC", "un", "published", {}, { categoryCode: "cafe_sweets", cafeBudgetFromJpy: 1000, cafeLongStayCode: "unavailable" });
+  monthlyPlan("SC", "un");
+  const gourmetHtml = String((await page("SG")).body);
+  const cafeHtml = String((await page("SC")).body);
+  t("J6 グルメ・カフェの店舗ページ：予算の目安(1人〜)と予約・長居の明示が出る", gourmetHtml.includes("お食事の案内") && gourmetHtml.includes("予算の目安") && gourmetHtml.includes("1人 1,500円〜") && gourmetHtml.includes("予約できる") && cafeHtml.includes("カフェの案内") && cafeHtml.includes("1人 1,000円〜") && cafeHtml.includes("長居できない"), gourmetHtml.slice(gourmetHtml.indexOf("お食事の案内") - 50, gourmetHtml.indexOf("お食事の案内") + 400));
+
+  seedStore("SS2", "un", "published", {}, { categoryCode: "shopping", shoppingGenreCodes: ["souvenirs", "general_goods"], shoppingPriceFromJpy: 500, shoppingShippingCode: "available", shoppingOverseasShippingCode: "unavailable", shoppingGiftWrappingCode: "available" });
+  monthlyPlan("SS2", "un");
+  const shoppingHtml = String((await page("SS2")).body);
+  const shoppingEn = String((await page("SS2", "en")).body);
+  t("J7 ショッピングの店舗ページ：取扱ジャンル・価格目安・県外/海外発送・ギフト包装(日英)", shoppingHtml.includes("お買い物の案内") && shoppingHtml.includes("お土産、雑貨") && shoppingHtml.includes("500円〜") && shoppingHtml.includes("県外発送") && shoppingHtml.includes("発送できる") && shoppingHtml.includes("海外発送") && shoppingHtml.includes("発送できない") && shoppingHtml.includes("ギフト包装") && shoppingEn.includes("Shopping details") && shoppingEn.includes("Souvenirs, General goods") && shoppingEn.includes("Gift wrapping"), shoppingHtml.slice(shoppingHtml.indexOf("お買い物の案内") - 50, shoppingHtml.indexOf("お買い物の案内") + 500));
+
+  seedStore("SE", "un", "published", {}, { categoryCode: "sightseeing_experience", sightseeingGenreCodes: ["diving", "sup"], sightseeingPriceFromJpy: 8000, sightseeingDurationMinutes: 150, sightseeingMeetingPlace: "<b>那覇港</b>とまりん前", sightseeingPickupCode: "available", sightseeingMinAge: 6, sightseeingReservationCode: "required", sightseeingWeatherCode: "weather_dependent" });
+  monthlyPlan("SE", "un");
+  const CP4 = await import(REPO_URL + "/api/_lib/store-custom-profile.js");
+  const planDraft = { story: "", menuItems: [{ name: "体験ダイビング", description: "器材込み", priceText: "8,000円" }], links: [] };
+  S.docs.set("storeCustomProfiles/SE", { ...planDraft, moderationStatus: "passed", moderatedText: CP4.buildStoreCustomModerationText(planDraft) });
+  const sightseeingHtml = String((await page("SE")).body);
+  t("J8 観光・体験の店舗ページ：体験の案内(ジャンル・料金・所要時間・集合場所は文字として・送迎・年齢・予約・天候)と見出し「体験プラン」", sightseeingHtml.includes("体験の案内") && sightseeingHtml.includes("ダイビング、SUP") && sightseeingHtml.includes("1人 8,000円〜") && sightseeingHtml.includes("約2時間30分") && sightseeingHtml.includes("&lt;b&gt;那覇港&lt;/b&gt;とまりん前") && !sightseeingHtml.includes("<b>那覇港</b>") && sightseeingHtml.includes("送迎") && sightseeingHtml.includes("6歳から") && sightseeingHtml.includes("予約が必要") && sightseeingHtml.includes("天候により中止の場合あり") && sightseeingHtml.includes(">体験プラン<") && !sightseeingHtml.includes("メニュー・商品"), sightseeingHtml.slice(sightseeingHtml.indexOf("体験の案内") - 50, sightseeingHtml.indexOf("体験の案内") + 700));
+  const sightseeingZh = String((await page("SE", "zh-TW")).body);
+  t("J9 繁体字の店舗ページ：體驗資訊・潛水・每人 8,000 日圓起・體驗方案", sightseeingZh.includes("體驗資訊") && sightseeingZh.includes("潛水、立式划槳（SUP）") && sightseeingZh.includes("每人 8,000 日圓起") && sightseeingZh.includes(">體驗方案<"), sightseeingZh.slice(sightseeingZh.indexOf("體驗資訊") - 50, sightseeingZh.indexOf("體驗資訊") + 500));
+  S.docs.delete("storeCustomProfiles/SE");
+
+  seedStore("SN2x", "un", "published", {}, { categoryCode: "nightlife", nightlifeTypeCodes: ["bar", "izakaya"], nightlifeChargeFromJpy: 1000, nightlifeKaraokeCode: "available", nightlifeLiveCode: "unavailable", nightlifeLateNightUntil: "03:00" });
+  monthlyPlan("SN2x", "un");
+  seedStore("SB", "un", "published", {}, { categoryCode: "beauty_relaxation", beautyGenreCodes: ["hair_salon", "nail"], beautyPriceFromJpy: 3000, beautyDurationMinutes: 90, beautyReservationCode: "recommended", beautyNominationCode: "available" });
+  monthlyPlan("SB", "un");
+  seedStore("SO", "un", "published", {}, { categoryCode: "other", otherPriceFromJpy: 2000, otherReservationCode: "unavailable" });
+  monthlyPlan("SO", "un");
+  const nightlifeHtml = String((await page("SN2x")).body);
+  const beautyHtml = String((await page("SB")).body);
+  const otherHtml = String((await page("SO")).body);
+  t("J10 ナイトスポット・美容・その他の店舗ページ：業態・チャージ・カラオケ/ライブ・深夜時刻／施術・料金・時間・予約・指名／価格・予約なし明示", nightlifeHtml.includes("夜のお店の案内") && nightlifeHtml.includes("バー、居酒屋") && nightlifeHtml.includes("チャージの目安") && nightlifeHtml.includes("1,000円〜") && nightlifeHtml.includes("カラオケ") && nightlifeHtml.includes(">あり<") && nightlifeHtml.includes("ライブ") && nightlifeHtml.includes(">なし<") && nightlifeHtml.includes("03:00まで") && beautyHtml.includes("サロンの案内") && beautyHtml.includes("美容室、ネイル") && beautyHtml.includes("3,000円〜") && beautyHtml.includes("約1時間30分") && beautyHtml.includes("予約がおすすめ") && beautyHtml.includes("指名") && otherHtml.includes("ご案内") && otherHtml.includes("2,000円〜") && otherHtml.includes("予約は受け付けていない"), nightlifeHtml.slice(nightlifeHtml.indexOf("夜のお店の案内") - 50, nightlifeHtml.indexOf("夜のお店の案内") + 500));
+
+  seedStore("SEmpty", "un", "published", {}, { categoryCode: "shopping" });
+  monthlyPlan("SEmpty", "un");
+  const emptyHtml = String((await page("SEmpty")).body);
+  const existingCafeHtml = String((await page("SN")).body);
+  t("J11 未設定だけなら案内は出ない(既存店の表示も変わらない)・他カテゴリの案内は混ざらない", !emptyHtml.includes("お買い物の案内") && !existingCafeHtml.includes("カフェの案内") && !gourmetHtml.includes("カフェの案内") && !cafeHtml.includes("お食事の案内") && !shoppingHtml.includes("体験の案内"));
+
+  const get2 = await call({ mode: "storeProfileGet", storeId: "SG" }, "un");
+  t("J12 編集画面の読み込み：保存済みのカテゴリ別情報とジャンルの選択肢(options)を返す", get2.code === 200 && get2.body.profile.gourmetBudgetFromJpy === 1500 && get2.body.profile.gourmetReservationCode === "available" && JSON.stringify(get2.body.options.shoppingGenreCodes) === JSON.stringify(SP.STORE_SHOPPING_GENRE_CODES) && JSON.stringify(get2.body.options.sightseeingGenreCodes) === JSON.stringify(SP.STORE_SIGHTSEEING_GENRE_CODES) && JSON.stringify(get2.body.options.nightlifeTypeCodes) === JSON.stringify(SP.STORE_NIGHTLIFE_TYPE_CODES) && JSON.stringify(get2.body.options.beautyGenreCodes) === JSON.stringify(SP.STORE_BEAUTY_GENRE_CODES), get2.body && get2.body.options);
+}
+
 console.log(`TOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exit(fail ? 1 : 0);

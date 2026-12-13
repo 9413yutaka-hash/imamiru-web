@@ -149,6 +149,72 @@ export const STORE_HANDMADE_GENRE_CODES = [
 export const STORE_HANDMADE_AVAILABILITY_CODES = ["available", "unavailable"];
 export const STORE_HANDMADE_RESERVATION_CODES = ["required", "recommended", "not_required"];
 
+// 2026-12-13追加｜カテゴリ別細分化(全カテゴリ)。有無項目は三値(""=未設定 /
+// "available"=あり・できる / "unavailable"=なし・できない)。未設定は表示せず、
+// 「なし」は明示された時だけ表示する。予約の要否は required / recommended /
+// not_required。天候は weather_dependent(天候により中止の場合あり) /
+// rain_or_shine(雨天でも実施)。codeは追加のみ・改名しない。
+export const STORE_CATEGORY_AVAILABILITY_CODES = ["available", "unavailable"];
+export const STORE_CATEGORY_RESERVATION_CODES = ["required", "recommended", "not_required"];
+export const STORE_SIGHTSEEING_WEATHER_CODES = ["weather_dependent", "rain_or_shine"];
+
+// 取扱ジャンル(カテゴリ「ショッピング」の時だけ意味を持つ複数選択)。
+export const STORE_SHOPPING_GENRE_CODES = [
+  "souvenirs",
+  "local_food",
+  "sweets",
+  "liquor",
+  "apparel",
+  "accessories",
+  "general_goods",
+  "cosmetics",
+  "crafts",
+  "sports_outdoor",
+  "books_music",
+  "other"
+];
+
+// 体験ジャンル(カテゴリ「観光・体験」の時だけ意味を持つ複数選択)。
+export const STORE_SIGHTSEEING_GENRE_CODES = [
+  "diving",
+  "snorkeling",
+  "sup",
+  "kayak",
+  "fishing",
+  "cruise",
+  "whale_watching",
+  "guided_tour",
+  "cultural_experience",
+  "nature_tour",
+  "rental",
+  "other"
+];
+
+// 業態(カテゴリ「ナイトスポット」の時だけ意味を持つ複数選択)。
+export const STORE_NIGHTLIFE_TYPE_CODES = [
+  "bar",
+  "izakaya",
+  "dining_bar",
+  "music_bar",
+  "live_house",
+  "club",
+  "pub",
+  "other"
+];
+
+// 施術ジャンル(カテゴリ「美容・リラクゼーション」の時だけ意味を持つ複数選択)。
+export const STORE_BEAUTY_GENRE_CODES = [
+  "hair_salon",
+  "barber",
+  "esthetic",
+  "massage",
+  "seitai",
+  "nail",
+  "eyelash",
+  "spa",
+  "other"
+];
+
 // 2026-11-21追加｜形態タグ(軸2：どう営業しているか)。カテゴリー(業種)とも
 // 設備・サービス(featureCodes)とも別の軸。「ある」ものだけを保存する(codeなし＝
 // 固定店舗などの通常形態・未登録)。一度使ったcodeは改名・意味変更しない(追加のみ)。
@@ -633,6 +699,51 @@ export function validateStoreProfileInput(body) {
     return handmade;
   }
 
+  // 2026-12-13追加｜カテゴリ別細分化(全カテゴリ。表示は店舗ページ側で該当カテゴリの
+  // 時だけ。それ以外のカテゴリでも値は保存するが表示しない)。
+  const gourmet = readGourmetFields(body);
+
+  if (!gourmet.ok) {
+    return gourmet;
+  }
+
+  const cafe = readCafeFields(body);
+
+  if (!cafe.ok) {
+    return cafe;
+  }
+
+  const shopping = readShoppingFields(body);
+
+  if (!shopping.ok) {
+    return shopping;
+  }
+
+  const sightseeing = readSightseeingFields(body);
+
+  if (!sightseeing.ok) {
+    return sightseeing;
+  }
+
+  const nightlife = readNightlifeFields(body);
+
+  if (!nightlife.ok) {
+    return nightlife;
+  }
+
+  const beauty = readBeautyFields(body);
+
+  if (!beauty.ok) {
+    return beauty;
+  }
+
+  const other = readOtherFields(body);
+
+  if (!other.ok) {
+    return other;
+  }
+
+
   // 送られてこなかった項目は保存対象に含めない(保存はmergeのため既存値が残る)。
   const optionalFields = {};
 
@@ -674,7 +785,36 @@ export function validateStoreProfileInput(body) {
       handmadeCustomOrderCode: handmade.handmadeCustomOrderCode,
       handmadeNameEngravingCode: handmade.handmadeNameEngravingCode,
       handmadeShippingCode: handmade.handmadeShippingCode,
-      handmadeOverseasShippingCode: handmade.handmadeOverseasShippingCode
+      handmadeOverseasShippingCode: handmade.handmadeOverseasShippingCode,
+      gourmetBudgetFromJpy: gourmet.gourmetBudgetFromJpy,
+      gourmetReservationCode: gourmet.gourmetReservationCode,
+      cafeBudgetFromJpy: cafe.cafeBudgetFromJpy,
+      cafeLongStayCode: cafe.cafeLongStayCode,
+      shoppingGenreCodes: shopping.shoppingGenreCodes,
+      shoppingPriceFromJpy: shopping.shoppingPriceFromJpy,
+      shoppingShippingCode: shopping.shoppingShippingCode,
+      shoppingOverseasShippingCode: shopping.shoppingOverseasShippingCode,
+      shoppingGiftWrappingCode: shopping.shoppingGiftWrappingCode,
+      sightseeingGenreCodes: sightseeing.sightseeingGenreCodes,
+      sightseeingPriceFromJpy: sightseeing.sightseeingPriceFromJpy,
+      sightseeingDurationMinutes: sightseeing.sightseeingDurationMinutes,
+      sightseeingMeetingPlace: sightseeing.sightseeingMeetingPlace,
+      sightseeingPickupCode: sightseeing.sightseeingPickupCode,
+      sightseeingMinAge: sightseeing.sightseeingMinAge,
+      sightseeingReservationCode: sightseeing.sightseeingReservationCode,
+      sightseeingWeatherCode: sightseeing.sightseeingWeatherCode,
+      nightlifeTypeCodes: nightlife.nightlifeTypeCodes,
+      nightlifeChargeFromJpy: nightlife.nightlifeChargeFromJpy,
+      nightlifeKaraokeCode: nightlife.nightlifeKaraokeCode,
+      nightlifeLiveCode: nightlife.nightlifeLiveCode,
+      nightlifeLateNightUntil: nightlife.nightlifeLateNightUntil,
+      beautyGenreCodes: beauty.beautyGenreCodes,
+      beautyPriceFromJpy: beauty.beautyPriceFromJpy,
+      beautyDurationMinutes: beauty.beautyDurationMinutes,
+      beautyReservationCode: beauty.beautyReservationCode,
+      beautyNominationCode: beauty.beautyNominationCode,
+      otherPriceFromJpy: other.otherPriceFromJpy,
+      otherReservationCode: other.otherReservationCode
     }, optionalFields)
   };
 }
@@ -818,6 +958,290 @@ function readHandmadeAvailabilityCode(value) {
     : null;
 }
 
+// カテゴリ別細分化の読み取り部品。未設定は数値 null・ジャンル []・三値 ""・
+// テキスト/時刻 ""。形が違うものは { ok:false, field }。
+function readOptionalIntegerInRange(value, min, max) {
+  if (value === undefined || value === null || value === "") {
+    return { ok: true, value: null };
+  }
+
+  return Number.isInteger(value) && value >= min && value <= max
+    ? { ok: true, value: value }
+    : { ok: false };
+}
+
+function readCategoryCode(value, allowedCodes) {
+  const code = value === undefined || value === null ? "" : value;
+
+  return typeof code === "string" && (code === "" || allowedCodes.includes(code))
+    ? code
+    : null;
+}
+
+function readCategoryAvailabilityCode(value) {
+  return readCategoryCode(value, STORE_CATEGORY_AVAILABILITY_CODES);
+}
+
+function readCategoryGenreCodes(value, allowedCodes) {
+  const codes = readOptionalCodeList(value === "" ? [] : value, allowedCodes);
+
+  return codes === null
+    ? { ok: false }
+    : { ok: true, value: codes === undefined ? [] : codes };
+}
+
+// グルメの情報の読み取り。
+function readGourmetFields(body) {
+  const gourmetBudgetFromJpy = readOptionalIntegerInRange(body.gourmetBudgetFromJpy, 1, 1000000);
+
+  if (!gourmetBudgetFromJpy.ok) {
+    return { ok: false, field: "gourmetBudgetFromJpy" };
+  }
+
+  const gourmetReservationCode = readCategoryAvailabilityCode(body.gourmetReservationCode);
+
+  if (gourmetReservationCode === null) {
+    return { ok: false, field: "gourmetReservationCode" };
+  }
+
+  return {
+    ok: true,
+    gourmetBudgetFromJpy: gourmetBudgetFromJpy.value,
+    gourmetReservationCode: gourmetReservationCode
+  };
+}
+
+// カフェ・スイーツの情報の読み取り。
+function readCafeFields(body) {
+  const cafeBudgetFromJpy = readOptionalIntegerInRange(body.cafeBudgetFromJpy, 1, 1000000);
+
+  if (!cafeBudgetFromJpy.ok) {
+    return { ok: false, field: "cafeBudgetFromJpy" };
+  }
+
+  const cafeLongStayCode = readCategoryAvailabilityCode(body.cafeLongStayCode);
+
+  if (cafeLongStayCode === null) {
+    return { ok: false, field: "cafeLongStayCode" };
+  }
+
+  return {
+    ok: true,
+    cafeBudgetFromJpy: cafeBudgetFromJpy.value,
+    cafeLongStayCode: cafeLongStayCode
+  };
+}
+
+// ショッピングの情報の読み取り。
+function readShoppingFields(body) {
+  const shoppingGenreCodes = readCategoryGenreCodes(body.shoppingGenreCodes, STORE_SHOPPING_GENRE_CODES);
+
+  if (!shoppingGenreCodes.ok) {
+    return { ok: false, field: "shoppingGenreCodes" };
+  }
+
+  const shoppingPriceFromJpy = readOptionalIntegerInRange(body.shoppingPriceFromJpy, 1, 1000000);
+
+  if (!shoppingPriceFromJpy.ok) {
+    return { ok: false, field: "shoppingPriceFromJpy" };
+  }
+
+  const shoppingShippingCode = readCategoryAvailabilityCode(body.shoppingShippingCode);
+
+  if (shoppingShippingCode === null) {
+    return { ok: false, field: "shoppingShippingCode" };
+  }
+
+  const shoppingOverseasShippingCode = readCategoryAvailabilityCode(body.shoppingOverseasShippingCode);
+
+  if (shoppingOverseasShippingCode === null) {
+    return { ok: false, field: "shoppingOverseasShippingCode" };
+  }
+
+  const shoppingGiftWrappingCode = readCategoryAvailabilityCode(body.shoppingGiftWrappingCode);
+
+  if (shoppingGiftWrappingCode === null) {
+    return { ok: false, field: "shoppingGiftWrappingCode" };
+  }
+
+  return {
+    ok: true,
+    shoppingGenreCodes: shoppingGenreCodes.value,
+    shoppingPriceFromJpy: shoppingPriceFromJpy.value,
+    shoppingShippingCode: shoppingShippingCode,
+    shoppingOverseasShippingCode: shoppingOverseasShippingCode,
+    shoppingGiftWrappingCode: shoppingGiftWrappingCode
+  };
+}
+
+// 観光・体験の情報の読み取り。
+function readSightseeingFields(body) {
+  const sightseeingGenreCodes = readCategoryGenreCodes(body.sightseeingGenreCodes, STORE_SIGHTSEEING_GENRE_CODES);
+
+  if (!sightseeingGenreCodes.ok) {
+    return { ok: false, field: "sightseeingGenreCodes" };
+  }
+
+  const sightseeingPriceFromJpy = readOptionalIntegerInRange(body.sightseeingPriceFromJpy, 1, 1000000);
+
+  if (!sightseeingPriceFromJpy.ok) {
+    return { ok: false, field: "sightseeingPriceFromJpy" };
+  }
+
+  const sightseeingDurationMinutes = readOptionalIntegerInRange(body.sightseeingDurationMinutes, 5, 1440);
+
+  if (!sightseeingDurationMinutes.ok) {
+    return { ok: false, field: "sightseeingDurationMinutes" };
+  }
+
+  const sightseeingMeetingPlace = readSingleLineText(body.sightseeingMeetingPlace === undefined ? "" : body.sightseeingMeetingPlace, 100);
+
+  if (sightseeingMeetingPlace === null) {
+    return { ok: false, field: "sightseeingMeetingPlace" };
+  }
+
+  const sightseeingPickupCode = readCategoryAvailabilityCode(body.sightseeingPickupCode);
+
+  if (sightseeingPickupCode === null) {
+    return { ok: false, field: "sightseeingPickupCode" };
+  }
+
+  const sightseeingMinAge = readOptionalIntegerInRange(body.sightseeingMinAge, 0, 100);
+
+  if (!sightseeingMinAge.ok) {
+    return { ok: false, field: "sightseeingMinAge" };
+  }
+
+  const sightseeingReservationCode = readCategoryCode(body.sightseeingReservationCode, STORE_CATEGORY_RESERVATION_CODES);
+
+  if (sightseeingReservationCode === null) {
+    return { ok: false, field: "sightseeingReservationCode" };
+  }
+
+  const sightseeingWeatherCode = readCategoryCode(body.sightseeingWeatherCode, STORE_SIGHTSEEING_WEATHER_CODES);
+
+  if (sightseeingWeatherCode === null) {
+    return { ok: false, field: "sightseeingWeatherCode" };
+  }
+
+  return {
+    ok: true,
+    sightseeingGenreCodes: sightseeingGenreCodes.value,
+    sightseeingPriceFromJpy: sightseeingPriceFromJpy.value,
+    sightseeingDurationMinutes: sightseeingDurationMinutes.value,
+    sightseeingMeetingPlace: sightseeingMeetingPlace,
+    sightseeingPickupCode: sightseeingPickupCode,
+    sightseeingMinAge: sightseeingMinAge.value,
+    sightseeingReservationCode: sightseeingReservationCode,
+    sightseeingWeatherCode: sightseeingWeatherCode
+  };
+}
+
+// ナイトスポットの情報の読み取り。
+function readNightlifeFields(body) {
+  const nightlifeTypeCodes = readCategoryGenreCodes(body.nightlifeTypeCodes, STORE_NIGHTLIFE_TYPE_CODES);
+
+  if (!nightlifeTypeCodes.ok) {
+    return { ok: false, field: "nightlifeTypeCodes" };
+  }
+
+  const nightlifeChargeFromJpy = readOptionalIntegerInRange(body.nightlifeChargeFromJpy, 1, 1000000);
+
+  if (!nightlifeChargeFromJpy.ok) {
+    return { ok: false, field: "nightlifeChargeFromJpy" };
+  }
+
+  const nightlifeKaraokeCode = readCategoryAvailabilityCode(body.nightlifeKaraokeCode);
+
+  if (nightlifeKaraokeCode === null) {
+    return { ok: false, field: "nightlifeKaraokeCode" };
+  }
+
+  const nightlifeLiveCode = readCategoryAvailabilityCode(body.nightlifeLiveCode);
+
+  if (nightlifeLiveCode === null) {
+    return { ok: false, field: "nightlifeLiveCode" };
+  }
+
+  const nightlifeLateNightUntil = body.nightlifeLateNightUntil === undefined || body.nightlifeLateNightUntil === null ? "" : body.nightlifeLateNightUntil;
+
+  if (typeof nightlifeLateNightUntil !== "string" || (nightlifeLateNightUntil !== "" && readTimeMinutes(nightlifeLateNightUntil, true) === null)) {
+    return { ok: false, field: "nightlifeLateNightUntil" };
+  }
+
+  return {
+    ok: true,
+    nightlifeTypeCodes: nightlifeTypeCodes.value,
+    nightlifeChargeFromJpy: nightlifeChargeFromJpy.value,
+    nightlifeKaraokeCode: nightlifeKaraokeCode,
+    nightlifeLiveCode: nightlifeLiveCode,
+    nightlifeLateNightUntil: nightlifeLateNightUntil
+  };
+}
+
+// 美容・リラクゼーションの情報の読み取り。
+function readBeautyFields(body) {
+  const beautyGenreCodes = readCategoryGenreCodes(body.beautyGenreCodes, STORE_BEAUTY_GENRE_CODES);
+
+  if (!beautyGenreCodes.ok) {
+    return { ok: false, field: "beautyGenreCodes" };
+  }
+
+  const beautyPriceFromJpy = readOptionalIntegerInRange(body.beautyPriceFromJpy, 1, 1000000);
+
+  if (!beautyPriceFromJpy.ok) {
+    return { ok: false, field: "beautyPriceFromJpy" };
+  }
+
+  const beautyDurationMinutes = readOptionalIntegerInRange(body.beautyDurationMinutes, 5, 480);
+
+  if (!beautyDurationMinutes.ok) {
+    return { ok: false, field: "beautyDurationMinutes" };
+  }
+
+  const beautyReservationCode = readCategoryCode(body.beautyReservationCode, STORE_CATEGORY_RESERVATION_CODES);
+
+  if (beautyReservationCode === null) {
+    return { ok: false, field: "beautyReservationCode" };
+  }
+
+  const beautyNominationCode = readCategoryAvailabilityCode(body.beautyNominationCode);
+
+  if (beautyNominationCode === null) {
+    return { ok: false, field: "beautyNominationCode" };
+  }
+
+  return {
+    ok: true,
+    beautyGenreCodes: beautyGenreCodes.value,
+    beautyPriceFromJpy: beautyPriceFromJpy.value,
+    beautyDurationMinutes: beautyDurationMinutes.value,
+    beautyReservationCode: beautyReservationCode,
+    beautyNominationCode: beautyNominationCode
+  };
+}
+
+// その他の情報の読み取り。
+function readOtherFields(body) {
+  const otherPriceFromJpy = readOptionalIntegerInRange(body.otherPriceFromJpy, 1, 1000000);
+
+  if (!otherPriceFromJpy.ok) {
+    return { ok: false, field: "otherPriceFromJpy" };
+  }
+
+  const otherReservationCode = readCategoryAvailabilityCode(body.otherReservationCode);
+
+  if (otherReservationCode === null) {
+    return { ok: false, field: "otherReservationCode" };
+  }
+
+  return {
+    ok: true,
+    otherPriceFromJpy: otherPriceFromJpy.value,
+    otherReservationCode: otherReservationCode
+  };
+}
+
 function readStoreId(body) {
   const storeId = typeof body.storeId === "string" ? body.storeId.trim() : "";
 
@@ -888,6 +1312,35 @@ function buildProfileResponse(profileData) {
     handmadeNameEngravingCode: typeof data.handmadeNameEngravingCode === "string" ? data.handmadeNameEngravingCode : "",
     handmadeShippingCode: typeof data.handmadeShippingCode === "string" ? data.handmadeShippingCode : "",
     handmadeOverseasShippingCode: typeof data.handmadeOverseasShippingCode === "string" ? data.handmadeOverseasShippingCode : "",
+    gourmetBudgetFromJpy: Number.isInteger(data.gourmetBudgetFromJpy) ? data.gourmetBudgetFromJpy : null,
+    gourmetReservationCode: typeof data.gourmetReservationCode === "string" ? data.gourmetReservationCode : "",
+    cafeBudgetFromJpy: Number.isInteger(data.cafeBudgetFromJpy) ? data.cafeBudgetFromJpy : null,
+    cafeLongStayCode: typeof data.cafeLongStayCode === "string" ? data.cafeLongStayCode : "",
+    shoppingGenreCodes: Array.isArray(data.shoppingGenreCodes) ? data.shoppingGenreCodes : [],
+    shoppingPriceFromJpy: Number.isInteger(data.shoppingPriceFromJpy) ? data.shoppingPriceFromJpy : null,
+    shoppingShippingCode: typeof data.shoppingShippingCode === "string" ? data.shoppingShippingCode : "",
+    shoppingOverseasShippingCode: typeof data.shoppingOverseasShippingCode === "string" ? data.shoppingOverseasShippingCode : "",
+    shoppingGiftWrappingCode: typeof data.shoppingGiftWrappingCode === "string" ? data.shoppingGiftWrappingCode : "",
+    sightseeingGenreCodes: Array.isArray(data.sightseeingGenreCodes) ? data.sightseeingGenreCodes : [],
+    sightseeingPriceFromJpy: Number.isInteger(data.sightseeingPriceFromJpy) ? data.sightseeingPriceFromJpy : null,
+    sightseeingDurationMinutes: Number.isInteger(data.sightseeingDurationMinutes) ? data.sightseeingDurationMinutes : null,
+    sightseeingMeetingPlace: typeof data.sightseeingMeetingPlace === "string" ? data.sightseeingMeetingPlace : "",
+    sightseeingPickupCode: typeof data.sightseeingPickupCode === "string" ? data.sightseeingPickupCode : "",
+    sightseeingMinAge: Number.isInteger(data.sightseeingMinAge) ? data.sightseeingMinAge : null,
+    sightseeingReservationCode: typeof data.sightseeingReservationCode === "string" ? data.sightseeingReservationCode : "",
+    sightseeingWeatherCode: typeof data.sightseeingWeatherCode === "string" ? data.sightseeingWeatherCode : "",
+    nightlifeTypeCodes: Array.isArray(data.nightlifeTypeCodes) ? data.nightlifeTypeCodes : [],
+    nightlifeChargeFromJpy: Number.isInteger(data.nightlifeChargeFromJpy) ? data.nightlifeChargeFromJpy : null,
+    nightlifeKaraokeCode: typeof data.nightlifeKaraokeCode === "string" ? data.nightlifeKaraokeCode : "",
+    nightlifeLiveCode: typeof data.nightlifeLiveCode === "string" ? data.nightlifeLiveCode : "",
+    nightlifeLateNightUntil: typeof data.nightlifeLateNightUntil === "string" ? data.nightlifeLateNightUntil : "",
+    beautyGenreCodes: Array.isArray(data.beautyGenreCodes) ? data.beautyGenreCodes : [],
+    beautyPriceFromJpy: Number.isInteger(data.beautyPriceFromJpy) ? data.beautyPriceFromJpy : null,
+    beautyDurationMinutes: Number.isInteger(data.beautyDurationMinutes) ? data.beautyDurationMinutes : null,
+    beautyReservationCode: typeof data.beautyReservationCode === "string" ? data.beautyReservationCode : "",
+    beautyNominationCode: typeof data.beautyNominationCode === "string" ? data.beautyNominationCode : "",
+    otherPriceFromJpy: Number.isInteger(data.otherPriceFromJpy) ? data.otherPriceFromJpy : null,
+    otherReservationCode: typeof data.otherReservationCode === "string" ? data.otherReservationCode : "",
     businessFormCodes: Array.isArray(data.businessFormCodes) ? data.businessFormCodes : [],
     supportedLanguageCodes: Array.isArray(data.supportedLanguageCodes) ? data.supportedLanguageCodes : [],
     photos: readStoredPhotos(data).map(function(photo) {
@@ -1203,6 +1656,10 @@ export async function handleStoreProfileGet(request, response, deps) {
         supportedLanguageCodes: STORE_LANGUAGE_CODES,
         lodgingTypeCodes: STORE_LODGING_TYPE_CODES,
         handmadeGenreCodes: STORE_HANDMADE_GENRE_CODES,
+        shoppingGenreCodes: STORE_SHOPPING_GENRE_CODES,
+        sightseeingGenreCodes: STORE_SIGHTSEEING_GENRE_CODES,
+        nightlifeTypeCodes: STORE_NIGHTLIFE_TYPE_CODES,
+        beautyGenreCodes: STORE_BEAUTY_GENRE_CODES,
         photosMax: STORE_PHOTOS_MAX
       }
     });
@@ -1758,6 +2215,16 @@ function readPublicCodes(value, allowedCodes) {
     : [];
 }
 
+
+// カテゴリ別細分化の公開整形。保存済みの値も表示前に範囲・許可codeを確かめる。
+function readPublicIntegerInRange(value, min, max) {
+  return Number.isInteger(value) && value >= min && value <= max ? value : null;
+}
+
+function readPublicCategoryCode(value, allowedCodes) {
+  return allowedCodes.includes(value) ? value : "";
+}
+
 // 旅行者向けの公開日時(一覧の並び順に使う。Phase 2D STEP 4A 本部決定で公開項目に追加)。
 // 値が無い・壊れている場合は null(その店舗だけ並び順の手がかりが無い扱い。一覧全体は止めない)。
 function readPublicIsoDate(value) {
@@ -1857,6 +2324,50 @@ function buildPublicStoreProfile(storeId, account, profile, linkedListingIds) {
       nameEngravingCode: STORE_HANDMADE_AVAILABILITY_CODES.includes(profile.handmadeNameEngravingCode) ? profile.handmadeNameEngravingCode : "",
       shippingCode: STORE_HANDMADE_AVAILABILITY_CODES.includes(profile.handmadeShippingCode) ? profile.handmadeShippingCode : "",
       overseasShippingCode: STORE_HANDMADE_AVAILABILITY_CODES.includes(profile.handmadeOverseasShippingCode) ? profile.handmadeOverseasShippingCode : ""
+    },
+    // 2026-12-13追加｜カテゴリ別細分化(表示は店舗ページ側で該当カテゴリの時だけ)。
+    gourmet: {
+      budgetFromJpy: readPublicIntegerInRange(profile.gourmetBudgetFromJpy, 1, 1000000),
+      reservationCode: readPublicCategoryCode(profile.gourmetReservationCode, STORE_CATEGORY_AVAILABILITY_CODES)
+    },
+    cafe: {
+      budgetFromJpy: readPublicIntegerInRange(profile.cafeBudgetFromJpy, 1, 1000000),
+      longStayCode: readPublicCategoryCode(profile.cafeLongStayCode, STORE_CATEGORY_AVAILABILITY_CODES)
+    },
+    shopping: {
+      genreCodes: readPublicCodes(profile.shoppingGenreCodes, STORE_SHOPPING_GENRE_CODES),
+      priceFromJpy: readPublicIntegerInRange(profile.shoppingPriceFromJpy, 1, 1000000),
+      shippingCode: readPublicCategoryCode(profile.shoppingShippingCode, STORE_CATEGORY_AVAILABILITY_CODES),
+      overseasShippingCode: readPublicCategoryCode(profile.shoppingOverseasShippingCode, STORE_CATEGORY_AVAILABILITY_CODES),
+      giftWrappingCode: readPublicCategoryCode(profile.shoppingGiftWrappingCode, STORE_CATEGORY_AVAILABILITY_CODES)
+    },
+    sightseeing: {
+      genreCodes: readPublicCodes(profile.sightseeingGenreCodes, STORE_SIGHTSEEING_GENRE_CODES),
+      priceFromJpy: readPublicIntegerInRange(profile.sightseeingPriceFromJpy, 1, 1000000),
+      durationMinutes: readPublicIntegerInRange(profile.sightseeingDurationMinutes, 5, 1440),
+      meetingPlace: readPublicText(profile.sightseeingMeetingPlace),
+      pickupCode: readPublicCategoryCode(profile.sightseeingPickupCode, STORE_CATEGORY_AVAILABILITY_CODES),
+      minAge: readPublicIntegerInRange(profile.sightseeingMinAge, 0, 100),
+      reservationCode: readPublicCategoryCode(profile.sightseeingReservationCode, STORE_CATEGORY_RESERVATION_CODES),
+      weatherCode: readPublicCategoryCode(profile.sightseeingWeatherCode, STORE_SIGHTSEEING_WEATHER_CODES)
+    },
+    nightlife: {
+      typeCodes: readPublicCodes(profile.nightlifeTypeCodes, STORE_NIGHTLIFE_TYPE_CODES),
+      chargeFromJpy: readPublicIntegerInRange(profile.nightlifeChargeFromJpy, 1, 1000000),
+      karaokeCode: readPublicCategoryCode(profile.nightlifeKaraokeCode, STORE_CATEGORY_AVAILABILITY_CODES),
+      liveCode: readPublicCategoryCode(profile.nightlifeLiveCode, STORE_CATEGORY_AVAILABILITY_CODES),
+      lateNightUntil: typeof profile.nightlifeLateNightUntil === "string" && readTimeMinutes(profile.nightlifeLateNightUntil, true) !== null ? profile.nightlifeLateNightUntil : ""
+    },
+    beauty: {
+      genreCodes: readPublicCodes(profile.beautyGenreCodes, STORE_BEAUTY_GENRE_CODES),
+      priceFromJpy: readPublicIntegerInRange(profile.beautyPriceFromJpy, 1, 1000000),
+      durationMinutes: readPublicIntegerInRange(profile.beautyDurationMinutes, 5, 480),
+      reservationCode: readPublicCategoryCode(profile.beautyReservationCode, STORE_CATEGORY_RESERVATION_CODES),
+      nominationCode: readPublicCategoryCode(profile.beautyNominationCode, STORE_CATEGORY_AVAILABILITY_CODES)
+    },
+    other: {
+      priceFromJpy: readPublicIntegerInRange(profile.otherPriceFromJpy, 1, 1000000),
+      reservationCode: readPublicCategoryCode(profile.otherReservationCode, STORE_CATEGORY_AVAILABILITY_CODES)
     },
     websiteUrl: readPublicText(profile.websiteUrl),
     paymentMethodCodes: readPublicCodes(profile.paymentMethodCodes, STORE_PAYMENT_METHOD_CODES),
