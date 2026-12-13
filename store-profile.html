@@ -471,6 +471,171 @@
           </div>
         </section>
 
+        <!-- 2026-12-13追加｜グルメの情報(該当カテゴリの時だけ表示・保存は常時) -->
+        <section class="panel" id="gourmetPanel" hidden>
+          <h2 data-i18n="store_profile_gourmet_heading">お食事の情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_gourmet_hint"></p>
+          <div class="field">
+            <label for="gourmetBudgetInput" data-i18n="store_profile_gourmet_budget_label">予算の目安（1人・円）</label>
+            <input type="number" id="gourmetBudgetInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="1500">
+            <p class="hint" data-i18n="store_profile_cat_budget_hint"></p>
+          </div>
+          <div class="field">
+            <label for="gourmetReservationSelect" data-i18n="store_profile_gourmet_reservation_label">予約</label>
+            <select id="gourmetReservationSelect"></select>
+          </div>
+        </section>
+
+        <!-- 2026-12-13追加｜カフェ・スイーツの情報(該当カテゴリの時だけ表示・保存は常時) -->
+        <section class="panel" id="cafePanel" hidden>
+          <h2 data-i18n="store_profile_cafe_heading">カフェの情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_cafe_hint"></p>
+          <div class="field">
+            <label for="cafeBudgetInput" data-i18n="store_profile_cafe_budget_label">予算の目安（1人・円）</label>
+            <input type="number" id="cafeBudgetInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="1000">
+            <p class="hint" data-i18n="store_profile_cat_budget_hint"></p>
+          </div>
+          <div class="field">
+            <label for="cafeLongStaySelect" data-i18n="store_profile_cafe_long_stay_label">長居・作業</label>
+            <select id="cafeLongStaySelect"></select>
+          </div>
+        </section>
+
+        <!-- 2026-12-13追加｜ショッピングの情報(該当カテゴリの時だけ表示・保存は常時) -->
+        <section class="panel" id="shoppingPanel" hidden>
+          <h2 data-i18n="store_profile_shopping_heading">お買い物の情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_shopping_hint"></p>
+          <div class="field">
+            <label data-i18n="store_profile_shopping_genre_label">取扱ジャンル</label>
+            <div class="check-group" id="shoppingGenreGroup"></div>
+          </div>
+          <div class="field">
+            <label for="shoppingPriceInput" data-i18n="store_profile_shopping_price_label">価格の目安（円）</label>
+            <input type="number" id="shoppingPriceInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="1000">
+            <p class="hint" data-i18n="store_profile_cat_price_hint"></p>
+          </div>
+          <div class="field">
+            <label for="shoppingShippingSelect" data-i18n="store_profile_shopping_shipping_label">県外への発送</label>
+            <select id="shoppingShippingSelect"></select>
+          </div>
+          <div class="field">
+            <label for="shoppingOverseasShippingSelect" data-i18n="store_profile_shopping_overseas_shipping_label">海外への発送</label>
+            <select id="shoppingOverseasShippingSelect"></select>
+          </div>
+          <div class="field">
+            <label for="shoppingGiftWrappingSelect" data-i18n="store_profile_shopping_gift_wrapping_label">ギフト包装</label>
+            <select id="shoppingGiftWrappingSelect"></select>
+          </div>
+        </section>
+
+        <!-- 2026-12-13追加｜観光・体験の情報(該当カテゴリの時だけ表示・保存は常時) -->
+        <section class="panel" id="sightseeingPanel" hidden>
+          <h2 data-i18n="store_profile_sightseeing_heading">体験の情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_sightseeing_hint"></p>
+          <div class="field">
+            <label data-i18n="store_profile_sightseeing_genre_label">体験ジャンル</label>
+            <div class="check-group" id="sightseeingGenreGroup"></div>
+          </div>
+          <div class="field">
+            <label for="sightseeingPriceInput" data-i18n="store_profile_sightseeing_price_label">料金の目安（1人・円）</label>
+            <input type="number" id="sightseeingPriceInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="5000">
+            <p class="hint" data-i18n="store_profile_cat_price_hint"></p>
+          </div>
+          <div class="field">
+            <label for="sightseeingDurationInput" data-i18n="store_profile_sightseeing_duration_label">所要時間（分）</label>
+            <input type="number" id="sightseeingDurationInput" min="5" max="1440" step="1" inputmode="numeric" placeholder="120">
+          </div>
+          <div class="field">
+            <label for="sightseeingMeetingPlaceInput" data-i18n="store_profile_sightseeing_meeting_place_label">集合場所</label>
+            <input type="text" id="sightseeingMeetingPlaceInput" maxlength="100">
+          </div>
+          <div class="field">
+            <label for="sightseeingPickupSelect" data-i18n="store_profile_sightseeing_pickup_label">送迎</label>
+            <select id="sightseeingPickupSelect"></select>
+          </div>
+          <div class="field">
+            <label for="sightseeingMinAgeInput" data-i18n="store_profile_sightseeing_min_age_label">参加できる年齢（何歳から）</label>
+            <input type="number" id="sightseeingMinAgeInput" min="0" max="100" step="1" inputmode="numeric" placeholder="6">
+          </div>
+          <div class="field">
+            <label for="sightseeingReservationSelect" data-i18n="store_profile_sightseeing_reservation_label">予約</label>
+            <select id="sightseeingReservationSelect"></select>
+          </div>
+          <div class="field">
+            <label for="sightseeingWeatherSelect" data-i18n="store_profile_sightseeing_weather_label">天候による中止</label>
+            <select id="sightseeingWeatherSelect"></select>
+          </div>
+        </section>
+
+        <!-- 2026-12-13追加｜ナイトスポットの情報(該当カテゴリの時だけ表示・保存は常時) -->
+        <section class="panel" id="nightlifePanel" hidden>
+          <h2 data-i18n="store_profile_nightlife_heading">夜のお店の情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_nightlife_hint"></p>
+          <div class="field">
+            <label data-i18n="store_profile_nightlife_type_label">業態</label>
+            <div class="check-group" id="nightlifeTypeGroup"></div>
+          </div>
+          <div class="field">
+            <label for="nightlifeChargeInput" data-i18n="store_profile_nightlife_charge_label">チャージの目安（円）</label>
+            <input type="number" id="nightlifeChargeInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="1000">
+            <p class="hint" data-i18n="store_profile_cat_price_hint"></p>
+          </div>
+          <div class="field">
+            <label for="nightlifeKaraokeSelect" data-i18n="store_profile_nightlife_karaoke_label">カラオケ</label>
+            <select id="nightlifeKaraokeSelect"></select>
+          </div>
+          <div class="field">
+            <label for="nightlifeLiveSelect" data-i18n="store_profile_nightlife_live_label">ライブ</label>
+            <select id="nightlifeLiveSelect"></select>
+          </div>
+          <div class="field">
+            <label for="nightlifeLateNightInput" data-i18n="store_profile_nightlife_late_night_label">深夜営業の終了時刻</label>
+            <input type="time" id="nightlifeLateNightInput">
+          </div>
+        </section>
+
+        <!-- 2026-12-13追加｜美容・リラクゼーションの情報(該当カテゴリの時だけ表示・保存は常時) -->
+        <section class="panel" id="beautyPanel" hidden>
+          <h2 data-i18n="store_profile_beauty_heading">サロンの情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_beauty_hint"></p>
+          <div class="field">
+            <label data-i18n="store_profile_beauty_genre_label">施術ジャンル</label>
+            <div class="check-group" id="beautyGenreGroup"></div>
+          </div>
+          <div class="field">
+            <label for="beautyPriceInput" data-i18n="store_profile_beauty_price_label">料金の目安（円）</label>
+            <input type="number" id="beautyPriceInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="3000">
+            <p class="hint" data-i18n="store_profile_cat_price_hint"></p>
+          </div>
+          <div class="field">
+            <label for="beautyDurationInput" data-i18n="store_profile_beauty_duration_label">施術時間の目安（分）</label>
+            <input type="number" id="beautyDurationInput" min="5" max="480" step="1" inputmode="numeric" placeholder="60">
+          </div>
+          <div class="field">
+            <label for="beautyReservationSelect" data-i18n="store_profile_beauty_reservation_label">予約</label>
+            <select id="beautyReservationSelect"></select>
+          </div>
+          <div class="field">
+            <label for="beautyNominationSelect" data-i18n="store_profile_beauty_nomination_label">指名</label>
+            <select id="beautyNominationSelect"></select>
+          </div>
+        </section>
+
+        <!-- 2026-12-13追加｜その他の情報(該当カテゴリの時だけ表示・保存は常時) -->
+        <section class="panel" id="otherPanel" hidden>
+          <h2 data-i18n="store_profile_other_heading">ご案内の情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_other_hint"></p>
+          <div class="field">
+            <label for="otherPriceInput" data-i18n="store_profile_other_price_label">価格の目安（円）</label>
+            <input type="number" id="otherPriceInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="1000">
+            <p class="hint" data-i18n="store_profile_cat_price_hint"></p>
+          </div>
+          <div class="field">
+            <label for="otherReservationSelect" data-i18n="store_profile_other_reservation_label">予約</label>
+            <select id="otherReservationSelect"></select>
+          </div>
+        </section>
+
         <section class="panel" id="customStoryPanel" hidden></section>
 
         <section class="panel" id="customMenuPanel" hidden></section>
@@ -756,7 +921,36 @@
         handmadeCustomOrderCode: "store_profile_err_handmade",
         handmadeNameEngravingCode: "store_profile_err_handmade",
         handmadeShippingCode: "store_profile_err_handmade",
-        handmadeOverseasShippingCode: "store_profile_err_handmade"
+        handmadeOverseasShippingCode: "store_profile_err_handmade",
+        gourmetBudgetFromJpy: "store_profile_err_category_detail",
+        gourmetReservationCode: "store_profile_err_category_detail",
+        cafeBudgetFromJpy: "store_profile_err_category_detail",
+        cafeLongStayCode: "store_profile_err_category_detail",
+        shoppingGenreCodes: "store_profile_err_category_detail",
+        shoppingPriceFromJpy: "store_profile_err_category_detail",
+        shoppingShippingCode: "store_profile_err_category_detail",
+        shoppingOverseasShippingCode: "store_profile_err_category_detail",
+        shoppingGiftWrappingCode: "store_profile_err_category_detail",
+        sightseeingGenreCodes: "store_profile_err_category_detail",
+        sightseeingPriceFromJpy: "store_profile_err_category_detail",
+        sightseeingDurationMinutes: "store_profile_err_category_detail",
+        sightseeingMeetingPlace: "store_profile_err_category_detail",
+        sightseeingPickupCode: "store_profile_err_category_detail",
+        sightseeingMinAge: "store_profile_err_category_detail",
+        sightseeingReservationCode: "store_profile_err_category_detail",
+        sightseeingWeatherCode: "store_profile_err_category_detail",
+        nightlifeTypeCodes: "store_profile_err_category_detail",
+        nightlifeChargeFromJpy: "store_profile_err_category_detail",
+        nightlifeKaraokeCode: "store_profile_err_category_detail",
+        nightlifeLiveCode: "store_profile_err_category_detail",
+        nightlifeLateNightUntil: "store_profile_err_category_detail",
+        beautyGenreCodes: "store_profile_err_category_detail",
+        beautyPriceFromJpy: "store_profile_err_category_detail",
+        beautyDurationMinutes: "store_profile_err_category_detail",
+        beautyReservationCode: "store_profile_err_category_detail",
+        beautyNominationCode: "store_profile_err_category_detail",
+        otherPriceFromJpy: "store_profile_err_category_detail",
+        otherReservationCode: "store_profile_err_category_detail"
       };
 
       let currentLanguage = readLanguage();
@@ -962,6 +1156,112 @@
       }
 
       function readHandmadeNumber(id) {
+        const value = document.getElementById(id).value.trim();
+        return value === "" ? null : Number(value);
+      }
+
+      // 2026-12-13追加｜カテゴリ別細分化(全カテゴリ)：ジャンル(サーバーの options から
+      // チェック欄)と三値・予約・天候の選択肢、カテゴリ連動のパネル切り替え。
+      const CATEGORY_PANELS = [
+        ["gourmet", "gourmetPanel"],
+        ["cafe_sweets", "cafePanel"],
+        ["shopping", "shoppingPanel"],
+        ["sightseeing_experience", "sightseeingPanel"],
+        ["nightlife", "nightlifePanel"],
+        ["beauty_relaxation", "beautyPanel"],
+        ["other", "otherPanel"]
+      ];
+
+      function buildCategoryGenreChecks(profile, options) {
+        buildGenreChecks("shoppingGenreGroup", "data-shopping-genre", "store_shopping_genre_",
+          profile ? profile.shoppingGenreCodes : null, options && options.shoppingGenreCodes);
+        buildGenreChecks("sightseeingGenreGroup", "data-sightseeing-genre", "store_sightseeing_genre_",
+          profile ? profile.sightseeingGenreCodes : null, options && options.sightseeingGenreCodes);
+        buildGenreChecks("nightlifeTypeGroup", "data-nightlife-genre", "store_nightlife_type_",
+          profile ? profile.nightlifeTypeCodes : null, options && options.nightlifeTypeCodes);
+        buildGenreChecks("beautyGenreGroup", "data-beauty-genre", "store_beauty_genre_",
+          profile ? profile.beautyGenreCodes : null, options && options.beautyGenreCodes);
+      }
+
+      function buildGenreChecks(groupId, attribute, keyPrefix, profileCodes, optionCodes) {
+        const group = document.getElementById(groupId);
+        const checked = Array.isArray(profileCodes)
+          ? profileCodes
+          : readCheckedCodes(attribute, optionCodes);
+        group.textContent = "";
+        (optionCodes || []).forEach(function (code) {
+          group.appendChild(createCodeCheckbox(attribute, code, t(keyPrefix + code) || code, checked.includes(code)));
+        });
+      }
+
+      function buildCategorySelectOptions() {
+        const categoryAvailability = [
+          ["", "store_profile_cat_unset"],
+          ["available", "store_profile_cat_available"],
+          ["unavailable", "store_profile_cat_unavailable"]
+        ];
+        const categoryCan = [
+          ["", "store_profile_cat_unset"],
+          ["available", "store_profile_cat_can"],
+          ["unavailable", "store_profile_cat_cannot"]
+        ];
+        const categoryShipping = [
+          ["", "store_profile_cat_unset"],
+          ["available", "store_profile_cat_shipping_available"],
+          ["unavailable", "store_profile_cat_shipping_unavailable"]
+        ];
+        const categoryReservationAvailability = [
+          ["", "store_profile_cat_unset"],
+          ["available", "store_profile_cat_reservation_available"],
+          ["unavailable", "store_profile_cat_reservation_unavailable"]
+        ];
+        const categoryReservation = [
+          ["", "store_profile_cat_unset"],
+          ["required", "store_profile_cat_reservation_required"],
+          ["recommended", "store_profile_cat_reservation_recommended"],
+          ["not_required", "store_profile_cat_reservation_not_required"]
+        ];
+        const categoryWeather = [
+          ["", "store_profile_cat_unset"],
+          ["weather_dependent", "store_profile_cat_weather_dependent"],
+          ["rain_or_shine", "store_profile_cat_rain_or_shine"]
+        ];
+        [
+          ["gourmetReservationSelect", categoryReservationAvailability],
+          ["cafeLongStaySelect", categoryCan],
+          ["shoppingShippingSelect", categoryShipping],
+          ["shoppingOverseasShippingSelect", categoryShipping],
+          ["shoppingGiftWrappingSelect", categoryCan],
+          ["sightseeingPickupSelect", categoryAvailability],
+          ["sightseeingReservationSelect", categoryReservation],
+          ["sightseeingWeatherSelect", categoryWeather],
+          ["nightlifeKaraokeSelect", categoryAvailability],
+          ["nightlifeLiveSelect", categoryAvailability],
+          ["beautyReservationSelect", categoryReservation],
+          ["beautyNominationSelect", categoryCan],
+          ["otherReservationSelect", categoryReservationAvailability]
+        ].forEach(function (pair) {
+          const select = document.getElementById(pair[0]);
+          const selected = select.value;
+          select.textContent = "";
+          pair[1].forEach(function (entry) {
+            const option = document.createElement("option");
+            option.value = entry[0];
+            option.textContent = t(entry[1]);
+            select.appendChild(option);
+          });
+          select.value = selected;
+        });
+      }
+
+      function syncCategoryPanels() {
+        const category = document.getElementById("categorySelect").value;
+        CATEGORY_PANELS.forEach(function (pair) {
+          document.getElementById(pair[1]).hidden = category !== pair[0];
+        });
+      }
+
+      function readCategoryNumber(id) {
         const value = document.getElementById(id).value.trim();
         return value === "" ? null : Number(value);
       }
@@ -1365,6 +1665,34 @@
         document.getElementById("handmadeOverseasShippingSelect").value = profile.handmadeOverseasShippingCode || "";
         syncHandmadePanel();
         syncHandmadeWorkshopDetailFields();
+        buildCategoryGenreChecks(profile, result.options || {});
+        buildCategorySelectOptions();
+        document.getElementById("gourmetBudgetInput").value = profile.gourmetBudgetFromJpy === null || profile.gourmetBudgetFromJpy === undefined ? "" : String(profile.gourmetBudgetFromJpy);
+        document.getElementById("gourmetReservationSelect").value = profile.gourmetReservationCode || "";
+        document.getElementById("cafeBudgetInput").value = profile.cafeBudgetFromJpy === null || profile.cafeBudgetFromJpy === undefined ? "" : String(profile.cafeBudgetFromJpy);
+        document.getElementById("cafeLongStaySelect").value = profile.cafeLongStayCode || "";
+        document.getElementById("shoppingPriceInput").value = profile.shoppingPriceFromJpy === null || profile.shoppingPriceFromJpy === undefined ? "" : String(profile.shoppingPriceFromJpy);
+        document.getElementById("shoppingShippingSelect").value = profile.shoppingShippingCode || "";
+        document.getElementById("shoppingOverseasShippingSelect").value = profile.shoppingOverseasShippingCode || "";
+        document.getElementById("shoppingGiftWrappingSelect").value = profile.shoppingGiftWrappingCode || "";
+        document.getElementById("sightseeingPriceInput").value = profile.sightseeingPriceFromJpy === null || profile.sightseeingPriceFromJpy === undefined ? "" : String(profile.sightseeingPriceFromJpy);
+        document.getElementById("sightseeingDurationInput").value = profile.sightseeingDurationMinutes === null || profile.sightseeingDurationMinutes === undefined ? "" : String(profile.sightseeingDurationMinutes);
+        document.getElementById("sightseeingMeetingPlaceInput").value = profile.sightseeingMeetingPlace || "";
+        document.getElementById("sightseeingPickupSelect").value = profile.sightseeingPickupCode || "";
+        document.getElementById("sightseeingMinAgeInput").value = profile.sightseeingMinAge === null || profile.sightseeingMinAge === undefined ? "" : String(profile.sightseeingMinAge);
+        document.getElementById("sightseeingReservationSelect").value = profile.sightseeingReservationCode || "";
+        document.getElementById("sightseeingWeatherSelect").value = profile.sightseeingWeatherCode || "";
+        document.getElementById("nightlifeChargeInput").value = profile.nightlifeChargeFromJpy === null || profile.nightlifeChargeFromJpy === undefined ? "" : String(profile.nightlifeChargeFromJpy);
+        document.getElementById("nightlifeKaraokeSelect").value = profile.nightlifeKaraokeCode || "";
+        document.getElementById("nightlifeLiveSelect").value = profile.nightlifeLiveCode || "";
+        document.getElementById("nightlifeLateNightInput").value = profile.nightlifeLateNightUntil || "";
+        document.getElementById("beautyPriceInput").value = profile.beautyPriceFromJpy === null || profile.beautyPriceFromJpy === undefined ? "" : String(profile.beautyPriceFromJpy);
+        document.getElementById("beautyDurationInput").value = profile.beautyDurationMinutes === null || profile.beautyDurationMinutes === undefined ? "" : String(profile.beautyDurationMinutes);
+        document.getElementById("beautyReservationSelect").value = profile.beautyReservationCode || "";
+        document.getElementById("beautyNominationSelect").value = profile.beautyNominationCode || "";
+        document.getElementById("otherPriceInput").value = profile.otherPriceFromJpy === null || profile.otherPriceFromJpy === undefined ? "" : String(profile.otherPriceFromJpy);
+        document.getElementById("otherReservationSelect").value = profile.otherReservationCode || "";
+        syncCategoryPanels();
         document.getElementById("descriptionInput").value = profile.description || "";
         updateDescriptionCounter();
         renderHours(profile.businessHours);
@@ -2111,6 +2439,35 @@
             handmadeNameEngravingCode: document.getElementById("handmadeNameEngravingSelect").value,
             handmadeShippingCode: document.getElementById("handmadeShippingSelect").value,
             handmadeOverseasShippingCode: document.getElementById("handmadeOverseasShippingSelect").value,
+            gourmetBudgetFromJpy: readCategoryNumber("gourmetBudgetInput"),
+            gourmetReservationCode: document.getElementById("gourmetReservationSelect").value,
+            cafeBudgetFromJpy: readCategoryNumber("cafeBudgetInput"),
+            cafeLongStayCode: document.getElementById("cafeLongStaySelect").value,
+            shoppingGenreCodes: readCheckedCodes("data-shopping-genre", loaded.options && loaded.options.shoppingGenreCodes),
+            shoppingPriceFromJpy: readCategoryNumber("shoppingPriceInput"),
+            shoppingShippingCode: document.getElementById("shoppingShippingSelect").value,
+            shoppingOverseasShippingCode: document.getElementById("shoppingOverseasShippingSelect").value,
+            shoppingGiftWrappingCode: document.getElementById("shoppingGiftWrappingSelect").value,
+            sightseeingGenreCodes: readCheckedCodes("data-sightseeing-genre", loaded.options && loaded.options.sightseeingGenreCodes),
+            sightseeingPriceFromJpy: readCategoryNumber("sightseeingPriceInput"),
+            sightseeingDurationMinutes: readCategoryNumber("sightseeingDurationInput"),
+            sightseeingMeetingPlace: document.getElementById("sightseeingMeetingPlaceInput").value.trim(),
+            sightseeingPickupCode: document.getElementById("sightseeingPickupSelect").value,
+            sightseeingMinAge: readCategoryNumber("sightseeingMinAgeInput"),
+            sightseeingReservationCode: document.getElementById("sightseeingReservationSelect").value,
+            sightseeingWeatherCode: document.getElementById("sightseeingWeatherSelect").value,
+            nightlifeTypeCodes: readCheckedCodes("data-nightlife-genre", loaded.options && loaded.options.nightlifeTypeCodes),
+            nightlifeChargeFromJpy: readCategoryNumber("nightlifeChargeInput"),
+            nightlifeKaraokeCode: document.getElementById("nightlifeKaraokeSelect").value,
+            nightlifeLiveCode: document.getElementById("nightlifeLiveSelect").value,
+            nightlifeLateNightUntil: document.getElementById("nightlifeLateNightInput").value,
+            beautyGenreCodes: readCheckedCodes("data-beauty-genre", loaded.options && loaded.options.beautyGenreCodes),
+            beautyPriceFromJpy: readCategoryNumber("beautyPriceInput"),
+            beautyDurationMinutes: readCategoryNumber("beautyDurationInput"),
+            beautyReservationCode: document.getElementById("beautyReservationSelect").value,
+            beautyNominationCode: document.getElementById("beautyNominationSelect").value,
+            otherPriceFromJpy: readCategoryNumber("otherPriceInput"),
+            otherReservationCode: document.getElementById("otherReservationSelect").value,
             description: description,
             businessHours: hours.value,
             phone: document.getElementById("phoneInput").value.trim(),
@@ -3492,6 +3849,8 @@
         buildLodgingTypeOptions();
         buildHandmadeGenreChecks(null, loaded && loaded.options ? loaded.options : {});
         buildHandmadeSelectOptions();
+        buildCategoryGenreChecks(null, loaded && loaded.options ? loaded.options : {});
+        buildCategorySelectOptions();
         buildPaymentChecks();
         relabelFeatureAndLanguageChecks();
         if (loaded) {
@@ -3559,6 +3918,7 @@
           if (event.target.id === "categorySelect") {
             syncLodgingPanel();
             syncHandmadePanel();
+            syncCategoryPanels();
           }
           if (event.target.id === "handmadeWorkshopSelect") {
             syncHandmadeWorkshopDetailFields();

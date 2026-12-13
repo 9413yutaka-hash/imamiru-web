@@ -6927,6 +6927,513 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "其他"
   },
 
+  // カテゴリ別細分化(2026-12-13追加・全カテゴリ)。該当カテゴリの時だけ店舗ページに出る。
+  store_profile_cat_unset: {
+    ja: "選ばない",
+    en: "Not specified",
+    "zh-TW": "不指定"
+  },
+  store_profile_cat_available: {
+    ja: "あり",
+    en: "Available",
+    "zh-TW": "有"
+  },
+  store_profile_cat_unavailable: {
+    ja: "なし",
+    en: "Not available",
+    "zh-TW": "無"
+  },
+  store_profile_cat_can: {
+    ja: "できる",
+    en: "Available",
+    "zh-TW": "可提供"
+  },
+  store_profile_cat_cannot: {
+    ja: "できない",
+    en: "Not available",
+    "zh-TW": "無法提供"
+  },
+  store_profile_cat_shipping_available: {
+    ja: "発送できる",
+    en: "Available",
+    "zh-TW": "可寄送"
+  },
+  store_profile_cat_shipping_unavailable: {
+    ja: "発送できない",
+    en: "Not available",
+    "zh-TW": "無法寄送"
+  },
+  store_profile_cat_reservation_available: {
+    ja: "予約できる",
+    en: "Reservations accepted",
+    "zh-TW": "可預約"
+  },
+  store_profile_cat_reservation_unavailable: {
+    ja: "予約は受け付けていない",
+    en: "Reservations not accepted",
+    "zh-TW": "不接受預約"
+  },
+  store_profile_cat_reservation_required: {
+    ja: "予約が必要",
+    en: "Reservation required",
+    "zh-TW": "需要預約"
+  },
+  store_profile_cat_reservation_recommended: {
+    ja: "予約がおすすめ",
+    en: "Reservation recommended",
+    "zh-TW": "建議預約"
+  },
+  store_profile_cat_reservation_not_required: {
+    ja: "予約不要",
+    en: "No reservation needed",
+    "zh-TW": "無需預約"
+  },
+  store_profile_cat_weather_dependent: {
+    ja: "天候により中止の場合あり",
+    en: "May be cancelled due to weather",
+    "zh-TW": "可能因天候取消"
+  },
+  store_profile_cat_rain_or_shine: {
+    ja: "雨天でも実施",
+    en: "Held rain or shine",
+    "zh-TW": "雨天照常舉行"
+  },
+  store_profile_cat_price_hint: {
+    ja: "一番手に取りやすい価格です。「○円〜」と表示されます。空欄のままなら表示されません。",
+    en: "Your most affordable price. Shown as “From ¥○”. Leave blank to hide it.",
+    "zh-TW": "最容易入手的價格。會顯示為「○ 日圓起」。留空則不顯示。"
+  },
+  store_profile_cat_budget_hint: {
+    ja: "1人あたりの目安です。「1人 ○円〜」と表示されます。空欄のままなら表示されません。",
+    en: "A guide per person. Shown as “¥○ per person and up”. Leave blank to hide it.",
+    "zh-TW": "每人的參考金額。會顯示為「每人 ○ 日圓起」。留空則不顯示。"
+  },
+  store_profile_err_category_detail: {
+    ja: "カテゴリ別の情報に問題があります。価格・時間・年齢は数字で、時刻は時:分で入力してください。",
+    en: "There is a problem with the category details. Enter prices, durations and age as numbers, and times as hours:minutes.",
+    "zh-TW": "類別資訊有誤。價格、時間與年齡請輸入數字，時刻請以「時:分」輸入。"
+  },
+  store_profile_gourmet_heading: {
+    ja: "お食事の情報",
+    en: "Dining details",
+    "zh-TW": "用餐資訊"
+  },
+  store_profile_gourmet_hint: {
+    ja: "カテゴリが「グルメ」の時だけ、店舗ページに表示されます。Wi-Fi・電源・テイクアウト・席の種類・駐車場は「設備・サービス」欄で選べます。",
+    en: "Shown on your store page only when the category is Food & dining. Wi-Fi, power outlets, takeout, seating and parking can be selected under “Facilities & services”.",
+    "zh-TW": "僅在類別為「美食」時顯示於店家頁面。Wi-Fi、電源、外帶、座位類型與停車場可在「設備・服務」欄選擇。"
+  },
+  store_profile_gourmet_budget_label: {
+    ja: "予算の目安（1人・円）",
+    en: "Budget guide (per person, JPY)",
+    "zh-TW": "預算參考（每人・日圓）"
+  },
+  store_profile_gourmet_reservation_label: {
+    ja: "予約",
+    en: "Reservations",
+    "zh-TW": "預約"
+  },
+  store_profile_cafe_heading: {
+    ja: "カフェの情報",
+    en: "Café details",
+    "zh-TW": "咖啡廳資訊"
+  },
+  store_profile_cafe_hint: {
+    ja: "カテゴリが「カフェ・スイーツ」の時だけ、店舗ページに表示されます。Wi-Fi・電源・テイクアウト・席の種類・駐車場は「設備・サービス」欄で選べます。",
+    en: "Shown on your store page only when the category is Cafés & sweets. Wi-Fi, power outlets, takeout, seating and parking can be selected under “Facilities & services”.",
+    "zh-TW": "僅在類別為「咖啡・甜點」時顯示於店家頁面。Wi-Fi、電源、外帶、座位類型與停車場可在「設備・服務」欄選擇。"
+  },
+  store_profile_cafe_budget_label: {
+    ja: "予算の目安（1人・円）",
+    en: "Budget guide (per person, JPY)",
+    "zh-TW": "預算參考（每人・日圓）"
+  },
+  store_profile_cafe_long_stay_label: {
+    ja: "長居・作業",
+    en: "Long stays & working",
+    "zh-TW": "久坐・工作"
+  },
+  store_profile_shopping_heading: {
+    ja: "お買い物の情報",
+    en: "Shopping details",
+    "zh-TW": "購物資訊"
+  },
+  store_profile_shopping_hint: {
+    ja: "カテゴリが「ショッピング」の時だけ、店舗ページに表示されます。免税・駐車場は「設備・サービス」欄で選べます。",
+    en: "Shown on your store page only when the category is Shopping. Tax-free shopping and parking can be selected under “Facilities & services”.",
+    "zh-TW": "僅在類別為「購物」時顯示於店家頁面。免稅與停車場可在「設備・服務」欄選擇。"
+  },
+  store_profile_shopping_genre_label: {
+    ja: "取扱ジャンル",
+    en: "What you sell",
+    "zh-TW": "販售類型"
+  },
+  store_profile_shopping_price_label: {
+    ja: "価格の目安（円）",
+    en: "Price guide (JPY)",
+    "zh-TW": "價格參考（日圓）"
+  },
+  store_profile_shopping_shipping_label: {
+    ja: "県外への発送",
+    en: "Shipping outside Okinawa",
+    "zh-TW": "寄送至縣外"
+  },
+  store_profile_shopping_overseas_shipping_label: {
+    ja: "海外への発送",
+    en: "International shipping",
+    "zh-TW": "寄送至海外"
+  },
+  store_profile_shopping_gift_wrapping_label: {
+    ja: "ギフト包装",
+    en: "Gift wrapping",
+    "zh-TW": "禮品包裝"
+  },
+  store_profile_sightseeing_heading: {
+    ja: "体験の情報",
+    en: "Experience details",
+    "zh-TW": "體驗資訊"
+  },
+  store_profile_sightseeing_hint: {
+    ja: "カテゴリが「観光・体験」の時だけ、店舗ページに表示されます。メニュー欄は「体験プラン」として表示されます。対応言語は「対応言語」欄で選べます。",
+    en: "Shown on your store page only when the category is Sightseeing & experiences. The menu section appears as “Experience plans”. Languages can be selected under “Languages spoken”.",
+    "zh-TW": "僅在類別為「觀光・體驗」時顯示於店家頁面。菜單欄會以「體驗方案」顯示。支援語言可在「支援語言」欄選擇。"
+  },
+  store_profile_sightseeing_genre_label: {
+    ja: "体験ジャンル",
+    en: "Experience types",
+    "zh-TW": "體驗類型"
+  },
+  store_profile_sightseeing_price_label: {
+    ja: "料金の目安（1人・円）",
+    en: "Fee guide (per person, JPY)",
+    "zh-TW": "費用參考（每人・日圓）"
+  },
+  store_profile_sightseeing_duration_label: {
+    ja: "所要時間（分）",
+    en: "Duration (minutes)",
+    "zh-TW": "所需時間（分鐘）"
+  },
+  store_profile_sightseeing_meeting_place_label: {
+    ja: "集合場所",
+    en: "Meeting point",
+    "zh-TW": "集合地點"
+  },
+  store_profile_sightseeing_pickup_label: {
+    ja: "送迎",
+    en: "Pickup",
+    "zh-TW": "接送"
+  },
+  store_profile_sightseeing_min_age_label: {
+    ja: "参加できる年齢（何歳から）",
+    en: "Minimum age (years)",
+    "zh-TW": "參加年齡（幾歲以上）"
+  },
+  store_profile_sightseeing_reservation_label: {
+    ja: "予約",
+    en: "Reservation",
+    "zh-TW": "預約"
+  },
+  store_profile_sightseeing_weather_label: {
+    ja: "天候による中止",
+    en: "Weather cancellations",
+    "zh-TW": "天候取消"
+  },
+  store_profile_nightlife_heading: {
+    ja: "夜のお店の情報",
+    en: "Nightlife details",
+    "zh-TW": "夜生活資訊"
+  },
+  store_profile_nightlife_hint: {
+    ja: "カテゴリが「ナイトスポット」の時だけ、店舗ページに表示されます。席の種類・駐車場は「設備・サービス」欄で選べます。",
+    en: "Shown on your store page only when the category is Nightlife. Seating and parking can be selected under “Facilities & services”.",
+    "zh-TW": "僅在類別為「夜生活景點」時顯示於店家頁面。座位類型與停車場可在「設備・服務」欄選擇。"
+  },
+  store_profile_nightlife_type_label: {
+    ja: "業態",
+    en: "Type",
+    "zh-TW": "類型"
+  },
+  store_profile_nightlife_charge_label: {
+    ja: "チャージの目安（円）",
+    en: "Cover charge guide (JPY)",
+    "zh-TW": "入場費參考（日圓）"
+  },
+  store_profile_nightlife_karaoke_label: {
+    ja: "カラオケ",
+    en: "Karaoke",
+    "zh-TW": "卡拉OK"
+  },
+  store_profile_nightlife_live_label: {
+    ja: "ライブ",
+    en: "Live music",
+    "zh-TW": "現場演出"
+  },
+  store_profile_nightlife_late_night_label: {
+    ja: "深夜営業の終了時刻",
+    en: "Late-night closing time",
+    "zh-TW": "深夜營業結束時間"
+  },
+  store_profile_beauty_heading: {
+    ja: "サロンの情報",
+    en: "Salon details",
+    "zh-TW": "美容資訊"
+  },
+  store_profile_beauty_hint: {
+    ja: "カテゴリが「美容・リラクゼーション」の時だけ、店舗ページに表示されます。駐車場は「設備・サービス」欄で選べます。",
+    en: "Shown on your store page only when the category is Beauty & relaxation. Parking can be selected under “Facilities & services”.",
+    "zh-TW": "僅在類別為「美容・放鬆」時顯示於店家頁面。停車場可在「設備・服務」欄選擇。"
+  },
+  store_profile_beauty_genre_label: {
+    ja: "施術ジャンル",
+    en: "Services",
+    "zh-TW": "服務項目"
+  },
+  store_profile_beauty_price_label: {
+    ja: "料金の目安（円）",
+    en: "Fee guide (JPY)",
+    "zh-TW": "費用參考（日圓）"
+  },
+  store_profile_beauty_duration_label: {
+    ja: "施術時間の目安（分）",
+    en: "Treatment time guide (minutes)",
+    "zh-TW": "療程時間參考（分鐘）"
+  },
+  store_profile_beauty_reservation_label: {
+    ja: "予約",
+    en: "Reservation",
+    "zh-TW": "預約"
+  },
+  store_profile_beauty_nomination_label: {
+    ja: "指名",
+    en: "Requesting a specific staff member",
+    "zh-TW": "指定服務人員"
+  },
+  store_profile_other_heading: {
+    ja: "ご案内の情報",
+    en: "Details",
+    "zh-TW": "資訊"
+  },
+  store_profile_other_hint: {
+    ja: "カテゴリが「その他」の時だけ、店舗ページに表示されます。Wi-Fi・駐車場などは「設備・サービス」欄で選べます。",
+    en: "Shown on your store page only when the category is Other. Wi-Fi, parking and more can be selected under “Facilities & services”.",
+    "zh-TW": "僅在類別為「其他」時顯示於店家頁面。Wi-Fi、停車場等可在「設備・服務」欄選擇。"
+  },
+  store_profile_other_price_label: {
+    ja: "価格の目安（円）",
+    en: "Price guide (JPY)",
+    "zh-TW": "價格參考（日圓）"
+  },
+  store_profile_other_reservation_label: {
+    ja: "予約",
+    en: "Reservations",
+    "zh-TW": "預約"
+  },
+  store_shopping_genre_souvenirs: {
+    ja: "お土産",
+    en: "Souvenirs",
+    "zh-TW": "伴手禮"
+  },
+  store_shopping_genre_local_food: {
+    ja: "食品・特産品",
+    en: "Local food & specialties",
+    "zh-TW": "食品・特產"
+  },
+  store_shopping_genre_sweets: {
+    ja: "お菓子・スイーツ",
+    en: "Sweets & snacks",
+    "zh-TW": "點心・甜點"
+  },
+  store_shopping_genre_liquor: {
+    ja: "お酒",
+    en: "Alcohol",
+    "zh-TW": "酒類"
+  },
+  store_shopping_genre_apparel: {
+    ja: "アパレル",
+    en: "Apparel",
+    "zh-TW": "服飾"
+  },
+  store_shopping_genre_accessories: {
+    ja: "アクセサリー",
+    en: "Accessories",
+    "zh-TW": "飾品"
+  },
+  store_shopping_genre_general_goods: {
+    ja: "雑貨",
+    en: "General goods",
+    "zh-TW": "雜貨"
+  },
+  store_shopping_genre_cosmetics: {
+    ja: "コスメ・美容",
+    en: "Cosmetics & beauty",
+    "zh-TW": "美妝保養"
+  },
+  store_shopping_genre_crafts: {
+    ja: "工芸品",
+    en: "Crafts",
+    "zh-TW": "工藝品"
+  },
+  store_shopping_genre_sports_outdoor: {
+    ja: "スポーツ・アウトドア",
+    en: "Sports & outdoors",
+    "zh-TW": "運動・戶外"
+  },
+  store_shopping_genre_books_music: {
+    ja: "本・音楽",
+    en: "Books & music",
+    "zh-TW": "書籍・音樂"
+  },
+  store_shopping_genre_other: {
+    ja: "その他",
+    en: "Other",
+    "zh-TW": "其他"
+  },
+  store_sightseeing_genre_diving: {
+    ja: "ダイビング",
+    en: "Diving",
+    "zh-TW": "潛水"
+  },
+  store_sightseeing_genre_snorkeling: {
+    ja: "シュノーケル",
+    en: "Snorkeling",
+    "zh-TW": "浮潛"
+  },
+  store_sightseeing_genre_sup: {
+    ja: "SUP",
+    en: "SUP (stand-up paddleboard)",
+    "zh-TW": "立式划槳（SUP）"
+  },
+  store_sightseeing_genre_kayak: {
+    ja: "カヤック・カヌー",
+    en: "Kayaking & canoeing",
+    "zh-TW": "獨木舟・划艇"
+  },
+  store_sightseeing_genre_fishing: {
+    ja: "釣り",
+    en: "Fishing",
+    "zh-TW": "釣魚"
+  },
+  store_sightseeing_genre_cruise: {
+    ja: "クルーズ・遊覧船",
+    en: "Cruises & sightseeing boats",
+    "zh-TW": "遊船"
+  },
+  store_sightseeing_genre_whale_watching: {
+    ja: "ホエールウォッチング",
+    en: "Whale watching",
+    "zh-TW": "賞鯨"
+  },
+  store_sightseeing_genre_guided_tour: {
+    ja: "ガイドツアー",
+    en: "Guided tours",
+    "zh-TW": "導覽行程"
+  },
+  store_sightseeing_genre_cultural_experience: {
+    ja: "文化体験",
+    en: "Cultural experiences",
+    "zh-TW": "文化體驗"
+  },
+  store_sightseeing_genre_nature_tour: {
+    ja: "自然・トレッキング",
+    en: "Nature & trekking",
+    "zh-TW": "自然・健行"
+  },
+  store_sightseeing_genre_rental: {
+    ja: "レンタル",
+    en: "Rentals",
+    "zh-TW": "租賃"
+  },
+  store_sightseeing_genre_other: {
+    ja: "その他",
+    en: "Other",
+    "zh-TW": "其他"
+  },
+  store_nightlife_type_bar: {
+    ja: "バー",
+    en: "Bar",
+    "zh-TW": "酒吧"
+  },
+  store_nightlife_type_izakaya: {
+    ja: "居酒屋",
+    en: "Izakaya",
+    "zh-TW": "居酒屋"
+  },
+  store_nightlife_type_dining_bar: {
+    ja: "ダイニングバー",
+    en: "Dining bar",
+    "zh-TW": "餐酒館"
+  },
+  store_nightlife_type_music_bar: {
+    ja: "ミュージックバー",
+    en: "Music bar",
+    "zh-TW": "音樂酒吧"
+  },
+  store_nightlife_type_live_house: {
+    ja: "ライブハウス",
+    en: "Live music venue",
+    "zh-TW": "Live House"
+  },
+  store_nightlife_type_club: {
+    ja: "クラブ",
+    en: "Club",
+    "zh-TW": "夜店"
+  },
+  store_nightlife_type_pub: {
+    ja: "パブ",
+    en: "Pub",
+    "zh-TW": "英式酒吧"
+  },
+  store_nightlife_type_other: {
+    ja: "その他",
+    en: "Other",
+    "zh-TW": "其他"
+  },
+  store_beauty_genre_hair_salon: {
+    ja: "美容室",
+    en: "Hair salon",
+    "zh-TW": "美容院"
+  },
+  store_beauty_genre_barber: {
+    ja: "理容室",
+    en: "Barbershop",
+    "zh-TW": "理髮店"
+  },
+  store_beauty_genre_esthetic: {
+    ja: "エステ",
+    en: "Esthetic salon",
+    "zh-TW": "美容護膚"
+  },
+  store_beauty_genre_massage: {
+    ja: "マッサージ",
+    en: "Massage",
+    "zh-TW": "按摩"
+  },
+  store_beauty_genre_seitai: {
+    ja: "整体・鍼灸",
+    en: "Seitai & acupuncture",
+    "zh-TW": "整體・針灸"
+  },
+  store_beauty_genre_nail: {
+    ja: "ネイル",
+    en: "Nails",
+    "zh-TW": "美甲"
+  },
+  store_beauty_genre_eyelash: {
+    ja: "まつげ・眉",
+    en: "Eyelashes & brows",
+    "zh-TW": "睫毛・眉毛"
+  },
+  store_beauty_genre_spa: {
+    ja: "スパ",
+    en: "Spa",
+    "zh-TW": "水療"
+  },
+  store_beauty_genre_other: {
+    ja: "その他",
+    en: "Other",
+    "zh-TW": "其他"
+  },
+
   // 形態タグ(軸2：どう営業しているか)。カテゴリー・設備とは別の軸(2026-11-21)。
   store_business_form_mobile_vendor: {
     ja: "キッチンカー・移動販売",
