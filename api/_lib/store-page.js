@@ -1856,12 +1856,47 @@ function buildCategoryGuideHtml(store, labels, language) {
 // 構造化データ(schema.org の LocalBusiness)。表示している公開の項目だけを使う。
 function buildStructuredData(store, custom, pageUrl) {
   const location = store.location || {};
+  // 業種が分かる場合は schema.org の業種別タイプを使う(検索結果での理解を助ける)。
+  // 対応が曖昧な業種は LocalBusiness のままにする(推測で断定しない)。
+  const schemaTypeByCategory = {
+    gourmet: "Restaurant",
+    cafe_sweets: "CafeOrCoffeeShop",
+    shopping: "Store",
+    handmade: "Store",
+    nightlife: "BarOrPub",
+    beauty_relaxation: "BeautySalon",
+    fitness: "ExerciseGym",
+    lodging: "LodgingBusiness"
+  };
   const data = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    "@type": schemaTypeByCategory[store.categoryCode] || "LocalBusiness",
     name: store.storeName,
     url: pageUrl
   };
+
+  // 価格の目安が入力されている場合だけ priceRange を出す(未入力は出さない)。
+  const priceFromByCategory = {
+    gourmet: store.gourmet && store.gourmet.budgetFromJpy,
+    cafe_sweets: store.cafe && store.cafe.budgetFromJpy,
+    shopping: store.shopping && store.shopping.priceFromJpy,
+    sightseeing_experience: store.sightseeing && store.sightseeing.priceFromJpy,
+    nightlife: store.nightlife && store.nightlife.chargeFromJpy,
+    beauty_relaxation: store.beauty && store.beauty.priceFromJpy,
+    fitness: store.fitness && store.fitness.priceFromJpy,
+    pet_service: store.pet && store.pet.priceFromJpy,
+    photo: store.photo && store.photo.priceFromJpy,
+    lessons: store.lessons && store.lessons.monthlyFeeFromJpy,
+    rental: store.rental && store.rental.priceFromJpy,
+    handmade: store.handmade && store.handmade.priceFromJpy,
+    lodging: store.lodging && store.lodging.priceFromJpy,
+    other: store.other && store.other.priceFromJpy
+  };
+  const priceFrom = priceFromByCategory[store.categoryCode];
+
+  if (Number.isInteger(priceFrom) && priceFrom > 0) {
+    data.priceRange = "¥" + priceFrom.toLocaleString("ja-JP") + "〜";
+  }
 
   const description = readText(store.description);
 
@@ -2611,7 +2646,11 @@ export function buildStorePageSitemapEntries(stores) {
         ? store.id.slice(PUBLIC_STORE_ID_PREFIX.length)
         : "";
 
-      return id !== "" ? { loc: buildStorePageUrl(id), lastmod: null } : null;
+      const publishedDate = store && typeof store.publishedAt === "string" && /^\d{4}-\d{2}-\d{2}/.test(store.publishedAt)
+        ? store.publishedAt.slice(0, 10)
+        : null;
+
+      return id !== "" ? { loc: buildStorePageUrl(id), lastmod: publishedDate } : null;
     })
     .filter(function(entry) { return !!entry && entry.loc !== ""; });
 }
