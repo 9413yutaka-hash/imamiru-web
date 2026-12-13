@@ -240,6 +240,25 @@ export const STORE_FITNESS_AUDIENCE_CODES = [
 ];
 export const STORE_FITNESS_FORMAT_CODES = ["one_on_one", "group", "both"];
 
+// 2026-12-13追加｜サービスジャンル・対応動物(カテゴリ「ペットサービス」の時だけ
+// 意味を持つ複数選択)。動物病院は医療のため含めない。codeは追加のみ・改名しない。
+export const STORE_PET_GENRE_CODES = [
+  "trimming",
+  "pet_hotel",
+  "day_care",
+  "pet_sitting",
+  "training",
+  "pickup",
+  "other"
+];
+export const STORE_PET_ANIMAL_CODES = [
+  "dog",
+  "cat",
+  "small_animals",
+  "birds",
+  "other"
+];
+
 // 2026-12-13追加｜写真・撮影／習い事・教室／レンタルのジャンル等(該当カテゴリの
 // 時だけ意味を持つ。ジャンル・対象年齢は複数選択、納品形式・指導形式は単一選択)。
 // codeは追加のみ・改名しない。
@@ -807,6 +826,12 @@ export function validateStoreProfileInput(body) {
     return fitness;
   }
 
+  const pet = readPetFields(body);
+
+  if (!pet.ok) {
+    return pet;
+  }
+
   const photo = readPhotoFields(body);
 
   if (!photo.ok) {
@@ -908,6 +933,12 @@ export function validateStoreProfileInput(body) {
       fitnessVisitingCode: fitness.fitnessVisitingCode,
       fitnessAudienceCodes: fitness.fitnessAudienceCodes,
       fitnessReservationCode: fitness.fitnessReservationCode,
+      petGenreCodes: pet.petGenreCodes,
+      petPriceFromJpy: pet.petPriceFromJpy,
+      petAnimalCodes: pet.petAnimalCodes,
+      petPickupCode: pet.petPickupCode,
+      petReservationCode: pet.petReservationCode,
+      petLicenseNumber: pet.petLicenseNumber,
       photoGenreCodes: photo.photoGenreCodes,
       photoPriceFromJpy: photo.photoPriceFromJpy,
       photoVisitingCode: photo.photoVisitingCode,
@@ -1389,6 +1420,56 @@ function readFitnessFields(body) {
   };
 }
 
+// ペットサービスの情報の読み取り。登録番号は宿泊の届出番号と同じ扱い
+// (任意・1行・60文字まで。Moderation対象外、表示時にエスケープ)。
+function readPetFields(body) {
+  const petGenreCodes = readCategoryGenreCodes(body.petGenreCodes, STORE_PET_GENRE_CODES);
+
+  if (!petGenreCodes.ok) {
+    return { ok: false, field: "petGenreCodes" };
+  }
+
+  const petPriceFromJpy = readOptionalIntegerInRange(body.petPriceFromJpy, 1, 1000000);
+
+  if (!petPriceFromJpy.ok) {
+    return { ok: false, field: "petPriceFromJpy" };
+  }
+
+  const petAnimalCodes = readCategoryGenreCodes(body.petAnimalCodes, STORE_PET_ANIMAL_CODES);
+
+  if (!petAnimalCodes.ok) {
+    return { ok: false, field: "petAnimalCodes" };
+  }
+
+  const petPickupCode = readCategoryAvailabilityCode(body.petPickupCode);
+
+  if (petPickupCode === null) {
+    return { ok: false, field: "petPickupCode" };
+  }
+
+  const petReservationCode = readCategoryCode(body.petReservationCode, STORE_CATEGORY_RESERVATION_CODES);
+
+  if (petReservationCode === null) {
+    return { ok: false, field: "petReservationCode" };
+  }
+
+  const petLicenseNumber = readSingleLineText(body.petLicenseNumber === undefined ? "" : body.petLicenseNumber, 60);
+
+  if (petLicenseNumber === null) {
+    return { ok: false, field: "petLicenseNumber" };
+  }
+
+  return {
+    ok: true,
+    petGenreCodes: petGenreCodes.value,
+    petPriceFromJpy: petPriceFromJpy.value,
+    petAnimalCodes: petAnimalCodes.value,
+    petPickupCode: petPickupCode,
+    petReservationCode: petReservationCode,
+    petLicenseNumber: petLicenseNumber
+  };
+}
+
 // 写真・撮影の情報の読み取り。
 function readPhotoFields(body) {
   const photoGenreCodes = readCategoryGenreCodes(body.photoGenreCodes, STORE_PHOTO_GENRE_CODES);
@@ -1655,6 +1736,12 @@ function buildProfileResponse(profileData) {
     fitnessVisitingCode: typeof data.fitnessVisitingCode === "string" ? data.fitnessVisitingCode : "",
     fitnessAudienceCodes: Array.isArray(data.fitnessAudienceCodes) ? data.fitnessAudienceCodes : [],
     fitnessReservationCode: typeof data.fitnessReservationCode === "string" ? data.fitnessReservationCode : "",
+    petGenreCodes: Array.isArray(data.petGenreCodes) ? data.petGenreCodes : [],
+    petPriceFromJpy: Number.isInteger(data.petPriceFromJpy) ? data.petPriceFromJpy : null,
+    petAnimalCodes: Array.isArray(data.petAnimalCodes) ? data.petAnimalCodes : [],
+    petPickupCode: typeof data.petPickupCode === "string" ? data.petPickupCode : "",
+    petReservationCode: typeof data.petReservationCode === "string" ? data.petReservationCode : "",
+    petLicenseNumber: typeof data.petLicenseNumber === "string" ? data.petLicenseNumber : "",
     photoGenreCodes: Array.isArray(data.photoGenreCodes) ? data.photoGenreCodes : [],
     photoPriceFromJpy: Number.isInteger(data.photoPriceFromJpy) ? data.photoPriceFromJpy : null,
     photoVisitingCode: typeof data.photoVisitingCode === "string" ? data.photoVisitingCode : "",
@@ -1995,6 +2082,8 @@ export async function handleStoreProfileGet(request, response, deps) {
         beautyGenreCodes: STORE_BEAUTY_GENRE_CODES,
         fitnessGenreCodes: STORE_FITNESS_GENRE_CODES,
         fitnessAudienceCodes: STORE_FITNESS_AUDIENCE_CODES,
+        petGenreCodes: STORE_PET_GENRE_CODES,
+        petAnimalCodes: STORE_PET_ANIMAL_CODES,
         photoGenreCodes: STORE_PHOTO_GENRE_CODES,
         lessonGenreCodes: STORE_LESSON_GENRE_CODES,
         lessonAudienceCodes: STORE_LESSON_AUDIENCE_CODES,
@@ -2712,6 +2801,14 @@ function buildPublicStoreProfile(storeId, account, profile, linkedListingIds) {
       visitingCode: readPublicCategoryCode(profile.fitnessVisitingCode, STORE_CATEGORY_AVAILABILITY_CODES),
       audienceCodes: readPublicCodes(profile.fitnessAudienceCodes, STORE_FITNESS_AUDIENCE_CODES),
       reservationCode: readPublicCategoryCode(profile.fitnessReservationCode, STORE_CATEGORY_RESERVATION_CODES)
+    },
+    pet: {
+      genreCodes: readPublicCodes(profile.petGenreCodes, STORE_PET_GENRE_CODES),
+      priceFromJpy: readPublicIntegerInRange(profile.petPriceFromJpy, 1, 1000000),
+      animalCodes: readPublicCodes(profile.petAnimalCodes, STORE_PET_ANIMAL_CODES),
+      pickupCode: readPublicCategoryCode(profile.petPickupCode, STORE_CATEGORY_AVAILABILITY_CODES),
+      reservationCode: readPublicCategoryCode(profile.petReservationCode, STORE_CATEGORY_RESERVATION_CODES),
+      licenseNumber: readPublicText(profile.petLicenseNumber)
     },
     photo: {
       genreCodes: readPublicCodes(profile.photoGenreCodes, STORE_PHOTO_GENRE_CODES),
