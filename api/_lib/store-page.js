@@ -69,6 +69,7 @@ export const STORE_PAGE_LABELS = {
       sightseeing_experience: "観光・体験",
       nightlife: "ナイトスポット",
       beauty_relaxation: "美容・リラクゼーション",
+      fitness: "フィットネス・運動指導",
       lodging: "宿泊",
       other: "その他"
     },
@@ -268,6 +269,13 @@ export const STORE_PAGE_LABELS = {
     beautyGenreLabel: "施術ジャンル",
     beautyDurationLabel: "施術時間の目安",
     beautyNominationLabel: "指名",
+    headingLessons: "レッスン・プラン",
+    headingFitness: "指導の案内",
+    fitnessGenreLabel: "指導ジャンル",
+    fitnessTrialLabel: "初回体験",
+    fitnessFormatLabel: "指導形式",
+    fitnessVisitingLabel: "出張対応",
+    fitnessAudienceLabel: "対象者",
     headingOther: "ご案内",
     categoryReservation: {
       required: "予約が必要",
@@ -327,6 +335,31 @@ export const STORE_PAGE_LABELS = {
       spa: "スパ",
       other: "その他"
     },
+    fitnessGenre: {
+      strength_training: "筋力トレーニング",
+      yoga: "ヨガ",
+      pilates: "ピラティス",
+      stretching: "ストレッチ",
+      dance: "ダンス",
+      boxing: "ボクシング",
+      kickboxing: "キックボクシング",
+      martial_arts: "武道・格闘技",
+      sports_lesson: "スポーツ教室",
+      other: "その他"
+    },
+    fitnessAudience: {
+      beginners: "初心者",
+      women: "女性",
+      men: "男性",
+      seniors: "シニア",
+      children: "子ども",
+      athletes: "アスリート"
+    },
+    fitnessFormat: {
+      one_on_one: "マンツーマン",
+      group: "グループ",
+      both: "マンツーマン・グループ両方"
+    },
     headingLinks: "リンク",
     headingContact: "電話・予約・SNS",
     headingLanguages: "対応言語",
@@ -379,6 +412,7 @@ export const STORE_PAGE_LABELS = {
       sightseeing_experience: "Sightseeing & experiences",
       nightlife: "Nightlife",
       beauty_relaxation: "Beauty & relaxation",
+      fitness: "Fitness & coaching",
       lodging: "Lodging",
       other: "Other"
     },
@@ -578,6 +612,13 @@ export const STORE_PAGE_LABELS = {
     beautyGenreLabel: "Services",
     beautyDurationLabel: "Treatment time guide",
     beautyNominationLabel: "Requesting a specific staff member",
+    headingLessons: "Lessons & plans",
+    headingFitness: "Coaching details",
+    fitnessGenreLabel: "Coaching areas",
+    fitnessTrialLabel: "Trial session",
+    fitnessFormatLabel: "Format",
+    fitnessVisitingLabel: "Visiting sessions",
+    fitnessAudienceLabel: "Who it's for",
     headingOther: "Details",
     categoryReservation: {
       required: "Reservation required",
@@ -637,6 +678,31 @@ export const STORE_PAGE_LABELS = {
       spa: "Spa",
       other: "Other"
     },
+    fitnessGenre: {
+      strength_training: "Strength training",
+      yoga: "Yoga",
+      pilates: "Pilates",
+      stretching: "Stretching",
+      dance: "Dance",
+      boxing: "Boxing",
+      kickboxing: "Kickboxing",
+      martial_arts: "Martial arts",
+      sports_lesson: "Sports lessons",
+      other: "Other"
+    },
+    fitnessAudience: {
+      beginners: "Beginners",
+      women: "Women",
+      men: "Men",
+      seniors: "Seniors",
+      children: "Children",
+      athletes: "Athletes"
+    },
+    fitnessFormat: {
+      one_on_one: "One-on-one",
+      group: "Group",
+      both: "One-on-one and group"
+    },
     headingLinks: "Links",
     headingContact: "Phone, booking & social media",
     headingLanguages: "Languages spoken",
@@ -690,6 +756,7 @@ export const STORE_PAGE_LABELS = {
       sightseeing_experience: "觀光・體驗",
       nightlife: "夜生活景點",
       beauty_relaxation: "美容・放鬆",
+      fitness: "健身・運動指導",
       lodging: "住宿",
       other: "其他"
     },
@@ -889,6 +956,13 @@ export const STORE_PAGE_LABELS = {
     beautyGenreLabel: "服務項目",
     beautyDurationLabel: "療程時間參考",
     beautyNominationLabel: "指定服務人員",
+    headingLessons: "課程・方案",
+    headingFitness: "指導資訊",
+    fitnessGenreLabel: "指導項目",
+    fitnessTrialLabel: "初次體驗",
+    fitnessFormatLabel: "指導形式",
+    fitnessVisitingLabel: "到府指導",
+    fitnessAudienceLabel: "適合對象",
     headingOther: "資訊",
     categoryReservation: {
       required: "需要預約",
@@ -947,6 +1021,31 @@ export const STORE_PAGE_LABELS = {
       eyelash: "睫毛・眉毛",
       spa: "水療",
       other: "其他"
+    },
+    fitnessGenre: {
+      strength_training: "肌力訓練",
+      yoga: "瑜伽",
+      pilates: "皮拉提斯",
+      stretching: "伸展",
+      dance: "舞蹈",
+      boxing: "拳擊",
+      kickboxing: "踢拳",
+      martial_arts: "武道・格鬥技",
+      sports_lesson: "運動教室",
+      other: "其他"
+    },
+    fitnessAudience: {
+      beginners: "初學者",
+      women: "女性",
+      men: "男性",
+      seniors: "銀髮族",
+      children: "兒童",
+      athletes: "運動員"
+    },
+    fitnessFormat: {
+      one_on_one: "一對一",
+      group: "團體",
+      both: "一對一與團體皆可"
     },
     headingLinks: "連結",
     headingContact: "電話・預約・社群媒體",
@@ -1422,6 +1521,19 @@ function buildCategoryGuideHtml(store, labels, language) {
     reservationRow(store.beauty.reservationCode);
     availabilityRow(labels.beautyNominationLabel, store.beauty.nominationCode,
       labels.categoryCan, labels.categoryCannot);
+  } else if (store.categoryCode === "fitness" && store.fitness) {
+    heading = labels.headingFitness;
+    genreRow(labels.fitnessGenreLabel, store.fitness.genreCodes, labels.fitnessGenre);
+    priceRow(labels.categoryFeeLabel, store.fitness.priceFromJpy, labels.categoryPriceValue);
+    availabilityRow(labels.fitnessTrialLabel, store.fitness.trialCode,
+      labels.categoryAvailable, labels.categoryUnavailable);
+    if (store.fitness.formatCode && labels.fitnessFormat[store.fitness.formatCode]) {
+      row(labels.fitnessFormatLabel, labels.fitnessFormat[store.fitness.formatCode]);
+    }
+    availabilityRow(labels.fitnessVisitingLabel, store.fitness.visitingCode,
+      labels.categoryCan, labels.categoryCannot);
+    genreRow(labels.fitnessAudienceLabel, store.fitness.audienceCodes, labels.fitnessAudience);
+    reservationRow(store.fitness.reservationCode);
   } else if (store.categoryCode === "other" && store.other) {
     heading = labels.headingOther;
     priceRow(labels.categoryPriceLabel, store.other.priceFromJpy, labels.categoryPriceValue);
@@ -1840,7 +1952,9 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
           ? labels.headingWorks
           : store.categoryCode === "sightseeing_experience"
             ? labels.headingExperiencePlans
-            : labels.headingMenu,
+            : store.categoryCode === "fitness"
+              ? labels.headingLessons
+              : labels.headingMenu,
       "<ul class=\"menu\"" + jaAttribute + ">" + menuHtml + "</ul>" +
       (anyAllergens ? "<p class=\"note\">" + escapeStorePageHtml(labels.menuAllergyNote) + "</p>" : "")
     ));

@@ -621,6 +621,42 @@
           </div>
         </section>
 
+
+        <!-- 2026-12-13追加｜フィットネス・運動指導の情報(該当カテゴリの時だけ表示・保存は常時) -->
+        <section class="panel" id="fitnessPanel" hidden>
+          <h2 data-i18n="store_profile_fitness_heading">指導の情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_fitness_hint"></p>
+          <div class="field">
+            <label data-i18n="store_profile_fitness_genre_label">指導ジャンル</label>
+            <div class="check-group" id="fitnessGenreGroup"></div>
+          </div>
+          <div class="field">
+            <label for="fitnessPriceInput" data-i18n="store_profile_fitness_price_label">料金の目安（円）</label>
+            <input type="number" id="fitnessPriceInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="5000">
+            <p class="hint" data-i18n="store_profile_cat_price_hint"></p>
+          </div>
+          <div class="field">
+            <label for="fitnessTrialSelect" data-i18n="store_profile_fitness_trial_label">初回体験</label>
+            <select id="fitnessTrialSelect"></select>
+          </div>
+          <div class="field">
+            <label for="fitnessFormatSelect" data-i18n="store_profile_fitness_format_label">指導形式</label>
+            <select id="fitnessFormatSelect"></select>
+          </div>
+          <div class="field">
+            <label for="fitnessVisitingSelect" data-i18n="store_profile_fitness_visiting_label">出張対応</label>
+            <select id="fitnessVisitingSelect"></select>
+          </div>
+          <div class="field">
+            <label data-i18n="store_profile_fitness_audience_label">対象者</label>
+            <div class="check-group" id="fitnessAudienceGroup"></div>
+          </div>
+          <div class="field">
+            <label for="fitnessReservationSelect" data-i18n="store_profile_fitness_reservation_label">予約</label>
+            <select id="fitnessReservationSelect"></select>
+          </div>
+        </section>
+
         <!-- 2026-12-13追加｜その他の情報(該当カテゴリの時だけ表示・保存は常時) -->
         <section class="panel" id="otherPanel" hidden>
           <h2 data-i18n="store_profile_other_heading">ご案内の情報</h2>
@@ -865,7 +901,7 @@
       const SOCIAL_LINKS_MAX = 3;
 
       // サーバー(api/_lib/store-profile.js・store-self-service.js)と同じcode。
-      const CATEGORY_CODES = ["gourmet", "cafe_sweets", "shopping", "handmade", "sightseeing_experience", "nightlife", "beauty_relaxation", "lodging", "other"];
+      const CATEGORY_CODES = ["gourmet", "cafe_sweets", "shopping", "handmade", "sightseeing_experience", "nightlife", "beauty_relaxation", "fitness", "lodging", "other"];
       const WEEKDAY_CODES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
       const SOCIAL_TYPES = ["instagram", "x", "facebook", "tiktok", "youtube", "threads", "line", "other"];
       const PAYMENT_CODES = ["cash", "card", "qr"];
@@ -949,6 +985,13 @@
         beautyDurationMinutes: "store_profile_err_category_detail",
         beautyReservationCode: "store_profile_err_category_detail",
         beautyNominationCode: "store_profile_err_category_detail",
+        fitnessGenreCodes: "store_profile_err_category_detail",
+        fitnessPriceFromJpy: "store_profile_err_category_detail",
+        fitnessTrialCode: "store_profile_err_category_detail",
+        fitnessFormatCode: "store_profile_err_category_detail",
+        fitnessVisitingCode: "store_profile_err_category_detail",
+        fitnessAudienceCodes: "store_profile_err_category_detail",
+        fitnessReservationCode: "store_profile_err_category_detail",
         otherPriceFromJpy: "store_profile_err_category_detail",
         otherReservationCode: "store_profile_err_category_detail"
       };
@@ -1169,6 +1212,7 @@
         ["sightseeing_experience", "sightseeingPanel"],
         ["nightlife", "nightlifePanel"],
         ["beauty_relaxation", "beautyPanel"],
+        ["fitness", "fitnessPanel"],
         ["other", "otherPanel"]
       ];
 
@@ -1181,6 +1225,10 @@
           profile ? profile.nightlifeTypeCodes : null, options && options.nightlifeTypeCodes);
         buildGenreChecks("beautyGenreGroup", "data-beauty-genre", "store_beauty_genre_",
           profile ? profile.beautyGenreCodes : null, options && options.beautyGenreCodes);
+        buildGenreChecks("fitnessGenreGroup", "data-fitness-genre", "store_fitness_genre_",
+          profile ? profile.fitnessGenreCodes : null, options && options.fitnessGenreCodes);
+        buildGenreChecks("fitnessAudienceGroup", "data-fitness-audience", "store_fitness_audience_",
+          profile ? profile.fitnessAudienceCodes : null, options && options.fitnessAudienceCodes);
       }
 
       function buildGenreChecks(groupId, attribute, keyPrefix, profileCodes, optionCodes) {
@@ -1221,6 +1269,12 @@
           ["recommended", "store_profile_cat_reservation_recommended"],
           ["not_required", "store_profile_cat_reservation_not_required"]
         ];
+        const categoryFitnessFormat = [
+          ["", "store_profile_cat_unset"],
+          ["one_on_one", "store_profile_fitness_format_one_on_one"],
+          ["group", "store_profile_fitness_format_group"],
+          ["both", "store_profile_fitness_format_both"]
+        ];
         const categoryWeather = [
           ["", "store_profile_cat_unset"],
           ["weather_dependent", "store_profile_cat_weather_dependent"],
@@ -1239,6 +1293,10 @@
           ["nightlifeLiveSelect", categoryAvailability],
           ["beautyReservationSelect", categoryReservation],
           ["beautyNominationSelect", categoryCan],
+          ["fitnessTrialSelect", categoryAvailability],
+          ["fitnessFormatSelect", categoryFitnessFormat],
+          ["fitnessVisitingSelect", categoryCan],
+          ["fitnessReservationSelect", categoryReservation],
           ["otherReservationSelect", categoryReservationAvailability]
         ].forEach(function (pair) {
           const select = document.getElementById(pair[0]);
@@ -1690,6 +1748,11 @@
         document.getElementById("beautyDurationInput").value = profile.beautyDurationMinutes === null || profile.beautyDurationMinutes === undefined ? "" : String(profile.beautyDurationMinutes);
         document.getElementById("beautyReservationSelect").value = profile.beautyReservationCode || "";
         document.getElementById("beautyNominationSelect").value = profile.beautyNominationCode || "";
+        document.getElementById("fitnessPriceInput").value = profile.fitnessPriceFromJpy === null || profile.fitnessPriceFromJpy === undefined ? "" : String(profile.fitnessPriceFromJpy);
+        document.getElementById("fitnessTrialSelect").value = profile.fitnessTrialCode || "";
+        document.getElementById("fitnessFormatSelect").value = profile.fitnessFormatCode || "";
+        document.getElementById("fitnessVisitingSelect").value = profile.fitnessVisitingCode || "";
+        document.getElementById("fitnessReservationSelect").value = profile.fitnessReservationCode || "";
         document.getElementById("otherPriceInput").value = profile.otherPriceFromJpy === null || profile.otherPriceFromJpy === undefined ? "" : String(profile.otherPriceFromJpy);
         document.getElementById("otherReservationSelect").value = profile.otherReservationCode || "";
         syncCategoryPanels();
@@ -2466,6 +2529,13 @@
             beautyDurationMinutes: readCategoryNumber("beautyDurationInput"),
             beautyReservationCode: document.getElementById("beautyReservationSelect").value,
             beautyNominationCode: document.getElementById("beautyNominationSelect").value,
+            fitnessGenreCodes: readCheckedCodes("data-fitness-genre", loaded.options && loaded.options.fitnessGenreCodes),
+            fitnessPriceFromJpy: readCategoryNumber("fitnessPriceInput"),
+            fitnessTrialCode: document.getElementById("fitnessTrialSelect").value,
+            fitnessFormatCode: document.getElementById("fitnessFormatSelect").value,
+            fitnessVisitingCode: document.getElementById("fitnessVisitingSelect").value,
+            fitnessAudienceCodes: readCheckedCodes("data-fitness-audience", loaded.options && loaded.options.fitnessAudienceCodes),
+            fitnessReservationCode: document.getElementById("fitnessReservationSelect").value,
             otherPriceFromJpy: readCategoryNumber("otherPriceInput"),
             otherReservationCode: document.getElementById("otherReservationSelect").value,
             description: description,

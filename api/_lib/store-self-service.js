@@ -63,6 +63,8 @@ export const STORE_CATEGORY_CODES = [
   "sightseeing_experience",
   "nightlife",
   "beauty_relaxation",
+  // 2026-12-13追加｜フィットネス・運動指導(パーソナルトレーナー・ヨガ・教室等)。
+  "fitness",
   "lodging",
   "other"
 ];

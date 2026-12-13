@@ -215,6 +215,31 @@ export const STORE_BEAUTY_GENRE_CODES = [
   "other"
 ];
 
+// 2026-12-13追加｜指導ジャンル・対象者・指導形式(カテゴリ「フィットネス・
+// 運動指導」の時だけ意味を持つ。ジャンルと対象者は複数選択、形式は単一選択)。
+// codeは追加のみ・改名しない。
+export const STORE_FITNESS_GENRE_CODES = [
+  "strength_training",
+  "yoga",
+  "pilates",
+  "stretching",
+  "dance",
+  "boxing",
+  "kickboxing",
+  "martial_arts",
+  "sports_lesson",
+  "other"
+];
+export const STORE_FITNESS_AUDIENCE_CODES = [
+  "beginners",
+  "women",
+  "men",
+  "seniors",
+  "children",
+  "athletes"
+];
+export const STORE_FITNESS_FORMAT_CODES = ["one_on_one", "group", "both"];
+
 // 2026-11-21追加｜形態タグ(軸2：どう営業しているか)。カテゴリー(業種)とも
 // 設備・サービス(featureCodes)とも別の軸。「ある」ものだけを保存する(codeなし＝
 // 固定店舗などの通常形態・未登録)。一度使ったcodeは改名・意味変更しない(追加のみ)。
@@ -737,6 +762,12 @@ export function validateStoreProfileInput(body) {
     return beauty;
   }
 
+  const fitness = readFitnessFields(body);
+
+  if (!fitness.ok) {
+    return fitness;
+  }
+
   const other = readOtherFields(body);
 
   if (!other.ok) {
@@ -813,6 +844,13 @@ export function validateStoreProfileInput(body) {
       beautyDurationMinutes: beauty.beautyDurationMinutes,
       beautyReservationCode: beauty.beautyReservationCode,
       beautyNominationCode: beauty.beautyNominationCode,
+      fitnessGenreCodes: fitness.fitnessGenreCodes,
+      fitnessPriceFromJpy: fitness.fitnessPriceFromJpy,
+      fitnessTrialCode: fitness.fitnessTrialCode,
+      fitnessFormatCode: fitness.fitnessFormatCode,
+      fitnessVisitingCode: fitness.fitnessVisitingCode,
+      fitnessAudienceCodes: fitness.fitnessAudienceCodes,
+      fitnessReservationCode: fitness.fitnessReservationCode,
       otherPriceFromJpy: other.otherPriceFromJpy,
       otherReservationCode: other.otherReservationCode
     }, optionalFields)
@@ -1221,6 +1259,62 @@ function readBeautyFields(body) {
   };
 }
 
+// フィットネス・運動指導の情報の読み取り。
+function readFitnessFields(body) {
+  const fitnessGenreCodes = readCategoryGenreCodes(body.fitnessGenreCodes, STORE_FITNESS_GENRE_CODES);
+
+  if (!fitnessGenreCodes.ok) {
+    return { ok: false, field: "fitnessGenreCodes" };
+  }
+
+  const fitnessPriceFromJpy = readOptionalIntegerInRange(body.fitnessPriceFromJpy, 1, 1000000);
+
+  if (!fitnessPriceFromJpy.ok) {
+    return { ok: false, field: "fitnessPriceFromJpy" };
+  }
+
+  const fitnessTrialCode = readCategoryAvailabilityCode(body.fitnessTrialCode);
+
+  if (fitnessTrialCode === null) {
+    return { ok: false, field: "fitnessTrialCode" };
+  }
+
+  const fitnessFormatCode = readCategoryCode(body.fitnessFormatCode, STORE_FITNESS_FORMAT_CODES);
+
+  if (fitnessFormatCode === null) {
+    return { ok: false, field: "fitnessFormatCode" };
+  }
+
+  const fitnessVisitingCode = readCategoryAvailabilityCode(body.fitnessVisitingCode);
+
+  if (fitnessVisitingCode === null) {
+    return { ok: false, field: "fitnessVisitingCode" };
+  }
+
+  const fitnessAudienceCodes = readCategoryGenreCodes(body.fitnessAudienceCodes, STORE_FITNESS_AUDIENCE_CODES);
+
+  if (!fitnessAudienceCodes.ok) {
+    return { ok: false, field: "fitnessAudienceCodes" };
+  }
+
+  const fitnessReservationCode = readCategoryCode(body.fitnessReservationCode, STORE_CATEGORY_RESERVATION_CODES);
+
+  if (fitnessReservationCode === null) {
+    return { ok: false, field: "fitnessReservationCode" };
+  }
+
+  return {
+    ok: true,
+    fitnessGenreCodes: fitnessGenreCodes.value,
+    fitnessPriceFromJpy: fitnessPriceFromJpy.value,
+    fitnessTrialCode: fitnessTrialCode,
+    fitnessFormatCode: fitnessFormatCode,
+    fitnessVisitingCode: fitnessVisitingCode,
+    fitnessAudienceCodes: fitnessAudienceCodes.value,
+    fitnessReservationCode: fitnessReservationCode
+  };
+}
+
 // その他の情報の読み取り。
 function readOtherFields(body) {
   const otherPriceFromJpy = readOptionalIntegerInRange(body.otherPriceFromJpy, 1, 1000000);
@@ -1339,6 +1433,13 @@ function buildProfileResponse(profileData) {
     beautyDurationMinutes: Number.isInteger(data.beautyDurationMinutes) ? data.beautyDurationMinutes : null,
     beautyReservationCode: typeof data.beautyReservationCode === "string" ? data.beautyReservationCode : "",
     beautyNominationCode: typeof data.beautyNominationCode === "string" ? data.beautyNominationCode : "",
+    fitnessGenreCodes: Array.isArray(data.fitnessGenreCodes) ? data.fitnessGenreCodes : [],
+    fitnessPriceFromJpy: Number.isInteger(data.fitnessPriceFromJpy) ? data.fitnessPriceFromJpy : null,
+    fitnessTrialCode: typeof data.fitnessTrialCode === "string" ? data.fitnessTrialCode : "",
+    fitnessFormatCode: typeof data.fitnessFormatCode === "string" ? data.fitnessFormatCode : "",
+    fitnessVisitingCode: typeof data.fitnessVisitingCode === "string" ? data.fitnessVisitingCode : "",
+    fitnessAudienceCodes: Array.isArray(data.fitnessAudienceCodes) ? data.fitnessAudienceCodes : [],
+    fitnessReservationCode: typeof data.fitnessReservationCode === "string" ? data.fitnessReservationCode : "",
     otherPriceFromJpy: Number.isInteger(data.otherPriceFromJpy) ? data.otherPriceFromJpy : null,
     otherReservationCode: typeof data.otherReservationCode === "string" ? data.otherReservationCode : "",
     businessFormCodes: Array.isArray(data.businessFormCodes) ? data.businessFormCodes : [],
@@ -1660,6 +1761,8 @@ export async function handleStoreProfileGet(request, response, deps) {
         sightseeingGenreCodes: STORE_SIGHTSEEING_GENRE_CODES,
         nightlifeTypeCodes: STORE_NIGHTLIFE_TYPE_CODES,
         beautyGenreCodes: STORE_BEAUTY_GENRE_CODES,
+        fitnessGenreCodes: STORE_FITNESS_GENRE_CODES,
+        fitnessAudienceCodes: STORE_FITNESS_AUDIENCE_CODES,
         photosMax: STORE_PHOTOS_MAX
       }
     });
@@ -2364,6 +2467,15 @@ function buildPublicStoreProfile(storeId, account, profile, linkedListingIds) {
       durationMinutes: readPublicIntegerInRange(profile.beautyDurationMinutes, 5, 480),
       reservationCode: readPublicCategoryCode(profile.beautyReservationCode, STORE_CATEGORY_RESERVATION_CODES),
       nominationCode: readPublicCategoryCode(profile.beautyNominationCode, STORE_CATEGORY_AVAILABILITY_CODES)
+    },
+    fitness: {
+      genreCodes: readPublicCodes(profile.fitnessGenreCodes, STORE_FITNESS_GENRE_CODES),
+      priceFromJpy: readPublicIntegerInRange(profile.fitnessPriceFromJpy, 1, 1000000),
+      trialCode: readPublicCategoryCode(profile.fitnessTrialCode, STORE_CATEGORY_AVAILABILITY_CODES),
+      formatCode: readPublicCategoryCode(profile.fitnessFormatCode, STORE_FITNESS_FORMAT_CODES),
+      visitingCode: readPublicCategoryCode(profile.fitnessVisitingCode, STORE_CATEGORY_AVAILABILITY_CODES),
+      audienceCodes: readPublicCodes(profile.fitnessAudienceCodes, STORE_FITNESS_AUDIENCE_CODES),
+      reservationCode: readPublicCategoryCode(profile.fitnessReservationCode, STORE_CATEGORY_RESERVATION_CODES)
     },
     other: {
       priceFromJpy: readPublicIntegerInRange(profile.otherPriceFromJpy, 1, 1000000),

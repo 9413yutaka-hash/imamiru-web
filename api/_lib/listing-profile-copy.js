@@ -72,6 +72,7 @@ export const LISTING_CATEGORY_TO_CODE = {
   "ナイトスポット": "nightlife",
   "居酒屋": "nightlife",
   "美容・リラクゼーション": "beauty_relaxation",
+  "フィットネス・運動指導": "fitness",
   "宿泊": "lodging"
 };
 

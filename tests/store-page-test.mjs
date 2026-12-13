@@ -525,5 +525,41 @@ seedStore("M2", "um", "published", { latitude: 26.40, longitude: 127.90 }); mont
   t("J12 編集画面の読み込み：保存済みのカテゴリ別情報とジャンルの選択肢(options)を返す", get2.code === 200 && get2.body.profile.gourmetBudgetFromJpy === 1500 && get2.body.profile.gourmetReservationCode === "available" && JSON.stringify(get2.body.options.shoppingGenreCodes) === JSON.stringify(SP.STORE_SHOPPING_GENRE_CODES) && JSON.stringify(get2.body.options.sightseeingGenreCodes) === JSON.stringify(SP.STORE_SIGHTSEEING_GENRE_CODES) && JSON.stringify(get2.body.options.nightlifeTypeCodes) === JSON.stringify(SP.STORE_NIGHTLIFE_TYPE_CODES) && JSON.stringify(get2.body.options.beautyGenreCodes) === JSON.stringify(SP.STORE_BEAUTY_GENRE_CODES), get2.body && get2.body.options);
 }
 
+// ===== K. フィットネス・運動指導(2026-12-13追加：新カテゴリ・三値は未設定を出さない) =====
+{
+  const SP = await import(REPO_URL + "/api/_lib/store-profile.js");
+  const base = (categoryCode) => ({ categoryCode, description: "説明", businessHours: null, phone: "", websiteUrl: "", reservationUrl: "", socialLinks: [], paymentMethodCodes: [] });
+
+  const fitness = SP.validateStoreProfileInput({ ...base("fitness"), fitnessGenreCodes: ["yoga", "strength_training"], fitnessPriceFromJpy: 5000, fitnessTrialCode: "available", fitnessFormatCode: "both", fitnessVisitingCode: "unavailable", fitnessAudienceCodes: ["women", "beginners"], fitnessReservationCode: "required" });
+  const unset = SP.validateStoreProfileInput({ ...base("fitness") });
+  t("K1 フィットネスの情報：ジャンル・対象者は許可リスト順、未送信は未設定(数値 null・三値 空・複数選択 空)", fitness.ok === true && JSON.stringify(fitness.fields.fitnessGenreCodes) === JSON.stringify(["strength_training", "yoga"]) && JSON.stringify(fitness.fields.fitnessAudienceCodes) === JSON.stringify(["beginners", "women"]) && fitness.fields.fitnessFormatCode === "both" && unset.ok === true && unset.fields.fitnessPriceFromJpy === null && unset.fields.fitnessTrialCode === "" && JSON.stringify(unset.fields.fitnessGenreCodes) === "[]", { fitness, unset });
+
+  t("K2 フィットネスの情報：許可外コード・範囲外の料金は項目名つきで拒否", [
+    ["fitnessGenreCodes", ["crossfit"]], ["fitnessPriceFromJpy", 0],
+    ["fitnessTrialCode", "yes"], ["fitnessFormatCode", "online"],
+    ["fitnessVisitingCode", "maybe"], ["fitnessAudienceCodes", ["pets"]],
+    ["fitnessReservationCode", "maybe"]
+  ].every(function (row) {
+    const bad = SP.validateStoreProfileInput({ ...base("fitness"), [row[0]]: row[1] });
+    return bad.ok === false && bad.field === row[0];
+  }));
+
+  seedStore("SF", "un", "published", {}, { categoryCode: "fitness", fitnessGenreCodes: ["strength_training", "yoga"], fitnessPriceFromJpy: 5000, fitnessTrialCode: "available", fitnessFormatCode: "both", fitnessVisitingCode: "unavailable", fitnessAudienceCodes: ["beginners", "women"], fitnessReservationCode: "required" });
+  monthlyPlan("SF", "un");
+  const CP5 = await import(REPO_URL + "/api/_lib/store-custom-profile.js");
+  const planDraft = { story: "トレーナー歴10年", menuItems: [{ name: "パーソナル60分", description: "マンツーマン", priceText: "5,000円" }], links: [] };
+  S.docs.set("storeCustomProfiles/SF", { ...planDraft, moderationStatus: "passed", moderatedText: CP5.buildStoreCustomModerationText(planDraft) });
+  const fitnessHtml = String((await page("SF")).body);
+  const fitnessEn = String((await page("SF", "en")).body);
+  t("K3 フィットネスの店舗ページ：指導の案内(ジャンル・料金・初回体験・形式・出張なし明示・対象者・予約)と見出し「レッスン・プラン」(日英)", fitnessHtml.includes("フィットネス・運動指導") && fitnessHtml.includes("指導の案内") && fitnessHtml.includes("筋力トレーニング、ヨガ") && fitnessHtml.includes("5,000円〜") && fitnessHtml.includes("初回体験") && fitnessHtml.includes("マンツーマン・グループ両方") && fitnessHtml.includes("出張対応") && fitnessHtml.includes(">できない<") && fitnessHtml.includes("初心者、女性") && fitnessHtml.includes("予約が必要") && fitnessHtml.includes(">レッスン・プラン<") && !fitnessHtml.includes("メニュー・商品") && fitnessEn.includes("Coaching details") && fitnessEn.includes("Strength training, Yoga") && fitnessEn.includes("Lessons &amp; plans"), fitnessHtml.slice(fitnessHtml.indexOf("指導の案内") - 50, fitnessHtml.indexOf("指導の案内") + 700));
+  S.docs.delete("storeCustomProfiles/SF");
+
+  seedStore("SFEmpty", "un", "published", {}, { categoryCode: "fitness" });
+  monthlyPlan("SFEmpty", "un");
+  const emptyHtml = String((await page("SFEmpty")).body);
+  const get3 = await call({ mode: "storeProfileGet", storeId: "SF" }, "un");
+  t("K4 未設定だけなら指導の案内は出ない・編集画面の読み込みで保存値と選択肢(options)を返す", !emptyHtml.includes("指導の案内") && get3.code === 200 && get3.body.profile.fitnessPriceFromJpy === 5000 && get3.body.profile.fitnessFormatCode === "both" && JSON.stringify(get3.body.options.fitnessGenreCodes) === JSON.stringify(SP.STORE_FITNESS_GENRE_CODES) && JSON.stringify(get3.body.options.fitnessAudienceCodes) === JSON.stringify(SP.STORE_FITNESS_AUDIENCE_CODES), get3.body && get3.body.options);
+}
+
 console.log(`TOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exit(fail ? 1 : 0);
