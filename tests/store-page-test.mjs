@@ -654,5 +654,29 @@ seedStore("M2", "um", "published", { latitude: 26.40, longitude: 127.90 }); mont
   t("M6 未設定だけならレンタルの案内は出ない・編集画面の読み込みで保存値と選択肢(options)を返す", !emptyHtml.includes("レンタルの案内") && get4.code === 200 && get4.body.profile.rentalPriceFromJpy === 5000 && get4.body.profile.rentalLicenseNumber === "沖運輸第123号" && JSON.stringify(get4.body.options.photoGenreCodes) === JSON.stringify(SP.STORE_PHOTO_GENRE_CODES) && JSON.stringify(get4.body.options.lessonGenreCodes) === JSON.stringify(SP.STORE_LESSON_GENRE_CODES) && JSON.stringify(get4.body.options.lessonAudienceCodes) === JSON.stringify(SP.STORE_LESSON_AUDIENCE_CODES) && JSON.stringify(get4.body.options.rentalGenreCodes) === JSON.stringify(SP.STORE_RENTAL_GENRE_CODES), get4.body && get4.body.options);
 }
 
+// ===== N. 外部ショップへの購入ボタン(2026-12-13追加：全カテゴリ共通・任意) =====
+{
+  const SP = await import(REPO_URL + "/api/_lib/store-profile.js");
+  const base = { categoryCode: "handmade", description: "説明", businessHours: null, phone: "", websiteUrl: "", reservationUrl: "", socialLinks: [], paymentMethodCodes: [] };
+  const withShop = SP.validateStoreProfileInput({ ...base, shopUrl: "https://shop.example.com/items" });
+  const unset = SP.validateStoreProfileInput({ ...base });
+  const blank = SP.validateStoreProfileInput({ ...base, shopUrl: "" });
+  const bad = SP.validateStoreProfileInput({ ...base, shopUrl: "javascript:alert(1)" });
+  t("N1 購入URL：入力ありは保存、未送信は保存対象外(既存値を消さない)、空欄は空、不正URLは項目名つきで拒否", withShop.ok === true && withShop.fields.shopUrl === "https://shop.example.com/items" && unset.ok === true && !("shopUrl" in unset.fields) && blank.ok === true && blank.fields.shopUrl === "" && bad.ok === false && bad.field === "shopUrl", { withShop, unset, blank, bad });
+
+  seedStore("SShop", "un", "published", {}, { categoryCode: "handmade", shopUrl: "https://shop.example.com/items" });
+  monthlyPlan("SShop", "un");
+  const shopHtml = String((await page("SShop")).body);
+  const shopEn = String((await page("SShop", "en")).body);
+  const shopZh = String((await page("SShop", "zh-TW")).body);
+  t("N2 購入ボタン：入力がある時だけ店舗ページに出る(外部サイト表記・3言語)", shopHtml.includes('data-quick="shop"') && shopHtml.includes("購入はこちら") && shopHtml.includes("購入はこちら（外部サイト）") && shopHtml.includes('href="https://shop.example.com/items"') && shopEn.includes("Buy online (external site)") && shopZh.includes("前往購買（外部網站）"), shopHtml.slice(shopHtml.indexOf('data-quick="shop"') - 100, shopHtml.indexOf('data-quick="shop"') + 300));
+
+  seedStore("SShopEmpty", "un", "published", {}, { categoryCode: "handmade" });
+  monthlyPlan("SShopEmpty", "un");
+  const emptyHtml = String((await page("SShopEmpty")).body);
+  const get5 = await call({ mode: "storeProfileGet", storeId: "SShop" }, "un");
+  t("N3 未入力なら購入ボタンは出ない・編集画面の読み込みで保存値を返す", !emptyHtml.includes('data-quick="shop"') && !emptyHtml.includes("購入はこちら") && get5.code === 200 && get5.body.profile.shopUrl === "https://shop.example.com/items", get5.body && get5.body.profile);
+}
+
 console.log(`TOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exit(fail ? 1 : 0);

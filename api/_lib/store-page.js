@@ -471,6 +471,8 @@ export const STORE_PAGE_LABELS = {
     actionMap: "地図",
     actionCall: "電話",
     actionReserve: "予約",
+    actionShop: "購入はこちら",
+    shopExternal: "購入はこちら（外部サイト）",
     actionShare: "共有",
     today: "今日",
     todayHours: "今日の営業時間",
@@ -900,6 +902,8 @@ export const STORE_PAGE_LABELS = {
     actionMap: "Map",
     actionCall: "Call",
     actionReserve: "Book",
+    actionShop: "Buy online",
+    shopExternal: "Buy online (external site)",
     actionShare: "Share",
     today: "Today",
     todayHours: "Today's hours",
@@ -1331,6 +1335,8 @@ export const STORE_PAGE_LABELS = {
     actionMap: "地圖",
     actionCall: "電話",
     actionReserve: "預約",
+    actionShop: "前往購買",
+    shopExternal: "前往購買（外部網站）",
     actionShare: "分享",
     today: "今天",
     todayHours: "今天的營業時間",
@@ -2174,6 +2180,7 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
   const contact = store.contact || {};
   const telHref = buildTelHref(contact.phone);
   const reservationUrl = isSafeExternalUrl(contact.reservationUrl) ? contact.reservationUrl : "";
+  const shopUrl = isSafeExternalUrl(contact.shopUrl) ? contact.shopUrl : "";
   const hasCoordinates = typeof location.latitude === "number" && typeof location.longitude === "number";
   const mapUrl = hasCoordinates
     ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(location.latitude + "," + location.longitude)
@@ -2202,6 +2209,10 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
 
   if (reservationUrl !== "") {
     quick.push("<a href=\"" + escapeStorePageHtml(reservationUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" data-quick=\"reservation\">" + STORE_PAGE_ICONS.reserve + escapeStorePageHtml(labels.actionReserve) + "</a>");
+  }
+
+  if (shopUrl !== "") {
+    quick.push("<a href=\"" + escapeStorePageHtml(shopUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" data-quick=\"shop\">" + escapeStorePageHtml(labels.actionShop) + " ↗</a>");
   }
 
   quick.push("<a href=\"#share\" data-quick=\"share\">" + STORE_PAGE_ICONS.share + escapeStorePageHtml(labels.actionShare) + "</a>");
@@ -2410,6 +2421,13 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
     contactRows.push(
       "<li><a href=\"" + escapeStorePageHtml(reservationUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" data-contact=\"reservation\">" +
       escapeStorePageHtml(labels.reservation) + "</a></li>"
+    );
+  }
+
+  if (shopUrl !== "") {
+    contactRows.push(
+      "<li><a href=\"" + escapeStorePageHtml(shopUrl) + "\" target=\"_blank\" rel=\"noopener noreferrer nofollow\" data-contact=\"shop\">" +
+      escapeStorePageHtml(labels.shopExternal) + " ↗</a></li>"
     );
   }
 

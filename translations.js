@@ -6244,6 +6244,18 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "可以預約的頁面網址，例如訂位網站或您自家的預約表單。Machinau 本身沒有預約功能。沒有的話留空即可。"
   },
 
+  store_profile_shop_label: {
+    ja: "購入ページのURL（任意）",
+    en: "Online shop URL (optional)",
+    "zh-TW": "購物頁面網址（選填）"
+  },
+
+  store_profile_shop_hint: {
+    ja: "BASEやminne、自店のネットショップなど、購入できるページのURLです。店舗ページに「購入はこちら」ボタンが出ます。マチナウに決済の機能はありません。外部ショップがなければ、空欄で構いません。",
+    en: "The URL of a page where customers can buy, such as BASE, minne, or your own online shop. A \u201cBuy online\u201d button will appear on your store page. Machinau itself has no payment feature. If you don't have an external shop, you can leave this blank.",
+    "zh-TW": "可以購買的頁面網址，例如 BASE、minne 或您自家的網路商店。店家頁面會顯示「前往購買」按鈕。Machinau 本身沒有付款功能。如果沒有外部商店，留空即可。"
+  },
+
   store_profile_social_label: {
     ja: "SNS（最大3件）",
     en: "Social media (up to 3)",
@@ -6440,6 +6452,12 @@ const MACHINAU_TRANSLATIONS = {
     ja: "予約ページのURLを確認してください（https:// から始まるURL）。",
     en: "Please check the reservation page URL (starting with https://).",
     "zh-TW": "請確認預約頁面的 URL（以 https:// 開頭的 URL）。"
+  },
+
+  store_profile_err_shop: {
+    ja: "購入ページのURLを確認してください（https:// から始まるURL）。",
+    en: "Please check the online shop URL (starting with https://).",
+    "zh-TW": "請確認購物頁面的 URL（以 https:// 開頭的 URL）。"
   },
 
   store_profile_err_social: {
