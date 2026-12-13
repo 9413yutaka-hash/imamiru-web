@@ -742,6 +742,7 @@ const CATEGORY_TRANSLATION_KEYS_BY_INTERNAL_CATEGORY = {
   居酒屋: "category_nightlife",
   "美容・リラクゼーション": "category_beauty",
   "フィットネス・運動指導": "category_fitness",
+  "ペットサービス": "category_pet_service",
   宿泊: "category_lodging",
   パワースポット: "category_power_spot",
   お知らせ: "category_notice"
@@ -848,6 +849,17 @@ function getCategoryDisplay(
 
       visualClass:
         "visual-fitness"
+    },
+
+    "ペットサービス": {
+      categoryText:
+        "ペットサービス",
+
+      emoji:
+        "🐾",
+
+      visualClass:
+        "visual-pet"
     },
 
     宿泊: {
@@ -3709,6 +3721,7 @@ const STORE_PROFILE_CATEGORY_TO_INTERNAL = {
   nightlife: "ナイトスポット",
   beauty_relaxation: "美容・リラクゼーション",
   fitness: "フィットネス・運動指導",
+  pet_service: "ペットサービス",
   lodging: "宿泊"
 };
 

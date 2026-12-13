@@ -1076,6 +1076,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "健身・運動指導"
   },
 
+  category_pet_service: {
+    ja: "ペットサービス",
+    en: "Pet services",
+    "zh-TW": "寵物服務"
+  },
+
   category_lodging: {
     ja: "宿泊",
     en: "Stay",
@@ -5285,6 +5291,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "健身・運動指導"
   },
 
+  store_account_category_pet_service: {
+    ja: "ペットサービス",
+    en: "Pet services",
+    "zh-TW": "寵物服務"
+  },
+
   store_account_category_lodging: {
     ja: "宿泊",
     en: "Lodging",
@@ -7280,6 +7292,46 @@ const MACHINAU_TRANSLATIONS = {
     en: "Reservation",
     "zh-TW": "預約"
   },
+  store_profile_pet_heading: {
+    ja: "ペットサービスの情報",
+    en: "Pet service details",
+    "zh-TW": "寵物服務資訊"
+  },
+  store_profile_pet_hint: {
+    ja: "カテゴリが「ペットサービス」の時だけ、店舗ページに表示されます。メニュー欄は「料金・プラン」として表示されます。",
+    en: "Shown on your store page only when the category is Pet services. The menu section appears as “Prices & plans”.",
+    "zh-TW": "僅在類別為「寵物服務」時顯示於店家頁面。菜單欄會以「費用・方案」顯示。"
+  },
+  store_profile_pet_genre_label: {
+    ja: "サービス内容",
+    en: "Services",
+    "zh-TW": "服務內容"
+  },
+  store_profile_pet_price_label: {
+    ja: "料金の目安（円）",
+    en: "Fee guide (JPY)",
+    "zh-TW": "費用參考（日圓）"
+  },
+  store_profile_pet_animal_label: {
+    ja: "対応動物",
+    en: "Animals accepted",
+    "zh-TW": "接受的動物"
+  },
+  store_profile_pet_pickup_label: {
+    ja: "送迎",
+    en: "Pickup & drop-off",
+    "zh-TW": "接送"
+  },
+  store_profile_pet_reservation_label: {
+    ja: "予約",
+    en: "Reservation",
+    "zh-TW": "預約"
+  },
+  store_profile_pet_license_label: {
+    ja: "動物取扱業登録番号（任意）",
+    en: "Animal handling business registration no. (optional)",
+    "zh-TW": "動物取扱業登記編號（選填）"
+  },
   store_profile_other_heading: {
     ja: "ご案内の情報",
     en: "Details",
@@ -7584,6 +7636,66 @@ const MACHINAU_TRANSLATIONS = {
     ja: "アスリート",
     en: "Athletes",
     "zh-TW": "運動員"
+  },
+  store_pet_genre_trimming: {
+    ja: "トリミング",
+    en: "Grooming",
+    "zh-TW": "美容修剪"
+  },
+  store_pet_genre_pet_hotel: {
+    ja: "ペットホテル",
+    en: "Pet hotel",
+    "zh-TW": "寵物旅館"
+  },
+  store_pet_genre_day_care: {
+    ja: "一時預かり",
+    en: "Day care",
+    "zh-TW": "臨時寄養"
+  },
+  store_pet_genre_pet_sitting: {
+    ja: "ペットシッター",
+    en: "Pet sitting",
+    "zh-TW": "寵物保姆"
+  },
+  store_pet_genre_training: {
+    ja: "しつけ教室",
+    en: "Training lessons",
+    "zh-TW": "訓練教室"
+  },
+  store_pet_genre_pickup: {
+    ja: "送迎",
+    en: "Pickup & drop-off",
+    "zh-TW": "接送"
+  },
+  store_pet_genre_other: {
+    ja: "その他",
+    en: "Other",
+    "zh-TW": "其他"
+  },
+  store_pet_animal_dog: {
+    ja: "犬",
+    en: "Dogs",
+    "zh-TW": "狗"
+  },
+  store_pet_animal_cat: {
+    ja: "猫",
+    en: "Cats",
+    "zh-TW": "貓"
+  },
+  store_pet_animal_small_animals: {
+    ja: "小動物",
+    en: "Small animals",
+    "zh-TW": "小動物"
+  },
+  store_pet_animal_birds: {
+    ja: "鳥",
+    en: "Birds",
+    "zh-TW": "鳥類"
+  },
+  store_pet_animal_other: {
+    ja: "その他",
+    en: "Other",
+    "zh-TW": "其他"
   },
 
   // 形態タグ(軸2：どう営業しているか)。カテゴリー・設備とは別の軸(2026-11-21)。

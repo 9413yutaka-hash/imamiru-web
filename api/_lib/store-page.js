@@ -70,6 +70,7 @@ export const STORE_PAGE_LABELS = {
       nightlife: "ナイトスポット",
       beauty_relaxation: "美容・リラクゼーション",
       fitness: "フィットネス・運動指導",
+      pet_service: "ペットサービス",
       lodging: "宿泊",
       other: "その他"
     },
@@ -276,6 +277,12 @@ export const STORE_PAGE_LABELS = {
     fitnessFormatLabel: "指導形式",
     fitnessVisitingLabel: "出張対応",
     fitnessAudienceLabel: "対象者",
+    headingPetPlans: "料金・プラン",
+    headingPet: "ペットサービスの案内",
+    petGenreLabel: "サービス内容",
+    petAnimalLabel: "対応動物",
+    petPickupLabel: "送迎",
+    petLicenseLabel: "動物取扱業登録番号",
     headingOther: "ご案内",
     categoryReservation: {
       required: "予約が必要",
@@ -360,6 +367,22 @@ export const STORE_PAGE_LABELS = {
       group: "グループ",
       both: "マンツーマン・グループ両方"
     },
+    petGenre: {
+      trimming: "トリミング",
+      pet_hotel: "ペットホテル",
+      day_care: "一時預かり",
+      pet_sitting: "ペットシッター",
+      training: "しつけ教室",
+      pickup: "送迎",
+      other: "その他"
+    },
+    petAnimal: {
+      dog: "犬",
+      cat: "猫",
+      small_animals: "小動物",
+      birds: "鳥",
+      other: "その他"
+    },
     headingLinks: "リンク",
     headingContact: "電話・予約・SNS",
     headingLanguages: "対応言語",
@@ -413,6 +436,7 @@ export const STORE_PAGE_LABELS = {
       nightlife: "Nightlife",
       beauty_relaxation: "Beauty & relaxation",
       fitness: "Fitness & coaching",
+      pet_service: "Pet services",
       lodging: "Lodging",
       other: "Other"
     },
@@ -619,6 +643,12 @@ export const STORE_PAGE_LABELS = {
     fitnessFormatLabel: "Format",
     fitnessVisitingLabel: "Visiting sessions",
     fitnessAudienceLabel: "Who it's for",
+    headingPetPlans: "Prices & plans",
+    headingPet: "Pet service details",
+    petGenreLabel: "Services",
+    petAnimalLabel: "Animals accepted",
+    petPickupLabel: "Pickup & drop-off",
+    petLicenseLabel: "Animal handling business registration no.",
     headingOther: "Details",
     categoryReservation: {
       required: "Reservation required",
@@ -703,6 +733,22 @@ export const STORE_PAGE_LABELS = {
       group: "Group",
       both: "One-on-one and group"
     },
+    petGenre: {
+      trimming: "Grooming",
+      pet_hotel: "Pet hotel",
+      day_care: "Day care",
+      pet_sitting: "Pet sitting",
+      training: "Training lessons",
+      pickup: "Pickup & drop-off",
+      other: "Other"
+    },
+    petAnimal: {
+      dog: "Dogs",
+      cat: "Cats",
+      small_animals: "Small animals",
+      birds: "Birds",
+      other: "Other"
+    },
     headingLinks: "Links",
     headingContact: "Phone, booking & social media",
     headingLanguages: "Languages spoken",
@@ -757,6 +803,7 @@ export const STORE_PAGE_LABELS = {
       nightlife: "夜生活景點",
       beauty_relaxation: "美容・放鬆",
       fitness: "健身・運動指導",
+      pet_service: "寵物服務",
       lodging: "住宿",
       other: "其他"
     },
@@ -963,6 +1010,12 @@ export const STORE_PAGE_LABELS = {
     fitnessFormatLabel: "指導形式",
     fitnessVisitingLabel: "到府指導",
     fitnessAudienceLabel: "適合對象",
+    headingPetPlans: "費用・方案",
+    headingPet: "寵物服務資訊",
+    petGenreLabel: "服務內容",
+    petAnimalLabel: "接受的動物",
+    petPickupLabel: "接送",
+    petLicenseLabel: "動物取扱業登記編號",
     headingOther: "資訊",
     categoryReservation: {
       required: "需要預約",
@@ -1046,6 +1099,22 @@ export const STORE_PAGE_LABELS = {
       one_on_one: "一對一",
       group: "團體",
       both: "一對一與團體皆可"
+    },
+    petGenre: {
+      trimming: "美容修剪",
+      pet_hotel: "寵物旅館",
+      day_care: "臨時寄養",
+      pet_sitting: "寵物保姆",
+      training: "訓練教室",
+      pickup: "接送",
+      other: "其他"
+    },
+    petAnimal: {
+      dog: "狗",
+      cat: "貓",
+      small_animals: "小動物",
+      birds: "鳥類",
+      other: "其他"
     },
     headingLinks: "連結",
     headingContact: "電話・預約・社群媒體",
@@ -1534,6 +1603,17 @@ function buildCategoryGuideHtml(store, labels, language) {
       labels.categoryCan, labels.categoryCannot);
     genreRow(labels.fitnessAudienceLabel, store.fitness.audienceCodes, labels.fitnessAudience);
     reservationRow(store.fitness.reservationCode);
+  } else if (store.categoryCode === "pet_service" && store.pet) {
+    heading = labels.headingPet;
+    genreRow(labels.petGenreLabel, store.pet.genreCodes, labels.petGenre);
+    priceRow(labels.categoryFeeLabel, store.pet.priceFromJpy, labels.categoryPriceValue);
+    genreRow(labels.petAnimalLabel, store.pet.animalCodes, labels.petAnimal);
+    availabilityRow(labels.petPickupLabel, store.pet.pickupCode,
+      labels.categoryCan, labels.categoryCannot);
+    reservationRow(store.pet.reservationCode);
+    if (readText(store.pet.licenseNumber) !== "") {
+      row(labels.petLicenseLabel, readText(store.pet.licenseNumber));
+    }
   } else if (store.categoryCode === "other" && store.other) {
     heading = labels.headingOther;
     priceRow(labels.categoryPriceLabel, store.other.priceFromJpy, labels.categoryPriceValue);
@@ -1954,6 +2034,8 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
             ? labels.headingExperiencePlans
             : store.categoryCode === "fitness"
               ? labels.headingLessons
+              : store.categoryCode === "pet_service"
+                ? labels.headingPetPlans
               : labels.headingMenu,
       "<ul class=\"menu\"" + jaAttribute + ">" + menuHtml + "</ul>" +
       (anyAllergens ? "<p class=\"note\">" + escapeStorePageHtml(labels.menuAllergyNote) + "</p>" : "")

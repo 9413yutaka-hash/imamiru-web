@@ -561,5 +561,40 @@ seedStore("M2", "um", "published", { latitude: 26.40, longitude: 127.90 }); mont
   t("K4 未設定だけなら指導の案内は出ない・編集画面の読み込みで保存値と選択肢(options)を返す", !emptyHtml.includes("指導の案内") && get3.code === 200 && get3.body.profile.fitnessPriceFromJpy === 5000 && get3.body.profile.fitnessFormatCode === "both" && JSON.stringify(get3.body.options.fitnessGenreCodes) === JSON.stringify(SP.STORE_FITNESS_GENRE_CODES) && JSON.stringify(get3.body.options.fitnessAudienceCodes) === JSON.stringify(SP.STORE_FITNESS_AUDIENCE_CODES), get3.body && get3.body.options);
 }
 
+// ===== L. ペットサービス(2026-12-13追加：新カテゴリ・三値は未設定を出さない) =====
+{
+  const SP = await import(REPO_URL + "/api/_lib/store-profile.js");
+  const base = (categoryCode) => ({ categoryCode, description: "説明", businessHours: null, phone: "", websiteUrl: "", reservationUrl: "", socialLinks: [], paymentMethodCodes: [] });
+
+  const pet = SP.validateStoreProfileInput({ ...base("pet_service"), petGenreCodes: ["pet_hotel", "trimming"], petPriceFromJpy: 4000, petAnimalCodes: ["cat", "dog"], petPickupCode: "unavailable", petReservationCode: "required", petLicenseNumber: "沖縄県指令第123号" });
+  const unset = SP.validateStoreProfileInput({ ...base("pet_service") });
+  t("L1 ペットの情報：ジャンル・対応動物は許可リスト順、未送信は未設定(数値 null・三値 空・複数選択 空・登録番号 空)", pet.ok === true && JSON.stringify(pet.fields.petGenreCodes) === JSON.stringify(["trimming", "pet_hotel"]) && JSON.stringify(pet.fields.petAnimalCodes) === JSON.stringify(["dog", "cat"]) && pet.fields.petLicenseNumber === "沖縄県指令第123号" && unset.ok === true && unset.fields.petPriceFromJpy === null && unset.fields.petPickupCode === "" && unset.fields.petLicenseNumber === "" && JSON.stringify(unset.fields.petGenreCodes) === "[]", { pet, unset });
+
+  t("L2 ペットの情報：許可外コード・範囲外の料金・長すぎる登録番号は項目名つきで拒否", [
+    ["petGenreCodes", ["vet"]], ["petPriceFromJpy", 0],
+    ["petAnimalCodes", ["fish"]], ["petPickupCode", "maybe"],
+    ["petReservationCode", "maybe"], ["petLicenseNumber", "あ".repeat(61)]
+  ].every(function (row) {
+    const bad = SP.validateStoreProfileInput({ ...base("pet_service"), [row[0]]: row[1] });
+    return bad.ok === false && bad.field === row[0];
+  }));
+
+  seedStore("SPet", "un", "published", {}, { categoryCode: "pet_service", petGenreCodes: ["trimming", "pet_hotel"], petPriceFromJpy: 4000, petAnimalCodes: ["dog", "cat"], petPickupCode: "unavailable", petReservationCode: "required", petLicenseNumber: "<b>沖縄県</b>指令第123号" });
+  monthlyPlan("SPet", "un");
+  const CP6 = await import(REPO_URL + "/api/_lib/store-custom-profile.js");
+  const planDraft = { story: "", menuItems: [{ name: "シャンプーコース", description: "小型犬", priceText: "4,000円" }], links: [] };
+  S.docs.set("storeCustomProfiles/SPet", { ...planDraft, moderationStatus: "passed", moderatedText: CP6.buildStoreCustomModerationText(planDraft) });
+  const petHtml = String((await page("SPet")).body);
+  const petEn = String((await page("SPet", "en")).body);
+  t("L3 ペットの店舗ページ：ペットサービスの案内(ジャンル・料金・対応動物・送迎なし明示・予約・登録番号は文字として)と見出し「料金・プラン」(日英)", petHtml.includes("ペットサービス") && petHtml.includes("ペットサービスの案内") && petHtml.includes("トリミング、ペットホテル") && petHtml.includes("4,000円〜") && petHtml.includes("犬、猫") && petHtml.includes("送迎") && petHtml.includes(">できない<") && petHtml.includes("予約が必要") && petHtml.includes("動物取扱業登録番号") && petHtml.includes("&lt;b&gt;沖縄県&lt;/b&gt;指令第123号") && !petHtml.includes("<b>沖縄県</b>") && petHtml.includes(">料金・プラン<") && !petHtml.includes("メニュー・商品") && petEn.includes("Pet service details") && petEn.includes("Grooming, Pet hotel") && petEn.includes("Prices &amp; plans"), petHtml.slice(petHtml.indexOf("ペットサービスの案内") - 50, petHtml.indexOf("ペットサービスの案内") + 700));
+  S.docs.delete("storeCustomProfiles/SPet");
+
+  seedStore("SPetEmpty", "un", "published", {}, { categoryCode: "pet_service" });
+  monthlyPlan("SPetEmpty", "un");
+  const emptyHtml = String((await page("SPetEmpty")).body);
+  const get4 = await call({ mode: "storeProfileGet", storeId: "SPet" }, "un");
+  t("L4 未設定だけならペットサービスの案内は出ない・編集画面の読み込みで保存値と選択肢(options)を返す", !emptyHtml.includes("ペットサービスの案内") && get4.code === 200 && get4.body.profile.petPriceFromJpy === 4000 && get4.body.profile.petPickupCode === "unavailable" && JSON.stringify(get4.body.options.petGenreCodes) === JSON.stringify(SP.STORE_PET_GENRE_CODES) && JSON.stringify(get4.body.options.petAnimalCodes) === JSON.stringify(SP.STORE_PET_ANIMAL_CODES), get4.body && get4.body.options);
+}
+
 console.log(`TOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exit(fail ? 1 : 0);
