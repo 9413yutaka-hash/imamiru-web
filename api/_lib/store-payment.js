@@ -58,10 +58,12 @@ import {
   readStoreCardPlanActive
 } from "./store-profile.js";
 
-// ①コード内スイッチ。代表の本番有効化の承認まで false。
-// true にしても、環境変数（②③）がそろわなければ決済は動かない。
+// ①コード内スイッチ。2026-12-13 代表指示でテストモード通し確認のため true。
+// Production は専用キー（rk_live_）と STRIPE_MODE="live" が未設定の間は
+// 環境変数（②③）の条件で無効のまま（connect_key_not_configured /
+// mode_not_allowed）。Preview はテストキー設定済みで有効になる。
 export const STORE_PAYMENT_ENABLED =
-  false;
+  true;
 
 // 決済利用規約への同意の版（規約案 payment-terms-draft-20261213.md）。
 // 弁護士確認後の確定文案で版を上げ、再同意を求めること。
