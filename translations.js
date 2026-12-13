@@ -11850,6 +11850,353 @@ const MACHINAU_TRANSLATIONS = {
     ja: "閉じる",
     en: "Close",
     "zh-TW": "關閉"
+  },
+
+  // マチナウ内決済（ハンドメイド限定）｜編集画面の決済セクション・商品の販売項目・購入画面
+  store_payment_heading: {
+    ja: "マチナウ内決済（ハンドメイド限定）",
+    en: "Machinau payments (handmade only)",
+    "zh-TW": "Machinau 站內付款（僅限手作）"
+  },
+  store_payment_intro: {
+    ja: "お店のページで作品を販売できます。販売者は店主です。決済手数料（Stripe所定・実質3.96%）と運営取り分1%（合計の目安 約4.96%）がかかります。",
+    en: "Sell your works on your shop page. You are the seller. Fees are Stripe's (effectively 3.96%) plus a 1% platform fee (about 4.96% total).",
+    "zh-TW": "可在店家頁面販售作品。販售者是店主。手續費為 Stripe 規定（實質 3.96%）加營運抽成 1%（合計約 4.96%）。"
+  },
+  store_payment_state_not_started: {
+    ja: "本人確認はまだ始まっていません。",
+    en: "Identity verification has not started yet.",
+    "zh-TW": "尚未開始身分驗證。"
+  },
+  store_payment_state_pending: {
+    ja: "本人確認の手続き中・審査中です。",
+    en: "Identity verification is in progress or under review.",
+    "zh-TW": "身分驗證辦理中・審查中。"
+  },
+  store_payment_state_requirements_due: {
+    ja: "本人確認に追加情報が必要です。Stripeの画面で確認してください。",
+    en: "More information is needed for identity verification. Please check on Stripe.",
+    "zh-TW": "身分驗證需要補充資料。請在 Stripe 畫面確認。"
+  },
+  store_payment_state_active: {
+    ja: "本人確認が完了し、カード決済が有効です。",
+    en: "Identity verification is complete and card payments are active.",
+    "zh-TW": "身分驗證已完成，信用卡付款已啟用。"
+  },
+  store_payment_eligible: {
+    ja: "購入ボタンが表示される条件がそろっています。",
+    en: "All conditions for showing the buy button are met.",
+    "zh-TW": "已符合顯示購買按鈕的條件。"
+  },
+  store_payment_not_eligible: {
+    ja: "購入ボタンの表示には、まだ条件がそろっていません。",
+    en: "Some conditions for showing the buy button are not yet met.",
+    "zh-TW": "尚未符合顯示購買按鈕的全部條件。"
+  },
+  store_payment_start_button: {
+    ja: "決済を始める（本人確認へ）",
+    en: "Start payments (identity verification)",
+    "zh-TW": "開始付款（前往身分驗證）"
+  },
+  store_payment_continue_button: {
+    ja: "本人確認の続きへ",
+    en: "Continue identity verification",
+    "zh-TW": "繼續身分驗證"
+  },
+  store_payment_legal_heading: {
+    ja: "特定商取引法に基づく表記",
+    en: "Legal notice (Specified Commercial Transactions Act)",
+    "zh-TW": "依特定商取引法之標示"
+  },
+  store_payment_legal_seller: {
+    ja: "販売者名（個人は戸籍上の氏名。屋号併記可）",
+    en: "Seller name (legal name for individuals; trade name may be added)",
+    "zh-TW": "販售者姓名（個人請填戶籍姓名，可併記商號）"
+  },
+  store_payment_legal_address: {
+    ja: "住所",
+    en: "Address",
+    "zh-TW": "地址"
+  },
+  store_payment_legal_phone: {
+    ja: "電話番号",
+    en: "Phone number",
+    "zh-TW": "電話號碼"
+  },
+  store_payment_legal_email: {
+    ja: "問い合わせ先メール",
+    en: "Contact email",
+    "zh-TW": "聯絡電子郵件"
+  },
+  store_payment_legal_return: {
+    ja: "返品条件（可否・期間・送料負担）",
+    en: "Return policy (whether accepted, period, who pays shipping)",
+    "zh-TW": "退貨條件（是否接受・期間・運費負擔）"
+  },
+  store_payment_legal_lead_time: {
+    ja: "発送期限（例：注文後3営業日以内に発送）",
+    en: "Shipping time (e.g. ships within 3 business days)",
+    "zh-TW": "出貨期限（例：訂購後3個工作天內出貨）"
+  },
+  store_payment_legal_disclosure: {
+    ja: "住所・電話番号の表示方式",
+    en: "How to show address and phone",
+    "zh-TW": "地址・電話號碼的顯示方式"
+  },
+  store_payment_disclosure_display: {
+    ja: "そのまま表示する",
+    en: "Show as entered",
+    "zh-TW": "直接顯示"
+  },
+  store_payment_disclosure_on_request: {
+    ja: "請求があれば遅滞なく提供する（請求開示方式）",
+    en: "Provide without delay upon request",
+    "zh-TW": "如有請求立即提供（請求揭露方式）"
+  },
+  store_payment_terms_consent: {
+    ja: "決済利用規約に同意します（販売者は店主であり、発送・返品・問い合わせ対応は店主が行います。禁止商品は販売しません）",
+    en: "I agree to the payment terms (I am the seller and handle shipping, returns and inquiries. I will not sell prohibited items.)",
+    "zh-TW": "我同意付款使用條款（販售者是店主，出貨・退貨・諮詢由店主處理。不販售禁止商品）"
+  },
+  store_payment_save_button: {
+    ja: "特商法表記と同意を保存する",
+    en: "Save legal notice and consent",
+    "zh-TW": "儲存法定標示與同意"
+  },
+  store_payment_saved: {
+    ja: "保存しました。",
+    en: "Saved.",
+    "zh-TW": "已儲存。"
+  },
+  store_payment_orders_heading: {
+    ja: "注文一覧",
+    en: "Orders",
+    "zh-TW": "訂單列表"
+  },
+  store_payment_orders_empty: {
+    ja: "まだ注文はありません。",
+    en: "No orders yet.",
+    "zh-TW": "尚無訂單。"
+  },
+  store_payment_order_paid: {
+    ja: "支払い済み",
+    en: "Paid",
+    "zh-TW": "已付款"
+  },
+  store_payment_order_refunded: {
+    ja: "返金済み",
+    en: "Refunded",
+    "zh-TW": "已退款"
+  },
+  store_payment_order_partially_refunded: {
+    ja: "一部返金",
+    en: "Partially refunded",
+    "zh-TW": "部分退款"
+  },
+  store_payment_err_generic: {
+    ja: "決済の手続きに失敗しました。時間をおいてもう一度お試しください。",
+    en: "Something went wrong. Please try again later.",
+    "zh-TW": "付款手續失敗。請稍後再試。"
+  },
+  store_payment_err_legal: {
+    ja: "特商法表記の必須項目がそろっていません。",
+    en: "Required legal notice fields are missing.",
+    "zh-TW": "法定標示的必填項目不完整。"
+  },
+  store_payment_err_plan: {
+    ja: "有料店舗カード契約中のお店だけが利用できます。",
+    en: "Only shops with an active paid shop card plan can use this.",
+    "zh-TW": "僅限訂閱付費店家卡方案的店家使用。"
+  },
+  store_payment_sale_enabled: {
+    ja: "この商品をマチナウで販売する",
+    en: "Sell this item on Machinau",
+    "zh-TW": "在 Machinau 販售此商品"
+  },
+  store_payment_sale_price: {
+    ja: "販売価格（税込・円）",
+    en: "Sale price (JPY, tax included)",
+    "zh-TW": "販售價格（日圓・含稅）"
+  },
+  store_payment_stock: {
+    ja: "在庫数（一点物は1）",
+    en: "Stock (1 for one-of-a-kind)",
+    "zh-TW": "庫存數量（獨一無二的作品填1）"
+  },
+  store_payment_shipping: {
+    ja: "送料（全国一律・円。送料込みは0）",
+    en: "Shipping (flat rate JPY; 0 if included)",
+    "zh-TW": "運費（全國統一・日圓。免運填0）"
+  },
+  store_payment_sale_hint: {
+    ja: "価格・在庫・送料がそろい、決済の条件を満たした商品だけに購入ボタンが出ます。食品・酒・医薬品・動物・占い・長期の受注制作は販売できません。",
+    en: "The buy button appears only when price, stock and shipping are set and payment conditions are met. Food, alcohol, medicine, animals, fortune-telling and long made-to-order items cannot be sold.",
+    "zh-TW": "價格・庫存・運費齊全且符合付款條件的商品才會顯示購買按鈕。食品・酒・藥品・動物・占卜・長期訂製商品不可販售。"
+  },
+  checkout_heading: {
+    ja: "購入の最終確認",
+    en: "Final confirmation",
+    "zh-TW": "購買最終確認"
+  },
+  checkout_intro: {
+    ja: "内容を確認してから購入手続きへ進んでください。",
+    en: "Please check the details before proceeding.",
+    "zh-TW": "請確認內容後再進行購買手續。"
+  },
+  checkout_item: {
+    ja: "商品",
+    en: "Item",
+    "zh-TW": "商品"
+  },
+  checkout_quantity: {
+    ja: "数量",
+    en: "Quantity",
+    "zh-TW": "數量"
+  },
+  checkout_price: {
+    ja: "販売価格（税込）",
+    en: "Price (tax included)",
+    "zh-TW": "販售價格（含稅）"
+  },
+  checkout_shipping: {
+    ja: "送料",
+    en: "Shipping",
+    "zh-TW": "運費"
+  },
+  checkout_total: {
+    ja: "支払総額",
+    en: "Total",
+    "zh-TW": "付款總額"
+  },
+  checkout_payment_method: {
+    ja: "支払時期・方法",
+    en: "Payment timing and method",
+    "zh-TW": "付款時間・方式"
+  },
+  checkout_payment_method_value: {
+    ja: "クレジットカード決済（注文時に即時決済）",
+    en: "Credit card (charged immediately at order)",
+    "zh-TW": "信用卡付款（訂購時即時付款）"
+  },
+  checkout_lead_time: {
+    ja: "引渡時期（発送期限）",
+    en: "Delivery timing (shipping time)",
+    "zh-TW": "交付時間（出貨期限）"
+  },
+  checkout_application_period: {
+    ja: "申込み期間",
+    en: "Application period",
+    "zh-TW": "申請期間"
+  },
+  checkout_application_period_value: {
+    ja: "在庫限り",
+    en: "While stock lasts",
+    "zh-TW": "售完為止"
+  },
+  checkout_return: {
+    ja: "申込みの撤回・解除（返品条件）",
+    en: "Cancellation and returns",
+    "zh-TW": "撤回・解除申請（退貨條件）"
+  },
+  checkout_seller: {
+    ja: "販売者",
+    en: "Seller",
+    "zh-TW": "販售者"
+  },
+  checkout_seller_note: {
+    ja: "商品の販売者は店主であり、マチナウは販売者ではありません。売買契約は購入者と店主の間で成立します。",
+    en: "The seller is the shop owner; Machinau is not the seller. The sales contract is between you and the shop owner.",
+    "zh-TW": "商品販售者是店主，Machinau 不是販售者。買賣契約成立於購買者與店主之間。"
+  },
+  checkout_legal_heading: {
+    ja: "特定商取引法に基づく表記",
+    en: "Legal notice (Specified Commercial Transactions Act)",
+    "zh-TW": "依特定商取引法之標示"
+  },
+  checkout_buyer_heading: {
+    ja: "購入者・配送先（国内のみ）",
+    en: "Buyer and delivery address (Japan only)",
+    "zh-TW": "購買者・配送地址（僅限日本國內）"
+  },
+  checkout_buyer_name: {
+    ja: "氏名",
+    en: "Name",
+    "zh-TW": "姓名"
+  },
+  checkout_buyer_email: {
+    ja: "メールアドレス",
+    en: "Email",
+    "zh-TW": "電子郵件"
+  },
+  checkout_buyer_phone: {
+    ja: "電話番号",
+    en: "Phone number",
+    "zh-TW": "電話號碼"
+  },
+  checkout_postal_code: {
+    ja: "郵便番号",
+    en: "Postal code",
+    "zh-TW": "郵遞區號"
+  },
+  checkout_address: {
+    ja: "住所",
+    en: "Address",
+    "zh-TW": "地址"
+  },
+  checkout_personal_info_consent: {
+    ja: "氏名・住所・電話番号・メールアドレスを、発送と連絡のため販売者である店主へ提供することに同意します。",
+    en: "I agree that my name, address, phone number and email will be provided to the shop owner (the seller) for shipping and contact.",
+    "zh-TW": "我同意將姓名・地址・電話號碼・電子郵件提供給販售者店主，用於出貨與聯絡。"
+  },
+  checkout_submit: {
+    ja: "同意して購入手続きへ進む",
+    en: "Agree and proceed to payment",
+    "zh-TW": "同意並前往付款手續"
+  },
+  checkout_loading: {
+    ja: "読み込んでいます…",
+    en: "Loading…",
+    "zh-TW": "載入中…"
+  },
+  checkout_unavailable: {
+    ja: "この商品は現在購入できません。",
+    en: "This item cannot be purchased right now.",
+    "zh-TW": "此商品目前無法購買。"
+  },
+  checkout_err_input: {
+    ja: "入力内容を確認してください。",
+    en: "Please check your entries.",
+    "zh-TW": "請確認輸入內容。"
+  },
+  checkout_err_consent: {
+    ja: "個人情報の提供への同意が必要です。",
+    en: "Consent to provide your personal information is required.",
+    "zh-TW": "需要同意提供個人資訊。"
+  },
+  checkout_success_heading: {
+    ja: "ご注文ありがとうございました",
+    en: "Thank you for your order",
+    "zh-TW": "感謝您的訂購"
+  },
+  checkout_success_body: {
+    ja: "決済が完了しました。領収書はStripeからメールで送られます。発送については販売者（店主）から連絡があります。",
+    en: "Payment is complete. A receipt will be emailed by Stripe. The seller will contact you about shipping.",
+    "zh-TW": "付款已完成。收據將由 Stripe 以電子郵件寄送。出貨事宜將由販售者（店主）聯絡。"
+  },
+  checkout_cancel_heading: {
+    ja: "購入手続きを中止しました",
+    en: "Checkout canceled",
+    "zh-TW": "已取消購買手續"
+  },
+  checkout_cancel_body: {
+    ja: "決済は行われていません。",
+    en: "No payment was made.",
+    "zh-TW": "尚未付款。"
+  },
+  checkout_back_to_shop: {
+    ja: "お店のページへ戻る",
+    en: "Back to the shop page",
+    "zh-TW": "回到店家頁面"
   }
 };
 
