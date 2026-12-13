@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0788c9">
+  <meta name="robots" content="noindex">
+  <title>購入の最終確認｜マチナウ</title>
+  <link rel="icon" type="image/png" href="/favicon.png?v=2">
+  <!-- マチナウ内決済（ハンドメイド限定）｜購入の最終確認画面。
+       法定6項目（分量・販売価格と送料・支払時期と方法・引渡時期・申込み期間・
+       申込みの撤回/解除に関する事項）と販売者表示、個人情報提供への同意を置く。
+       金額はサーバー（publicStorePaymentQuote）が決め、購入手続きは
+       publicStorePaymentCheckout → Stripe Checkout へ進む。
+       カード情報はマチナウが預からない。 -->
+  <style>
+    :root {
+      --navy: #071a33;
+      --blue: #0788c9;
+      --cyan: #04b7d7;
+      --white: #ffffff;
+      --text: #15233a;
+      --subtext: #697386;
+      --border: #e7edf3;
+      --background: #f4f8fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0 0 60px;
+      font-family: "Yu Gothic", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      background: var(--background);
+      color: var(--text);
+    }
+    .page-header {
+      padding: 24px 18px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: var(--white);
+      text-align: center;
+    }
+    .page-header a { color: var(--white); font-weight: 900; text-decoration: none; }
+    .page-header h1 { margin: 10px 0 0; font-size: 22px; }
+    main { max-width: 640px; margin: 0 auto; padding: 18px; }
+    .panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 16px; color: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--border); }
+    th { width: 38%; color: var(--subtext); font-weight: 700; }
+    .total td { font-size: 18px; font-weight: 900; color: var(--navy); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%;
+      min-height: 44px;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: var(--white);
+      color: var(--text);
+    }
+    .check-line { display: flex; align-items: flex-start; gap: 8px; font-size: 13.5px; margin: 12px 0; }
+    .check-line input { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
+    .note { font-size: 13px; color: var(--subtext); line-height: 1.6; }
+    .message { display: none; font-size: 14px; line-height: 1.6; padding: 12px; border-radius: 10px; margin-bottom: 14px; }
+    .message.show { display: block; }
+    .message.error { background: #fdecec; color: #8a1f1f; }
+    .message.info { background: #e8f4fb; color: var(--navy); }
+    .primary-button {
+      width: 100%;
+      min-height: 52px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: var(--white);
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .primary-button:disabled { opacity: 0.55; cursor: default; }
+    .back-link { display: inline-block; margin-top: 14px; color: var(--blue); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <a href="/">マチナウ</a>
+    <h1 data-i18n="checkout_heading">購入の最終確認</h1>
+  </header>
+  <main>
+    <div id="message" class="message info show" role="status" aria-live="polite"></div>
+
+    <div id="resultPanel" class="panel" hidden>
+      <h2 id="resultHeading"></h2>
+      <p class="note" id="resultBody"></p>
+      <a class="back-link" id="resultBackLink" href="/" data-i18n="checkout_back_to_shop">お店のページへ戻る</a>
+    </div>
+
+    <form id="checkoutForm" hidden novalidate>
+      <p class="note" data-i18n="checkout_intro"></p>
+
+      <section class="panel">
+        <h2 data-i18n="checkout_heading">購入の最終確認</h2>
+        <table>
+          <tr><th data-i18n="checkout_item">商品</th><td id="quoteItemName"></td></tr>
+          <tr>
+            <th><label for="quantitySelect" data-i18n="checkout_quantity">数量</label></th>
+            <td><select id="quantitySelect"></select></td>
+          </tr>
+          <tr><th data-i18n="checkout_price">販売価格（税込）</th><td id="quotePrice"></td></tr>
+          <tr><th data-i18n="checkout_shipping">送料</th><td id="quoteShipping"></td></tr>
+          <tr class="total"><th data-i18n="checkout_total">支払総額</th><td id="quoteTotal"></td></tr>
+          <tr><th data-i18n="checkout_payment_method">支払時期・方法</th><td data-i18n="checkout_payment_method_value"></td></tr>
+          <tr><th data-i18n="checkout_lead_time">引渡時期（発送期限）</th><td id="quoteLeadTime"></td></tr>
+          <tr><th data-i18n="checkout_application_period">申込み期間</th><td data-i18n="checkout_application_period_value"></td></tr>
+          <tr><th data-i18n="checkout_return">申込みの撤回・解除（返品条件）</th><td id="quoteReturn"></td></tr>
+          <tr><th data-i18n="checkout_seller">販売者</th><td id="quoteSeller"></td></tr>
+        </table>
+        <p class="note" data-i18n="checkout_seller_note"></p>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="checkout_legal_heading">特定商取引法に基づく表記</h2>
+        <table id="legalTable"></table>
+      </section>
+
+      <section class="panel">
+        <h2 data-i18n="checkout_buyer_heading">購入者・配送先（国内のみ）</h2>
+        <div class="field">
+          <label for="buyerName" data-i18n="checkout_buyer_name">氏名</label>
+          <input type="text" id="buyerName" maxlength="100" autocomplete="name" required>
+        </div>
+        <div class="field">
+          <label for="buyerEmail" data-i18n="checkout_buyer_email">メールアドレス</label>
+          <input type="email" id="buyerEmail" maxlength="254" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="buyerPhone" data-i18n="checkout_buyer_phone">電話番号</label>
+          <input type="tel" id="buyerPhone" maxlength="20" autocomplete="tel" required>
+        </div>
+        <div class="field">
+          <label for="postalCode" data-i18n="checkout_postal_code">郵便番号</label>
+          <input type="text" id="postalCode" maxlength="10" autocomplete="postal-code" inputmode="numeric" required>
+        </div>
+        <div class="field">
+          <label for="address" data-i18n="checkout_address">住所</label>
+          <input type="text" id="address" maxlength="300" autocomplete="street-address" required>
+        </div>
+        <label class="check-line">
+          <input type="checkbox" id="personalInfoConsent">
+          <span data-i18n="checkout_personal_info_consent"></span>
+        </label>
+        <button type="submit" class="primary-button" id="submitButton" data-i18n="checkout_submit">同意して購入手続きへ進む</button>
+        <a class="back-link" id="backLink" href="/" data-i18n="checkout_back_to_shop">お店のページへ戻る</a>
+      </section>
+    </form>
+  </main>
+
+  <script src="translations.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const params = new URLSearchParams(window.location.search);
+      const storeId = /^[A-Za-z0-9_-]{1,100}$/.test(params.get("store") || "")
+        ? params.get("store") : "";
+      const itemIndex = Number.isInteger(Number(params.get("item")))
+        ? Number(params.get("item")) : -1;
+      const result = params.get("result") || "";
+
+      let language = params.get("lang") || "";
+      if (!MACHINAU_SUPPORTED_LANGUAGES.includes(language)) {
+        try {
+          language = localStorage.getItem("machinauLanguage") || "";
+        } catch (error) {
+          language = "";
+        }
+      }
+      if (!MACHINAU_SUPPORTED_LANGUAGES.includes(language)) {
+        language = MACHINAU_DEFAULT_LANGUAGE;
+      }
+      document.documentElement.lang = language;
+
+      function t(key) {
+        return getMachinauTranslation(key, language);
+      }
+
+      document.querySelectorAll("[data-i18n]").forEach(function (element) {
+        element.textContent = t(element.getAttribute("data-i18n"));
+      });
+      document.title = t("checkout_heading") + "｜マチナウ";
+
+      const shopUrl = storeId ? "/shop/" + encodeURIComponent(storeId) : "/";
+      document.getElementById("backLink").href = shopUrl;
+      document.getElementById("resultBackLink").href = shopUrl;
+
+      function showMessage(key, type) {
+        const box = document.getElementById("message");
+        box.textContent = t(key);
+        box.className = "message show " + (type || "info");
+      }
+
+      function hideMessage() {
+        document.getElementById("message").className = "message";
+      }
+
+      function yen(value) {
+        return Number(value || 0).toLocaleString("ja-JP") + "円";
+      }
+
+      function callApi(body) {
+        return fetch("/api/moderate-submission", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body)
+        }).then(function (response) {
+          return response.json().catch(function () { return null; })
+            .then(function (data) { return { status: response.status, result: data }; });
+        });
+      }
+
+      if (result === "success" || result === "cancel") {
+        hideMessage();
+        document.getElementById("resultPanel").hidden = false;
+        document.getElementById("resultHeading").textContent =
+          t(result === "success" ? "checkout_success_heading" : "checkout_cancel_heading");
+        document.getElementById("resultBody").textContent =
+          t(result === "success" ? "checkout_success_body" : "checkout_cancel_body");
+        return;
+      }
+
+      if (!storeId || itemIndex < 0) {
+        showMessage("checkout_unavailable", "error");
+        return;
+      }
+
+      let quote = null;
+      let busy = false;
+
+      function renderQuote() {
+        document.getElementById("quoteItemName").textContent = quote.itemName;
+        document.getElementById("quotePrice").textContent = yen(quote.salePriceJpy);
+        document.getElementById("quoteShipping").textContent = yen(quote.shippingJpy);
+        document.getElementById("quoteTotal").textContent = yen(quote.totalJpy);
+        document.getElementById("quoteLeadTime").textContent = quote.legal.shippingLeadTime;
+        document.getElementById("quoteReturn").textContent = quote.legal.returnPolicy;
+        document.getElementById("quoteSeller").textContent = quote.legal.sellerName;
+
+        const select = document.getElementById("quantitySelect");
+        const selected = quote.quantity;
+        select.textContent = "";
+        const maxQuantity = Math.min(quote.availableStock, 99);
+        for (let quantity = 1; quantity <= maxQuantity; quantity += 1) {
+          const option = document.createElement("option");
+          option.value = String(quantity);
+          option.textContent = String(quantity);
+          select.appendChild(option);
+        }
+        select.value = String(selected);
+
+        const legal = quote.legal;
+        const onRequest = legal.disclosureMode === "on_request";
+        const rows = [
+          ["checkout_seller", legal.sellerName],
+          ["checkout_address", onRequest ? t("store_payment_disclosure_on_request") : legal.address],
+          ["checkout_buyer_phone", onRequest ? t("store_payment_disclosure_on_request") : legal.phone],
+          ["checkout_buyer_email", legal.contactEmail],
+          ["checkout_lead_time", legal.shippingLeadTime],
+          ["checkout_return", legal.returnPolicy]
+        ];
+        const table = document.getElementById("legalTable");
+        table.textContent = "";
+        rows.forEach(function (row) {
+          if (!row[1]) {
+            return;
+          }
+          const tr = document.createElement("tr");
+          const th = document.createElement("th");
+          const td = document.createElement("td");
+          th.textContent = t(row[0]);
+          td.textContent = row[1];
+          tr.appendChild(th);
+          tr.appendChild(td);
+          table.appendChild(tr);
+        });
+      }
+
+      function loadQuote(quantity) {
+        showMessage("checkout_loading", "info");
+        return callApi({
+          mode: "publicStorePaymentQuote",
+          storeId: storeId,
+          itemIndex: itemIndex,
+          quantity: quantity
+        }).then(function (response) {
+          if (response.status === 200 && response.result && response.result.success) {
+            quote = response.result;
+            hideMessage();
+            document.getElementById("checkoutForm").hidden = false;
+            renderQuote();
+            return;
+          }
+          document.getElementById("checkoutForm").hidden = true;
+          showMessage("checkout_unavailable", "error");
+        }).catch(function () {
+          showMessage("checkout_unavailable", "error");
+        });
+      }
+
+      document.getElementById("quantitySelect").addEventListener("change", function () {
+        loadQuote(Number(this.value) || 1);
+      });
+
+      document.getElementById("checkoutForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (busy || !quote) {
+          return;
+        }
+        if (document.getElementById("personalInfoConsent").checked !== true) {
+          showMessage("checkout_err_consent", "error");
+          return;
+        }
+        const body = {
+          mode: "publicStorePaymentCheckout",
+          storeId: storeId,
+          itemIndex: itemIndex,
+          quantity: quote.quantity,
+          buyerName: document.getElementById("buyerName").value.trim(),
+          buyerEmail: document.getElementById("buyerEmail").value.trim(),
+          buyerPhone: document.getElementById("buyerPhone").value.trim(),
+          postalCode: document.getElementById("postalCode").value.trim(),
+          address: document.getElementById("address").value.trim(),
+          personalInfoConsent: true
+        };
+        if (!body.buyerName || !body.buyerEmail || !body.buyerPhone ||
+            !body.postalCode || !body.address) {
+          showMessage("checkout_err_input", "error");
+          return;
+        }
+        busy = true;
+        document.getElementById("submitButton").disabled = true;
+        callApi(body).then(function (response) {
+          const data = response.result || {};
+          if (response.status === 200 && data.success &&
+              typeof data.checkoutUrl === "string" &&
+              data.checkoutUrl.indexOf("https://") === 0) {
+            window.location.href = data.checkoutUrl;
+            return;
+          }
+          busy = false;
+          document.getElementById("submitButton").disabled = false;
+          showMessage(
+            data.reason === "personal_info_consent_required"
+              ? "checkout_err_consent"
+              : data.reason === "invalid_input"
+                ? "checkout_err_input"
+                : "checkout_unavailable",
+            "error"
+          );
+        }).catch(function () {
+          busy = false;
+          document.getElementById("submitButton").disabled = false;
+          showMessage("checkout_unavailable", "error");
+        });
+      });
+
+      loadQuote(1);
+    })();
+  </script>
+</body>
+</html>

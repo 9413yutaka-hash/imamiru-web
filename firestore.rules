@@ -279,5 +279,22 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // マチナウ内決済（ハンドメイド限定。サーバーAPI経由のみ。ブラウザから直接の読み書きは禁止）
+    match /storePayments/{storeId} {
+      allow read, write: if false;
+    }
+
+    match /storePaymentOrders/{orderId} {
+      allow read, write: if false;
+    }
+
+    match /storePaymentPartnerRewards/{orderId} {
+      allow read, write: if false;
+    }
+
+    match /storePaymentWebhookEvents/{eventId} {
+      allow read, write: if false;
+    }
+
   }
 }

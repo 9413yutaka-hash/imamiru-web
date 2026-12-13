@@ -57,6 +57,12 @@ import {
   writeStoreCustomPlanUsage
 } from "./store-custom-plan-billing.js";
 
+// マチナウ内決済（ハンドメイド限定）｜商品の販売項目
+// （saleEnabled / salePriceJpy / stock / shippingJpy）の検証は決済側に集める。
+import {
+  validateSaleItemInput
+} from "./store-payment.js";
+
 import {
   STORE_PHOTO_FOLDER_ROOT,
   readMultilineText,
@@ -338,7 +344,24 @@ export function validateStoreCustomProfileInput(body, storeId) {
       return { ok: false, field: "menuItems.allergens", index: index };
     }
 
-    menuItems.push({ name: name, description: description, priceText: priceText, photo: photo.photo, allergens: allergens });
+    // マチナウ内決済の販売項目。未設定（null）のまま保存できる（購入不可になるだけ）。
+    const sale = validateSaleItemInput(item);
+
+    if (!sale.ok) {
+      return { ok: false, field: "menuItems.sale", index: index };
+    }
+
+    menuItems.push({
+      name: name,
+      description: description,
+      priceText: priceText,
+      photo: photo.photo,
+      allergens: allergens,
+      saleEnabled: sale.sale.saleEnabled,
+      salePriceJpy: sale.sale.salePriceJpy,
+      stock: sale.sale.stock,
+      shippingJpy: sale.sale.shippingJpy
+    });
   }
 
   const linksInput = body.links === undefined || body.links === null ? [] : body.links;
@@ -514,7 +537,11 @@ function buildCustomResponse(customData) {
         photo: item.photo && typeof item.photo.url === "string"
           ? { url: item.photo.url, publicId: item.photo.publicId }
           : null,
-        allergens: readMenuAllergens(item.allergens) || []
+        allergens: readMenuAllergens(item.allergens) || [],
+        saleEnabled: item.saleEnabled === true,
+        salePriceJpy: Number.isInteger(item.salePriceJpy) ? item.salePriceJpy : null,
+        stock: Number.isInteger(item.stock) ? item.stock : null,
+        shippingJpy: Number.isInteger(item.shippingJpy) ? item.shippingJpy : null
       };
     }),
     links: (Array.isArray(data.links) ? data.links : []).map(function(link) {
@@ -777,6 +804,10 @@ export async function handleStoreCustomProfileUpdate(request, response, deps) {
         description: item.description,
         priceText: item.priceText,
         allergens: item.allergens,
+        saleEnabled: item.saleEnabled === true,
+        salePriceJpy: item.salePriceJpy,
+        stock: item.stock,
+        shippingJpy: item.shippingJpy,
         photo: item.photo
           ? {
               url: item.photo.url,

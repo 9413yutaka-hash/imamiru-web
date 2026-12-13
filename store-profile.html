@@ -907,6 +907,54 @@
 
 
 
+
+      <!-- マチナウ内決済（ハンドメイド限定）。サーバーが paymentEnabled:true を
+           返した時だけ表示する（フラグオフの間は一切出さない）。 -->
+      <section class="panel" id="paymentSection" hidden>
+        <h2 data-i18n="store_payment_heading">マチナウ内決済（ハンドメイド限定）</h2>
+        <p class="hint" style="margin: 0 0 10px;" data-i18n="store_payment_intro"></p>
+        <p class="message info show" id="paymentStateText"></p>
+        <p class="hint" id="paymentEligibilityText"></p>
+        <button type="button" class="primary-button" id="paymentStartButton" data-i18n="store_payment_start_button">決済を始める（本人確認へ）</button>
+        <h3 data-i18n="store_payment_legal_heading">特定商取引法に基づく表記</h3>
+        <div class="field">
+          <label for="paymentLegalSeller" data-i18n="store_payment_legal_seller">販売者名</label>
+          <input type="text" id="paymentLegalSeller" maxlength="100">
+        </div>
+        <div class="field">
+          <label for="paymentLegalAddress" data-i18n="store_payment_legal_address">住所</label>
+          <input type="text" id="paymentLegalAddress" maxlength="200">
+        </div>
+        <div class="field">
+          <label for="paymentLegalPhone" data-i18n="store_payment_legal_phone">電話番号</label>
+          <input type="tel" id="paymentLegalPhone" maxlength="20" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="paymentLegalEmail" data-i18n="store_payment_legal_email">問い合わせ先メール</label>
+          <input type="email" id="paymentLegalEmail" maxlength="254" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="paymentLegalReturn" data-i18n="store_payment_legal_return">返品条件</label>
+          <textarea id="paymentLegalReturn" maxlength="1000"></textarea>
+        </div>
+        <div class="field">
+          <label for="paymentLegalLeadTime" data-i18n="store_payment_legal_lead_time">発送期限</label>
+          <input type="text" id="paymentLegalLeadTime" maxlength="200">
+        </div>
+        <div class="field">
+          <label for="paymentDisclosureSelect" data-i18n="store_payment_legal_disclosure">住所・電話番号の表示方式</label>
+          <select id="paymentDisclosureSelect">
+            <option value="display" data-i18n="store_payment_disclosure_display">そのまま表示する</option>
+            <option value="on_request" data-i18n="store_payment_disclosure_on_request">請求があれば遅滞なく提供する（請求開示方式）</option>
+          </select>
+        </div>
+        <label class="check-line"><input type="checkbox" id="paymentTermsConsentCheck"> <span data-i18n="store_payment_terms_consent"></span></label>
+        <div id="paymentMessage" class="message" role="status" aria-live="polite"></div>
+        <button type="button" class="primary-button" id="paymentSaveButton" data-i18n="store_payment_save_button">特商法表記と同意を保存する</button>
+        <h3 data-i18n="store_payment_orders_heading">注文一覧</h3>
+        <div id="paymentOrdersList"></div>
+      </section>
+
       <h2 class="block-heading" data-i18n="store_profile_block_publish">③ 確認と公開</h2>
 
       <!-- 店主向けプレビュー｜入力中の内容を公開ページと同じ並びで見せる(表示だけ。保存・公開の判定には使わない)。 -->
@@ -2018,6 +2066,8 @@
         showPanel("editorArea");
         // STEP 44-A｜有料の内容は無料の店舗情報とは別に読み込む(失敗しても無料の編集は使える)。
         loadCustom();
+        // マチナウ内決済（handmade の時だけ問い合わせ、フラグオフなら表示しない）。
+        loadPayment();
       }
 
       // ===== Phase 2D｜旅行者への公開 =====
@@ -2935,7 +2985,11 @@
             description: item.description || "",
             priceText: item.priceText || "",
             photo: item.photo ? { kind: "saved", url: item.photo.url, publicId: item.photo.publicId } : null,
-            allergens: Array.isArray(item.allergens) ? item.allergens.slice() : []
+            allergens: Array.isArray(item.allergens) ? item.allergens.slice() : [],
+            saleEnabled: item.saleEnabled === true,
+            salePriceJpy: Number.isInteger(item.salePriceJpy) ? item.salePriceJpy : null,
+            stock: Number.isInteger(item.stock) ? item.stock : null,
+            shippingJpy: Number.isInteger(item.shippingJpy) ? item.shippingJpy : null
           };
         });
         customLinks = (result.custom.links || []).map(function (link) {
@@ -3361,6 +3415,49 @@
           });
           allergenBox.appendChild(allergenChecks);
           card.appendChild(allergenBox);
+          // マチナウ内決済の販売項目（ハンドメイドの時だけ。購入ボタンの可否はサーバーが判定する）。
+          if (document.getElementById("categorySelect").value === "handmade") {
+            const saleBox = document.createElement("div");
+            saleBox.className = "custom-item-sale";
+            const saleLine = document.createElement("label");
+            saleLine.className = "check-line";
+            const saleCheck = document.createElement("input");
+            saleCheck.type = "checkbox";
+            saleCheck.checked = item.saleEnabled === true;
+            saleCheck.addEventListener("change", function () {
+              item.saleEnabled = saleCheck.checked;
+              customDirty = true;
+            });
+            const saleText = document.createElement("span");
+            saleText.textContent = t("store_payment_sale_enabled");
+            saleLine.appendChild(saleCheck);
+            saleLine.appendChild(saleText);
+            saleBox.appendChild(saleLine);
+            [["salePriceJpy", "store_payment_sale_price"], ["stock", "store_payment_stock"], ["shippingJpy", "store_payment_shipping"]].forEach(function (pair) {
+              const wrapper = document.createElement("div");
+              wrapper.className = "field";
+              const label = document.createElement("label");
+              const input = document.createElement("input");
+              input.type = "number";
+              input.min = "0";
+              input.step = "1";
+              input.inputMode = "numeric";
+              input.id = "custom-" + pair[0] + "-" + index;
+              label.htmlFor = input.id;
+              label.textContent = t(pair[1]);
+              input.value = item[pair[0]] === null || item[pair[0]] === undefined ? "" : String(item[pair[0]]);
+              input.setAttribute("data-custom-field", pair[0]);
+              input.setAttribute("data-custom-index", String(index));
+              wrapper.appendChild(label);
+              wrapper.appendChild(input);
+              saleBox.appendChild(wrapper);
+            });
+            const saleHint = document.createElement("p");
+            saleHint.className = "hint";
+            saleHint.textContent = t("store_payment_sale_hint");
+            saleBox.appendChild(saleHint);
+            card.appendChild(saleBox);
+          }
           const photoRow = document.createElement("div");
           photoRow.className = "custom-item-photo";
           if (item.photo) {
@@ -3619,6 +3716,15 @@
         }
       }
 
+      // 販売項目の数値入力（空欄は未設定 null。判定はサーバーが行う）。
+      function readSaleNumber(value) {
+        if (value === null || value === undefined || value === "") {
+          return null;
+        }
+        const number = Number(value);
+        return Number.isInteger(number) ? number : value;
+      }
+
       function readCustomForSave() {
         return {
           menuItems: customItems.map(function (item) {
@@ -3628,7 +3734,11 @@
               description: item.description,
               priceText: item.priceText.trim(),
               photo: !photo ? null : photo.kind === "saved" ? { url: photo.url, publicId: photo.publicId } : photo.uploaded,
-              allergens: Array.isArray(item.allergens) ? item.allergens.slice() : []
+              allergens: Array.isArray(item.allergens) ? item.allergens.slice() : [],
+              saleEnabled: item.saleEnabled === true,
+              salePriceJpy: readSaleNumber(item.salePriceJpy),
+              stock: readSaleNumber(item.stock),
+              shippingJpy: readSaleNumber(item.shippingJpy)
             };
           }),
           // URLが空の行は送らない(無料のSNS欄と同じ扱い)。
@@ -3649,6 +3759,7 @@
           "menuItems.priceText": ["store_custom_err_price", { item: item, max: limits.menuPriceMaxLength }],
           "menuItems.photo": ["store_custom_err_photo", { item: item }],
           "menuItems.allergens": ["store_custom_err_allergens", { item: item }],
+          "menuItems.sale": ["store_payment_err_generic", null],
           menuPhotos: ["store_custom_err_photo_max", { max: limits.menuPhotosMax }],
           links: ["store_custom_err_link", { n: position, max: limits.linkLabelMaxLength }],
           story: ["store_custom_err_story", { max: limits.storyMaxLength }]
@@ -3769,7 +3880,7 @@
         });
         document.getElementById("customMenuAddButton").addEventListener("click", function () {
           if (customEditable && !customSaving && customItems.length < (customLimits().menuItemsMax || 20)) {
-            customItems.push({ name: "", description: "", priceText: "", photo: null, allergens: [] });
+            customItems.push({ name: "", description: "", priceText: "", photo: null, allergens: [], saleEnabled: false, salePriceJpy: null, stock: null, shippingJpy: null });
             customDirty = true;
             renderCustom();
           }
@@ -3807,6 +3918,198 @@
         document.getElementById("managedPlanConsentCheck").addEventListener("change", function () {
           renderManagedPlanBox();
         });
+      }
+
+
+      // ===== マチナウ内決済（ハンドメイド限定） =====
+      // サーバーが paymentEnabled:true を返した時だけセクションを出す
+      // （フラグオフの間は一切出さない）。可否の判定はすべてサーバーが行う。
+      let paymentLoaded = null;
+      let paymentBusy = false;
+      let lastPaymentMessage = null;
+
+      function showPaymentMessage(key, type, code) {
+        const box = document.getElementById("paymentMessage");
+        box.textContent = t(key);
+        if (code) {
+          const codeElement = document.createElement("span");
+          codeElement.className = "error-code";
+          codeElement.textContent = "(" + code + ")";
+          box.appendChild(codeElement);
+        }
+        box.className = "message show " + type;
+        lastPaymentMessage = { key: key, type: type, code: code || "" };
+      }
+
+      function renderPayment() {
+        const section = document.getElementById("paymentSection");
+        const isHandmade = document.getElementById("categorySelect").value === "handmade";
+        if (!paymentLoaded || paymentLoaded.paymentEnabled !== true || !isHandmade) {
+          section.hidden = true;
+          return;
+        }
+        section.hidden = false;
+        const stateKey = "store_payment_state_" + (paymentLoaded.accountState || "not_started");
+        document.getElementById("paymentStateText").textContent = t(stateKey);
+        document.getElementById("paymentEligibilityText").textContent =
+          t(paymentLoaded.eligible ? "store_payment_eligible" : "store_payment_not_eligible");
+        const startButton = document.getElementById("paymentStartButton");
+        startButton.textContent = t(
+          paymentLoaded.accountState && paymentLoaded.accountState !== "not_started"
+            ? "store_payment_continue_button"
+            : "store_payment_start_button"
+        );
+        startButton.disabled = paymentBusy;
+        document.getElementById("paymentSaveButton").disabled = paymentBusy;
+        if (lastPaymentMessage) {
+          showPaymentMessage(lastPaymentMessage.key, lastPaymentMessage.type, lastPaymentMessage.code);
+        }
+      }
+
+      function applyPaymentLoaded(result) {
+        paymentLoaded = result;
+        const legal = result.legal || {};
+        document.getElementById("paymentLegalSeller").value = legal.sellerName || "";
+        document.getElementById("paymentLegalAddress").value = legal.address || "";
+        document.getElementById("paymentLegalPhone").value = legal.phone || "";
+        document.getElementById("paymentLegalEmail").value = legal.contactEmail || "";
+        document.getElementById("paymentLegalReturn").value = legal.returnPolicy || "";
+        document.getElementById("paymentLegalLeadTime").value = legal.shippingLeadTime || "";
+        document.getElementById("paymentDisclosureSelect").value =
+          legal.disclosureMode === "on_request" ? "on_request" : "display";
+        document.getElementById("paymentTermsConsentCheck").checked = result.termsAgreed === true;
+        renderPayment();
+        loadPaymentOrders();
+      }
+
+      function loadPayment() {
+        if (document.getElementById("categorySelect").value !== "handmade") {
+          document.getElementById("paymentSection").hidden = true;
+          return;
+        }
+        callApi({ mode: "storePaymentStatus", storeId: storeId })
+          .then(function (response) {
+            if (response.status === 200 && response.result && response.result.success &&
+                response.result.paymentEnabled === true) {
+              applyPaymentLoaded(response.result);
+            } else {
+              paymentLoaded = null;
+              document.getElementById("paymentSection").hidden = true;
+            }
+          })
+          .catch(function () {
+            paymentLoaded = null;
+            document.getElementById("paymentSection").hidden = true;
+          });
+      }
+
+      function loadPaymentOrders() {
+        callApi({ mode: "storePaymentOrders", storeId: storeId })
+          .then(function (response) {
+            const list = document.getElementById("paymentOrdersList");
+            list.textContent = "";
+            const orders = response.result && Array.isArray(response.result.orders)
+              ? response.result.orders : [];
+            if (orders.length === 0) {
+              const empty = document.createElement("p");
+              empty.className = "hint";
+              empty.textContent = t("store_payment_orders_empty");
+              list.appendChild(empty);
+              return;
+            }
+            orders.forEach(function (order) {
+              const row = document.createElement("p");
+              row.className = "hint";
+              const statusKey = "store_payment_order_" + order.status;
+              const address = order.shippingAddress
+                ? [order.shippingAddress.postalCode, order.shippingAddress.address].filter(Boolean).join(" ")
+                : "";
+              row.textContent = [
+                order.itemName + " × " + order.quantity,
+                order.totalJpy.toLocaleString("ja-JP") + "円",
+                t(statusKey),
+                order.buyerName,
+                order.buyerEmail,
+                order.buyerPhone,
+                address
+              ].filter(Boolean).join(" ／ ");
+              list.appendChild(row);
+            });
+          })
+          .catch(function () {});
+      }
+
+      async function handlePaymentStart() {
+        if (paymentBusy) {
+          return;
+        }
+        paymentBusy = true;
+        renderPayment();
+        try {
+          const response = await callApi({
+            mode: "storePaymentOnboardStart",
+            storeId: storeId,
+            contactEmail: document.getElementById("paymentLegalEmail").value.trim()
+          });
+          const result = response.result || {};
+          if (response.status === 200 && result.success &&
+              typeof result.onboardingUrl === "string" &&
+              result.onboardingUrl.indexOf("https://") === 0) {
+            window.location.href = result.onboardingUrl;
+            return;
+          }
+          showPaymentMessage(
+            result.reason === "plan_not_active" ? "store_payment_err_plan" : "store_payment_err_generic",
+            "error",
+            result.reason || "http_" + response.status
+          );
+        } catch (error) {
+          showPaymentMessage("store_payment_err_generic", "error");
+        } finally {
+          paymentBusy = false;
+          renderPayment();
+        }
+      }
+
+      async function handlePaymentSave() {
+        if (paymentBusy || !paymentLoaded) {
+          return;
+        }
+        paymentBusy = true;
+        renderPayment();
+        try {
+          const response = await callApi({
+            mode: "storePaymentProfileUpdate",
+            storeId: storeId,
+            legal: {
+              sellerName: document.getElementById("paymentLegalSeller").value.trim(),
+              address: document.getElementById("paymentLegalAddress").value.trim(),
+              phone: document.getElementById("paymentLegalPhone").value.trim(),
+              contactEmail: document.getElementById("paymentLegalEmail").value.trim(),
+              returnPolicy: document.getElementById("paymentLegalReturn").value.trim(),
+              shippingLeadTime: document.getElementById("paymentLegalLeadTime").value.trim(),
+              disclosureMode: document.getElementById("paymentDisclosureSelect").value
+            },
+            termsConsent: document.getElementById("paymentTermsConsentCheck").checked === true,
+            termsVersion: paymentLoaded.termsVersion
+          });
+          const result = response.result || {};
+          if (response.status === 200 && result.success) {
+            showPaymentMessage("store_payment_saved", "success");
+            loadPayment();
+            return;
+          }
+          showPaymentMessage(
+            result.reason === "legal_incomplete" ? "store_payment_err_legal" : "store_payment_err_generic",
+            "error",
+            result.reason || "http_" + response.status
+          );
+        } catch (error) {
+          showPaymentMessage("store_payment_err_generic", "error");
+        } finally {
+          paymentBusy = false;
+          renderPayment();
+        }
       }
 
       // ===== 店主向けプレビュー(旅行者にはこう見えます) =====
@@ -4217,6 +4520,7 @@
           renderPublication();
         }
         renderCustom();
+        renderPayment();
         syncCustomMenuCategory();
         if (lastCustomMessage) {
           showCustomMessage(lastCustomMessage.key, lastCustomMessage.type, lastCustomMessage.code, lastCustomMessage.replacements);
@@ -4260,6 +4564,7 @@
             syncCategoryPanels();
             syncCustomMenuCategory();
             renderCustomMenu();
+            loadPayment();
           }
           if (event.target.hasAttribute && event.target.hasAttribute("data-lesson-genre")) {
             syncCustomMenuCategory();
@@ -4336,6 +4641,8 @@
         document.getElementById("planPlacementCopyButton").addEventListener("click", copyPlanPlacementUrl);
         relocateCustomMenuField();
         bindCustomEvents();
+        document.getElementById("paymentStartButton").addEventListener("click", handlePaymentStart);
+        document.getElementById("paymentSaveButton").addEventListener("click", handlePaymentSave);
         document.getElementById("unpublishButton").addEventListener("click", handleUnpublish);
         window.addEventListener("beforeunload", function (event) {
           if ((dirty && editable) || (customDirty && customEditable)) {

@@ -473,6 +473,20 @@ export const STORE_PAGE_LABELS = {
     actionReserve: "予約",
     actionShop: "購入はこちら",
     shopExternal: "購入はこちら（外部サイト）",
+    paymentBuy: "購入する",
+    paymentPriceTaxIncluded: "税込 {PRICE}円",
+    paymentShipping: "送料 {SHIPPING}円",
+    paymentShippingIncluded: "送料込み",
+    paymentLegalLink: "特定商取引法に基づく表記",
+    paymentLegalHeading: "特定商取引法に基づく表記",
+    paymentLegalSeller: "販売者",
+    paymentLegalAddress: "住所",
+    paymentLegalPhone: "電話番号",
+    paymentLegalEmail: "メールアドレス",
+    paymentLegalReturn: "返品条件",
+    paymentLegalLeadTime: "発送期限",
+    paymentLegalOnRequest: "請求があれば遅滞なく提供します。開示請求はメールでご連絡ください。",
+    paymentSellerNote: "商品の販売者はこのお店の店主です。マチナウは販売者ではありません。",
     actionShare: "共有",
     today: "今日",
     todayHours: "今日の営業時間",
@@ -904,6 +918,20 @@ export const STORE_PAGE_LABELS = {
     actionReserve: "Book",
     actionShop: "Buy online",
     shopExternal: "Buy online (external site)",
+    paymentBuy: "Buy",
+    paymentPriceTaxIncluded: "¥{PRICE} (tax included)",
+    paymentShipping: "Shipping ¥{SHIPPING}",
+    paymentShippingIncluded: "Shipping included",
+    paymentLegalLink: "Legal notice (Specified Commercial Transactions Act)",
+    paymentLegalHeading: "Legal notice (Specified Commercial Transactions Act)",
+    paymentLegalSeller: "Seller",
+    paymentLegalAddress: "Address",
+    paymentLegalPhone: "Phone",
+    paymentLegalEmail: "Email",
+    paymentLegalReturn: "Returns",
+    paymentLegalLeadTime: "Shipping time",
+    paymentLegalOnRequest: "Provided without delay upon request. Please email us to request disclosure.",
+    paymentSellerNote: "The seller is the owner of this shop. Machinau is not the seller.",
     actionShare: "Share",
     today: "Today",
     todayHours: "Today's hours",
@@ -1337,6 +1365,20 @@ export const STORE_PAGE_LABELS = {
     actionReserve: "預約",
     actionShop: "前往購買",
     shopExternal: "前往購買（外部網站）",
+    paymentBuy: "購買",
+    paymentPriceTaxIncluded: "含稅 {PRICE} 日圓",
+    paymentShipping: "運費 {SHIPPING} 日圓",
+    paymentShippingIncluded: "免運費",
+    paymentLegalLink: "依特定商取引法之標示",
+    paymentLegalHeading: "依特定商取引法之標示",
+    paymentLegalSeller: "販售者",
+    paymentLegalAddress: "地址",
+    paymentLegalPhone: "電話號碼",
+    paymentLegalEmail: "電子郵件",
+    paymentLegalReturn: "退貨條件",
+    paymentLegalLeadTime: "出貨期限",
+    paymentLegalOnRequest: "如有請求，將立即提供。請以電子郵件聯絡我們申請揭露。",
+    paymentSellerNote: "商品的販售者是本店店主。Machinau 不是販售者。",
     actionShare: "分享",
     today: "今天",
     todayHours: "今天的營業時間",
@@ -2186,6 +2228,12 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
     ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(location.latitude + "," + location.longitude)
     : "";
   const machinauUrl = "/?shop=" + encodeURIComponent(PUBLIC_STORE_ID_PREFIX + storeId);
+  // マチナウ内決済（ハンドメイド限定）。options.payment は条件を満たす時だけ
+  // サーバー（readPublicStorePayment）が渡す。無ければ購入ボタン・特商法表記は一切出さない。
+  const payment =
+    options && options.payment && options.payment.items && options.payment.legal
+      ? options.payment
+      : null;
 
   // ---- ファーストビュー：写真(1枚目)・種類と地域・店名 ----
   const eyebrow = categoryText + (areaText !== "" ? "・" + areaText : "");
@@ -2265,7 +2313,7 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
       language !== "ja" && store.menuTranslations && Array.isArray(store.menuTranslations[language])
         ? store.menuTranslations[language]
         : [];
-    const menuHtml = custom.menuItems.map(function(item) {
+    const menuHtml = custom.menuItems.map(function(item, itemIndex) {
       const allergenCodes = (Array.isArray(item.allergens) ? item.allergens : []).filter(function(code) { return !!labels.allergen[code]; });
       let allergenHtml = "";
       if (allergenCodes.length > 0) {
@@ -2284,6 +2332,30 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
             "</div>";
         }
       }
+      let paymentHtml = "";
+      const paymentItem = payment ? payment.items[itemIndex] : null;
+      if (paymentItem && Number.isInteger(paymentItem.salePriceJpy)) {
+        const priceText = labels.paymentPriceTaxIncluded.replace(
+          "{PRICE}", paymentItem.salePriceJpy.toLocaleString("ja-JP")
+        );
+        const shippingText = paymentItem.shippingJpy > 0
+          ? labels.paymentShipping.replace("{SHIPPING}", paymentItem.shippingJpy.toLocaleString("ja-JP"))
+          : labels.paymentShippingIncluded;
+        const checkoutUrl = "/checkout.html?store=" + encodeURIComponent(storeId) +
+          "&item=" + itemIndex + (language === "ja" ? "" : "&lang=" + language);
+        paymentHtml =
+          "<p class=\"payment-price\">" + escapeStorePageHtml(priceText) +
+          "（" + escapeStorePageHtml(shippingText) + "）</p>" +
+          "<p class=\"payment-note\">" + escapeStorePageHtml(labels.paymentLegalLeadTime) +
+          "：" + escapeStorePageHtml(readText(payment.legal.shippingLeadTime)) + "</p>" +
+          "<p class=\"payment-note\">" + escapeStorePageHtml(labels.paymentLegalReturn) +
+          "：" + escapeStorePageHtml(readText(payment.legal.returnPolicy)) + "</p>" +
+          "<div class=\"button-row\"><a class=\"button primary\" href=\"" +
+          escapeStorePageHtml(checkoutUrl) + "\" data-payment-buy=\"" + itemIndex + "\">" +
+          escapeStorePageHtml(labels.paymentBuy) + "</a>" +
+          "<a class=\"button\" href=\"#store-payment-legal\">" +
+          escapeStorePageHtml(labels.paymentLegalLink) + "</a></div>";
+      }
       return (
         "<li>" +
           (isSafeImageUrl(item.photoUrl) ? "<img src=\"" + escapeStorePageHtml(buildStorePageImageUrl(item.photoUrl, 300)) + "\" alt=\"" + escapeStorePageHtml(fillLabel(labels.menuPhotoAlt, { name: item.name, n: "" })) + "\" loading=\"lazy\" decoding=\"async\">" : "") +
@@ -2292,6 +2364,7 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
           (readText(item.description) !== "" ? "<p class=\"desc\">" + escapeStorePageHtml(item.description) + "</p>" : "") +
           allergenHtml +
           translationHtml +
+          paymentHtml +
           "</div>" +
         "</li>"
       );
@@ -2316,6 +2389,31 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
                     : labels.headingMenu,
       "<ul class=\"menu\"" + jaAttribute + ">" + menuHtml + "</ul>" +
       (anyAllergens ? "<p class=\"note\">" + escapeStorePageHtml(labels.menuAllergyNote) + "</p>" : "")
+    ));
+  }
+
+  // ---- マチナウ内決済の特商法表記（購入ボタンが出る時だけ） ----
+  if (payment) {
+    const legal = payment.legal;
+    const legalRows = [
+      [labels.paymentLegalSeller, readText(legal.sellerName)],
+      [labels.paymentLegalAddress,
+        legal.disclosureMode === "on_request" ? labels.paymentLegalOnRequest : readText(legal.address)],
+      [labels.paymentLegalPhone,
+        legal.disclosureMode === "on_request" ? labels.paymentLegalOnRequest : readText(legal.phone)],
+      [labels.paymentLegalEmail, readText(legal.contactEmail)],
+      [labels.paymentLegalLeadTime, readText(legal.shippingLeadTime)],
+      [labels.paymentLegalReturn, readText(legal.returnPolicy)]
+    ].filter(function(row) { return row[1] !== ""; });
+    sections.push(buildSectionHtml(
+      labels.paymentLegalHeading,
+      "<div class=\"panel\"><table class=\"hours\">" +
+        legalRows.map(function(row) {
+          return "<tr><th scope=\"row\">" + escapeStorePageHtml(row[0]) + "</th><td" +
+            jaAttribute + ">" + escapeStorePageHtml(row[1]) + "</td></tr>";
+        }).join("") +
+        "</table><p class=\"note\">" + escapeStorePageHtml(labels.paymentSellerNote) + "</p></div>",
+      "store-payment-legal"
     ));
   }
 
@@ -2603,7 +2701,19 @@ export async function readPublicStorePage(database, storeId, deps) {
     }
   }
 
-  return { store: store, custom: custom };
+  let payment = null;
+
+  if (deps && typeof deps.readPublicStorePayment === "function") {
+    try {
+      payment = await deps.readPublicStorePayment(database, storeId);
+    } catch (paymentError) {
+      // 決済情報を読めない時は購入ボタンを出さない（店舗ページ自体は表示する）。
+      console.error("店舗ページ：決済情報の読み取りエラー：", paymentError && paymentError.message);
+      payment = null;
+    }
+  }
+
+  return { store: store, custom: custom, payment: payment };
 }
 
 function sendStorePageEnd(response, status, language, kind) {
@@ -2653,7 +2763,9 @@ export async function handleRenderStorePage(request, response, deps) {
     response.setHeader("X-Robots-Tag", "noindex");
   }
 
-  return response.status(200).send(buildStorePageHtml(storeId, page.store, page.custom, language));
+  return response.status(200).send(
+    buildStorePageHtml(storeId, page.store, page.custom, language, { payment: page.payment })
+  );
 }
 
 // sitemap 用：公開中の店舗ページの URL(旅行者向けの一覧と同じ判定)。

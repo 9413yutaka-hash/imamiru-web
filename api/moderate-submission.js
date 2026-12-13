@@ -238,6 +238,18 @@ import {
   isStoreCardLiveTrialToken
 } from "./_lib/store-billing.js";
 
+// マチナウ内決済（ハンドメイド限定・試験導入）。実処理は api/_lib/store-payment.js。
+// コード内スイッチ STORE_PAYMENT_ENABLED が false の間は全 mode が無効応答。
+import {
+  handleStorePaymentStatus,
+  handleStorePaymentOnboardStart,
+  handleStorePaymentProfileUpdate,
+  handleStorePaymentOrders,
+  handlePublicStorePaymentQuote,
+  handlePublicStorePaymentCheckout,
+  readPublicStorePayment
+} from "./_lib/store-payment.js";
+
 // STEP 47 / 47-B｜店舗アカウントの退会(セルフ削除。清算待ち→清算の後に削除)。実処理はapi/_lib/store-account-deletion.js。
 import {
   handleAccountDeletionSweep,
@@ -31513,6 +31525,11 @@ function buildStoreSelfServiceDeps() {
     readPublicStoreCustomProfiles: function(database, storeIds) {
       return readPublicStoreCustomProfiles(database, storeIds, Date.now());
     },
+    // マチナウ内決済｜店舗ページの購入ボタン・特商法表記（条件を満たす時だけ。
+    // フラグオフ・条件未達では null＝一切出さない）。
+    readPublicStorePayment: function(database, storeId) {
+      return readPublicStorePayment(database, storeId, buildStorePaymentDeps());
+    },
     // STEP 57｜店舗一覧(storeMyStores)の案内用：旅行者に公開されているか(一覧と同じ判定)と、月額プランの利用権限。
     isStorePubliclyVisible: function(database, storeId) {
       return readPublicStoreProfileForShare(database, storeId).then(function(store) {
@@ -31618,6 +31635,33 @@ function buildStoreBillingDeps() {
     // 課金開始前のProduction・ほかのPreviewでは false(請求書・台帳を読まない)。
     isStoreInvoiceHistoryAvailable: function() {
       return IMADAKE_CV_BILLING_STARTED === true || isPreviewStoreInvoiceHistoryEnabled(process.env);
+    }
+  };
+}
+
+// マチナウ内決済へ渡す部品。Stripe のキーは環境変数から store-payment.js が読み、
+// 安全条件（コード内スイッチ・専用キー・Production 以外はテストのみ）を確かめる。
+function buildStorePaymentDeps() {
+  return {
+    getFirebaseAdminApp: getFirebaseAdminApp,
+    getFirestore: getFirestore,
+    readRequestBody: readRequestBody,
+    resolveStoreUserActor: resolveStoreUserActor,
+    claimRateLimit: claimRateLimit,
+    computeRateLimitIdentifier: computeRateLimitIdentifier,
+    hashClientIpAddress: hashClientIpAddress,
+    env: process.env,
+    fetch: function(url, options) {
+      return fetch(url, options);
+    },
+    // 連結アカウントの contact_email 用（店主本人のログインメール。応答には出さない）。
+    getActorEmail: async function(uid) {
+      try {
+        const user = await getAuth(getFirebaseAdminApp()).getUser(uid);
+        return user && typeof user.email === "string" ? user.email : "";
+      } catch (error) {
+        return "";
+      }
     }
   };
 }
@@ -32418,6 +32462,31 @@ export default async function handler(
       request,
       response,
       buildStoreSelfServiceDeps()
+    );
+  }
+
+  // マチナウ内決済（ハンドメイド限定）。フラグオフの間は全 mode が無効応答。
+  const storePaymentHandlers =
+    {
+      storePaymentStatus: handleStorePaymentStatus,
+      storePaymentOnboardStart: handleStorePaymentOnboardStart,
+      storePaymentProfileUpdate: handleStorePaymentProfileUpdate,
+      storePaymentOrders: handleStorePaymentOrders,
+      publicStorePaymentQuote: handlePublicStorePaymentQuote,
+      publicStorePaymentCheckout: handlePublicStorePaymentCheckout
+    };
+
+  if (
+    typeof requestBody.mode === "string" &&
+    Object.prototype.hasOwnProperty.call(
+      storePaymentHandlers,
+      requestBody.mode
+    )
+  ) {
+    return storePaymentHandlers[requestBody.mode](
+      request,
+      response,
+      buildStorePaymentDeps()
     );
   }
 
