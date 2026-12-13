@@ -1070,6 +1070,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "美容・放鬆"
   },
 
+  category_fitness: {
+    ja: "フィットネス・運動指導",
+    en: "Fitness & coaching",
+    "zh-TW": "健身・運動指導"
+  },
+
   category_lodging: {
     ja: "宿泊",
     en: "Stay",
@@ -5273,6 +5279,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "美容・放鬆"
   },
 
+  store_account_category_fitness: {
+    ja: "フィットネス・運動指導",
+    en: "Fitness & coaching",
+    "zh-TW": "健身・運動指導"
+  },
+
   store_account_category_lodging: {
     ja: "宿泊",
     en: "Lodging",
@@ -7208,6 +7220,66 @@ const MACHINAU_TRANSLATIONS = {
     en: "Requesting a specific staff member",
     "zh-TW": "指定服務人員"
   },
+  store_profile_fitness_heading: {
+    ja: "指導の情報",
+    en: "Coaching details",
+    "zh-TW": "指導資訊"
+  },
+  store_profile_fitness_hint: {
+    ja: "カテゴリが「フィットネス・運動指導」の時だけ、店舗ページに表示されます。メニュー欄は「レッスン・プラン」として表示されます。トレーナー紹介・経歴・資格は「こだわり・ストーリー」に書けます。",
+    en: "Shown on your store page only when the category is Fitness & coaching. The menu section appears as “Lessons & plans”. Trainer introductions, experience and qualifications can go in “Our story”.",
+    "zh-TW": "僅在類別為「健身・運動指導」時顯示於店家頁面。菜單欄會以「課程・方案」顯示。教練介紹、經歷與資格可寫在「堅持・故事」中。"
+  },
+  store_profile_fitness_genre_label: {
+    ja: "指導ジャンル",
+    en: "Coaching areas",
+    "zh-TW": "指導項目"
+  },
+  store_profile_fitness_price_label: {
+    ja: "料金の目安（円）",
+    en: "Fee guide (JPY)",
+    "zh-TW": "費用參考（日圓）"
+  },
+  store_profile_fitness_trial_label: {
+    ja: "初回体験",
+    en: "Trial session",
+    "zh-TW": "初次體驗"
+  },
+  store_profile_fitness_format_label: {
+    ja: "指導形式",
+    en: "Format",
+    "zh-TW": "指導形式"
+  },
+  store_profile_fitness_format_one_on_one: {
+    ja: "マンツーマン",
+    en: "One-on-one",
+    "zh-TW": "一對一"
+  },
+  store_profile_fitness_format_group: {
+    ja: "グループ",
+    en: "Group",
+    "zh-TW": "團體"
+  },
+  store_profile_fitness_format_both: {
+    ja: "マンツーマン・グループ両方",
+    en: "One-on-one and group",
+    "zh-TW": "一對一與團體皆可"
+  },
+  store_profile_fitness_visiting_label: {
+    ja: "出張対応",
+    en: "Visiting sessions",
+    "zh-TW": "到府指導"
+  },
+  store_profile_fitness_audience_label: {
+    ja: "対象者",
+    en: "Who it's for",
+    "zh-TW": "適合對象"
+  },
+  store_profile_fitness_reservation_label: {
+    ja: "予約",
+    en: "Reservation",
+    "zh-TW": "預約"
+  },
   store_profile_other_heading: {
     ja: "ご案内の情報",
     en: "Details",
@@ -7432,6 +7504,86 @@ const MACHINAU_TRANSLATIONS = {
     ja: "その他",
     en: "Other",
     "zh-TW": "其他"
+  },
+  store_fitness_genre_strength_training: {
+    ja: "筋力トレーニング",
+    en: "Strength training",
+    "zh-TW": "肌力訓練"
+  },
+  store_fitness_genre_yoga: {
+    ja: "ヨガ",
+    en: "Yoga",
+    "zh-TW": "瑜伽"
+  },
+  store_fitness_genre_pilates: {
+    ja: "ピラティス",
+    en: "Pilates",
+    "zh-TW": "皮拉提斯"
+  },
+  store_fitness_genre_stretching: {
+    ja: "ストレッチ",
+    en: "Stretching",
+    "zh-TW": "伸展"
+  },
+  store_fitness_genre_dance: {
+    ja: "ダンス",
+    en: "Dance",
+    "zh-TW": "舞蹈"
+  },
+  store_fitness_genre_boxing: {
+    ja: "ボクシング",
+    en: "Boxing",
+    "zh-TW": "拳擊"
+  },
+  store_fitness_genre_kickboxing: {
+    ja: "キックボクシング",
+    en: "Kickboxing",
+    "zh-TW": "踢拳"
+  },
+  store_fitness_genre_martial_arts: {
+    ja: "武道・格闘技",
+    en: "Martial arts",
+    "zh-TW": "武道・格鬥技"
+  },
+  store_fitness_genre_sports_lesson: {
+    ja: "スポーツ教室",
+    en: "Sports lessons",
+    "zh-TW": "運動教室"
+  },
+  store_fitness_genre_other: {
+    ja: "その他",
+    en: "Other",
+    "zh-TW": "其他"
+  },
+  store_fitness_audience_beginners: {
+    ja: "初心者",
+    en: "Beginners",
+    "zh-TW": "初學者"
+  },
+  store_fitness_audience_women: {
+    ja: "女性",
+    en: "Women",
+    "zh-TW": "女性"
+  },
+  store_fitness_audience_men: {
+    ja: "男性",
+    en: "Men",
+    "zh-TW": "男性"
+  },
+  store_fitness_audience_seniors: {
+    ja: "シニア",
+    en: "Seniors",
+    "zh-TW": "銀髮族"
+  },
+  store_fitness_audience_children: {
+    ja: "子ども",
+    en: "Children",
+    "zh-TW": "兒童"
+  },
+  store_fitness_audience_athletes: {
+    ja: "アスリート",
+    en: "Athletes",
+    "zh-TW": "運動員"
   },
 
   // 形態タグ(軸2：どう営業しているか)。カテゴリー・設備とは別の軸(2026-11-21)。
