@@ -76,6 +76,7 @@ for (const [name, from, to] of cases) t("M " + name, CP.addOneCalendarMonthJst(f
 
 // ===================== environment gate =====================
 t("G1 申込の環境：Preview・対象ブランチ・machinau-preview の時だけ有効／Production・ほかのブランチ・ローカルは無効", FT.isPreviewStoreCustomPlanTrialEnabled(TRIAL_ENV) === true && FT.isPreviewStoreCustomPlanTrialEnabled({ ...TRIAL_ENV, VERCEL_ENV: "production" }) === false && FT.isPreviewStoreCustomPlanTrialEnabled({ ...TRIAL_ENV, VERCEL_GIT_COMMIT_REF: "preview/store-custom-plan" }) === false && FT.isPreviewStoreCustomPlanTrialEnabled({ ...TRIAL_ENV, VERCEL_ENV: undefined }) === false);
+t("G1b 有料店舗カード申込だけ preview/work でも有効／Production・ほかのブランチは無効", FT.isPreviewStoreCustomPlanSignupTrialEnabled({ ...TRIAL_ENV, VERCEL_GIT_COMMIT_REF: "preview/work" }) === true && FT.isPreviewStoreCustomPlanSignupTrialEnabled({ ...TRIAL_ENV, VERCEL_ENV: "production", VERCEL_GIT_COMMIT_REF: "preview/work" }) === false && FT.isPreviewStoreCustomPlanSignupTrialEnabled({ ...TRIAL_ENV, VERCEL_GIT_COMMIT_REF: "preview/store-custom-plan" }) === false);
 process.env.VERCEL_ENV = "production"; clearRate();
 let r = await call(SUB("S1"), "u1");
 process.env.VERCEL_ENV = "preview";

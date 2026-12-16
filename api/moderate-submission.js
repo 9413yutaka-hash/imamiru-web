@@ -4,7 +4,8 @@ import {
   readFirebaseServiceAccountText,
   isPreviewStoreInvoiceHistoryEnabled,
   isPreviewListingPhotoCopyTrialEnabled,
-  isPreviewStoreCustomPlanTrialEnabled
+  isPreviewStoreCustomPlanTrialEnabled,
+  isPreviewStoreCustomPlanSignupTrialEnabled
 } from "./_lib/firebase-target.js";
 
 // OpenAI API安全対策 STEP 2-B｜この街の情報・今日の地域情報の新しい生成だけを守る(地域名の正規化・回数の制限・緊急停止)。
@@ -31551,6 +31552,10 @@ function buildStoreSelfServiceDeps() {
     // STEP 44-B｜月額100円カスタマイズの申込を受け付ける環境か(Preview試験の環境だけ true、Productionは常に false)。
     isStoreCustomPlanTrialEnabled: function() {
       return isPreviewStoreCustomPlanTrialEnabled(process.env);
+    },
+    // 2026-12-17｜有料店舗カードの申込だけ preview/work の Preview でも受け付ける(決済テスト用)。
+    isStoreCustomPlanSignupTrialEnabled: function() {
+      return isPreviewStoreCustomPlanSignupTrialEnabled(process.env);
     },
     // STEP 44-C④｜月額100円カスタマイズの請求(請求用の Stripe の設定を読む環境変数と、Stripe への通信)。
     // ほかの店舗の処理はこの2つを使わない。

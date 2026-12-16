@@ -238,3 +238,15 @@ export function isPreviewListingPhotoCopyTrialEnabled(env, targets) {
 export function isPreviewStoreCustomPlanTrialEnabled(env, targets) {
   return isPreviewCvBillingTrialEnabled(env, targets);
 }
+
+// 2026-12-17｜有料店舗カードの申込だけは、今の作業ブランチ preview/work の Preview でも受け付ける。
+// 決済の通しテストのため。課金対象判定・月末締め・請求・写真複製・運営管理プラン申込の
+// 有効条件(PREVIEW_CV_BILLING_TRIAL_TARGETS)は変えない。Productionでは常に false。
+export const PREVIEW_STORE_CUSTOM_PLAN_SIGNUP_TRIAL_TARGETS = Object.freeze({
+  "preview/stripe-card-setup": "machinau-preview",
+  "preview/work": "machinau-preview"
+});
+
+export function isPreviewStoreCustomPlanSignupTrialEnabled(env, targets) {
+  return isPreviewCvBillingTrialEnabled(env, targets || PREVIEW_STORE_CUSTOM_PLAN_SIGNUP_TRIAL_TARGETS);
+}
