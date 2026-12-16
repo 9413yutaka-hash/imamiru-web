@@ -327,11 +327,23 @@ export async function handleStoreListingClaimCreate(request, response, deps) {
       return sendError(response, 409, "listing_already_linked");
     }
 
-    // 2026-12-11 代表決定｜引き継ぐ＝契約。契約が無い状態では引き継ぎを完了させない。
-    // 登録済みの自分の店舗：その店舗の契約が有効な時だけつなぐ(無ければ先に申し込んでもらう)。
+    // 2026-12-11 代表決定｜引き継ぐ＝契約。2026-12-16 無料オーナーカード導入で、
+    // 「カード登録必須・契約は有料移行時」の無料引き継ぎも選べるようにした。
+    // 登録済みの自分の店舗：有料契約か無料オーナーカード(同意＋カード)が有効な時だけつなぐ。
+    const claimPlan = body.claimPlan === "free" ? "free" : "paid";
+
     if (targetType === "existing_store") {
-      if (typeof deps.readStoreCardPlanActive !== "function" ||
-        !(await deps.readStoreCardPlanActive(database, targetStoreId, Date.now()))) {
+      const planActive = typeof deps.readStoreCardPlanActive === "function" &&
+        await deps.readStoreCardPlanActive(database, targetStoreId, Date.now());
+      let freeActive = false;
+
+      if (!planActive && typeof deps.readStoreFreeCardActive === "function") {
+        const profileSnapshot = await database.collection(STORE_PROFILES_COLLECTION).doc(targetStoreId).get();
+        freeActive = await deps.readStoreFreeCardActive(
+          database, targetStoreId, profileSnapshot.exists ? profileSnapshot.data() || {} : {}, null);
+      }
+
+      if (!planActive && !freeActive) {
         return sendError(response, 403, "plan_required", { targetStoreId: targetStoreId });
       }
     }
@@ -348,12 +360,20 @@ export async function handleStoreListingClaimCreate(request, response, deps) {
         return sendError(response, 409, card && typeof card.reason === "string" && card.reason !== "" ? card.reason : "card_billing_unavailable");
       }
 
-      signup = typeof deps.resolveStoreCardPlanSignup === "function" && typeof deps.writeNewStoreCardPlanInTransaction === "function"
-        ? deps.resolveStoreCardPlanSignup(deps, body)
-        : { ok: false, status: 403, reason: "plan_signup_unavailable" };
+      if (claimPlan === "free") {
+        // 無料引き継ぎ：無料カードへの明示同意が必須(契約は作らない。無料の間は課金しない)。
+        if (body.freeCardConsentVersion !== deps.freeOwnerCardConsentVersion) {
+          return sendError(response, 403, "free_card_consent_required");
+        }
+        signup = { ok: true, free: true };
+      } else {
+        signup = typeof deps.resolveStoreCardPlanSignup === "function" && typeof deps.writeNewStoreCardPlanInTransaction === "function"
+          ? deps.resolveStoreCardPlanSignup(deps, body)
+          : { ok: false, status: 403, reason: "plan_signup_unavailable" };
 
-      if (!signup.ok) {
-        return sendError(response, signup.status, signup.reason, signup.extra);
+        if (!signup.ok) {
+          return sendError(response, signup.status, signup.reason, signup.extra);
+        }
       }
     }
 
@@ -416,10 +436,25 @@ export async function handleStoreListingClaimCreate(request, response, deps) {
         reason: "",
         // 2026-12-11 代表決定｜既存の自店舗：同じトランザクションで契約が今も有効か確かめる。
         // 新しいお店：店舗カード契約(同意の証跡付き)を同時に成立させる。
-        readPlanActive: function(storeId) {
-          return deps.readStoreCardPlanActive(database, storeId, nowMillis, transaction);
+        claimPlan: claimPlan,
+        freeCardConsentVersion: deps.freeOwnerCardConsentVersion,
+        claimantUidForFreeCard: actor.uid,
+        readPlanActive: async function(storeId) {
+          if (await deps.readStoreCardPlanActive(database, storeId, nowMillis, transaction)) {
+            return true;
+          }
+          if (typeof deps.readStoreFreeCardActive !== "function") {
+            return false;
+          }
+          const profileSnapshot = await transaction.get(
+            database.collection(STORE_PROFILES_COLLECTION).doc(storeId));
+          return deps.readStoreFreeCardActive(
+            database, storeId, profileSnapshot.exists ? profileSnapshot.data() || {} : {}, transaction);
         },
         writeNewPlan: function(storeId) {
+          if (claimPlan === "free") {
+            return null;
+          }
           return deps.writeNewStoreCardPlanInTransaction(transaction, database, {
             storeId: storeId,
             uid: actor.uid,
@@ -769,6 +804,12 @@ async function linkListingInTransaction(transaction, database, params) {
       paymentMethodCodes: copiedFields.paymentMethodCodes,
       featureCodes: copiedFields.featureCodes,
       copiedFromSubmissionId: copiedFields.copiedFromSubmissionId,
+      // 2026-12-16｜無料引き継ぎの同意の証跡(有料引き継ぎでは書かない)。
+      ...(params.claimPlan === "free" ? {
+        freeCardConsentVersion: params.freeCardConsentVersion,
+        freeCardConsentUid: params.claimantUidForFreeCard,
+        freeCardConsentedAt: FieldValue.serverTimestamp()
+      } : {}),
       sourceLanguage: "ja",
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp()

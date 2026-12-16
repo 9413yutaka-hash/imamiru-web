@@ -983,6 +983,16 @@
           <button type="button" class="small-button" id="storePageCopyButton" data-i18n="store_page_copy_button">URLをコピー</button>
           <span class="hint" id="storePageCopyStatus" role="status" aria-live="polite"></span>
         </div>
+        <!-- 2026-12-16｜無料オーナーカード：情報入力とプレビューを見せた後、公開の最後の1歩で
+             同意とカード登録を求める。無料の間は課金しないことを明記する。 -->
+        <div class="plan-terms" id="freeCardBox" hidden>
+          <p class="plan-terms-heading" data-i18n="store_free_card_heading">無料オーナーカードで公開する</p>
+          <p class="hint" data-i18n="store_free_card_intro"></p>
+          <p class="hint" data-i18n="store_free_card_no_charge"></p>
+          <p class="hint" id="freeCardActiveNote" hidden data-i18n="store_free_card_active_note"></p>
+          <p class="hint" id="freeCardCardNote" hidden><span data-i18n="store_free_card_card_required"></span> <a href="store-account.html" data-i18n="store_custom_plan_card_link"></a></p>
+          <label class="plan-consent" id="freeCardConsentRow"><input type="checkbox" id="freeCardConsentCheck"> <span data-i18n="store_free_card_consent_label"></span></label>
+        </div>
         <p class="message info" id="publishSaveFirstNote" data-i18n="store_profile_publish_save_first"></p>
         <div id="publishMessage" class="message" role="status" aria-live="polite"></div>
         <button type="button" class="primary-button" id="publishButton" data-i18n="store_profile_publish_button">公開する</button>
@@ -2144,10 +2154,31 @@
         });
 
         document.getElementById("publishSaveFirstNote").classList.toggle("show", dirty && editable && !isPublished());
+
+        // 2026-12-16｜無料オーナーカードの案内。有料契約中は出さない。
+        const freeBox = document.getElementById("freeCardBox");
+        const isFreeTier = !!publication && publication.planTier === "free";
+        const showFreeBox = !!publication && publication.planTier !== "paid";
+        freeBox.hidden = !showFreeBox;
+        document.getElementById("freeCardActiveNote").hidden = !(isFreeTier && isPublished());
+        document.getElementById("freeCardCardNote").hidden = !showFreeBox || publication.cardRegistered === true;
+        document.getElementById("freeCardConsentRow").hidden = isPublished() || publication.freeCardConsented === true;
+        // 専用アドレスは有料だけ。無料公開中・未契約では固定URLの行を出さない。
+        document.querySelector(".store-page-row").hidden = !!publication && publication.planTier !== "paid";
+
         const publishButton = document.getElementById("publishButton");
         publishButton.hidden = isPublished();
-        publishButton.disabled = publishing || saving || dirty || !publication || missing.length > 0;
-        publishButton.textContent = t(publishing ? "store_profile_publishing_button" : "store_profile_publish_button");
+        // 条件不足が「plan」だけなら、無料カードの同意＋カード登録で公開できる。
+        const freePublishReady = showFreeBox && missing.length === 1 && missing[0] === "plan" &&
+          publication.cardRegistered === true &&
+          (publication.freeCardConsented === true || document.getElementById("freeCardConsentCheck").checked);
+        publishButton.disabled = publishing || saving || dirty || !publication ||
+          (missing.length > 0 && !freePublishReady);
+        publishButton.textContent = t(publishing
+          ? "store_profile_publishing_button"
+          : freePublishReady || (showFreeBox && missing.includes("plan"))
+            ? "store_free_card_publish_button"
+            : "store_profile_publish_button");
         const unpublishButton = document.getElementById("unpublishButton");
         unpublishButton.hidden = !isPublished();
         unpublishButton.disabled = publishing || saving;
@@ -2164,7 +2195,12 @@
         publishing = true;
         renderPublication();
         try {
-          const response = await callApi({ mode: "storeProfilePublish", storeId: storeId, expectedRevision: revision });
+          const publishBody = { mode: "storeProfilePublish", storeId: storeId, expectedRevision: revision };
+          if (publication && publication.planTier !== "paid" &&
+              document.getElementById("freeCardConsentCheck").checked) {
+            publishBody.freeCardConsentVersion = publication.freeCardConsentVersion;
+          }
+          const response = await callApi(publishBody);
           const result = response.result || {};
           if (response.status === 200 && result.success) {
             publication = result.publication || publication;
@@ -4630,6 +4666,7 @@
           loadProfile();
         });
         document.getElementById("publishButton").addEventListener("click", handlePublish);
+        document.getElementById("freeCardConsentCheck").addEventListener("change", renderPublication);
         document.getElementById("identityEditButton").addEventListener("click", openIdentityEditor);
         document.getElementById("identityCancelButton").addEventListener("click", function () {
           clearIdentityMessage();

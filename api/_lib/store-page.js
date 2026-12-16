@@ -2685,7 +2685,8 @@ export async function readPublicStorePage(database, storeId, deps) {
 
   const store = await readPublicStoreProfileForShare(database, storeId, { includeContact: true, includeDescriptionTranslations: ["en", "zh-TW"], includeMenuTranslations: ["en", "zh-TW"] });
 
-  if (!store) {
+  // 2026-12-16｜無料オーナーカードには専用アドレスが無い(モーダル表示のみ)。
+  if (!store || store.planTier === "free") {
     return null;
   }
 
@@ -2771,6 +2772,7 @@ export async function handleRenderStorePage(request, response, deps) {
 // sitemap 用：公開中の店舗ページの URL(旅行者向けの一覧と同じ判定)。
 export function buildStorePageSitemapEntries(stores) {
   return (stores || [])
+    .filter(function(store) { return !store || store.planTier !== "free"; })
     .map(function(store) {
       const id = store && typeof store.id === "string" && store.id.indexOf(PUBLIC_STORE_ID_PREFIX) === 0
         ? store.id.slice(PUBLIC_STORE_ID_PREFIX.length)
