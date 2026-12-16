@@ -722,6 +722,17 @@
             <!-- 2026-12-11 代表決定｜引き継ぐ＝契約。新しい店舗として引き継ぐ時は、カード登録＋
                  店舗カード契約(初回800円・月額300円)の申込みと一体。登録済みの自分の店舗につなぐ時は、
                  その店舗の契約が有効な時だけつなげる(無ければ先にその店舗で申し込む)。 -->
+            <div class="field" id="claimPlanChoice">
+              <span class="field-label" data-i18n="store_claim_plan_label">どちらのカードで引き継ぎますか</span>
+              <label class="check-line"><input type="radio" name="claimPlan" value="free" checked> <span data-i18n="store_claim_plan_free">無料オーナーカード（無料・写真3枚まで・専用アドレスなし）</span></label>
+              <label class="check-line"><input type="radio" name="claimPlan" value="paid"> <span data-i18n="store_claim_plan_paid">有料店舗カード（初月800円のみ、2か月目から月額税込300円・専用アドレスと今だけ投稿）</span></label>
+            </div>
+            <div class="plan-terms" id="claimFreeTerms">
+              <p class="plan-terms-heading" data-i18n="store_free_card_heading">無料オーナーカードで公開する</p>
+              <p class="hint" data-i18n="store_free_card_intro"></p>
+              <p class="hint" data-i18n="store_free_card_no_charge"></p>
+              <label class="plan-consent"><input type="checkbox" id="claimFreeConsentCheck"> <span data-i18n="store_free_card_consent_label"></span></label>
+            </div>
             <div class="plan-terms" id="claimPlanTerms">
               <p class="plan-terms-heading" data-i18n="store_card_plan_terms_heading">料金と条件（店舗カード）</p>
               <ul class="plan-terms-list">
@@ -1045,6 +1056,7 @@
       };
       // STEP 58｜店舗カード月額契約への同意の版(サーバーの STORE_CARD_PLAN_CONSENT_VERSION・店舗プロフィール画面と同じ値)。
       const STORE_CARD_PLAN_CONSENT_VERSION = "store-card-monthly-2026-12-03";
+      const FREE_OWNER_CARD_CONSENT_VERSION = "free-owner-card-2026-12-16";
       const STORE_FIELD_ERROR_KEYS = {
         storeName: "store_account_store_err_name",
         categoryCode: "store_account_store_err_category",
@@ -2397,9 +2409,19 @@
         // 登録済みの店舗はその店舗の契約が有効な時だけ引き継げる(最終判定はサーバー)。
         const checked = document.querySelector('input[name="claimTarget"]:checked');
         const newStore = !checked || checked.value === "new_store";
+        const planChoice = document.querySelector('input[name="claimPlan"]:checked');
+        const freeClaim = !planChoice || planChoice.value === "free";
         const terms = document.getElementById("claimPlanTerms");
         if (terms) {
-          terms.hidden = !newStore;
+          terms.hidden = !newStore || freeClaim;
+        }
+        const freeTerms = document.getElementById("claimFreeTerms");
+        if (freeTerms) {
+          freeTerms.hidden = !newStore || !freeClaim;
+        }
+        const planChoiceBox = document.getElementById("claimPlanChoice");
+        if (planChoiceBox) {
+          planChoiceBox.hidden = !newStore;
         }
         const planNotice = document.getElementById("claimPlanRequiredNotice");
         if (planNotice) {
@@ -2416,7 +2438,10 @@
           claimButton.disabled =
             claimBusy ||
             !!(claimPreview && claimPreview.linkState === "linked") ||
-            (newStore && (!claimCardReady || document.getElementById("claimConsentCheck").checked !== true)) ||
+            (newStore && (!claimCardReady ||
+              (freeClaim
+                ? document.getElementById("claimFreeConsentCheck").checked !== true
+                : document.getElementById("claimConsentCheck").checked !== true))) ||
             (!newStore && !selectedClaimStorePlanActive());
         }
       }
@@ -2831,11 +2856,21 @@
             return showClaimMessage("store_claim_err_target", "error");
           }
         } else {
-          // 2026-12-11 代表決定｜新しい店舗としての引き継ぎは店舗カード契約の申込みと一体。
-          if (document.getElementById("claimConsentCheck").checked !== true) {
-            return showClaimMessage("store_signup_consent_required", "error");
+          // 2026-12-16｜引き継ぎでは無料オーナーカードか有料店舗カードを選べる。
+          const planChoice = document.querySelector('input[name="claimPlan"]:checked');
+          if (!planChoice || planChoice.value === "free") {
+            if (document.getElementById("claimFreeConsentCheck").checked !== true) {
+              return showClaimMessage("store_signup_consent_required", "error");
+            }
+            payload.claimPlan = "free";
+            payload.freeCardConsentVersion = FREE_OWNER_CARD_CONSENT_VERSION;
+          } else {
+            if (document.getElementById("claimConsentCheck").checked !== true) {
+              return showClaimMessage("store_signup_consent_required", "error");
+            }
+            payload.claimPlan = "paid";
+            payload.planConsentVersion = STORE_CARD_PLAN_CONSENT_VERSION;
           }
-          payload.planConsentVersion = STORE_CARD_PLAN_CONSENT_VERSION;
         }
         claimBusy = true;
         const button = document.getElementById("claimSubmitButton");
@@ -3499,6 +3534,10 @@
           radio.addEventListener("change", updateClaimTargetSelect);
         });
         document.getElementById("claimConsentCheck").addEventListener("change", updateClaimSubmitButton);
+        document.getElementById("claimFreeConsentCheck").addEventListener("change", updateClaimSubmitButton);
+        document.querySelectorAll('input[name="claimPlan"]').forEach(function (radio) {
+          radio.addEventListener("change", updateClaimSubmitButton);
+        });
         document.getElementById("claimTargetStoreSelect").addEventListener("change", updateClaimSubmitButton);
         document.getElementById("openStoreFormButton").addEventListener("click", openStoreForm);
         // STEP 42-D｜カード登録へ進む時、登録後に戻る作業を覚えておく。

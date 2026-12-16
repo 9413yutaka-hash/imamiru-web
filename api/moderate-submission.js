@@ -123,6 +123,8 @@ import {
   checkStoreProfileEditor,
   checkStoreProfilePaidEditor,
   readStoreCardPlanActive,
+  readStoreFreeCardActive,
+  FREE_OWNER_CARD_CONSENT_VERSION,
   buildStorePhotoFolder,
   isStorePhotoPublicId
 } from "./_lib/store-profile.js";
@@ -31541,6 +31543,9 @@ function buildStoreSelfServiceDeps() {
     },
     // STEP 58｜店主の編集・管理は月額100円の契約が必須。新規登録・引き継ぎ(新しいお店)は申込と一体で契約を作る。
     readStoreCardPlanActive: readStoreCardPlanActive,
+    // 2026-12-16｜無料オーナーカードでの引き継ぎ(カード登録必須・契約は有料移行時)。
+    readStoreFreeCardActive: readStoreFreeCardActive,
+    freeOwnerCardConsentVersion: FREE_OWNER_CARD_CONSENT_VERSION,
     resolveStoreCardPlanSignup: resolveStoreCardPlanSignup,
     writeNewStoreCardPlanInTransaction: writeNewStoreCardPlanInTransaction,
     // STEP 44-B｜月額100円カスタマイズの申込を受け付ける環境か(Preview試験の環境だけ true、Productionは常に false)。
@@ -31790,7 +31795,9 @@ function buildImadakeDeps() {
     },
     checkImadakeBillingCardInTransaction: function(transaction, database, storeId) {
       return checkImadakeBillingCardInTransaction(transaction, database, storeId, { env: process.env });
-    }
+    },
+    // 2026-12-16｜今だけ投稿は有料店舗カード必須(無料オーナーカードでは投稿不可)。
+    readStoreCardPlanActive: readStoreCardPlanActive
   };
 }
 

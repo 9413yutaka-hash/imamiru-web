@@ -72,7 +72,9 @@ function deps(m, o = {}) {
     // 2026-12-03 課金開始：新規投稿は課金対象になりカード登録が必須のため、この試験ではカード登録済みとして扱う
     // （カードの確認自体は imadake-card-requirement-test.mjs で確かめる）。
     checkImadakeBillingCard: async () => ({ ok: true }),
-    checkImadakeBillingCardInTransaction: async () => ({ ok: true })
+    checkImadakeBillingCardInTransaction: async () => ({ ok: true }),
+    // 2026-12-16｜今だけ投稿は有料店舗カード必須。この試験の店舗は契約中として扱う。
+    readStoreCardPlanActive: async () => true
   };
 }
 const res = () => ({ code: 0, body: null, headers: {}, status(c) { this.code = c; return this; }, json(b) { this.body = b; return this; }, setHeader(k, v) { this.headers[k] = v; } });

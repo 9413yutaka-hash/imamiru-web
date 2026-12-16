@@ -4002,6 +4002,10 @@ function buildStoreProfileListShop(store) {
 
   return {
     listingType: STORE_PROFILE_LIST_LISTING_TYPE,
+    // 2026-12-16｜無料オーナーカードはモーダル表示のみ(専用アドレスなし)。
+    planTier: store.planTier === "free" ? "free" : "paid",
+    phone: typeof store.phone === "string" ? store.phone : "",
+    businessHours: store.businessHours && typeof store.businessHours === "object" ? store.businessHours : null,
     firestoreId: store.id,
     name: store.storeName,
     category: internalCategory,
@@ -4728,7 +4732,9 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
   // Googlebotが /shop/{storeId} を発見できるようにする。お気に入り・
   // 地図・詳細ボタンはリンクより手前に置き、従来どおり押せる。
   // 無料掲載カードはこの関数を通らないため、リンクは付かない。
+  const isFreeOwnerCard = shop.planTier === "free";
   const storePagePath =
+    !isFreeOwnerCard &&
     typeof shop.firestoreId === "string" &&
     shop.firestoreId.indexOf("sp_") === 0 &&
     shop.firestoreId.length > 3
@@ -4749,9 +4755,9 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
           return;
         }
 
-        openStoreProfilePage(
-          '${escapeHtml(shop.firestoreId)}'
-        );
+        ${isFreeOwnerCard
+          ? `openShopModal('${escapeHtml(shop.firestoreId)}', 'card');`
+          : `openStoreProfilePage('${escapeHtml(shop.firestoreId)}');`}
       "
     >
       ${
@@ -4782,7 +4788,9 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
         </div>
         <div class="user-post-badge-row">
           <span class="user-post-badge store-managed-badge">${escapeHtml(getMachinauTranslation("shop_store_managed_badge", language))}</span>
-          <span class="user-post-badge store-page-badge">${escapeHtml(getMachinauTranslation("shop_store_page_badge", language))}</span>
+          ${isFreeOwnerCard
+            ? `<span class="user-post-badge store-page-badge">${escapeHtml(getMachinauTranslation("shop_free_owner_card_badge", language))}</span>`
+            : `<span class="user-post-badge store-page-badge">${escapeHtml(getMachinauTranslation("shop_store_page_badge", language))}</span>`}
         </div>
         <p class="shop-description">${escapeHtml(getShopDisplayMessage(shop, language))}</p>
         <div class="shop-info-row">
@@ -7319,6 +7327,34 @@ function openShopModal(
   // (文章が区切りなく続いて読みにくいという 2026-11-17 調査の指摘)。
   const modalPermanentInfoParts = [];
 
+  // 2026-12-16｜無料オーナーカードはモーダルが詳細画面。営業時間(曜日ごと)をここに出す。
+  // 登録された営業時間をそのまま出すだけで、今日開いているとは言わない。
+  if (isStoreProfileShop && selectedShop.planTier === "free" &&
+      selectedShop.businessHours && selectedShop.businessHours.weekly) {
+    const freeHoursLines = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+      .map(function(day) {
+        const ranges = Array.isArray(selectedShop.businessHours.weekly[day])
+          ? selectedShop.businessHours.weekly[day]
+          : [];
+        if (ranges.length === 0) {
+          return "";
+        }
+        const dayLabel = getMachinauTranslation("shop_closed_day_" + day, getCurrentMachinauLanguage());
+        return dayLabel + " " + ranges.map(function(range) {
+          return range.open + "–" + range.close;
+        }).join(", ");
+      })
+      .filter(function(line) { return line !== ""; });
+    if (freeHoursLines.length > 0) {
+      modalPermanentInfoParts.push(freeHoursLines.map(function(line) {
+        return escapeHtml(line);
+      }).join("<br>"));
+    }
+    if (typeof selectedShop.businessHours.note === "string" && selectedShop.businessHours.note !== "") {
+      modalPermanentInfoParts.push(escapeHtml(selectedShop.businessHours.note));
+    }
+  }
+
   if (modalPermanentAdHoursLines.length > 0) {
     modalPermanentInfoParts.push(
       modalPermanentAdHoursLines
@@ -7331,9 +7367,13 @@ function openShopModal(
 
   // 16項目⑥｜常設店舗広告の電話番号(未設定なら何も出さない)。押すと電話をかけられる。
   const modalPermanentAdPhone =
-    isAdminPost || isStoreProfileShop || !selectedShop.permanentAdHours
+    isAdminPost
       ? ""
-      : selectedShop.permanentAdHours.phone;
+      : isStoreProfileShop
+        ? (selectedShop.planTier === "free" && typeof selectedShop.phone === "string" ? selectedShop.phone : "")
+        : !selectedShop.permanentAdHours
+          ? ""
+          : selectedShop.permanentAdHours.phone;
 
   if (modalPermanentAdPhone) {
     modalPermanentInfoParts.push(

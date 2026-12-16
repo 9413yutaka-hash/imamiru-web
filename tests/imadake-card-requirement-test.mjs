@@ -84,7 +84,9 @@ function deps(m, o = {}) {
     buildModerationInput: (x) => x, callOpenAiModeration: async (input) => { calls.moderation++; return (Array.isArray(input) ? input : [input]).map(() => ({ flagged: false })); },
     classifyModerationError: () => "error", buildReviewReason: () => "review", matchesSafetyCriticalKeywords: () => false, AI_REVIEW_VERSION: "test",
     requireAdmin: async () => ({ ok: false, status: 403 }), findAddressComponentByType: () => null,
-    resolveStoreUserActor, checkStoreProfileEditor: SP.checkStoreProfileEditor
+    resolveStoreUserActor, checkStoreProfileEditor: SP.checkStoreProfileEditor,
+    // 2026-12-16｜今だけ投稿は有料店舗カード必須。この試験の店舗は契約中として扱う。
+    readStoreCardPlanActive: async () => true
   };
   if (!o.noCardDeps) {
     d.checkImadakeBillingCard = (database, storeId) => CR.checkImadakeBillingCard(database, storeId, { env: process.env });

@@ -9340,9 +9340,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_profile_publish_cond_plan: {
-    ja: "店舗カードの月額契約が有効",
-    en: "The store card monthly contract is active",
-    "zh-TW": "店家卡月費合約有效"
+    ja: "有料店舗カードの契約、または無料オーナーカード（同意＋カード登録）が有効",
+    en: "A paid store card contract, or a free owner card (consent + card registration), is active",
+    "zh-TW": "付費店家卡合約，或免費店主卡（同意＋信用卡登錄）有效"
   },
 
   store_profile_publish_fix_photo: {
@@ -9394,9 +9394,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_profile_publish_fix_plan: {
-    ja: "店舗カードの契約の申込が必要です。このページの『店舗カード（初月800円のみ、2か月目から月額300円・税込）』から申し込んでください。",
-    en: "A store card subscription is required. Please subscribe from \"Store card (¥800 for the first month only, then ¥300/month from the second month, tax included)\" on this page.",
-    "zh-TW": "需要申請店家卡合約。請從本頁的『店家卡（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）』申請。"
+    ja: "下の無料オーナーカード（同意＋カード登録）で無料公開するか、有料店舗カード（初月800円のみ、2か月目から月額税込300円）を申し込んでください。",
+    en: "Publish for free with the free owner card below (consent + card registration), or subscribe to the paid store card (¥800 for the first month only, then ¥300/month tax included).",
+    "zh-TW": "可使用下方免費店主卡（同意＋信用卡登錄）免費公開，或申請付費店家卡（首月僅 800 日圓、第二個月起每月含稅 300 日圓）。"
   },
   store_profile_publish_fix_photo_unsaved: {
     ja: "写真は入っていますが、まだ保存されていません。『下書きを保存する』を押してください。",
@@ -9418,6 +9418,63 @@ const MACHINAU_TRANSLATIONS = {
     ja: "保存していない変更があります。『下書きを保存する』を押してから、公開してください。",
     en: "You have unsaved changes. Press \"Save draft\" first, then publish.",
     "zh-TW": "有尚未儲存的變更。請先按下「儲存草稿」，然後再公開。"
+  },
+
+
+  store_claim_plan_label: {
+    ja: "どちらのカードで引き継ぎますか",
+    en: "Which card will you take over with?",
+    "zh-TW": "要用哪一種卡接管？"
+  },
+  store_claim_plan_free: {
+    ja: "無料オーナーカード（無料・写真3枚まで・専用アドレスなし）",
+    en: "Free owner card (free, up to 3 photos, no dedicated address)",
+    "zh-TW": "免費店主卡（免費、最多 3 張照片、無專屬網址）"
+  },
+  store_claim_plan_paid: {
+    ja: "有料店舗カード（初月800円のみ、2か月目から月額税込300円・専用アドレスと今だけ投稿）",
+    en: "Paid store card (¥800 first month only, then ¥300/month tax included, dedicated address and \"today only\" posts)",
+    "zh-TW": "付費店家卡（首月僅 800 日圓、第二個月起每月含稅 300 日圓、專屬網址與「今日限定」投稿）"
+  },
+  store_free_card_heading: {
+    ja: "無料オーナーカードで公開する",
+    en: "Publish with a free owner card",
+    "zh-TW": "使用免費店主卡公開"
+  },
+  store_free_card_intro: {
+    ja: "まず無料で、街を探している旅行者に知ってもらえます。写真は3枚まで、店名・住所・営業時間・電話番号と簡易紹介が表示されます。専用アドレスと今だけ投稿は有料店舗カード（初月800円のみ、2か月目から月額税込300円）の機能です。",
+    en: "Start for free and be found by travelers exploring the town. Up to 3 photos, with your name, address, hours, phone number and a short introduction. A dedicated address and \"today only\" posts are paid store card features (¥800 for the first month only, then ¥300/month tax included).",
+    "zh-TW": "先免費讓正在探索街道的旅客認識您。最多 3 張照片，顯示店名、地址、營業時間、電話與簡短介紹。專屬網址與「今日限定」投稿為付費店家卡功能（首月僅 800 日圓、第二個月起每月含稅 300 日圓）。"
+  },
+  store_free_card_no_charge: {
+    ja: "無料の間は一切課金しません。本人確認のためクレジットカードの登録が必要です（カード番号はマチナウに保存されません）。有料への移行は、あなたの同意なしには行いません。",
+    en: "You will not be charged while on the free card. A credit card registration is required to verify your identity (your card number is not stored by Machinau). We will never move you to a paid plan without your consent.",
+    "zh-TW": "免費期間絕不收費。為確認本人身分，需要登錄信用卡（卡號不會保存在 Machinau）。未經您的同意，絕不會轉為付費。"
+  },
+  store_free_card_consent_label: {
+    ja: "無料オーナーカードの条件（写真3枚まで・専用アドレスなし・今だけ投稿なし・無料の間は課金なし）に同意します",
+    en: "I agree to the free owner card terms (up to 3 photos, no dedicated address, no \"today only\" posts, no charges while free)",
+    "zh-TW": "我同意免費店主卡的條件（最多 3 張照片、無專屬網址、無「今日限定」投稿、免費期間不收費）"
+  },
+  store_free_card_card_required: {
+    ja: "公開にはクレジットカードの登録が必要です。",
+    en: "Credit card registration is required to publish.",
+    "zh-TW": "公開需要登錄信用卡。"
+  },
+  store_free_card_publish_button: {
+    ja: "無料で公開する",
+    en: "Publish for free",
+    "zh-TW": "免費公開"
+  },
+  store_free_card_active_note: {
+    ja: "無料オーナーカードで公開中です。専用アドレスと今だけ投稿を使うには、下の有料店舗カードをお申し込みください。",
+    en: "You are published with a free owner card. To use a dedicated address and \"today only\" posts, subscribe to the paid store card below.",
+    "zh-TW": "目前以免費店主卡公開中。如需專屬網址與「今日限定」投稿，請申請下方的付費店家卡。"
+  },
+  shop_free_owner_card_badge: {
+    ja: "お店公式",
+    en: "Official listing",
+    "zh-TW": "店家官方"
   },
 
   store_profile_publish_button: {

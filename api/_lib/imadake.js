@@ -1488,6 +1488,22 @@ export async function handleImadakePostCreate(
       );
 
     if (cvBillingEnabled === true) {
+      // 2026-12-16 代表決定｜今だけ投稿は有料店舗カードの機能。無料オーナーカード
+      // (同意＋カード登録のみ)では投稿できない。課金対象の投稿だけに適用する
+      // (テスト店舗など課金対象でない投稿は従来どおり)。
+      const planActive =
+        typeof deps.readStoreCardPlanActive === "function"
+          ? await deps.readStoreCardPlanActive(database, storeId, Date.now())
+          : false;
+
+      if (planActive !== true) {
+        return response.status(409).json({
+          success: false,
+          reason: "plan_required",
+          message: "今だけ投稿は有料店舗カード（初月800円のみ、2か月目から月額税込300円）の機能です。店舗の編集画面からお申し込みください。"
+        });
+      }
+
       const cardCheck =
         typeof deps.checkImadakeBillingCard === "function"
           ? await deps.checkImadakeBillingCard(database, storeId)

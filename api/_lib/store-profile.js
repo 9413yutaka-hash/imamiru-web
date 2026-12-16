@@ -29,8 +29,16 @@ import {
 } from "./store-self-service.js";
 
 import {
-  isStoreOnboardingOpen
+  ACCOUNT_BILLING_COLLECTION,
+  isStoreOnboardingOpen,
+  readStripeCardSetupConfig
 } from "./store-billing.js";
+
+// 2026-12-16 代表決定｜無料オーナーカードの本人確認はクレジットカード登録
+// (今だけ投稿と同じカード判定を共用する。カード番号は扱わない)。
+import {
+  evaluateImadakeBillingCard
+} from "./imadake-card-requirement.js";
 
 // STEP 50-B｜店舗カードの公開条件(月額契約の利用権)。STEP 44 の判定をそのまま使う。
 import {
@@ -1871,6 +1879,75 @@ export async function readStoreCardPlanActive(database, storeId, nowMillis, tran
   return holderSnapshot.exists && isActiveOwner(holderSnapshot.data(), holderUid, storeId);
 }
 
+// ===== 2026-12-16 代表決定｜無料オーナーカード =====
+// 今の店舗セルフ運用に「無料公開」という状態を1つ足す(3つ目の商品にしない)。
+// 無料公開の条件：無料カードへの明示同意(証跡を storeProfiles に保存)＋
+// 同意した店主本人のクレジットカード登録(本人確認。無料の間は一切課金しない)。
+// 有料店舗カードとの差：写真は旅行者表示で3枚まで、専用アドレス(/shop/{storeId})なし
+// (モーダル表示のみ)、今だけ投稿なし、カスタマイズ・外部ショップ購入ボタン・
+// マチナウ内決済なし。有料移行は既存の契約申込み(明示同意)で行う。
+export const FREE_OWNER_CARD_CONSENT_VERSION = "free-owner-card-2026-12-16";
+export const STORE_FREE_PHOTOS_MAX = 3;
+
+// 同意の証跡が記録されているか(版は問わない。版が上がっても公開中の無料カードは
+// そのまま表示し、次に無料公開を操作する時に新しい版への同意を求める)。
+export function readFreeCardConsent(profile) {
+  const data = profile || {};
+  const version = typeof data.freeCardConsentVersion === "string" ? data.freeCardConsentVersion : "";
+  const uid = typeof data.freeCardConsentUid === "string" ? data.freeCardConsentUid : "";
+
+  return version !== "" && uid !== "" ? { version: version, uid: uid } : null;
+}
+
+// 無料公開が今も有効か：同意の証跡があり、同意した本人が今も有効な owner で、
+// その本人のカード登録が有効(期限切れ・取り外し待ち等でない)時だけ true。
+// カードが失効すると旅行者表示から自動的に消え、カードを直せば戻る(有料契約と同じ扱い)。
+export async function readStoreFreeCardActive(database, storeId, profile, transaction) {
+  const consent = readFreeCardConsent(profile);
+
+  if (!consent) {
+    return false;
+  }
+
+  const config = readStripeCardSetupConfig(process.env);
+
+  if (!config.ok) {
+    return false;
+  }
+
+  const memberRef = database.collection(STORE_MEMBERS_COLLECTION).doc(storeId + "_" + consent.uid);
+  const billingRef = database.collection(ACCOUNT_BILLING_COLLECTION).doc(consent.uid);
+  const snapshots = transaction
+    ? await Promise.all([transaction.get(memberRef), transaction.get(billingRef)])
+    : await Promise.all([memberRef.get(), billingRef.get()]);
+
+  if (!snapshots[0].exists || !isActiveOwner(snapshots[0].data(), consent.uid, storeId)) {
+    return false;
+  }
+
+  const card = evaluateImadakeBillingCard(
+    snapshots[1].exists ? snapshots[1].data() || {} : null,
+    consent.uid,
+    config.mode,
+    Date.now()
+  );
+
+  return card.ok === true;
+}
+
+// 操作する本人のカード登録が有効か(無料公開の直前確認用)。
+export async function checkOwnerCardForFreeCard(database, uid) {
+  const config = readStripeCardSetupConfig(process.env);
+
+  if (!config.ok) {
+    return { ok: false, reason: "card_billing_unavailable" };
+  }
+
+  const snapshot = await database.collection(ACCOUNT_BILLING_COLLECTION).doc(uid).get();
+
+  return evaluateImadakeBillingCard(snapshot.exists ? snapshot.data() || {} : null, uid, config.mode, Date.now());
+}
+
 // STEP 57｜店舗アカウント画面の店舗一覧に出す月額100円プランの状態(画面の案内用。申込・解約・公開の可否の
 // 最終判定は各操作のサーバー側)。active：契約中／canceling：解約済み(accessUntil まで利用できる)／
 // unpaid：未払いで停止中／none：契約なし・終了。
@@ -1983,7 +2060,9 @@ export function evaluateStorePublishConditions(input) {
     duplicates: candidates.every(function(candidate) {
       return !!candidate && candidate.source === "submissions" && resolvedListingIds.has(candidate.id);
     }),
-    plan: input.planActive === true
+    // 2026-12-16｜公開の資格は「有料契約」か「無料オーナーカード(同意＋カード登録)」の
+    // どちらか。条件codeは従来どおり "plan" のまま(画面の確認リストの並びを変えない)。
+    plan: input.planActive === true || input.freeCardActive === true
   };
 
   return STORE_PUBLISH_CONDITION_CODES.filter(function(code) {
@@ -1996,20 +2075,29 @@ function millisOf(value) {
 }
 
 // 画面用の公開状態。status は保存されている値、missing は今満たしていない条件。
-function buildPublicationResponse(profile, missing) {
+// planTier：有料契約中は "paid"、無料オーナーカードで公開できる状態は "free"、
+// どちらでもなければ "none"(画面の案内用。最終判定は公開操作のサーバー側)。
+function buildPublicationResponse(profile, missing, tier) {
   const data = profile || {};
+  const info = tier || {};
 
   return {
     status: data.status === "published" ? "published" : "draft",
     missing: missing,
     conditionCodes: STORE_PUBLISH_CONDITION_CODES,
-    publishedAtMillis: millisOf(data.publishedAt)
+    publishedAtMillis: millisOf(data.publishedAt),
+    planTier: info.planActive === true ? "paid" : info.freeCardActive === true ? "free" : "none",
+    freeCardConsentVersion: FREE_OWNER_CARD_CONSENT_VERSION,
+    freeCardConsented: readFreeCardConsent(data) !== null,
+    cardRegistered: info.cardRegistered === true
   };
 }
 
-async function readPublicationForOwner(database, storeId, account, profile) {
+async function readPublicationForOwner(database, storeId, account, profile, actorUid) {
   const resolvedListingIds = await readResolvedDuplicateListingIds(database, storeId, account, null);
   let planActive = false;
+  let freeCardActive = false;
+  let cardRegistered = false;
 
   try {
     planActive = await readStoreCardPlanActive(database, storeId, Date.now(), null);
@@ -2017,13 +2105,30 @@ async function readPublicationForOwner(database, storeId, account, profile) {
     console.error("常設店舗の公開状態：契約の読み取りエラー：", planError && planError.message);
   }
 
+  if (!planActive) {
+    try {
+      freeCardActive = await readStoreFreeCardActive(database, storeId, profile, null);
+    } catch (freeError) {
+      console.error("常設店舗の公開状態：無料カードの読み取りエラー：", freeError && freeError.message);
+    }
+  }
+
+  if (typeof actorUid === "string" && actorUid !== "") {
+    try {
+      cardRegistered = (await checkOwnerCardForFreeCard(database, actorUid)).ok === true;
+    } catch (cardError) {
+      console.error("常設店舗の公開状態：カードの読み取りエラー：", cardError && cardError.message);
+    }
+  }
+
   return buildPublicationResponse(profile, evaluateStorePublishConditions({
     account: account,
     profile: profile,
     ownerActive: true,
     planActive: planActive,
+    freeCardActive: freeCardActive,
     resolvedListingIds: resolvedListingIds
-  }));
+  }), { planActive: planActive, freeCardActive: freeCardActive, cardRegistered: cardRegistered });
 }
 
 
@@ -2058,7 +2163,7 @@ export async function handleStoreProfileGet(request, response, deps) {
 
     const account = snapshots[1].data() || {};
     const profileData = snapshots[2].exists ? snapshots[2].data() || {} : {};
-    const publication = await readPublicationForOwner(database, storeId, account, profileData);
+    const publication = await readPublicationForOwner(database, storeId, account, profileData, actor.uid);
     // 2026-11-18 代表決定(STEP 58の変更)｜編集できるのは店舗が利用できる時だけ(契約は公開の条件)。
     // planRequired は互換のため残し、常に false(編集に契約は要らない)。
     const storeEditable = isEditableStore(account);
@@ -2351,7 +2456,7 @@ export async function handleStoreProfileUpdate(request, response, deps) {
     }
 
     // 保存後の公開状態(公開中の店舗が条件を満たさなくなった場合も、画面で分かるようにする)。
-    const publication = await readPublicationForOwner(database, storeId, savedAccount, savedProfile);
+    const publication = await readPublicationForOwner(database, storeId, savedAccount, savedProfile, actor.uid);
 
     return response.status(200).json({
       success: true,
@@ -2414,16 +2519,39 @@ export async function handleStoreProfilePublish(request, response, deps) {
       return sendError(response, 409, "revision_conflict", { currentRevision: readRevision(profileBefore) });
     }
 
+    // 2026-12-16｜無料オーナーカードで公開する場合：この操作で無料カードへの同意
+    // (freeCardConsentVersion が現行版)を取り、本人のカード登録を確認する。
+    // 既に同意の証跡がある店舗は、同意し直しなしで無料公開できる(カードは毎回確認)。
+    const planActiveBefore = await readStoreCardPlanActive(database, storeId, Date.now(), null);
+    const freeConsentGiven = body.freeCardConsentVersion === FREE_OWNER_CARD_CONSENT_VERSION;
+    let freeCardActiveBefore = false;
+
+    if (!planActiveBefore) {
+      const consentProfile = freeConsentGiven
+        ? Object.assign({}, profileBefore, {
+          freeCardConsentVersion: FREE_OWNER_CARD_CONSENT_VERSION,
+          freeCardConsentUid: actor.uid
+        })
+        : profileBefore;
+      freeCardActiveBefore = await readStoreFreeCardActive(database, storeId, consentProfile, null);
+    }
+
     const missingBefore = evaluateStorePublishConditions({
       account: accountBefore,
       profile: profileBefore,
       ownerActive: true,
-      planActive: await readStoreCardPlanActive(database, storeId, Date.now(), null),
+      planActive: planActiveBefore,
+      freeCardActive: freeCardActiveBefore,
       resolvedListingIds: await readResolvedDuplicateListingIds(database, storeId, accountBefore, null)
     });
 
     if (missingBefore.length > 0) {
-      return sendError(response, 409, "publish_conditions_not_met", { missing: missingBefore });
+      return sendError(response, 409, "publish_conditions_not_met", {
+        missing: missingBefore,
+        // 画面が「無料カードの同意とカード登録で公開できる」と案内するための印。
+        freeCardAvailable: !planActiveBefore,
+        freeCardConsentVersion: FREE_OWNER_CARD_CONSENT_VERSION
+      });
     }
 
     const allowed = await deps.claimRateLimit(
@@ -2488,11 +2616,23 @@ export async function handleStoreProfilePublish(request, response, deps) {
         return;
       }
 
+      const planActive = await readStoreCardPlanActive(database, storeId, Date.now(), transaction);
+      const consentProfile = freeConsentGiven
+        ? Object.assign({}, profile, {
+          freeCardConsentVersion: FREE_OWNER_CARD_CONSENT_VERSION,
+          freeCardConsentUid: actor.uid
+        })
+        : profile;
+      const freeCardActive = planActive
+        ? false
+        : await readStoreFreeCardActive(database, storeId, consentProfile, transaction);
+
       const missing = evaluateStorePublishConditions({
         account: account,
         profile: profile,
         ownerActive: isActiveOwner(snapshots[0].data(), actor.uid, storeId),
-        planActive: await readStoreCardPlanActive(database, storeId, Date.now(), transaction),
+        planActive: planActive,
+        freeCardActive: freeCardActive,
         resolvedListingIds: await readResolvedDuplicateListingIds(database, storeId, account, transaction)
       });
 
@@ -2501,12 +2641,23 @@ export async function handleStoreProfilePublish(request, response, deps) {
         return;
       }
 
+      const publishUpdate = {};
+
       if (profile.status !== "published") {
-        transaction.update(profileRef, {
-          status: "published",
-          publishedAt: FieldValue.serverTimestamp(),
-          publishedByUid: actor.uid
-        });
+        publishUpdate.status = "published";
+        publishUpdate.publishedAt = FieldValue.serverTimestamp();
+        publishUpdate.publishedByUid = actor.uid;
+      }
+
+      // 無料公開の同意の証跡(有料契約での公開では書かない)。
+      if (!planActive && freeConsentGiven) {
+        publishUpdate.freeCardConsentVersion = FREE_OWNER_CARD_CONSENT_VERSION;
+        publishUpdate.freeCardConsentUid = actor.uid;
+        publishUpdate.freeCardConsentedAt = FieldValue.serverTimestamp();
+      }
+
+      if (Object.keys(publishUpdate).length > 0) {
+        transaction.update(profileRef, publishUpdate);
       }
 
       outcome = { status: 200 };
@@ -2535,7 +2686,8 @@ export async function handleStoreProfilePublish(request, response, deps) {
         database,
         storeId,
         accountBefore,
-        profileAfter.exists ? profileAfter.data() || {} : {}
+        profileAfter.exists ? profileAfter.data() || {} : {},
+        actor.uid
       )
     });
   } catch (error) {
@@ -2610,7 +2762,8 @@ export async function handleStoreProfileUnpublish(request, response, deps) {
         database,
         storeId,
         account,
-        profileAfter.exists ? profileAfter.data() || {} : {}
+        profileAfter.exists ? profileAfter.data() || {} : {},
+        actor.uid
       )
     });
   } catch (error) {
@@ -2711,8 +2864,8 @@ function readPublicBusinessHours(value) {
 // (/shop/{storeId})だけに buildPublicStoreContact の形で出す(readPublicStoreProfileForShare の includeContact)。
 // linkedListingIds(有効な紐付けの無料掲載ID)は STEP 4C-2 で追加(お気に入りの別名用)。
 // 紐付けのclaimId・運営者・申請者などの情報は返さない。
-function buildPublicStoreProfile(storeId, account, profile, linkedListingIds) {
-  return {
+function buildPublicStoreProfile(storeId, account, profile, linkedListingIds, planTier) {
+  const store = {
     id: PUBLIC_STORE_ID_PREFIX + storeId,
     listingType: PUBLIC_STORE_LISTING_TYPE,
     storeName: readPublicText(account.storeName),
@@ -2862,8 +3015,31 @@ function buildPublicStoreProfile(storeId, account, profile, linkedListingIds) {
     // Phase 2D STEP 4C-2｜この正式店舗に有効(active)に紐付いている運営無料掲載のsubmission ID。
     // suppressedListingIdsと同じ判定から作る(この店舗を返す時だけ、その店舗の分だけ)。
     // 無料掲載時代のお気に入りを正式店舗へ引き継ぐための別名(alias)にだけ使う。
-    linkedListingIds: (linkedListingIds || []).slice().sort()
+    linkedListingIds: (linkedListingIds || []).slice().sort(),
+    // 2026-12-16｜"paid" は専用ページへ、"free"(無料オーナーカード)はモーダル表示のみ。
+    planTier: planTier === "free" ? "free" : "paid"
   };
+
+  if (planTier === "free") {
+    // 無料オーナーカードは基本情報(店名・住所・営業時間・電話番号)まで。
+    // 電話番号は無料カードのモーダル表示用にだけ返す(有料は店舗ページの contact で出す)。
+    store.phone = typeof validateImadakePhone(profile.phone) === "string"
+      ? validateImadakePhone(profile.phone)
+      : "";
+    // 写真は3枚まで。業種別の詳しい項目・Webサイト・設備等は有料カードの内容として出さない。
+    store.photos = store.photos.slice(0, STORE_FREE_PHOTOS_MAX);
+    store.websiteUrl = "";
+    store.featureCodes = [];
+    store.paymentMethodCodes = [];
+    ["lodging", "handmade", "gourmet", "cafe", "shopping", "sightseeing", "nightlife",
+      "beauty", "fitness", "pet", "photo", "lessons", "rental", "other"].forEach(function(key) {
+      Object.keys(store[key]).forEach(function(field) {
+        store[key][field] = Array.isArray(store[key][field]) ? [] : typeof store[key][field] === "string" ? "" : null;
+      });
+    });
+  }
+
+  return store;
 }
 
 // STEP 57｜店舗ページだけに出す連絡先・対応言語(店主が公開用に入力した項目)。保存済みの値も、表示の前に
@@ -2933,9 +3109,13 @@ export async function readPublicStoreProfileForShare(database, storeId, options)
     });
 
   let planActive = false;
+  let freeCardActive = false;
 
   try {
     planActive = await readStoreCardPlanActive(database, storeId, Date.now(), null);
+    if (!planActive) {
+      freeCardActive = await readStoreFreeCardActive(database, storeId, profile, null);
+    }
   } catch (planError) {
     return null;
   }
@@ -2945,6 +3125,7 @@ export async function readPublicStoreProfileForShare(database, storeId, options)
     profile: profile,
     ownerActive: true,
     planActive: planActive,
+    freeCardActive: freeCardActive,
     resolvedListingIds: new Set(linkedListingIds)
   });
 
@@ -2952,7 +3133,7 @@ export async function readPublicStoreProfileForShare(database, storeId, options)
     return null;
   }
 
-  const store = buildPublicStoreProfile(storeId, account, profile, linkedListingIds);
+  const store = buildPublicStoreProfile(storeId, account, profile, linkedListingIds, planActive ? "paid" : "free");
 
   if (options && options.includeContact === true) {
     store.contact = buildPublicStoreContact(profile);
@@ -3045,6 +3226,17 @@ export async function collectPublicStoreProfiles(database, deps) {
     });
   }));
 
+  // 2026-12-16｜無料オーナーカード(同意＋カード登録)で公開中の店舗も一覧に出す。
+  const freeCardActiveByIndex = await Promise.all(profileDocs.map(function(documentSnapshot, index) {
+    if (planActiveByIndex[index] === true) {
+      return Promise.resolve(false);
+    }
+    return readStoreFreeCardActive(database, documentSnapshot.id, documentSnapshot.data() || {}, null).catch(function(freeError) {
+      console.error("旅行者向け店舗一覧：無料カードの読み取りを飛ばしました：", documentSnapshot.id, freeError && freeError.message);
+      return false;
+    });
+  }));
+
   const stores = [];
   const suppressedListingIds = new Set();
 
@@ -3067,6 +3259,7 @@ export async function collectPublicStoreProfiles(database, deps) {
         profile: profile,
         ownerActive: true,
         planActive: planActiveByIndex[index] === true,
+        freeCardActive: freeCardActiveByIndex[index] === true,
         resolvedListingIds: new Set(linkedListingIds)
       });
 
@@ -3074,7 +3267,7 @@ export async function collectPublicStoreProfiles(database, deps) {
         return;
       }
 
-      stores.push(buildPublicStoreProfile(storeId, account, profile, linkedListingIds));
+      stores.push(buildPublicStoreProfile(storeId, account, profile, linkedListingIds, planActiveByIndex[index] === true ? "paid" : "free"));
       linkedListingIds.forEach(function(listingId) {
         suppressedListingIds.add(listingId);
       });
