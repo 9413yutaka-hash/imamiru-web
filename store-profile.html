@@ -285,6 +285,8 @@
   </style>
   <!-- サイト全体改善 第2弾｜公開ページの共通の基準(見出し・押せる高さ・帯の色)。このページのスタイルの後に読む。 -->
   <link rel="stylesheet" href="machinau-pages.css">
+  <!-- 店主登録ファネル計測（owner-funnel.js）。 -->
+  <script src="owner-funnel.js"></script>
 </head>
 <body class="machinau-page machinau-account-page">
   <header>
@@ -1235,6 +1237,14 @@
         return getMachinauTranslation(key, currentLanguage);
       }
 
+      // 店主登録ファネル計測（owner-funnel.js）。店名・店舗ID等の個人情報は送らない。
+      function funnelStep(step, params) {
+        if (typeof window.machinauOwnerFunnel === "function") {
+          window.machinauOwnerFunnel(step, params);
+        }
+      }
+      let funnelProfileViewSent = false;
+
       function setMessage(elementId, key, type, code) {
         const box = document.getElementById(elementId);
         box.textContent = t(key);
@@ -1971,6 +1981,10 @@
       // ===== 読み込み・表示 =====
 
       function applyLoaded(result) {
+        if (!funnelProfileViewSent) {
+          funnelProfileViewSent = true;
+          funnelStep("profile_view");
+        }
         loaded = result;
         publication = result.publication || null;
         revision = result.profile.revision;
@@ -2205,6 +2219,7 @@
           const result = response.result || {};
           if (response.status === 200 && result.success) {
             publication = result.publication || publication;
+            funnelStep("store_published", { plan_tier: (publication && publication.planTier) || "unknown" });
             // 公開前の「下書きを保存しました（まだ表示されません）」は状態と合わなくなるため消す。
             clearFormMessage();
             return showPublishMessage("store_profile_published_message", "success");
@@ -3357,6 +3372,7 @@
             showPlanMessage(key, "success", "", { date: date });
             // SEO改善③｜申込(再開含む)完了直後に、URLを載せる案内を出す。解約時は出さない。
             if (mode === "storeCustomPlanSubscribe") {
+              funnelStep("plan_subscribed");
               showPlanPlacementGuide();
             }
           } else {
