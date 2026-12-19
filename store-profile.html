@@ -3521,7 +3521,7 @@
             photoRow.appendChild(image);
           }
           // 写真の無い商品への追加は、店舗全体の写真の合計が上限に達していたら押せない(差し替えはできる)。
-          photoRow.appendChild(customButton("photo", index, item.photo ? "store_custom_menu_photo_change" : "store_custom_menu_photo_add", locked || (!item.photo && countCustomPhotos() >= (limits.menuPhotosMax || 5))));
+          photoRow.appendChild(customButton("photo", index, item.photo ? "store_custom_menu_photo_change" : "store_custom_menu_photo_add", locked || (!item.photo && countCustomPhotos() >= (limits.menuPhotosMax || 10))));
           if (item.photo) {
             photoRow.appendChild(customButton("photo-remove", index, "store_custom_menu_photo_remove", locked));
           }
@@ -3540,7 +3540,7 @@
         document.getElementById("customMenuAddButton").disabled = locked || customItems.length >= (limits.menuItemsMax || 20);
         document.getElementById("customPhotoCount").textContent = t("store_custom_menu_photo_count")
           .replace("{n}", countCustomPhotos())
-          .replace("{max}", limits.menuPhotosMax || 5);
+          .replace("{max}", limits.menuPhotosMax || 10);
         renderStorePreview();
       }
 
@@ -3623,7 +3623,7 @@
         if (storyPanel) { storyPanel.hidden = false; }
         document.getElementById("customStoryHint").textContent = t("store_custom_story_hint").replace("{max}", limits.storyMaxLength || 2000);
         story.placeholder = t("store_custom_story_placeholder");
-        document.getElementById("customMenuHint").textContent = t("store_custom_menu_hint").replace("{max}", limits.menuItemsMax || 20).replace("{photos}", limits.menuPhotosMax || 5);
+        document.getElementById("customMenuHint").textContent = t("store_custom_menu_hint").replace("{max}", limits.menuItemsMax || 20).replace("{photos}", limits.menuPhotosMax || 10);
         const linksHint = document.getElementById("customLinksHint");
         if (linksHint) { linksHint.textContent = t("store_custom_links_hint").replace("{max}", limits.linksMax || 5); }
         const saveButton = document.getElementById("customSaveButton");
@@ -3679,8 +3679,8 @@
         }
         const target = customItems[index];
         const previous = target.photo;
-        if (!previous && countCustomPhotos() >= (customLimits().menuPhotosMax || 5)) {
-          return showCustomMessage("store_custom_err_photo_max", "error", "", { max: customLimits().menuPhotosMax || 5 });
+        if (!previous && countCustomPhotos() >= (customLimits().menuPhotosMax || 10)) {
+          return showCustomMessage("store_custom_err_photo_max", "error", "", { max: customLimits().menuPhotosMax || 10 });
         }
         if (previous && previous.kind === "local" && previous.previewUrl) {
           URL.revokeObjectURL(previous.previewUrl);
