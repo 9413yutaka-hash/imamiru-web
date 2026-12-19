@@ -4476,7 +4476,7 @@ async function handleCommunityBoardPostsListRequest(
 // それを優先する(未設定時のみ既定値を使う)。
 const AI_CONCIERGE_MODEL =
   process.env.AI_CONCIERGE_MODEL ||
-  "gpt-4o-mini";
+  "gpt-6-luna";
 
 const AI_CONCIERGE_ENDPOINT =
   "https://api.openai.com/v1/chat/completions";
@@ -6611,6 +6611,9 @@ async function callOpenAiConcierge(
             JSON.stringify({
               model:
                 AI_CONCIERGE_MODEL,
+
+              reasoning_effort:
+                "none",
 
               response_format:
                 { type: "json_object" },
@@ -11369,13 +11372,13 @@ async function saveCityInfoArticle(
 // 追加する。saveCityInfoArticle()(日本語原文の生成・90日キャッシュ)には
 // 一切手を加えない(90日ごとに原文が再生成されればsourceHashが自動的に
 // 変わり、古い翻訳は自然に無効化される)。単純翻訳のためTerra
-// (web_search)は使わず、Phase A/Bと同じgpt-4o-mini＋Chat Completionsを
+// (web_search)は使わず、Phase A/Bと同じgpt-6-luna＋Chat Completionsを
 // 再利用する。language許可リストもPhase A/Bと共通のREGION_TODAY_INFO_
 // SUPPORTED_LANGUAGES／REGION_TODAY_INFO_SOURCE_LANGUAGEをそのまま使う
 // (新しい許可リストを重複定義しない)。
 
 const CITY_INFO_TRANSLATION_MODEL =
-  "gpt-4o-mini";
+  "gpt-6-luna";
 
 const CITY_INFO_TRANSLATION_ENDPOINT =
   "https://api.openai.com/v1/chat/completions";
@@ -11387,10 +11390,10 @@ const CITY_INFO_TRANSLATION_GENERATING_STALE_MS =
   60 * 1000;
 
 const CITY_INFO_TRANSLATION_INPUT_COST_PER_MILLION_USD =
-  0.15;
+  0.1;
 
 const CITY_INFO_TRANSLATION_OUTPUT_COST_PER_MILLION_USD =
-  0.6;
+  0.5;
 
 // CITY_INFO_TITLE_MAX_LENGTH/CITY_INFO_CONTENT_MAX_LENGTHは日本語原文
 // (60字/1600字)向けの上限。英語等の翻訳文は同じ内容でも文字数が増える
@@ -11583,6 +11586,7 @@ async function callOpenAiCityInfoTranslation(
 
             body: JSON.stringify({
               model: CITY_INFO_TRANSLATION_MODEL,
+              reasoning_effort: "none",
               max_completion_tokens: CITY_INFO_TRANSLATION_MAX_TOKENS,
               response_format: { type: "json_object" },
 
@@ -13380,7 +13384,7 @@ const REGION_TODAY_INFO_MAX_FINDINGS =
 const REGION_TODAY_INFO_MAX_OUTPUT_TOKENS =
   32000;
 
-// STEP 2-B｜翻訳の出力の上限(gpt-4o-mini の出力の最大に近い量。最大60件の翻訳を切らない)。上限で切れた翻訳は保存しない。
+// STEP 2-B｜翻訳の出力の上限(最大60件の翻訳を切らない量)。上限で切れた翻訳は保存しない。
 const REGION_TODAY_INFO_TRANSLATION_MAX_TOKENS =
   16000;
 
@@ -13411,7 +13415,7 @@ const REGION_TODAY_INFO_FIELD_MAX_LENGTHS =
 // ============================================================
 // 日本語原文をSource of Truthとして維持し、Luna地域調査は言語ごとに
 // 再実行しない(本部指示)。非日本語リクエストの場合だけ、既存の日本語
-// findingsをgpt-4o-miniで翻訳し、同じdocument内のtranslations.{language}
+// findingsをgpt-6-lunaで翻訳し、同じdocument内のtranslations.{language}
 // サブフィールドへ共有キャッシュとして保存する。既存のjaのみの動作
 // (claimRegionTodayInfoGeneration()・callOpenAiRegionTodayInfoResearch()・
 // saveRegionTodayInfoReadyResult()等)は一切変更しない。
@@ -13432,12 +13436,13 @@ const REGION_TODAY_INFO_SUPPORTED_LANGUAGES =
     "zh-TW"
   ];
 
-// 単純翻訳にはweb_search・高度な推論は不要なため、既存コード内で最も
-// 安価なgpt-4o-mini(既にAI_CONCIERGE_MODEL等で本番実績のある、Chat
-// Completions経由のモデル)を翻訳専用に使う。新しいAPIエンドポイント・
+// 単純翻訳にはweb_search・高度な推論は不要なため、安価なgpt-6-luna
+// (Chat Completions経由。gpt-4o-miniは2027-01-14終了のため後継へ移行。
+// 推論トークンで出力上限を食わないよう呼び出し側でreasoning_effort:
+// "none"を送る)を翻訳専用に使う。新しいAPIエンドポイント・
 // 新しい外部翻訳APIは使わない。
 const REGION_TODAY_INFO_TRANSLATION_MODEL =
-  "gpt-4o-mini";
+  "gpt-6-luna";
 
 const REGION_TODAY_INFO_TRANSLATION_ENDPOINT =
   "https://api.openai.com/v1/chat/completions";
@@ -13453,13 +13458,13 @@ const REGION_TODAY_INFO_TRANSLATION_TIMEOUT_MS =
 const REGION_TODAY_INFO_TRANSLATION_GENERATING_STALE_MS =
   60 * 1000;
 
-// OpenAI公式ドキュメント(developers.openai.com/api/docs/models/gpt-4o-mini、
+// OpenAI公式ドキュメント(developers.openai.com/api/docs/models/gpt-6-luna、
 // 実装時点で確認済み)の標準単価。
 const REGION_TODAY_INFO_TRANSLATION_INPUT_COST_PER_MILLION_USD =
-  0.15;
+  0.1;
 
 const REGION_TODAY_INFO_TRANSLATION_OUTPUT_COST_PER_MILLION_USD =
-  0.6;
+  0.5;
 
 function sanitizeRegionTodayInfoKeyPart(
   rawText
@@ -14762,6 +14767,7 @@ async function callOpenAiRegionTodayInfoTranslation(
 
             body: JSON.stringify({
               model: REGION_TODAY_INFO_TRANSLATION_MODEL,
+              reasoning_effort: "none",
               max_completion_tokens: REGION_TODAY_INFO_TRANSLATION_MAX_TOKENS,
               response_format: { type: "json_object" },
 
@@ -15740,7 +15746,7 @@ const SHOP_TRANSLATION_MAX_IDS_PER_REQUEST =
 // あえて独立させ(REGION_TODAY_INFO_TRANSLATION_MODEL等とは別定数)、
 // 将来どちらかだけを調整しても他方に影響しない構造にする。
 const SHOP_TRANSLATION_MODEL =
-  "gpt-4o-mini";
+  "gpt-6-luna";
 
 const SHOP_TRANSLATION_ENDPOINT =
   "https://api.openai.com/v1/chat/completions";
@@ -15751,13 +15757,13 @@ const SHOP_TRANSLATION_TIMEOUT_MS =
 const SHOP_TRANSLATION_GENERATING_STALE_MS =
   60 * 1000;
 
-// OpenAI公式ドキュメント(developers.openai.com/api/docs/models/gpt-4o-mini、
+// OpenAI公式ドキュメント(developers.openai.com/api/docs/models/gpt-6-luna、
 // 実装時点で確認済み)の標準単価(Phase Aと同一モデルのため同じ単価)。
 const SHOP_TRANSLATION_INPUT_COST_PER_MILLION_USD =
-  0.15;
+  0.1;
 
 const SHOP_TRANSLATION_OUTPUT_COST_PER_MILLION_USD =
-  0.6;
+  0.5;
 
 // api/admin-post.jsのcontent上限(300)より少し余裕を持たせる(日本語→
 // 英語等、翻訳後に文字数が増えても本文の意味を削らずに収められるように
@@ -16082,6 +16088,7 @@ async function callOpenAiShopTranslationBatch(
 
             body: JSON.stringify({
               model: SHOP_TRANSLATION_MODEL,
+              reasoning_effort: "none",
               response_format: { type: "json_object" },
 
               messages: [
@@ -16685,6 +16692,7 @@ async function callOpenAiShopTitleTranslationBatch(
 
             body: JSON.stringify({
               model: SHOP_TRANSLATION_MODEL,
+              reasoning_effort: "none",
               response_format: { type: "json_object" },
 
               messages: [
@@ -17550,7 +17558,7 @@ const REGION_RECOMMENDATION_TRANSLATION_MAX_IDS_PER_REQUEST =
   SHOP_TRANSLATION_MAX_IDS_PER_REQUEST;
 
 const REGION_RECOMMENDATION_TRANSLATION_MODEL =
-  "gpt-4o-mini";
+  "gpt-6-luna";
 
 const REGION_RECOMMENDATION_TRANSLATION_ENDPOINT =
   "https://api.openai.com/v1/chat/completions";
@@ -17562,10 +17570,10 @@ const REGION_RECOMMENDATION_TRANSLATION_GENERATING_STALE_MS =
   60 * 1000;
 
 const REGION_RECOMMENDATION_TRANSLATION_INPUT_COST_PER_MILLION_USD =
-  0.15;
+  0.1;
 
 const REGION_RECOMMENDATION_TRANSLATION_OUTPUT_COST_PER_MILLION_USD =
-  0.6;
+  0.5;
 
 // admin-region-picks.htmlの投稿フォームには文字数上限が無い(自由入力)ため、
 // 翻訳結果を安全に収める上限をサーバー側だけで持つ。日本語原文より
@@ -17874,6 +17882,7 @@ async function callOpenAiRegionRecommendationTranslationBatch(
 
             body: JSON.stringify({
               model: REGION_RECOMMENDATION_TRANSLATION_MODEL,
+              reasoning_effort: "none",
               response_format: { type: "json_object" },
 
               messages: [
@@ -24128,7 +24137,7 @@ function formatDateForAttribute(
 // (COLUMN_ARTICLE_PAGE_UI_TEXT)をサーバー側だけに持つ。
 
 const COLUMN_ARTICLE_TRANSLATION_MODEL =
-  "gpt-4o-mini";
+  "gpt-6-luna";
 
 const COLUMN_ARTICLE_TRANSLATION_ENDPOINT =
   "https://api.openai.com/v1/chat/completions";
@@ -24147,10 +24156,10 @@ const COLUMN_ARTICLE_TRANSLATION_GENERATING_STALE_MS =
   60 * 1000;
 
 const COLUMN_ARTICLE_TRANSLATION_INPUT_COST_PER_MILLION_USD =
-  0.15;
+  0.1;
 
 const COLUMN_ARTICLE_TRANSLATION_OUTPUT_COST_PER_MILLION_USD =
-  0.6;
+  0.5;
 
 const COLUMN_ARTICLE_SUMMARY_TRANSLATION_MAX_IDS_PER_REQUEST =
   SHOP_TRANSLATION_MAX_IDS_PER_REQUEST;
@@ -25138,6 +25147,7 @@ async function callOpenAiColumnArticleSummaryTranslationBatch(
 
             body: JSON.stringify({
               model: COLUMN_ARTICLE_TRANSLATION_MODEL,
+              reasoning_effort: "none",
               response_format: { type: "json_object" },
 
               messages: [
@@ -25643,6 +25653,7 @@ async function callOpenAiColumnArticleContentTranslation(
 
             body: JSON.stringify({
               model: COLUMN_ARTICLE_TRANSLATION_MODEL,
+              reasoning_effort: "none",
               response_format: { type: "json_object" },
 
               messages: [

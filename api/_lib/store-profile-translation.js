@@ -69,8 +69,10 @@ const STORE_PROFILES_COLLECTION =
   "storeProfiles";
 
 // 既存の店舗・今だけ投稿の翻訳と同じ安価なモデル(定数は独立させる)。
+// gpt-4o-miniは2027-01-14終了のため後継gpt-6-lunaへ移行。推論トークンで
+// 出力上限を食わないよう呼び出し側でreasoning_effort: "none"を送る。
 const STORE_PROFILE_TRANSLATION_MODEL =
-  "gpt-4o-mini";
+  "gpt-6-luna";
 
 const STORE_PROFILE_TRANSLATION_ENDPOINT =
   "https://api.openai.com/v1/chat/completions";
@@ -85,10 +87,10 @@ export const STORE_PROFILE_TRANSLATION_MAX_OUTPUT_TOKENS =
 
 // OpenAI公式の標準単価(既存の店舗翻訳と同じモデル・同じ単価)。
 const STORE_PROFILE_TRANSLATION_INPUT_COST_PER_MILLION_USD =
-  0.15;
+  0.1;
 
 const STORE_PROFILE_TRANSLATION_OUTPUT_COST_PER_MILLION_USD =
-  0.6;
+  0.5;
 
 // 訳の長さの上限(原文は最大1,000字。英語で長くなる分の余裕)。
 export const STORE_PROFILE_TRANSLATED_DESCRIPTION_MAX_LENGTH =
@@ -817,6 +819,7 @@ export async function callOpenAiStoreMenuTranslation(
           },
           body: JSON.stringify({
             model: STORE_PROFILE_TRANSLATION_MODEL,
+            reasoning_effort: "none",
             max_completion_tokens: STORE_MENU_TRANSLATION_MAX_OUTPUT_TOKENS,
             response_format: { type: "json_object" },
             messages: [
@@ -1001,6 +1004,7 @@ export async function callOpenAiStoreProfileTranslation(
           },
           body: JSON.stringify({
             model: STORE_PROFILE_TRANSLATION_MODEL,
+            reasoning_effort: "none",
             max_completion_tokens: STORE_PROFILE_TRANSLATION_MAX_OUTPUT_TOKENS,
             response_format: { type: "json_object" },
             messages: [

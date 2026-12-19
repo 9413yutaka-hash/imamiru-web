@@ -1391,7 +1391,7 @@ function buildStructuredFactsContentDraft(facts) {
 
 const AI_FACT_EXTRACTION_MODEL =
   process.env.AI_FACT_EXTRACTION_MODEL ||
-  "gpt-4o-mini";
+  "gpt-6-luna";
 
 const AI_FACT_EXTRACTION_ENDPOINT =
   "https://api.openai.com/v1/chat/completions";
@@ -1610,6 +1610,7 @@ async function callOpenAiFactExtraction(pageText) {
 
             body: JSON.stringify({
               model: AI_FACT_EXTRACTION_MODEL,
+              reasoning_effort: "none",
               response_format: { type: "json_object" },
               messages: [
                 { role: "system", content: prompt.systemInstruction },
@@ -1746,7 +1747,7 @@ async function callOpenAiFactExtraction(pageText) {
 
 const AI_SECOND_OPINION_MODEL =
   process.env.AI_SECOND_OPINION_MODEL ||
-  "gpt-4o-mini";
+  "gpt-6-luna";
 
 // 街を見るAI Phase1.7｜30秒timeoutリスクの調査結果を踏まえ、5フィールドの
 // 短いJSON分類だけという用途の軽さに対して4000msは余裕を持たせすぎと判断し、
@@ -1940,6 +1941,7 @@ async function callOpenAiSecondOpinion(
 
             body: JSON.stringify({
               model: AI_SECOND_OPINION_MODEL,
+              reasoning_effort: "none",
               response_format: { type: "json_object" },
               messages: [
                 { role: "system", content: prompt.systemInstruction },

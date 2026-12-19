@@ -67,8 +67,10 @@ const IMADAKE_TRANSLATION_DAY_OFFSET_MS =
   9 * 60 * 60 * 1000;
 
 // 既存の店舗・読みもの翻訳と同じ安価なモデル(定数は独立させる)。
+// gpt-4o-miniは2027-01-14終了のため後継gpt-6-lunaへ移行。推論トークンで
+// 出力上限を食わないよう呼び出し側でreasoning_effort: "none"を送る。
 const IMADAKE_CARD_TRANSLATION_MODEL =
-  "gpt-4o-mini";
+  "gpt-6-luna";
 
 const IMADAKE_CARD_TRANSLATION_ENDPOINT =
   "https://api.openai.com/v1/chat/completions";
@@ -83,10 +85,10 @@ export const IMADAKE_CARD_TRANSLATION_MAX_OUTPUT_TOKENS =
 
 // OpenAI公式の標準単価(既存の店舗翻訳と同じモデル・同じ単価)。
 const IMADAKE_CARD_TRANSLATION_INPUT_COST_PER_MILLION_USD =
-  0.15;
+  0.1;
 
 const IMADAKE_CARD_TRANSLATION_OUTPUT_COST_PER_MILLION_USD =
-  0.6;
+  0.5;
 
 // 訳の長さの上限(原文はタイトル40字・紹介文80字。英語で長くなる分の余裕)。
 const IMADAKE_CARD_TRANSLATED_HEADLINE_MAX_LENGTH =
@@ -570,6 +572,7 @@ export async function callOpenAiImadakeCardTranslation(
           },
           body: JSON.stringify({
             model: IMADAKE_CARD_TRANSLATION_MODEL,
+            reasoning_effort: "none",
             max_completion_tokens: IMADAKE_CARD_TRANSLATION_MAX_OUTPUT_TOKENS,
             response_format: { type: "json_object" },
             messages: [
