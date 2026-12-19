@@ -624,6 +624,7 @@ export async function handleStoreCustomProfileGet(request, response, deps) {
     // STEP 52-A｜本番の申込の受付(申込の処理と同じ条件)も画面に反映する。
     plan.signupAvailable =
       isStoreCustomPlanMonthlySignupOpen(deps) ||
+      (typeof deps.isStoreCustomPlanSignupTrialEnabled === "function" && deps.isStoreCustomPlanSignupTrialEnabled() === true) ||
       (typeof deps.isStoreCustomPlanTrialEnabled === "function" && deps.isStoreCustomPlanTrialEnabled() === true);
     // 運営管理の申込の可否の目安(画面の表示用)。受付の開始までは Preview 試験の環境だけ。
     plan.managedSignupAvailable =
@@ -1081,7 +1082,9 @@ export function resolveStoreCardPlanSignup(deps, body) {
   }
 
   const monthlySignupEnabled = isStoreCustomPlanMonthlySignupOpen(deps);
-  const trialEnvironment = typeof deps.isStoreCustomPlanTrialEnabled === "function" && deps.isStoreCustomPlanTrialEnabled() === true;
+  const trialEnvironment =
+    (typeof deps.isStoreCustomPlanSignupTrialEnabled === "function" && deps.isStoreCustomPlanSignupTrialEnabled() === true) ||
+    (typeof deps.isStoreCustomPlanTrialEnabled === "function" && deps.isStoreCustomPlanTrialEnabled() === true);
 
   if (!monthlySignupEnabled && !trialEnvironment) {
     return { ok: false, status: 403, reason: "plan_signup_unavailable" };

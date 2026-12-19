@@ -38,6 +38,7 @@ t("T10 表の期待値が本番のID：無効（表の誤記にも備える）",
 t("T12 試験の表の期待値が接続先と違う（接続は machinau-preview でも）：無効", FT.isPreviewCvBillingTrialEnabled(TRIAL_ENV, { [BRANCH]: "another-preview-proj" }) === false);
 t("T13 試験の表に対象ブランチが無い（接続先の検査は通っても）：無効", FT.isPreviewCvBillingTrialEnabled(TRIAL_ENV, {}) === false);
 t("T11 表は書き換えられない・対象は preview/stripe-card-setup → machinau-preview だけ", Object.isFrozen(FT.PREVIEW_CV_BILLING_TRIAL_TARGETS) && JSON.stringify(FT.PREVIEW_CV_BILLING_TRIAL_TARGETS) === JSON.stringify({ [BRANCH]: "machinau-preview" }));
+t("T14 有料店舗カード申込だけ preview/work でも有効（課金対象判定は無効のまま）", FT.isPreviewStoreCustomPlanSignupTrialEnabled({ ...TRIAL_ENV, VERCEL_GIT_COMMIT_REF: "preview/work" }) === true && on({ ...TRIAL_ENV, VERCEL_GIT_COMMIT_REF: "preview/work" }) === false && FT.isPreviewStoreCustomPlanSignupTrialEnabled({ ...TRIAL_ENV, VERCEL_ENV: "production", VERCEL_GIT_COMMIT_REF: "preview/work" }) === false);
 
 // ---------------- D: the billable decision at post creation ----------------
 S.docs.set("storeAccounts/s_normal", { storeName: "試験店", isTestAccount: false });

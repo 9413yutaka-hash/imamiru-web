@@ -255,8 +255,8 @@ t("U state: ready / generating(<60s) / stale / failed / waiting / changed source
     const items = [{ id: "a", headline: "ランチ1,200円", excerpt: "残り3席" }];
     const ok = await TR.callOpenAiImadakeCardTranslation(items, "en");
     const b = sent[0].body;
-    t("H9 request: max_completion_tokens 2000, model gpt-4o-mini, JSON mode, OpenAI endpoint", b.max_completion_tokens === 2000 && TR.IMADAKE_CARD_TRANSLATION_MAX_OUTPUT_TOKENS === 2000 && b.model === "gpt-4o-mini" && b.response_format.type === "json_object" && sent[0].url === "https://api.openai.com/v1/chat/completions", b);
-    t("H9 finish_reason stop -> translated, estimated cost from usage", ok.byId.a && Math.abs(ok.estimatedCostUsd - (400 * 0.15 + 80 * 0.6) / 1e6) < 1e-12, ok);
+    t("H9 request: max_completion_tokens 2000, model gpt-6-luna, JSON mode, OpenAI endpoint", b.max_completion_tokens === 2000 && TR.IMADAKE_CARD_TRANSLATION_MAX_OUTPUT_TOKENS === 2000 && b.model === "gpt-6-luna" && b.reasoning_effort === "none" && b.response_format.type === "json_object" && sent[0].url === "https://api.openai.com/v1/chat/completions", b);
+    t("H9 finish_reason stop -> translated, estimated cost from usage", ok.byId.a && Math.abs(ok.estimatedCostUsd - (400 * 0.1 + 80 * 0.5) / 1e6) < 1e-12, ok);
     mode = "length";
     let err = null; try { await TR.callOpenAiImadakeCardTranslation(items, "en"); } catch (e) { err = e; }
     t("H9 finish_reason length -> throws output_truncated (even if JSON looks complete)", err && err.reason === "output_truncated");
