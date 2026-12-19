@@ -33,6 +33,9 @@
     href="/favicon.png?v=2"
   >
 
+  <!-- 店主登録ファネル計測（owner-funnel.js）。営業メールのUTMもここで受け取る。 -->
+  <script src="owner-funnel.js"></script>
+
   <!-- 店舗・施設参加導線｜まだマチナウに参加していないお店・施設向けの案内ページ。
        STEP 41-B：入口を店舗アカウント(store-account.html：アカウント作成→セルフ店舗登録→
        店舗情報・今だけ投稿)へ切り替えた。旧方式の申込み(shop-apply.html→運営確認→
@@ -1110,5 +1113,20 @@
     <br>
     沖縄の「今」を、旅人へ。
   </footer>
+  <script>
+    // 店主登録ファネル計測：案内ページ閲覧とCTAクリック（個人情報は送らない）。
+    if (typeof window.machinauOwnerFunnel === "function") {
+      window.machinauOwnerFunnel("shop_landing_view");
+      document.querySelectorAll('a[href*="store-account.html"], a[href="#pricing"], a[href*="lin.ee"]').forEach(function (link) {
+        link.addEventListener("click", function () {
+          var href = link.getAttribute("href") || "";
+          var cta = href.indexOf("view=signup") !== -1 ? "signup"
+            : href.indexOf("store-account.html") !== -1 ? "login"
+            : href === "#pricing" ? "pricing" : "line";
+          window.machinauOwnerFunnel("shop_cta_click", { cta: cta });
+        });
+      });
+    }
+  </script>
 </body>
 </html>

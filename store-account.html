@@ -388,6 +388,8 @@
   </style>
   <!-- サイト全体改善 第2弾｜公開ページの共通の基準(見出し・押せる高さ・帯の色)。このページのスタイルの後に読む。 -->
   <link rel="stylesheet" href="machinau-pages.css">
+  <!-- 店主登録ファネル計測（owner-funnel.js）。 -->
+  <script src="owner-funnel.js"></script>
 </head>
 <body class="machinau-page machinau-account-page">
   <header>
@@ -831,6 +833,13 @@
       const VERIFY_SEND_DELAY_AFTER_SIGNUP_MILLISECONDS = 5 * 1000;
       const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+      // 店主登録ファネル計測（owner-funnel.js）。メール・店名・カード情報は送らない。
+      function funnelStep(step, params) {
+        if (typeof window.machinauOwnerFunnel === "function") {
+          window.machinauOwnerFunnel(step, params);
+        }
+      }
+
       const VIEW_HEADINGS = {
         login: "store_account_title_login",
         signup: "store_account_title_signup",
@@ -949,6 +958,9 @@
       }
 
       function showView(view) {
+        if (view === "signup" && currentView !== "signup") {
+          funnelStep("signup_view");
+        }
         currentView = view;
         ["login", "signup", "reset", "account"].forEach(function (name) {
           document.getElementById(name + "View").hidden = name !== view;
@@ -2540,6 +2552,7 @@
         if (billingBusy) {
           return;
         }
+        funnelStep("card_setup_start");
         billingBusy = true;
         showBillingMessage("store_billing_loading", "info");
         callStoreApi({ mode: "storeBillingSetupIntentCreate" })
@@ -2584,6 +2597,7 @@
             return;
           }
           if (result.status === "succeeded") {
+            funnelStep("card_registered");
             billingStatus = Object.assign({}, billingStatus, { card: result.card });
             closeBillingForm();
             showBillingMessage("store_billing_saved", "success");
@@ -3052,6 +3066,7 @@
       }
 
       function openStoreForm() {
+        funnelStep("store_form_open");
         clearStoreMessage();
         document.getElementById("storeForm").hidden = false;
         document.getElementById("openStoreFormButton").hidden = true;
@@ -3135,6 +3150,7 @@
         })
           .then(function (response) {
             if (response.status === 200 && response.result && response.result.success) {
+              funnelStep("store_registered", { category: values.categoryCode || "unknown" });
               closeStoreForm();
               showStoreMessage(
                 response.result.registrationStatus === "pending_review"
@@ -3331,11 +3347,15 @@
             // アカウント作成はここで完了。確認メールの送信は別処理(約5秒後に1回)で、
             // 送信に失敗してもアカウント作成の結果には影響しない。
             form.reset();
+            funnelStep("account_created");
             showView("account");
             renderAccount();
             scheduleVerificationAfterSignup(credential.user);
           })
-          .catch(showAuthError)
+          .catch(function (error) {
+            funnelStep("signup_error", { error_code: (error && error.code ? String(error.code).replace("/", "_") : "unknown") });
+            showAuthError(error);
+          })
           .finally(function () {
             setBusy(form, false);
           });
@@ -3436,6 +3456,9 @@
           })
           .then(function () {
             renderAccount();
+            if (storeAuth.currentUser.emailVerified) {
+              funnelStep("email_verified");
+            }
             showMessage(storeAuth.currentUser.emailVerified ? "store_account_verified_now" : "store_account_still_unverified", storeAuth.currentUser.emailVerified ? "success" : "info");
             return confirmStatusWithServer();
           })
@@ -3463,6 +3486,7 @@
             }
             return current.getIdToken(true).then(function () {
               renderAccount();
+              funnelStep("email_verified");
               showMessage("store_account_verified_now", "success");
               return confirmStatusWithServer();
             });
