@@ -520,8 +520,8 @@
           </div>
           <p class="area-usage-city" id="areaUsageCity"></p>
           <div class="area-usage-tabs" id="areaUsageTabs">
-            <button type="button" data-area-usage-period="today" aria-pressed="true" data-i18n="area_usage_period_today">今日</button>
-            <button type="button" data-area-usage-period="last7Days" aria-pressed="false" data-i18n="area_usage_period_7days">過去7日間</button>
+            <button type="button" data-area-usage-period="today" aria-pressed="false" data-i18n="area_usage_period_today">今日</button>
+            <button type="button" data-area-usage-period="last7Days" aria-pressed="true" data-i18n="area_usage_period_7days">過去7日間</button>
             <button type="button" data-area-usage-period="last30Days" aria-pressed="false" data-i18n="area_usage_period_30days">過去30日間</button>
           </div>
           <div class="area-usage-values" id="areaUsageValues" hidden>
@@ -1239,8 +1239,38 @@
             const imadakeLink = document.createElement("a");
             imadakeLink.className = "store-card-link";
             imadakeLink.href = "imadake-post.html?store=" + encodeURIComponent(store.storeId);
-            imadakeLink.textContent = t("imadake_heading");
+            // 今だけ投稿は有料店舗カード必須(2026-12-16〜)。無料・未契約の店主が押す前に
+            // 分かるよう、リンク文言と直下の案内で明示する。リンク自体は残す(有料の機能の
+            // 存在を知ってもらう入口のため。投稿できるかの最終判定はサーバー)。
+            // 文言は translations.js にキーが無いため、この画面内の3言語で持つ。
+            const imadakePaid = store.planState === "active" || store.planState === "canceling";
+            const imadakePaidTexts = {
+              ja: {
+                suffix: "（有料店舗カードが必要です）",
+                note: "今だけ投稿は有料店舗カード（初月800円のみ、2か月目から月額税込300円）の機能です。無料オーナーカード・未契約のままでは投稿できません。"
+              },
+              en: {
+                suffix: " (paid store card required)",
+                note: "\"Just for Now\" posts are a paid store card feature (¥800 for the first month only, then ¥300/month tax included). They are not available on the free owner card or without a plan."
+              },
+              "zh-TW": {
+                suffix: "（需要付費店家卡）",
+                note: "「今日限定」投稿為付費店家卡功能（首月僅 800 日圓、第二個月起每月含稅 300 日圓）。免費店主卡或未簽約狀態下無法投稿。"
+              }
+            };
+            const imadakePaidText = imadakePaidTexts[currentLanguage] || imadakePaidTexts.ja;
+            imadakeLink.textContent = t("imadake_heading") + (imadakePaid ? "" : imadakePaidText.suffix);
+            if (!imadakePaid) {
+              imadakeLink.setAttribute("data-imadake-paid-required", store.storeId);
+            }
             item.appendChild(imadakeLink);
+            if (!imadakePaid) {
+              const imadakeNote = document.createElement("div");
+              imadakeNote.className = "store-card-note";
+              imadakeNote.setAttribute("data-imadake-paid-note", store.storeId);
+              imadakeNote.textContent = imadakePaidText.note;
+              item.appendChild(imadakeNote);
+            }
           }
 
           list.appendChild(item);
@@ -1255,7 +1285,7 @@
       const areaUsageByStore = {};
       const areaUsageLoading = {};
       let areaUsageStoreId = "";
-      let areaUsagePeriod = "today";
+      let areaUsagePeriod = "last7Days"; // 初期表示は過去7日間(2026-12-20。「今日」は日中は数字が小さく見えるため)
 
       function areaUsageStores() {
         return myStores.filter(function (store) {

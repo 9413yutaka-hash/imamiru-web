@@ -73,7 +73,7 @@ try {
   let tb = await tabs(p);
   t("3 month tabs: 2026年8月 / 9月 / 10月, current month selected", JSON.stringify(tb.map((x) => [x.label, x.on])) === JSON.stringify([["2026年8月", "false"], ["2026年9月", "false"], ["2026年10月", "true"]]), tb);
   let c = await cards(p);
-  t("4 October cards: 有効CV 4件 / 実際の請求額 0円 (paused note) / 有料運用時の料金目安 300円 (not a charge)", c.length === 3 && c[0].label === "有効CV件数" && c[0].value === "4件" && c[1].label === "実際の請求額" && c[1].value === "0円" && /請求はありません/.test(c[1].note) && c[2].label === "有料運用時の料金目安" && c[2].value === "300円" && /請求額ではありません/.test(c[2].note), c);
+  t("4 October cards: 興味を持って見てくれた人 4人 / 実際の請求額 0円 (paused note) / 有料運用時の料金目安 300円 (not a charge)", c.length === 3 && c[0].label === "興味を持って見てくれた人" && c[0].value === "4人" && c[1].label === "実際の請求額" && c[1].value === "0円" && /請求はありません/.test(c[1].note) && c[2].label === "有料運用時の料金目安" && c[2].value === "300円" && /請求額ではありません/.test(c[2].note), c);
   t("4 actual charge and estimate are separate cards (different styles)", c[1].kind === "actual" && c[2].kind === "reference");
   let ps = await postsShown(p);
   t("5 October posts: A (live), F, B (ended); not C (Aug/Sep only), not other stores", JSON.stringify(ps.map((x) => x.id)) === JSON.stringify(["A", "F", "B"]), ps.map((x) => x.id));
@@ -147,7 +147,7 @@ try {
   t("API 500: the rest of the page still works (store panel + post form)", await p.ev("!document.getElementById('storePanel').hidden && !document.getElementById('postForm').hidden"));
   be.reportFail = false;
   await p.ev("document.querySelector('#reportContent .report-retry').click(); true"); await p.waitFor("document.querySelectorAll('#reportContent .report-card').length===3", 5000);
-  t("retry after recovery: report shown", (await cards(p))[0].value === "4件");
+  t("retry after recovery: report shown", (await cards(p))[0].value === "4人");
   await finish(p, "api 500");
   be.reportNetFail = true;
   p = await page("/imadake-post.html?store=S1", { login: "owner-u1" });
