@@ -2464,7 +2464,7 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
     "<div class=\"panel\">" +
       (labels.addressNote !== "" ? "<span class=\"address-note\">" + escapeStorePageHtml(labels.addressNote) + "</span>" : "") +
       "<p class=\"text\"" + jaAttribute + ">" + escapeStorePageHtml(addressText) + "</p>" +
-      (mapUrl !== "" ? "<div class=\"button-row\"><a class=\"button primary\" href=\"" + escapeStorePageHtml(mapUrl) + "\" target=\"_blank\" rel=\"noopener\">" + escapeStorePageHtml(labels.openMap) + "</a></div>" : "") +
+      (mapUrl !== "" ? "<div class=\"button-row\"><a class=\"button primary\" href=\"" + escapeStorePageHtml(mapUrl) + "\" target=\"_blank\" rel=\"noopener\" data-shop-action=\"map\">" + escapeStorePageHtml(labels.openMap) + "</a></div>" : "") +
     "</div>"
   ));
 
@@ -2581,6 +2581,24 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Google tag (gtag.js)｜2026-12-20 店舗専用ページの閲覧・行動計測。他ページ(index.html等)と
+       同じ測定ID・同じ形で、本番ドメイン(machinau.jp・imamiru-web.vercel.app)だけで読み込む。
+       Preview・localhost では読み込まず gtag も定義しない。config でページ閲覧も計測される。 -->
+  <script>
+    (function () {
+      if (location.hostname !== "machinau.jp" && location.hostname !== "imamiru-web.vercel.app") {
+        return;
+      }
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", "G-PGM7GNVQX8");
+      var gaScript = document.createElement("script");
+      gaScript.async = true;
+      gaScript.src = "https://www.googletagmanager.com/gtag/js?id=G-PGM7GNVQX8";
+      document.head.appendChild(gaScript);
+    })();
+  </script>
   ${language !== "ja" ? "<meta name=\"robots\" content=\"noindex\">" : ""}
   <title>${escapeStorePageHtml(title)}</title>
   <meta name="description" content="${escapeStorePageHtml(description)}">
@@ -2619,6 +2637,29 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
   ${buildFooterHtml(labels)}
   <script>
   (function () {
+    // 店舗専用ページの行動計測(2026-12-20)｜電話・地図・予約・購入・共有・公式サイト・SNS等の
+    // クリックで shop_action_click を送る(shop_id と action 種別だけ。電話番号・URL等の
+    // 個人情報は送らない)。gtag 未ロード(Preview等)・送信失敗でも本体の動きに影響させない。
+    document.addEventListener("click", function (event) {
+      var target = event.target;
+      if (!target || !target.closest || typeof gtag !== "function") { return; }
+      var el = target.closest("[data-quick],[data-contact],[data-share],[data-share-native],[data-payment-buy],[data-shop-action]");
+      if (!el) { return; }
+      var raw = el.getAttribute("data-quick") || el.getAttribute("data-contact") || el.getAttribute("data-shop-action") || "";
+      var actions = {
+        phone: "phone", map: "map", reservation: "reservation", shop: "purchase",
+        share: "share", website: "website", social: "social", link: "link"
+      };
+      var action = actions[raw] || (el.hasAttribute("data-payment-buy") ? "purchase" : "share");
+      var main = document.querySelector("main[data-store-page]");
+      try {
+        gtag("event", "shop_action_click", {
+          shop_id: main ? main.getAttribute("data-store-page") : "",
+          action: action,
+          transport_type: "beacon"
+        });
+      } catch (error) { /* 計測の失敗で本体を止めない */ }
+    });
     document.addEventListener("click", function (event) {
       var target = event.target;
       var button = target && target.closest ? target.closest("[data-share-native]") : null;

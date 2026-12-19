@@ -225,6 +225,13 @@
     .report-card { padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--white); }
     .report-card-label { font-size: 12.5px; font-weight: 800; color: var(--subtext); }
     .report-card-value { margin-top: 2px; font-size: 22px; font-weight: 900; color: var(--navy); }
+    /* 2026-12-20｜「興味を持って見てくれた人」を主役に大きく、請求額・料金目安は下段に小さく。 */
+    .report-card.hero { padding: 16px; border-color: var(--blue); background: var(--sky); }
+    .report-card.hero .report-card-label { font-size: 13.5px; color: var(--blue); }
+    .report-card.hero .report-card-value { font-size: 34px; line-height: 1.25; }
+    .report-money { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .report-money .report-card-value { font-size: 17px; }
+    .report-zero-note { margin: 0; font-size: 12.5px; color: var(--subtext); }
     .report-card-note { margin-top: 2px; font-size: 11.5px; color: var(--subtext); line-height: 1.6; }
     .report-card.actual { border-color: #b9e4cf; background: #f3fbf7; }
     .report-card.reference { border-style: dashed; background: #fbfcfd; }
@@ -253,7 +260,7 @@
       background: var(--white); color: var(--blue); font-family: inherit; font-size: 14px; font-weight: 900; cursor: pointer;
     }
     @media (min-width: 560px) {
-      .report-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .report-money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     [hidden] { display: none !important; }
@@ -452,7 +459,7 @@
     </form>
 
     <!-- 収益化 STEP 4-B｜成果レポート(店舗本人だけ。POST imadakeStoreCvReport、読み取りのみ)。
-         直近3か月の有効CV件数・実際の請求額・有料運用時の料金目安を、月別・投稿別・日別に表示する。
+         直近3か月の「興味を持って見てくれた人」の数を主役に、実際の請求額・有料運用時の料金目安は下段に、月別・投稿別・日別に表示する。
          旅行者のuid・個別の閲覧記録・店舗本人の閲覧件数は表示しない(APIも返さない)。
          取得できない時は数字を出さず(0件・0円と誤表示しない)、取得できなかったことを伝える。
          文言はtranslations.jsのimadake_report_*。言語はページ上部の切り替えに従う。 -->
@@ -1603,8 +1610,58 @@
     let reportRequestSequence = 0;
 
     // 成果レポートの文言もページ全体と同じ表示言語(pageLanguage)で出す。
-    function rt(key) {
-      return t(key);
+    // 2026-12-20｜「有効CV」を平たい言葉(興味を持って見てくれた人)に変える。文言の正本は
+    // translations.js の imadake_report_* だが、今回はこの画面側で上書きする
+    // (translations.js へ移す時はこの表を消してキーの文言を差し替える)。
+    const REPORT_PLAIN_TEXTS = {
+      ja: {
+        imadake_report_lead: "今だけ投稿を見て、興味を持ってくれた人の数を、当月を含む直近3か月分確認できます。",
+        imadake_report_valid_cv: "興味を持って見てくれた人",
+        imadake_report_col_cv: "見てくれた人",
+        imadake_report_note_cv: "見てくれた人：旅行者が投稿の「続きを見る」を初めて押した人数です。同じ旅行者が同じ投稿をもう一度見た分と、お店の方ご本人の閲覧は数えません。",
+        imadake_report_reference_note: "1店舗×日本時間の1日につき、見てくれた人が1人以上なら100円（投稿が複数でも1日100円が上限）。請求額ではありません。",
+        imadake_report_format_count: "{count}人",
+        imadake_report_hero_note: "投稿の「続きを見る」を押してくれた人の数です。",
+        imadake_report_empty_value: "まだいません",
+        imadake_report_empty_note: "今だけ投稿を出すと、街を探している旅行者に届きます。見てくれた人がいない日は、料金はかかりません。",
+        imadake_report_zero_money_note: "請求額・料金目安はいずれも0円です。"
+      },
+      en: {
+        imadake_report_lead: "See how many travelers took an interest in your \"Just for Now\" posts over the last 3 months, including this month.",
+        imadake_report_valid_cv: "People who took a look",
+        imadake_report_col_cv: "Viewers",
+        imadake_report_note_cv: "Viewers: travelers who tapped \"See more\" on a post for the first time. Repeat views of the same post by the same traveler, and views by your own shop account, are not counted.",
+        imadake_report_reference_note: "¥100 per shop per day (Japan time) with at least one viewer (capped at ¥100 per day even with multiple posts). This is not a charge.",
+        imadake_report_format_count: "{count}",
+        imadake_report_hero_note: "Travelers who tapped \"See more\" on your posts.",
+        imadake_report_empty_value: "No viewers yet",
+        imadake_report_empty_note: "Post a \"Just for Now\" update to reach travelers exploring the town. Days with no viewers cost nothing.",
+        imadake_report_zero_money_note: "Charges and the fee estimate are both ¥0."
+      },
+      "zh-TW": {
+        imadake_report_lead: "可以確認對您的今日限定貼文有興趣並查看的人數，包含本月在內的最近3個月。",
+        imadake_report_valid_cv: "有興趣並查看的人",
+        imadake_report_col_cv: "查看的人",
+        imadake_report_note_cv: "查看的人：旅客第一次點擊貼文「查看更多」的人數。同一位旅客再次查看同一則貼文，以及店主本人的瀏覽不計算在內。",
+        imadake_report_reference_note: "每間店家×日本時間1天，若查看的人達1人以上則為100日圓（即使有多則貼文，每天上限為100日圓）。這不是收費金額。",
+        imadake_report_format_count: "{count} 人",
+        imadake_report_hero_note: "點擊了貼文「查看更多」的人數。",
+        imadake_report_empty_value: "還沒有",
+        imadake_report_empty_note: "發布今日限定貼文，就能傳達給正在探索街道的旅客。沒有人查看的日子不收費。",
+        imadake_report_zero_money_note: "收費金額與費用參考皆為 0 日圓。"
+      }
+    };
+
+    function rt(key, params) {
+      const plain = (REPORT_PLAIN_TEXTS[pageLanguage] || REPORT_PLAIN_TEXTS.ja)[key];
+      if (plain === undefined) {
+        return t(key, params);
+      }
+      return params
+        ? plain.replace(/\{(\w+)\}/g, function(match, name) {
+            return Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match;
+          })
+        : plain;
     }
 
     // 区切り記号・単位・日付の並びも訳(imadake_post_colon・imadake_report_format_*)で決める
@@ -1620,7 +1677,7 @@
 
     function formatReportCount(count) {
       const value = Number(count) || 0;
-      return t("imadake_report_format_count", { count: value.toLocaleString(getPageLocale()) });
+      return rt("imadake_report_format_count", { count: value.toLocaleString(getPageLocale()) });
     }
 
     function getShortMonthName(month) {
@@ -1674,6 +1731,7 @@
 
     function buildReportCard(kind, label, value, note) {
       const card = createReportElement("div", "report-card " + kind);
+      card.setAttribute("data-report-card", kind);
       card.appendChild(createReportElement("div", "report-card-label", label));
       card.appendChild(createReportElement("div", "report-card-value", value));
       if (note) {
@@ -1699,11 +1757,14 @@
       const meta = createReportElement("span", "report-post-meta");
       const statusCode = ["published", "ended", "expired"].indexOf(post.status) !== -1 ? post.status : "expired";
       meta.appendChild(createReportElement("span", "report-status " + statusCode, rt("imadake_report_status_" + statusCode)));
+      // 見てくれた人が0人の投稿に「料金目安 0円」を並べない(逆効果のため)。
       meta.appendChild(createReportElement(
         "span",
         "",
-        rt("imadake_report_valid_cv") + " " + formatReportCount(validCvCount) + t("imadake_report_meta_separator") +
-          rt("imadake_report_col_reference") + " " + formatReportYen(referenceAmount)
+        rt("imadake_report_valid_cv") + " " + formatReportCount(validCvCount) +
+          (validCvCount > 0
+            ? t("imadake_report_meta_separator") + rt("imadake_report_col_reference") + " " + formatReportYen(referenceAmount)
+            : "")
       ));
       summary.appendChild(meta);
       details.appendChild(summary);
@@ -1799,21 +1860,43 @@
         validCvCount: 0, actualChargeJpy: 0, referenceAmountJpy: 0
       };
 
-      // 実際の請求額と、有料運用時の料金目安は別のカードで分けて表示する。
+      // 2026-12-20｜「興味を持って見てくれた人」を主役(大きく上段)にし、実際の請求額と
+      // 有料運用時の料金目安は下段に小さく分けて表示する。金額の計算はサーバーの集計のまま。
+      // 0人・0円が並ぶ月は、数字のカードを並べず「まだいません」と次の一歩の案内にする。
+      const viewerCount = Number(selected.validCvCount) || 0;
+      const actualAmount = data.billingStarted === true ? Number(selected.actualChargeJpy) || 0 : 0;
+      const referenceAmount = Number(selected.referenceAmountJpy) || 0;
       const summary = createReportElement("div", "report-summary");
-      summary.appendChild(buildReportCard("cv", rt("imadake_report_valid_cv"), formatReportCount(selected.validCvCount), ""));
-      summary.appendChild(buildReportCard(
-        "actual",
-        rt("imadake_report_actual_charge"),
-        formatReportYen(data.billingStarted === true ? selected.actualChargeJpy : 0),
-        data.billingStarted === true ? "" : rt("imadake_report_actual_charge_note_stopped")
-      ));
-      summary.appendChild(buildReportCard(
-        "reference",
-        rt("imadake_report_reference"),
-        formatReportYen(selected.referenceAmountJpy),
-        rt("imadake_report_reference_note")
-      ));
+      if (viewerCount === 0 && actualAmount === 0 && referenceAmount === 0) {
+        summary.appendChild(buildReportCard(
+          "hero",
+          rt("imadake_report_valid_cv"),
+          rt("imadake_report_empty_value"),
+          rt("imadake_report_empty_note")
+        ));
+        summary.appendChild(createReportElement("p", "report-zero-note", rt("imadake_report_zero_money_note")));
+      } else {
+        summary.appendChild(buildReportCard(
+          "hero",
+          rt("imadake_report_valid_cv"),
+          formatReportCount(viewerCount),
+          rt("imadake_report_hero_note")
+        ));
+        const money = createReportElement("div", "report-money");
+        money.appendChild(buildReportCard(
+          "actual",
+          rt("imadake_report_actual_charge"),
+          formatReportYen(actualAmount),
+          data.billingStarted === true ? "" : rt("imadake_report_actual_charge_note_stopped")
+        ));
+        money.appendChild(buildReportCard(
+          "reference",
+          rt("imadake_report_reference"),
+          formatReportYen(referenceAmount),
+          rt("imadake_report_reference_note")
+        ));
+        summary.appendChild(money);
+      }
       content.appendChild(summary);
 
       content.appendChild(createReportElement("h3", "report-subheading", rt("imadake_report_posts_heading")));

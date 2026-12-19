@@ -4732,6 +4732,9 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
   // Googlebotが /shop/{storeId} を発見できるようにする。お気に入り・
   // 地図・詳細ボタンはリンクより手前に置き、従来どおり押せる。
   // 無料掲載カードはこの関数を通らないため、リンクは付かない。
+  // 無料オーナーカード(planTier==="free")は専用ページが無く /shop/{id} が
+  // 404になるため、カード本体・「今の情報を見る」ともモーダルを開く
+  // (storePagePathも空になるので全面リンク・詳細リンクは付かない)。
   const isFreeOwnerCard = shop.planTier === "free";
   const storePagePath =
     !isFreeOwnerCard &&
@@ -4762,7 +4765,7 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
     >
       ${
         storePagePath
-          ? `<a class="store-profile-card-link" href="${escapeHtml(storePagePath)}" aria-label="${escapeHtml(shop.name)}"></a>`
+          ? `<a class="store-profile-card-link" href="${escapeHtml(storePagePath)}" aria-label="${escapeHtml(shop.name)}" onclick="sendStoreProfileShopViewEvent('${escapeHtml(shop.firestoreId)}')"></a>`
           : ""
       }
       <div class="shop-visual ${escapeHtml(shop.visualClass)}">
@@ -4832,13 +4835,16 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
               ? `<a
             class="shop-button detail-button"
             href="${escapeHtml(storePagePath)}"
+            onclick="sendStoreProfileShopViewEvent('${escapeHtml(shop.firestoreId)}')"
           >
             ${getMachinauTranslation("shop_detail_button", language)}
           </a>`
               : `<button
             class="shop-button detail-button"
             type="button"
-            onclick="openStoreProfilePage('${escapeHtml(shop.firestoreId)}')"
+            onclick="${isFreeOwnerCard
+              ? `openShopModal('${escapeHtml(shop.firestoreId)}', 'card')`
+              : `openStoreProfilePage('${escapeHtml(shop.firestoreId)}')`}"
           >
             ${getMachinauTranslation("shop_detail_button", language)}
           </button>`
@@ -5873,7 +5879,7 @@ function toggleFavorite(
     });
     sendMachinauAnalyticsEvent(
       turnOff ? "favorite_remove" : "favorite_add",
-      { content_type: "shop", listing_type: "store_profile" }
+      { content_type: "shop", listing_type: "store_profile", shop_id: firestoreId }
     );
 
     localStorage.setItem(
@@ -5905,7 +5911,7 @@ function toggleFavorite(
   }
   sendMachinauAnalyticsEvent(
     favoriteTurnOff ? "favorite_remove" : "favorite_add",
-    { content_type: "shop", listing_type: "free_listing" }
+    { content_type: "shop", listing_type: "free_listing", shop_id: firestoreId }
   );
 localStorage.setItem(
   "machinauFavoriteShopIds",
@@ -6874,16 +6880,49 @@ const SHOP_VIEW_ENTRY_POINTS = [
   "area_info"
 ];
 
-// 正式店舗のカードは、モーダルではなく店舗ごとの固定ページ
+// 有料の正式店舗カードから専用ページへ進む時のGA4 shop_view。モーダル閲覧
+// (openShopModal)と同じパラメータ(shop_idは sp_{storeId} のまま、
+// listing_type="store_profile"、entry_point="card")で1回だけ送る。
+// カード全面リンク・詳細リンク(a要素)のonclickと、カード本体の
+// openStoreProfilePage()の両方から呼ばれるが、a要素を押した時はカード本体の
+// onclickがclosest('button, a')で戻るため二重にはならない。
+function sendStoreProfileShopViewEvent(firestoreId) {
+  sendMachinauAnalyticsEvent(
+    "shop_view",
+    {
+      shop_id: firestoreId,
+      listing_type: "store_profile",
+      entry_point: "card"
+    }
+  );
+}
+
+// 有料の正式店舗のカードは、モーダルではなく店舗ごとの固定ページ
 // (/shop/{storeId})へ進む(共有リンクと同じURL。2026-11-15代表決定：
-// 一覧で変わるのは順位ではなく「押した先」)。IDが店舗ページの形で
-// ない場合は、従来どおりモーダルを開く。
+// 一覧で変わるのは順位ではなく「押した先」)。無料オーナーカード
+// (planTier==="free")は専用ページが無く /shop/{id} が404になるため、
+// モーダルを開く(shop_viewはopenShopModal側で1回だけ送る)。
+// IDが店舗ページの形でない場合は、従来どおりモーダルを開く。
 function openStoreProfilePage(firestoreId) {
   if (
     typeof firestoreId === "string" &&
     firestoreId.indexOf("sp_") === 0 &&
     firestoreId.length > 3
   ) {
+    const storeProfileShop =
+      findStoreProfileListShopForModal(firestoreId);
+
+    if (
+      storeProfileShop &&
+      storeProfileShop.planTier === "free"
+    ) {
+      openShopModal(firestoreId, "card");
+
+      return;
+    }
+
+    sendStoreProfileShopViewEvent(firestoreId);
+
     window.location.href =
       "/shop/" + encodeURIComponent(firestoreId.slice(3));
 
@@ -25398,7 +25437,9 @@ function buildMachinauShareAreaHtml(
   );
 }
 
-// 店舗の詳細(#shopModal)のシェア。無料店舗(運営掲載の常設店舗広告・正式店舗)だけに出す。
+// 店舗の詳細(#shopModal)のシェア。無料店舗(運営掲載の常設店舗広告・有料の正式店舗)だけに出す。
+// 無料オーナーカード(planTier==="free")は専用ページが無く、共有URLが
+// /shop/{id} で404になるため、共有ボタンを出さない。
 function updateShopModalShareArea(
   shop
 ) {
@@ -25418,13 +25459,20 @@ function updateShopModalShareArea(
   const shopId =
     String(shop.firestoreId || "");
 
+  const isFreeOwnerCard =
+    listingType === "store_profile" &&
+    shop.planTier === "free";
+
   // 完成形 B｜無料店舗は "shop"、期限内の公開投稿は "post"。それ以外(期限切れ・その他)は出さない。
+  // 無料オーナーカードも出さない(上のコメント参照)。
   const shareKind =
-    listingType === "free_listing" || listingType === "store_profile"
-      ? "shop"
-      : isShareableMachinauPost(shop)
-        ? "post"
-        : "";
+    isFreeOwnerCard
+      ? ""
+      : listingType === "free_listing" || listingType === "store_profile"
+        ? "shop"
+        : isShareableMachinauPost(shop)
+          ? "post"
+          : "";
 
   const shareable =
     shareKind !== "" &&
@@ -25452,10 +25500,16 @@ async function shareMachinauItemFromButton(
     return;
   }
 
+  const shareKind =
+    button.getAttribute("data-share-kind");
+
+  const shareId =
+    button.getAttribute("data-share-id");
+
   const url =
     buildMachinauShareUrl(
-      button.getAttribute("data-share-kind"),
-      button.getAttribute("data-share-id")
+      shareKind,
+      shareId
     );
 
   if (url === "") {
@@ -25475,9 +25529,19 @@ async function shareMachinauItemFromButton(
         button.getAttribute("data-share-title") || "",
         status
       );
+    // 店舗の共有だけ shop_id を付ける(今だけ投稿・投稿のIDは店舗IDではない)。
+    const shareEventParams = {
+      content_type: shareKind || "",
+      method: shareResult
+    };
+
+    if (shareKind === "shop" && shareId) {
+      shareEventParams.shop_id = shareId;
+    }
+
     sendMachinauAnalyticsEvent(
       "share",
-      { content_type: button.getAttribute("data-share-kind") || "", method: shareResult }
+      shareEventParams
     );
   } finally {
     machinauShareInProgress = false;

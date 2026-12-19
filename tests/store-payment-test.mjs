@@ -280,7 +280,7 @@ const pageStore = {
 const pageCustom = { menuItems: [{ name: "シーグラスの置物", description: "", priceText: "3,000円", photoUrl: "", allergens: [] }], links: [], story: "" };
 const htmlOff = PG.buildStorePageHtml("S1", pageStore, pageCustom, "ja", {});
 t("P31 フラグオフ相当：店舗ページに購入ボタン・特商法表記が出ない",
-  !htmlOff.includes("data-payment-buy") && !htmlOff.includes("store-payment-legal"));
+  !htmlOff.includes("data-payment-buy=") && !htmlOff.includes("store-payment-legal"));
 
 // 試験用に有効化
 const deps = makeDeps(true);
