@@ -411,6 +411,12 @@
 
     <div id="globalMessage" class="message" role="status" aria-live="polite"></div>
 
+    <!-- 引き継ぎ入口(?claim=)｜未ログインでも、どのお店かと新規登録の案内を出す -->
+    <section class="panel" id="claimEntryNotice" hidden>
+      <h2 id="claimEntryTitle"></h2>
+      <p class="note" data-i18n="store_claim_entry_text"></p>
+    </section>
+
     <!-- ログイン -->
     <section class="panel" id="loginView" hidden>
       <h2 data-i18n="store_account_title_login">ログイン</h2>
@@ -966,6 +972,9 @@
           document.getElementById(name + "View").hidden = name !== view;
         });
         document.getElementById("pageHeading").textContent = t(VIEW_HEADINGS[view]);
+        if (typeof renderClaimEntryNotice === "function") {
+          renderClaimEntryNotice();
+        }
       }
 
       function setBusy(form, isBusy) {
@@ -3556,7 +3565,28 @@
       function initialViewFromUrl() {
         const params = new URLSearchParams(window.location.search);
         const view = params.get("view");
-        return view === "signup" || view === "reset" ? view : "login";
+        if (view === "signup" || view === "reset" || view === "login") {
+          return view;
+        }
+        // 引き継ぎ入口から来た方は、初めての店主さんがほとんどなので
+        // 新規登録画面を先に見せる。
+        return params.get("claim") ? "signup" : "login";
+      }
+
+      function renderClaimEntryNotice() {
+        const params = new URLSearchParams(window.location.search);
+        const notice = document.getElementById("claimEntryNotice");
+        if (!notice) {
+          return;
+        }
+        if (!params.get("claim") || currentView === "account") {
+          notice.hidden = true;
+          return;
+        }
+        const shopName = (params.get("claimName") || "").slice(0, 60);
+        document.getElementById("claimEntryTitle").textContent =
+          t("store_claim_entry_title").replace("{SHOP}", shopName);
+        notice.hidden = false;
       }
 
       function bindEvents() {

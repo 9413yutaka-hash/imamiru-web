@@ -2013,7 +2013,7 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "請使用您自己拍攝的照片，或您有權發布的照片"
   },
   contribute_rule_privacy: {
-    ja: "個人が特定できる写真や、プライバシーへの配慮をお願いします",
+    ja: "個人が特定できる写真は避けるなど、プライバシーへの配慮をお願いします",
     en: "Please respect privacy and avoid photos that identify people.",
     "zh-TW": "請避免使用可辨識個人的照片，並請注意隱私"
   },
@@ -2139,7 +2139,7 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "← 返回 Machinau 首頁"
   },
   townnow_post_text_placeholder: {
-    ja: "例：今から沖縄ワールド行くけど、おすすめある？",
+    ja: "例：今からおきなわワールド行くけど、おすすめある？",
     en: "e.g. Heading to Okinawa World now. Any tips?",
     "zh-TW": "例：現在要去沖繩世界，有什麼推薦的嗎？"
   },
@@ -2883,7 +2883,7 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "選填・最多 5 張"
   },
   post_shop_name_help: {
-    ja: "お客様に表示される正式な名称を入力してください。 お店・イベント名だけでなく、見つけた場所や出来事の名前でも構いません。",
+    ja: "お客様に表示される正式な名称を入力してください。お店・イベント名だけでなく、見つけた場所や出来事の名前でも構いません。",
     en: "Enter the name people will see. It can be a shop or event, or the name of a place or thing you found.",
     "zh-TW": "請輸入會向顧客顯示的正式名稱。不只是店家・活動名稱，也可以是發現的地點或事物的名稱。"
   },
@@ -2948,7 +2948,7 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "＋ 選擇照片"
   },
   post_agreement: {
-    ja: "入力内容に虚偽がなく、第三者の権利を侵害する 写真や文章を投稿していないことを確認しました。",
+    ja: "入力内容に虚偽がなく、第三者の権利を侵害する写真や文章を投稿していないことを確認しました。",
     en: "I confirm the information is true and my photos and text don't infringe anyone's rights.",
     "zh-TW": "我確認輸入內容沒有不實，且未發布侵害第三方權利的照片或文字。"
   },
@@ -3008,7 +3008,7 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "把城市的「現況」，\n傳遞給大家。"
   },
   post_duration_help: {
-    ja: "運営による承認後、選択した時間が経過すると、 トップページから自動で非表示になります。\n※この時間と営業時間は別です。実際のお店の営業時間は、下の「店舗の営業時間」で設定してください。",
+    ja: "運営による承認後、選択した時間が経過すると、トップページから自動で非表示になります。\n※この時間と営業時間は別です。実際のお店の営業時間は、下の「店舗の営業時間」で設定してください。",
     en: "After approval, your post is hidden from the top page automatically once the selected time has passed.\nThis is separate from business hours.",
     "zh-TW": "經營運團隊審核通過後，經過所選時間，將自動從首頁隱藏。\n※這個時間與營業時間無關。店家的實際營業時間請在下方的「店家營業時間」中設定。"
   },
@@ -3061,6 +3061,31 @@ const MACHINAU_TRANSLATIONS = {
     ja: "例：南国食堂",
     en: "e.g. Nangoku Diner",
     "zh-TW": "例：南國食堂"
+  },
+  store_claim_entry_title: {
+    ja: "「{SHOP}」の引き継ぎ",
+    en: "Claim \"{SHOP}\"",
+    "zh-TW": "接手「{SHOP}」"
+  },
+  store_claim_entry_text: {
+    ja: "このお店を引き継ぐには、まずアカウントを作成してください（登録しただけでは料金はかかりません）。登録済みの方は、下のリンクからログインしてください。",
+    en: "To claim this shop, first create an account (creating an account is free). If you already have one, log in from the link below.",
+    "zh-TW": "要接手這家店，請先建立帳號（建立帳號本身不收費）。已有帳號者請從下方連結登入。"
+  },
+  post_street_name_help: {
+    ja: "見つけた場所や出来事の名前を入力してください。",
+    en: "Enter the name of the place or thing you found.",
+    "zh-TW": "請輸入發現的地點或事物的名稱。"
+  },
+  post_street_duration_help: {
+    ja: "確認後、選択した時間が経過すると、トップページから自動で非表示になります。",
+    en: "After review, your post is hidden from the top page automatically once the selected time has passed.",
+    "zh-TW": "確認後，經過所選時間，將自動從首頁隱藏。"
+  },
+  post_street_content_placeholder: {
+    ja: "例：今、虹が出ています。海のほうを見てみてください！",
+    en: "e.g. There's a rainbow right now. Look toward the sea!",
+    "zh-TW": "例：現在出現彩虹了。請往海的方向看看！"
   },
   post_content_placeholder: {
     ja: "例：本日限定でハマチのお刺身を半額で提供します。売り切れ次第終了です！",
@@ -8308,7 +8333,7 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_card_plan_terms_fee: {
-    ja: "料金は1店舗につき初月800円のみ（税込）、2か月目から月額300円（税込）です。初回登録料は、申し込んだ月の料金として月額料金と同じ方法で請求します。店舗カードの新規作成・引き継ぎのどちらも同じ料金です。",
+    ja: "料金は1店舗につき初月800円のみ（税込）、2か月目から月額300円（税込）です。初月の800円は、申し込んだ月の料金として請求し、初月に月額300円はかかりません。店舗カードの新規作成・引き継ぎのどちらも同じ料金です。",
     en: "The fee is ¥800 for the first month only, then ¥300 per month from the second month, per shop (tax included). The initial fee is charged as the subscription month's fee, in the same way as the monthly fee. The same fees apply whether you create a new store card or take over a listing.",
     "zh-TW": "費用為每家店首月僅 800 日圓（含稅）、第二個月起每月 300 日圓（含稅）。首次註冊費將作為申請當月的費用，以與月費相同的方式收費。無論是新建立店家卡或接手既有店家卡，價格都相同。"
   },
@@ -10295,13 +10320,13 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   area_usage_status_not_covered: {
-    ja: "{city}は、まだ集計の対象の地域ではありません。対象の地域は沖縄県の市町村から順に広げていきます。",
+    ja: "{city}は、まだ集計の対象の地域ではありません。対象の地域は沖縄県の市区町村から順に広げていきます。",
     en: "{city} is not covered yet. We are starting with the municipalities of Okinawa and will expand from there.",
     "zh-TW": "{city}還不是統計對象地區。對象地區將從沖繩縣的市区町村開始依序擴大。"
   },
 
   area_usage_status_area_unknown: {
-    ja: "お店の所在地の市町村を確認できないため、利用状況を表示できません。",
+    ja: "お店の所在地の市区町村を確認できないため、利用状況を表示できません。",
     en: "We cannot show usage because the municipality of your shop's address could not be confirmed.",
     "zh-TW": "由於無法確認店家所在地的市区町村，無法顯示使用狀況。"
   },
