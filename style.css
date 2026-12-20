@@ -4053,3 +4053,105 @@ body:has(#todayFeedSection) footer .machinau-share-status {
   background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
 }
+
+/* ============================================================
+   デザインモック反映(2026-12-21 代表承認)
+   ①カテゴリ色統一: 絞り込みボタンとカードのカテゴリラベルを同じ色に
+     (グルメ=オレンジ / カフェ=ピンク / 観光=緑 / 夜=ネイビー等)。
+     カードは全カテゴリ同サイズ・同装飾で、色は種類の区別だけに使い、
+     料金で表示順や目立ち方が変わる見せ方はしない。
+   ②空っぽ画面: 投稿が無い街では「最初の発見者になろう！」+投稿ボタン。
+   現在地ボタン最優先・「地域から探す」は小さい文字リンクのまま変えない。
+   ============================================================ */
+body:has(#todayFeedSection) .category-button[data-category] {
+  background: var(--cat-bg, #ffffff);
+  border-color: var(--cat-border, #c9d8de);
+  color: var(--cat-fg, #00467e);
+}
+body:has(#todayFeedSection) .category-button[data-category].active {
+  background: var(--cat-active, var(--navy));
+  border-color: var(--cat-active, var(--navy));
+  color: #ffffff;
+}
+.category-button[data-category="すべて"] { --cat-bg:#e6f4f1; --cat-border:#9fd3c7; --cat-fg:#00695c; --cat-active:#00897b; }
+.category-button[data-category="お気に入り"] { --cat-bg:#fdeef2; --cat-border:#f3b8c6; --cat-fg:#b03060; --cat-active:#d14a72; }
+.category-button[data-category="パワースポット"] { --cat-bg:#f1eafd; --cat-border:#cdbcf2; --cat-fg:#5e35b1; --cat-active:#7e57c2; }
+.category-button[data-category="グルメ"] { --cat-bg:#fff1e0; --cat-border:#f5c48a; --cat-fg:#b85c00; --cat-active:#e67e22; }
+.category-button[data-category="カフェ・スイーツ"] { --cat-bg:#fdeef4; --cat-border:#f2b8d0; --cat-fg:#ad1457; --cat-active:#ec407a; }
+.category-button[data-category="ショッピング"] { --cat-bg:#fff6e0; --cat-border:#ecd28a; --cat-fg:#8d6e00; --cat-active:#c49000; }
+.category-button[data-category="ハンドメイド・工房"] { --cat-bg:#f7efe4; --cat-border:#dcc3a0; --cat-fg:#7a4a21; --cat-active:#a9713d; }
+.category-button[data-category="イベント"] { --cat-bg:#fdeef2; --cat-border:#f0aec0; --cat-fg:#b71c4a; --cat-active:#e91e63; }
+.category-button[data-category="観光・体験"] { --cat-bg:#e6f5ec; --cat-border:#9fd8b4; --cat-fg:#1b7a43; --cat-active:#2e9e5b; }
+.category-button[data-category="ナイトスポット"] { --cat-bg:#e8ecf7; --cat-border:#aebadd; --cat-fg:#283593; --cat-active:#303f9f; }
+.category-button[data-category="美容・リラクゼーション"] { --cat-bg:#f9eafd; --cat-border:#e2b8f2; --cat-fg:#7b1fa2; --cat-active:#ab47bc; }
+.category-button[data-category="フィットネス・運動指導"] { --cat-bg:#e8f6e9; --cat-border:#a5d6a7; --cat-fg:#2e7d32; --cat-active:#43a047; }
+.category-button[data-category="ペットサービス"] { --cat-bg:#fff3e0; --cat-border:#ffcc80; --cat-fg:#a65a00; --cat-active:#fb8c00; }
+.category-button[data-category="写真・撮影"] { --cat-bg:#eceff4; --cat-border:#b6c2d4; --cat-fg:#37474f; --cat-active:#546e7a; }
+.category-button[data-category="習い事・教室"] { --cat-bg:#fbf3dd; --cat-border:#e6d29a; --cat-fg:#7a5c00; --cat-active:#b8860b; }
+.category-button[data-category="レンタル"] { --cat-bg:#e0f2f1; --cat-border:#8fc9c4; --cat-fg:#00695c; --cat-active:#00897b; }
+.category-button[data-category="宿泊"] { --cat-bg:#e8f0fe; --cat-border:#a9c4f0; --cat-fg:#1a56b8; --cat-active:#2f6fd0; }
+
+/* カードのカテゴリラベル: ボタンと同じ色のピル */
+.shop-category .category-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eef3f6;
+  color: #00467e;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.shop-category .category-label.visual-food { background:#ffe8cc; color:#9a4d00; }
+.shop-category .category-label.visual-cafe { background:#fbdcea; color:#ad1457; }
+.shop-category .category-label.visual-bar { background:#dbe1f5; color:#283593; }
+.shop-category .category-label.visual-event { background:#fbd3e0; color:#b71c4a; }
+.shop-category .category-label.visual-shopping { background:#ffedbe; color:#8d6e00; }
+.shop-category .category-label.visual-sightseeing { background:#d3efdd; color:#1b7a43; }
+.shop-category .category-label.visual-beauty { background:#f3d9f7; color:#7b1fa2; }
+.shop-category .category-label.visual-stay { background:#d8e6fd; color:#1a56b8; }
+.shop-category .category-label.visual-official { background:#ffe0d6; color:#b23a1d; }
+.shop-category .category-label.visual-handmade { background:#f0e2cd; color:#7a4a21; }
+.shop-category .category-label.visual-fitness { background:#d7f0d9; color:#2e7d32; }
+.shop-category .category-label.visual-pet { background:#ffe3bd; color:#a65a00; }
+.shop-category .category-label.visual-photo { background:#dde4ee; color:#37474f; }
+.shop-category .category-label.visual-lessons { background:#f5e8c4; color:#7a5c00; }
+.shop-category .category-label.visual-rental { background:#cdeae7; color:#00695c; }
+
+/* 空っぽ画面 */
+.empty-discovery {
+  text-align: center;
+  padding: 28px 18px 30px;
+  margin: 12px 0 4px;
+  border-radius: 20px;
+  background: linear-gradient(160deg, #eafaf6, #fff6ec);
+  border: 1px solid #d8ece5;
+}
+.empty-discovery[hidden] { display: none; }
+.empty-discovery-heading {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 900;
+  color: #005b73;
+}
+.empty-discovery-text {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--subtext, #516072);
+}
+.empty-discovery-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 12px 34px;
+  border-radius: 999px;
+  background: #0097a7;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 900;
+  text-decoration: none;
+  box-shadow: 0 8px 18px rgba(0, 151, 167, 0.28);
+}

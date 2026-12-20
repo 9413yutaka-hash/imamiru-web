@@ -3612,16 +3612,14 @@ function renderStreetDiscoverySection() {
         : "street_discovery_empty";
 
     list.innerHTML =
-      '<p class="town-now-empty" data-i18n="' +
-      emptyKey +
-      '">' +
-      escapeHtml(
-        getMachinauTranslation(
-          emptyKey,
-          currentLanguage
-        )
-      ) +
-      "</p>";
+      '<div class="empty-discovery">' +
+      '<p class="empty-discovery-heading" data-i18n="empty_discovery_heading">' +
+      escapeHtml(getMachinauTranslation("empty_discovery_heading", currentLanguage)) +
+      '</p><p class="empty-discovery-text" data-i18n="' + emptyKey + '">' +
+      escapeHtml(getMachinauTranslation(emptyKey, currentLanguage)) +
+      '</p><a class="empty-discovery-button" href="post.html?mode=street" data-i18n="empty_discovery_button">' +
+      escapeHtml(getMachinauTranslation("empty_discovery_button", currentLanguage)) +
+      "</a></div>";
 
     section.style.display =
       "";
@@ -4787,7 +4785,7 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
         <h3 class="shop-name">${escapeHtml(shop.name)}</h3>
         ${getShopCardSummaryHtml(getShopDisplayMessage(shop, language))}
         <div class="shop-category">
-          <span>${escapeHtml(shop.categoryText)}</span>
+          <span class="category-label ${escapeHtml(shop.visualClass)}">${escapeHtml(shop.categoryText)}</span>
         </div>
         <div class="user-post-badge-row">
           <span class="user-post-badge store-managed-badge">${escapeHtml(getMachinauTranslation("shop_store_managed_badge", language))}</span>
@@ -5256,7 +5254,7 @@ function renderShops() {
 
                 <div class="shop-category">
 
-                  <span>
+                  <span class="category-label ${escapeHtml(shop.visualClass)}">
                     ${escapeHtml(
                       shop.categoryText
                     )}
@@ -27969,8 +27967,28 @@ function renderTodayFeed() {
       ).replace("{term}", todayFeedKeyword);
 
     emptyElement.hidden = false;
+
+    const emptyDiscoveryElement =
+      document.getElementById("todayFeedEmptyDiscovery");
+
+    if (emptyDiscoveryElement) {
+      emptyDiscoveryElement.hidden = !(
+        hasLocationContext &&
+        allItems.length === 0 &&
+        todayFeedDay === "today" &&
+        todayFeedFilter === "all" &&
+        todayFeedKeyword === ""
+      );
+    }
   } else {
     emptyElement.hidden = true;
+
+    const emptyDiscoveryElement =
+      document.getElementById("todayFeedEmptyDiscovery");
+
+    if (emptyDiscoveryElement) {
+      emptyDiscoveryElement.hidden = true;
+    }
   }
 }
 
