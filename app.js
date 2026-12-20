@@ -16480,13 +16480,18 @@ function showCommunityBoardLoading(
 
   if (heading) {
     heading.textContent =
-      getMachinauTranslation(
-        "community_board_heading_dynamic",
-        getCurrentMachinauLanguage()
-      ).replace(
-        "{AREA}",
-        typeof areaName === "string" ? areaName : ""
-      );
+      typeof areaName === "string" && areaName.trim() !== ""
+        ? getMachinauTranslation(
+            "community_board_heading_dynamic",
+            getCurrentMachinauLanguage()
+          ).replace(
+            "{AREA}",
+            areaName
+          )
+        : getMachinauTranslation(
+            "hero_board_title",
+            getCurrentMachinauLanguage()
+          );
   }
 
   if (imageBox) {
@@ -16517,8 +16522,15 @@ function showCommunityBoardLoading(
   }
 }
 
-// 選んだ地域を確認できなかった時：読み込み中の案内を消す(前の街の投稿は戻さない。誤った街の掲示板を見せない)。
+// 選んだ地域を確認できなかった時：読み込み中の案内を、理由の分かる案内に替える
+// (前の街の投稿は戻さない。見出しだけの空区画にしない。地域の選択はこの枠の中にあるため
+// 区画ごと隠すとエラー表示と選び直しまで消えてしまう。誤った街の掲示板は見せない)。
 function clearCommunityBoardLoading() {
+  const section =
+    document.getElementById(
+      "regionRecommendationSection"
+    );
+
   const list =
     document.getElementById(
       "regionRecommendationList"
@@ -16531,20 +16543,38 @@ function clearCommunityBoardLoading() {
 
   if (list) {
     list.innerHTML =
-      "";
+      '<p class="region-recommendation-empty-message community-board-load-error" data-i18n="community_board_load_error">' +
+      escapeHtmlForCommunityBoard(
+        getMachinauTranslation(
+          "community_board_load_error",
+          getCurrentMachinauLanguage()
+        )
+      ) +
+      "</p>";
   }
 
   if (heading) {
     heading.setAttribute(
       "data-i18n",
-      "region_recommendation_heading_default"
+      "hero_board_title"
     );
 
     heading.textContent =
       getMachinauTranslation(
-        "region_recommendation_heading_default",
+        "hero_board_title",
         getCurrentMachinauLanguage()
       );
+  }
+
+  ["communityBoardPostLink", "communityBoardMoreLink"].forEach(function (id) {
+    const link = document.getElementById(id);
+    if (link) {
+      link.style.display = "none";
+    }
+  });
+
+  if (section) {
+    section.style.display = "";
   }
 }
 
@@ -16666,13 +16696,18 @@ function renderCommunityBoardForCurrentArea(
     getCurrentMachinauLanguage();
 
   heading.textContent =
-    getMachinauTranslation(
-      "community_board_heading_dynamic",
-      currentLanguage
-    ).replace(
-      "{AREA}",
-      regionName
-    );
+    typeof regionName === "string" && regionName.trim() !== ""
+      ? getMachinauTranslation(
+          "community_board_heading_dynamic",
+          currentLanguage
+        ).replace(
+          "{AREA}",
+          regionName
+        )
+      : getMachinauTranslation(
+          "hero_board_title",
+          currentLanguage
+        );
 
   if (imageBox) {
     const safeRegionImageUrl =
@@ -16836,7 +16871,7 @@ function renderCommunityBoardForCurrentArea(
     posts.length === 0
   ) {
     list.innerHTML =
-      '<p class="region-recommendation-empty-message">' +
+      '<p class="region-recommendation-empty-message" data-i18n="community_board_empty">' +
       escapeHtmlForCommunityBoard(
         getMachinauTranslation(
           "community_board_empty",
@@ -27341,7 +27376,7 @@ function sortTodayFeedItems(
   return merged;
 }
 
-// 「この枠で見る」の飛び先が実在し、表示されている時だけリンクを出す
+// 「詳しく見る」の飛び先が実在し、表示されている時だけリンクを出す
 // (2026-11-15 代表決定)。イベントの飛び先だった regionTodayInfoSection は
 // モカ案作り変え(PR #17)で無くなっており、押しても飛ばないリンクが
 // 残っていた。ティッカーのリンクも同じ判定でそろえる。

@@ -1604,13 +1604,25 @@
       }
 
       // STEP 57｜引き継ぎの途中(?claim=)でメール確認などに出て、?claim= の無い画面に戻った時の続きの案内。
-      // この端末の localStorage に掲載 ID と保存の時刻だけを残す(24時間)。引き継ぎが終わる・やめると消す。
+      // この端末の localStorage に掲載 ID・店名(見出し表示用)と保存の時刻だけを残す(24時間)。
+      // 店名を落とすと見出しが「「」の引き継ぎ」になるため、続き案内・カード登録の戻り先・
+      // URL書き換えのすべてで claimName を引き継ぐ。引き継ぎが終わる・やめると消す。
       const CLAIM_RESUME_STORAGE_KEY = "machinauPendingClaim";
       const CLAIM_RESUME_MAX_AGE_MILLISECONDS = 24 * 60 * 60 * 1000;
 
-      function rememberPendingClaim(submissionId) {
+      function buildClaimQuery(submissionId, shopName) {
+        const name = typeof shopName === "string" ? shopName.trim().slice(0, 60) : "";
+        return "?claim=" + encodeURIComponent(submissionId) +
+          (name !== "" ? "&claimName=" + encodeURIComponent(name) : "");
+      }
+
+      function rememberPendingClaim(submissionId, shopName) {
         try {
-          localStorage.setItem(CLAIM_RESUME_STORAGE_KEY, JSON.stringify({ id: submissionId, savedAt: Date.now() }));
+          localStorage.setItem(CLAIM_RESUME_STORAGE_KEY, JSON.stringify({
+            id: submissionId,
+            name: typeof shopName === "string" ? shopName.trim().slice(0, 60) : "",
+            savedAt: Date.now()
+          }));
         } catch (error) {
           // 保存できなくても、今の画面の手続きはそのまま続けられる。
         }
@@ -1626,12 +1638,15 @@
             typeof saved.savedAt === "number" &&
             Date.now() - saved.savedAt < CLAIM_RESUME_MAX_AGE_MILLISECONDS
           ) {
-            return saved.id;
+            return {
+              id: saved.id,
+              name: typeof saved.name === "string" ? saved.name.trim().slice(0, 60) : ""
+            };
           }
         } catch (error) {
-          return "";
+          return null;
         }
-        return "";
+        return null;
       }
 
       function forgetPendingClaim() {
@@ -1647,10 +1662,11 @@
         if (!notice) {
           return;
         }
-        const pendingId = CLAIM_SUBMISSION_ID === "" ? readPendingClaim() : "";
-        notice.hidden = pendingId === "";
-        if (pendingId !== "") {
-          document.getElementById("claimResumeLink").href = "store-account.html?claim=" + encodeURIComponent(pendingId);
+        const pending = CLAIM_SUBMISSION_ID === "" ? readPendingClaim() : null;
+        notice.hidden = !pending;
+        if (pending) {
+          document.getElementById("claimResumeLink").href =
+            "store-account.html" + buildClaimQuery(pending.id, pending.name);
         }
       }
 
@@ -2664,7 +2680,7 @@
           // 保存できなくても、リダイレクトの無いカード登録は続けられる。
         }
         const returnUrl = window.location.origin + window.location.pathname + "?billingAccount=1" +
-          (CLAIM_SUBMISSION_ID !== "" ? "&claim=" + encodeURIComponent(CLAIM_SUBMISSION_ID) : "");
+          (CLAIM_SUBMISSION_ID !== "" ? buildClaimQuery(CLAIM_SUBMISSION_ID, CLAIM_SHOP_NAME).replace("?", "&") : "");
         billingStripe.confirmSetup({
           elements: billingElements,
           redirect: "if_required",
@@ -2707,7 +2723,7 @@
           consentVersion = "";
         }
         try {
-          window.history.replaceState(null, "", window.location.pathname + (CLAIM_SUBMISSION_ID !== "" ? "?claim=" + encodeURIComponent(CLAIM_SUBMISSION_ID) : ""));
+          window.history.replaceState(null, "", window.location.pathname + (CLAIM_SUBMISSION_ID !== "" ? buildClaimQuery(CLAIM_SUBMISSION_ID, CLAIM_SHOP_NAME) : ""));
         } catch (error) {
           // URLを戻せなくても確定処理は続ける。
         }
@@ -2721,6 +2737,9 @@
         const value = new URLSearchParams(window.location.search).get("claim") || "";
         return /^[A-Za-z0-9_-]{1,100}$/.test(value) ? value : "";
       })();
+      const CLAIM_SHOP_NAME = CLAIM_SUBMISSION_ID === ""
+        ? ""
+        : (new URLSearchParams(window.location.search).get("claimName") || "").trim().slice(0, 60);
       const CLAIM_ERROR_KEYS = {
         listing_not_found: "store_claim_err_listing_not_found",
         pending_claim_exists: "store_claim_err_pending_exists",
@@ -3604,20 +3623,22 @@
         if (!notice) {
           return;
         }
-        if (!params.get("claim") || currentView === "account") {
+        if (CLAIM_SUBMISSION_ID === "" || currentView === "account") {
           notice.hidden = true;
           return;
         }
-        const shopName = (params.get("claimName") || "").slice(0, 60);
-        document.getElementById("claimEntryTitle").textContent =
-          t("store_claim_entry_title").replace("{SHOP}", shopName);
+        // 店名が無い経路(古いリンク・パラメータ欠け)では空の「「」の引き継ぎ」にせず、
+        // 一般文言の見出しに落とす。
+        document.getElementById("claimEntryTitle").textContent = CLAIM_SHOP_NAME !== ""
+          ? t("store_claim_entry_title").replace("{SHOP}", CLAIM_SHOP_NAME)
+          : t("store_claim_entry_title_generic");
         notice.hidden = false;
       }
 
       function bindEvents() {
         // STEP 57｜引き継ぎの画面(?claim=)で開いたら、途中でメール確認などに出ても続きへ戻れるよう覚えておく。
         if (CLAIM_SUBMISSION_ID !== "") {
-          rememberPendingClaim(CLAIM_SUBMISSION_ID);
+          rememberPendingClaim(CLAIM_SUBMISSION_ID, CLAIM_SHOP_NAME);
         }
         document.getElementById("claimResumeDismiss").addEventListener("click", function () {
           forgetPendingClaim();

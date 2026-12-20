@@ -51,6 +51,19 @@ D.translations = { en: { summary: { status: "generating", sourceHash: summaryHas
 S.docs.set("columnArticles/artD", D);
 // E: draft
 S.docs.set("columnArticles/artE", base("下書き", "説明E", "本文E", { status: "draft" }));
+// F: 平文・記号付き見出しと「[こちら]です。(URL)」形式のリンク、記事末案内
+S.docs.set("columnArticles/artF", base("見出しの確認", "説明F", [
+  "宿を探すときは、駅からの距離や送迎の有無で絞り込める予約サイトが便利です。条件を指定して宿を比べられます。",
+  "宿選びの目安",
+  "駅から歩ける距離か、夜に食事ができる場所が近くにあるかを確認しておくと、着いてからの負担が大きく違います。",
+  "▫️なぜ耳がキーンとなるのか？",
+  "飛行機の客室は上空でも地上に近い気圧に調整されていますが、完全に同じではないため、離陸や着陸で気圧が変わります。",
+  "大人用の一例は[こちら]です。(https://example.com/earplugs)",
+  "もともとは、",
+  "ススキの葉で作られていました。",
+  "私はそれを",
+  "小さな気遣いの形だと思います。"
+].join("\n\n")));
 
 // ===================== Japanese pages =====================
 let r = await page("artA");
@@ -99,5 +112,11 @@ t("S3 記事を読めない時：記事を欠いた sitemap を返さず 503・n
 r = await get({ mode: "renderSitemap" });
 t("S4 読めるようになれば元どおり 200", r.code === 200 && String(r.body).includes("artA"), r.code);
 t("Z1 OpenAI 以外への通信なし", otherNetwork === 0, otherNetwork);
+// ===================== headings / bracket link / CTA =====================
+r = await page("artF");
+t("H1 平文の短い見出し（宿選びの目安）と記号付き見出し（▫️…）は h2 になる", r.body.includes('<h2 class="article-heading">宿選びの目安</h2>') && r.body.includes('<h2 class="article-heading">なぜ耳がキーンとなるのか？</h2>') && !r.body.includes("▫️"), r.body.slice(r.body.indexOf("宿選び") - 80, r.body.indexOf("宿選び") + 200));
+t("H2 短い行が続く書き方（もともとは、／私はそれを）は見出しにしない", !/<h2[^>]*>もともとは/.test(r.body) && !/<h2[^>]*>私はそれを/.test(r.body) && r.body.includes("もともとは、"), "");
+t("H3 「[こちら]です。(URL)」は文字リンクになり、角括弧と生URLをそのまま出さない", r.body.includes('<a class="article-text-link" href="https://example.com/earplugs"') && r.body.includes(">こちら</a>です。") && !r.body.includes("[こちら]") && !r.body.includes("(https://example.com/earplugs)"), r.body.slice(r.body.indexOf("大人用") - 40, r.body.indexOf("大人用") + 260));
+t("H4 記事末案内は実態どおり（天気・交通・今の沖縄と言わない）", r.body.includes("今の街をマチナウで見る") && !r.body.includes("天気・交通") && !r.body.includes("今の沖縄をマチナウで見る"), "");
 console.log(`TOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exit(fail ? 1 : 0);

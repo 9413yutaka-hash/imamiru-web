@@ -256,9 +256,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   feed_see_source: {
-    ja: "この枠で見る →",
-    en: "View in its section →",
-    "zh-TW": "在這個專區查看 →"
+    ja: "詳しく見る →",
+    en: "View details →",
+    "zh-TW": "查看詳情 →"
   },
 
   feed_empty_location: {
@@ -1978,9 +1978,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "城市現況討論串"
   },
   contribute_thread_text: {
-    ja: "その場所について、聞きたいこと・伝えたいことを書いて、近くの人と話せます。\n会話はその日の0時まで。",
+    ja: "その場所について、聞きたいこと・伝えたいことを書いて、近くの人と話せます。\n会話はその日の夜12時まで。",
     en: "Ask or share something about a place and talk with people nearby.\nConversations end at midnight that day.",
-    "zh-TW": "關於那個地方，可以寫下想問的事、想傳達的事，和附近的人聊聊。\n對話到當天凌晨 0 點為止。"
+    "zh-TW": "關於那個地方，可以寫下想問的事、想傳達的事，和附近的人聊聊。\n對話到當天午夜12點為止。"
   },
   contribute_thread_cta: {
     ja: "新しいスレッドを立てる →",
@@ -2018,9 +2018,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "請避免使用可辨識個人的照片，並請注意隱私"
   },
   contribute_rule_review: {
-    ja: "街の発見・今だけ投稿はAI審査で安全と判定されれば自動で公開されます（安全・災害・交通キーワードに触れた投稿と掲示板の一般投稿のみ運営が確認します）",
-    en: "Spotted Nearby and Just for Now posts are published automatically if they pass an AI safety check. Only posts touching on safety, disaster or traffic keywords, and general board posts, are reviewed by the Machinau team first.",
-    "zh-TW": "「街頭發現」與「今日限定」貼文通過 AI 安全審查後會自動公開。只有涉及安全、災害、交通關鍵字的貼文，以及留言板的一般貼文，才會先由營運團隊確認。"
+    ja: "街の発見・今だけ投稿は、安全確認のうえ原則すぐ公開されます。内容によっては、運営が確認してから公開します。掲示板の一般投稿は、運営が確認してから公開します",
+    en: "Spotted Nearby and Just for Now posts are, in principle, published right away after a safety check. Depending on the content, the Machinau team may review a post before publishing it. General board posts are reviewed by the team before publishing.",
+    "zh-TW": "「街頭發現」與「今日限定」貼文原則上會在安全確認後立即公開。視內容而定，可能會先由營運團隊確認再公開。留言板的一般貼文會先由營運團隊確認再公開。"
   },
   contribute_rule_emergency: {
     ja: "危険情報・緊急を要する情報は、まず消防・警察等の公的機関へご連絡ください",
@@ -2069,9 +2069,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "城市現況討論串"
   },
   townnow_post_lead: {
-    ja: "その場所について、聞きたいこと・伝えたいことを書いてください。話題の場所の近くにいる人に表示され、その日の0時に公開を終了します。",
+    ja: "その場所について、聞きたいこと・伝えたいことを書いてください。話題の場所の近くにいる人に表示され、その日の夜12時に公開を終了します。",
     en: "Ask or share something about a place. Your post is shown to people near that place and stays up until midnight that day.",
-    "zh-TW": "請寫下關於那個地方想問的事、想傳達的事。內容會顯示給在話題地點附近的人，並於當天凌晨 0 點結束公開。"
+    "zh-TW": "請寫下關於那個地方想問的事、想傳達的事。內容會顯示給在話題地點附近的人，並於當天午夜12點結束公開。"
   },
   townnow_post_place_label: {
     ja: "どこの話？",
@@ -2818,9 +2818,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "傳遞城市的「現況」"
   },
   post_hero_lead: {
-    ja: "タイムセール、限定メニュー、イベントだけでなく、 街で見つけた出来事の共有もできます。 地元の人も、旅行中の人も。",
-    en: "Not just sales, limited menus and events: you can also share things you spotted around town. Locals and travelers alike.",
-    "zh-TW": "不只是限時特賣、限定菜單和活動，也可以分享在街上發現的新鮮事。在地人和旅行中的人都可以。"
+    ja: "今、虹が出ている。夕日がきれい。今日だけの催しがある。街で見つけた「今」を共有できます。地元の人も、旅行中の人も。",
+    en: "A rainbow right now, a beautiful sunset, an event only today — share the \"now\" you spotted around town. Locals and travelers alike.",
+    "zh-TW": "現在有彩虹、夕陽很美、今天限定的活動——分享你在街上發現的「現況」。在地人和旅行中的人都可以。"
   },
   post_form_heading: {
     ja: "今の情報を届ける",
@@ -2828,9 +2828,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "傳遞最新資訊"
   },
   post_form_lead: {
-    ja: "街の発見・今だけ投稿は、AI審査で安全と判定されれば自動で公開されます。安全・災害・交通に関するキーワードに触れた投稿と、掲示板の一般投稿のみ、運営が確認してから公開します。",
-    en: "Spotted Nearby and Just for Now posts are published automatically if they pass an AI safety check. Only posts touching on safety, disaster or traffic keywords, and general board posts, are reviewed by the Machinau team before publishing.",
-    "zh-TW": "「街頭發現」與「今日限定」貼文通過 AI 安全審查後會自動公開。只有涉及安全、災害、交通關鍵字的貼文，以及留言板的一般貼文，才會由營運團隊確認後公開。"
+    ja: "街の発見・今だけ投稿は、安全確認のうえ原則すぐ公開されます。内容によっては、運営が確認してから公開します。",
+    en: "Spotted Nearby and Just for Now posts are, in principle, published right away after a safety check. Depending on the content, the Machinau team may review a post before publishing it.",
+    "zh-TW": "「街頭發現」與「今日限定」貼文原則上會在安全確認後立即公開。視內容而定，可能會先由營運團隊確認再公開。"
   },
   post_mode_question: {
     ja: "どんな「今」を届けますか？",
@@ -2998,9 +2998,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "結束刊登"
   },
   post_security_note: {
-    ja: "街の発見・今だけ投稿はAI審査で安全と判定されれば自動で公開され、安全・災害・交通キーワードに触れた投稿と掲示板の一般投稿のみ運営が確認してから公開します。このページで、パスワードやカード情報を入力することはありません。",
-    en: "Spotted Nearby and Just for Now posts are published automatically if they pass an AI safety check; only posts touching on safety, disaster or traffic keywords, and general board posts, are reviewed by the Machinau team first. You will never be asked for passwords or card details on this page.",
-    "zh-TW": "「街頭發現」與「今日限定」貼文通過 AI 安全審查後會自動公開；只有涉及安全、災害、交通關鍵字的貼文，以及留言板的一般貼文，才會先由營運團隊確認。這個頁面不會要求您輸入密碼或信用卡資訊。"
+    ja: "街の発見・今だけ投稿は、安全確認のうえ原則すぐ公開されます。内容によっては、運営が確認してから公開します。このページで、パスワードやカード情報を入力することはありません。",
+    en: "Spotted Nearby and Just for Now posts are, in principle, published right away after a safety check. Depending on the content, the Machinau team may review a post before publishing it. You will never be asked for passwords or card details on this page.",
+    "zh-TW": "「街頭發現」與「今日限定」貼文原則上會在安全確認後立即公開。視內容而定，可能會先由營運團隊確認再公開。這個頁面不會要求您輸入密碼或信用卡資訊。"
   },
   post_hero_heading: {
     ja: "街の「今」を、\nみんなへ届けよう。",
@@ -3067,10 +3067,15 @@ const MACHINAU_TRANSLATIONS = {
     en: "Claim \"{SHOP}\"",
     "zh-TW": "接手「{SHOP}」"
   },
+  store_claim_entry_title_generic: {
+    ja: "お店の引き継ぎ",
+    en: "Claim this shop",
+    "zh-TW": "接手這家店"
+  },
   store_claim_entry_text: {
-    ja: "このお店を引き継ぐには、まずアカウントを作成してください（登録しただけでは料金はかかりません）。登録済みの方は、下のリンクからログインしてください。",
-    en: "To claim this shop, first create an account (creating an account is free). If you already have one, log in from the link below.",
-    "zh-TW": "要接手這家店，請先建立帳號（建立帳號本身不收費）。已有帳號者請從下方連結登入。"
+    ja: "このお店を引き継ぐには、まずアカウントを作成してください。登録済みの方は、下のリンクからログインしてください。",
+    en: "To claim this shop, first create an account. If you already have one, log in from the link below.",
+    "zh-TW": "要接手這家店，請先建立帳號。已有帳號者請從下方連結登入。"
   },
   post_street_name_help: {
     ja: "見つけた場所や出来事の名前を入力してください。",
@@ -3133,14 +3138,14 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "已複製"
   },
   post_published_street: {
-    ja: "AI審査で安全と判定されれば自動で公開され、トップページの「街の発見」に、近く（15km以内）にいる方向けに掲載されます。安全・災害・交通キーワードに触れた場合は、運営が確認してから公開します。反映まで少し時間がかかる場合があります。",
-    en: "If it passes the AI safety check, it is published automatically in \"Spotted Nearby\" on the top page for people within 15 km. Posts touching on safety, disaster or traffic keywords are reviewed by the Machinau team first. It may take a little while to show up.",
-    "zh-TW": "通過 AI 安全審查後會自動公開，刊登在首頁的「街頭發現」，供附近（15 公里以內）的人查看。涉及安全、災害、交通關鍵字時，會先由營運團隊確認。顯示可能需要一點時間。"
+    ja: "安全確認のうえ、原則すぐトップページの「街の発見」に、近く（15km以内）にいる方向けに掲載されます。内容によっては、運営が確認してから公開します。反映まで少し時間がかかる場合があります。",
+    en: "After a safety check, it is in principle published right away in \"Spotted Nearby\" on the top page for people within 15 km. Depending on the content, the Machinau team may review it before publishing. It may take a little while to show up.",
+    "zh-TW": "安全確認後，原則上會立即刊登在首頁的「街頭發現」，供附近（15 公里以內）的人查看。視內容而定，可能會先由營運團隊確認再公開。顯示可能需要一點時間。"
   },
   post_published_shop: {
-    ja: "AI審査で安全と判定されれば自動で公開され、トップページに掲載されます。安全・災害・交通キーワードに触れた場合は、運営が確認してから公開します。",
-    en: "If it passes the AI safety check, it is published automatically on the top page. Posts touching on safety, disaster or traffic keywords are reviewed by the Machinau team first.",
-    "zh-TW": "通過 AI 安全審查後會自動公開，刊登在首頁。涉及安全、災害、交通關鍵字時，會先由營運團隊確認。"
+    ja: "安全確認のうえ、原則すぐトップページに掲載されます。内容によっては、運営が確認してから公開します。",
+    en: "After a safety check, it is in principle published right away on the top page. Depending on the content, the Machinau team may review it before publishing.",
+    "zh-TW": "安全確認後，原則上會立即刊登在首頁。視內容而定，可能會先由營運團隊確認再公開。"
   },
   post_received_html: {
     ja: "投稿を受け付けました。<br><br>",
@@ -11235,9 +11240,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   imadake_post_about_4: {
-    ja: "AI審査で安全と判定されれば自動で公開します（安全・災害・交通キーワードに触れた場合のみ、運営が確認してから公開します）",
-    en: "Posts are published automatically if they pass an AI safety check (only posts touching on safety, disaster or traffic keywords are reviewed by the Machinau team first)",
-    "zh-TW": "通過 AI 安全審查後會自動公開（只有涉及安全、災害、交通關鍵字時，才會先由營運團隊確認）"
+    ja: "安全確認のうえ、原則すぐ公開します（内容によっては、運営が確認してから公開します）",
+    en: "Posts are, in principle, published right away after a safety check (depending on the content, the Machinau team may review a post before publishing it)",
+    "zh-TW": "安全確認後，原則上立即公開（視內容而定，可能會先由營運團隊確認再公開）"
   },
 
   imadake_post_about_5: {

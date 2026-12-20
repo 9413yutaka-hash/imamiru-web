@@ -24304,15 +24304,15 @@ const COLUMN_ARTICLE_PAGE_UI_TEXT =
     },
 
     ctaText: {
-      ja: "天気・交通・地域の「今」を確認して、このあとの判断材料に。",
-      en: "Check the weather, transit, and what's happening now to help plan what's next.",
-      "zh-TW": "查看天氣、交通和當地的「現況」，為接下來的行程提供參考。"
+      ja: "近くの街の「今」や、今日だけの情報を見つけて、このあとの判断材料に。",
+      en: "Find what's happening in town nearby and today's one-day-only information to help plan what's next.",
+      "zh-TW": "查看附近城市的「現況」和今日限定資訊，為接下來的行程提供參考。"
     },
 
     ctaButton: {
-      ja: "今の沖縄をマチナウで見る",
-      en: "See Okinawa right now on Machinau",
-      "zh-TW": "在 Machinau 查看沖繩的現況"
+      ja: "今の街をマチナウで見る",
+      en: "See what's happening in town on Machinau",
+      "zh-TW": "在 Machinau 查看城市現況"
     },
 
     byline: {
@@ -26560,6 +26560,50 @@ function getColumnArticleBoldOnlyHeadingText(
   return headingText;
 }
 
+// 平文のまま書かれた短い見出し(例「宿選びの目安」「着いたあとは、その街の『今日』を」)を
+// 見出しとして扱う。詩的な短い行を誤って見出しにしないため、条件を厳しくする：
+// 1行だけ／3〜28文字／文末の句読点・疑問符が無い／リンク・URL・太字を含まない／
+// 前の段落が十分に長く、次の段落も十分に長い(短い行が続く書き方では発動しない)。
+function getColumnArticlePlainHeadingText(
+  paragraph,
+  previousParagraph,
+  nextParagraph
+) {
+  const text =
+    String(paragraph || "").trim();
+
+  if (
+    text === "" ||
+    text.includes("\n") ||
+    [...text].length < 3 ||
+    [...text].length > 28 ||
+    /[。．.!！?？…、，:：;；]$/.test(text) ||
+    text.includes("。") ||
+    /https?:\/\//.test(text) ||
+    text.includes("[") ||
+    text.includes("**") ||
+    /^[※・\-「『]/.test(text) ||
+    /(?:です|ます|でした|ました|である|だ)$/.test(text) ||
+    text === "マチナウ運営" ||
+    text === "Machinau Team" ||
+    text === "Machinau 團隊" ||
+    !/[\p{L}\p{N}]/u.test(text)
+  ) {
+    return "";
+  }
+
+  const previousLength =
+    [...String(previousParagraph || "").trim()].length;
+  const nextLength =
+    [...String(nextParagraph || "").trim()].length;
+
+  if (previousLength < 30 || nextLength < 40) {
+    return "";
+  }
+
+  return text;
+}
+
 function buildColumnArticleParagraphsHtml(
   content
 ) {
@@ -26608,7 +26652,7 @@ function buildColumnArticleParagraphsHtml(
 
   return paragraphs
     .map(
-      function(paragraph) {
+      function(paragraph, paragraphIndex) {
         // 太字だけの短い段落(既存記事の見出しの書き方)は小見出しにする。
         // 長い太字文や文末に句読点のある文は、強調文として従来どおり<p>のまま。
         const boldOnlyHeadingText =
@@ -26623,6 +26667,23 @@ function buildColumnArticleParagraphsHtml(
               boldOnlyHeadingText
             ) +
             "</h3>"
+          );
+        }
+
+        const plainHeadingText =
+          getColumnArticlePlainHeadingText(
+            paragraph,
+            paragraphs[paragraphIndex - 1],
+            paragraphs[paragraphIndex + 1]
+          );
+
+        if (plainHeadingText !== "") {
+          return (
+            '<h2 class="article-heading">' +
+            renderColumnArticleInlineForRender(
+              plainHeadingText
+            ) +
+            "</h2>"
           );
         }
 
@@ -26659,14 +26720,24 @@ function buildColumnArticleParagraphsHtml(
           .split(
             "\n"
           )
-          .forEach(
+            .forEach(
             function(line) {
               const headingMatch =
                 COLUMN_ARTICLE_HEADING_LINE_PATTERN.exec(
                   line
+                ) ||
+                COLUMN_ARTICLE_MARKER_HEADING_LINE_PATTERN.exec(
+                  line
+                ) ||
+                COLUMN_ARTICLE_BRACKET_HEADING_LINE_PATTERN.exec(
+                  line
                 );
 
-              if (!headingMatch) {
+              if (
+                !headingMatch ||
+                [...headingMatch[1].trim()].length > 60 ||
+                /[。．.]$/.test(headingMatch[1].trim())
+              ) {
                 textLines.push(
                   line
                 );
@@ -26703,6 +26774,13 @@ function buildColumnArticleParagraphsHtml(
 const COLUMN_ARTICLE_HEADING_LINE_PATTERN =
   /^\s*##[ \t\u3000]+(\S.*)$/;
 
+// 既存記事の見出しの書き方「▫️なぜ耳がキーンとなるのか？」等の記号付き行と、
+// 行全体が「【見出し】」の行も小見出しにする(記号・括弧は表示しない)。
+const COLUMN_ARTICLE_MARKER_HEADING_LINE_PATTERN =
+  /^[\s\u3000]*(?:▫️|▫|■|□|●|◆|▶|►)[\s\u3000]*(\S.*)$/;
+const COLUMN_ARTICLE_BRACKET_HEADING_LINE_PATTERN =
+  /^[\s\u3000]*【([^【】\n]{1,60})】[\s\u3000]*$/;
+
 // 「**文字**」＝太字(前後が空白でないもの)。開始と終了の間の改行は許可する
 // が、空行(段落の区切り)と見出し行はまたがない。
 const COLUMN_ARTICLE_BOLD_PATTERN =
@@ -26719,6 +26797,45 @@ const COLUMN_ARTICLE_TEXT_LINK_PATTERN =
 // 含まれていた場合は表示上意味の無い文字なので取り除く)。
 const COLUMN_ARTICLE_TEXT_LINK_SENTINEL =
   "\uE000";
+
+// 既存記事の「[こちら]です。(URL)」「[here] (URL)」のような書き方を、
+// 通常の文字リンク「[こちら](URL)です。」へ直してから描画する
+// (角括弧と生URLがそのまま表示されるのを防ぐ)。対象の表示文字は限定する。
+function normalizeColumnArticleBracketLinks(
+  text
+) {
+  const urlPattern =
+    "https?:\\/\\/[A-Za-z0-9\\-._~:/?#@!$&'*+,;=%]+";
+  const labelPattern =
+    "(こちら|ここ|詳しくはこちら|here|this page)";
+
+  return String(text ?? "")
+    .replace(
+      new RegExp(
+        "\\[" + labelPattern + "\\](です|だ)?([。.])?[ \\t\\u3000]*\\((" + urlPattern + ")\\)([。.])?",
+        "gi"
+      ),
+      function(match, label, copula, punctuationBefore, url, punctuationAfter) {
+        if (!isSafeColumnArticleLinkUrl(url)) {
+          return match;
+        }
+        return "[" + label + "](" + url + ")" +
+          (copula || "") +
+          (punctuationAfter || punctuationBefore || (copula ? "。" : ""));
+      }
+    )
+    .replace(
+      new RegExp(
+        "\\[" + labelPattern + "\\][ \\t\\u3000]+(" + urlPattern + ")",
+        "gi"
+      ),
+      function(match, label, url) {
+        return isSafeColumnArticleLinkUrl(url)
+          ? "[" + label + "](" + url + ")"
+          : match;
+      }
+    );
+}
 
 function buildColumnArticleTextLinkHtml(
   label,
@@ -26771,8 +26888,10 @@ function renderColumnArticleInlineForRender(
     [];
 
   const source =
-    String(
-      text ?? ""
+    normalizeColumnArticleBracketLinks(
+      String(
+        text ?? ""
+      )
     )
       .replaceAll(
         COLUMN_ARTICLE_TEXT_LINK_SENTINEL,
