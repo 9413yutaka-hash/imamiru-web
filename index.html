@@ -1408,13 +1408,23 @@
 
     .language-switch-button {
       position: relative;
-      min-height: 36px;
+      min-height: 30px;
     }
 
     .language-switch-button::after {
       content: "";
       position: absolute;
-      inset: -4px 0;
+      inset: -7px 0;
+    }
+
+    /* 英語表示では、沖縄県内向けの広告募集枠を出さない。 */
+    html[lang="en"] #adSlotSection {
+      display: none !important;
+    }
+
+    .today-hero-copy h2 {
+      margin: 0;
+      font-size: 20px;
     }
 
     /* 下部のナビ：余白を詰めて高さを減らす(4つのボタン・固定の位置はそのまま)。文字は11px、各ボタンは高さ44px以上。 */
@@ -2717,7 +2727,7 @@
           type="button"
           class="language-switch-button"
           data-language="ja"
-          style="border:none; background:var(--white); padding:7px 12px; border-radius:999px; font-size:13px; font-weight:800; color:var(--blue); cursor:pointer; white-space:nowrap; box-shadow:0 2px 6px rgba(20, 52, 82, 0.12);"
+          style="border:none; background:var(--white); padding:4px 8px; border-radius:999px; font-size:11.5px; font-weight:800; color:var(--blue); cursor:pointer; white-space:nowrap; box-shadow:0 2px 6px rgba(20, 52, 82, 0.12);"
         >
           🌐 日本語
         </button>
@@ -2725,7 +2735,7 @@
           type="button"
           class="language-switch-button"
           data-language="en"
-          style="border:none; background:transparent; padding:7px 12px; border-radius:999px; font-size:13px; font-weight:800; color:var(--subtext); cursor:pointer; white-space:nowrap;"
+          style="border:none; background:transparent; padding:4px 8px; border-radius:999px; font-size:11.5px; font-weight:800; color:var(--subtext); cursor:pointer; white-space:nowrap;"
         >
           🌐 English
         </button>
@@ -2733,7 +2743,7 @@
           type="button"
           class="language-switch-button"
           data-language="zh-TW"
-          style="border:none; background:transparent; padding:7px 12px; border-radius:999px; font-size:13px; font-weight:800; color:var(--subtext); cursor:pointer; white-space:nowrap;"
+          style="border:none; background:transparent; padding:4px 8px; border-radius:999px; font-size:11.5px; font-weight:800; color:var(--subtext); cursor:pointer; white-space:nowrap;"
         >
           🌐 繁體中文
         </button>
@@ -2786,8 +2796,8 @@
           街の今を知れば、<br>もっと、<span class="hero-hl">いい旅</span>になる。
         </h1>
 
-        <p class="hero-lead2" data-i18n="hero_lead2">
-          店の今、今日のイベント、地元の声。今いる街の「今」を、近い順に1本で届けます。
+        <p class="hero-lead2" id="heroLead2">
+          お店の今、今日のイベント、地元の人の声を、近い順に並べてお届けします。
         </p>
 
 
@@ -3252,14 +3262,12 @@
       class="today-feed-section"
       aria-labelledby="todayFeedHeading"
     >
-      <h2 id="todayFeedHeading" class="today-feed-heading-hidden" data-i18n="feed_today_copy_title">今日の街を、近い順に。</h2>
-
       <div class="today-hero-card">
         <div class="today-hero-date">
           <span class="today-hero-md" id="todayFeedDate"></span>
         </div>
         <div class="today-hero-copy">
-          <b data-i18n="feed_today_copy_title">今日の街を、近い順に。</b>
+          <h2 id="todayFeedHeading" data-i18n="feed_today_copy_title">今日の街を、近い順に。</h2>
           <p data-i18n="feed_today_copy_text">お店からのお知らせ、<br>今日のイベント、<br>街の人の投稿が、ここに集まります。</p>
         </div>
         <div class="today-hero-radius">
@@ -3451,8 +3459,8 @@
       style="display:none;"
     >
 
-      <h2 id="regionRecommendationHeading" data-i18n="region_recommendation_heading_default">
-        この地域のおすすめ
+      <h2 id="regionRecommendationHeading" data-i18n="hero_board_title">
+        街の掲示板
       </h2>
 
       <!-- 街の掲示板 Phase5｜地域代表画像(1地域につき1枚、投稿カードの
@@ -3482,8 +3490,7 @@
         class="community-board-more-link"
         href="board.html"
         style="display:none;"
-        data-i18n="community_board_more_link"
-      >掲示板の投稿をもっと見る</a>
+      >街の掲示板をもっと見る</a>
 
       <button
         id="regionRecommendationMoreButton"
@@ -3986,7 +3993,7 @@
   <p data-i18n="mypage_favorite_empty">まだ保存したお店・施設はありません。カードの♡を押すと、ここに保存されます。</p>
 </div>
       <!-- サイト全体改善 G｜保存したお店・施設を同行者へ送る(公開中の ID だけの URL。位置情報・利用者の情報は含めない)。 -->
-      <div class="machinau-share travel-box-trip-share">
+      <div class="machinau-share travel-box-trip-share" id="travelBoxTripShare" hidden>
         <button class="machinau-share-button" type="button" data-i18n="travel_box_share_button" onclick="shareTravelBoxTrip(this)">保存したお店・施設をシェアする</button>
         <p class="travel-box-share-note" data-i18n="travel_box_share_note">送れるのは公開中のお店・施設だけで、一度に最大30件までです。リンクに位置情報やあなたの情報は含まれません。</p>
         <p class="travel-box-share-limit" id="travelBoxShareLimit" hidden></p>
@@ -4357,8 +4364,8 @@
           <p class="how-to-step-text" data-i18n="how_to_step4_closing">
             <strong>今いる人と、これから行く人をつなぐ。</strong><br>それが「街の今スレッド」です。
           </p>
-          <p class="how-to-step-note" data-i18n="how_to_threads_board_note">
-            ※スレッドと掲示板は、現在地を取得するか、「地域から探す」で街を選ぶと表示されます。
+          <p class="how-to-step-note" id="howToThreadsBoardNote">
+            ※お店・施設や街の発見は、現在地から15km以内を中心に表示します。街の今スレッドは、現在地で立てると5km以内の人に届きます。スレッドと街の掲示板は、現在地を取得するか、「地域から探す」で街を選ぶと表示されます。
           </p>
           <button type="button" class="how-to-step-link" data-how-to-action="threads" data-i18n="how_to_step4_link">
             近くのスレッドを見る →
@@ -4477,5 +4484,127 @@
   <script src="app.js?v=20261211a"></script>
   <!-- Google Maps JavaScript APIは常時読み込まず、地図セクション到達時または
        GPS/トイレ検索操作時にapp.jsのensureGoogleMapsLoaded()が動的に読み込む -->
+
+  <script>
+    // 表示の手直し(index.html内だけ。app.js・translations.jsは変えない)。
+    // 辞書に無い新しい文言はここで3言語を持ち、言語切替・動的描画に追従する。
+    (function () {
+      var TEXTS = {
+        heroLead2: {
+          ja: "お店の今、今日のイベント、地元の人の声を、近い順に並べてお届けします。",
+          en: "Shop updates, today's events and local voices, shown closest first.",
+          "zh-TW": "店家的最新消息、今天的活動與在地人的聲音，依距離由近到遠排列呈現。"
+        },
+        communityBoardMoreLink: {
+          ja: "街の掲示板をもっと見る",
+          en: "See more town board posts",
+          "zh-TW": "查看更多城市留言板貼文"
+        },
+        howToThreadsBoardNote: {
+          ja: "※お店・施設や街の発見は、現在地から15km以内を中心に表示します。街の今スレッドは、現在地で立てると5km以内の人に届きます。スレッドと街の掲示板は、現在地を取得するか、「地域から探す」で街を選ぶと表示されます。",
+          en: "* Shops, venues and town discoveries are shown mainly within 15 km of where you are. A town thread started at your current location reaches people within 5 km. Threads and the town board appear once you get your location or pick a town in \u201cExplore by Area.\u201d",
+          "zh-TW": "※店家、設施與城市發現，主要顯示目前位置15公里以內的資訊。在目前位置建立的城市討論串，會送達5公里以內的人。討論串與城市留言板，在取得目前位置，或在「依地區搜尋」選擇城市後顯示。"
+        }
+      };
+      var BOARD_TITLES = { ja: "街の掲示板", en: "Town Board", "zh-TW": "城市留言板" };
+      var REGION_DEFAULT_TITLES = ["この地域のおすすめ", "Recommended in This Area", "本地區推薦"];
+
+      function language() {
+        var lang = document.documentElement.lang || "ja";
+        return TEXTS.heroLead2[lang] ? lang : "ja";
+      }
+
+      function setText(id, lang) {
+        var el = document.getElementById(id);
+        if (el && TEXTS[id] && el.textContent !== TEXTS[id][lang]) {
+          el.textContent = TEXTS[id][lang];
+        }
+      }
+
+      function apply() {
+        var lang = language();
+        setText("heroLead2", lang);
+        setText("communityBoardMoreLink", lang);
+        setText("howToThreadsBoardNote", lang);
+
+        // 地域が決まっていない時の見出しは「この地域のおすすめ」にしない。
+        var heading = document.getElementById("regionRecommendationHeading");
+        if (heading && REGION_DEFAULT_TITLES.indexOf(heading.textContent.trim()) !== -1) {
+          heading.setAttribute("data-i18n", "hero_board_title");
+          heading.textContent = BOARD_TITLES[lang];
+        }
+
+        // 保存箱：保存したお店・施設が無い間はシェアを出さない。
+        var share = document.getElementById("travelBoxTripShare");
+        var favoriteList = document.getElementById("favoriteList");
+        if (share && favoriteList) {
+          share.hidden = !favoriteList.querySelector(".favorite-list-item");
+        }
+
+        // 読み物カードの日付を言語に合わせる(題名・説明の翻訳はapp.jsが取得する)。
+        document.querySelectorAll(".column-entry-date").forEach(function (dateEl) {
+          var time = dateEl.querySelector("time[datetime]");
+          if (!time) return;
+          var iso = time.getAttribute("datetime");
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(iso || "")) return;
+          var formatted;
+          try {
+            formatted = new Intl.DateTimeFormat(
+              lang === "ja" ? "ja-JP" : lang === "zh-TW" ? "zh-TW" : "en-US",
+              { timeZone: "UTC", year: "numeric", month: lang === "ja" ? "long" : "short", day: "numeric" }
+            ).format(new Date(iso + "T00:00:00Z"));
+          } catch (error) {
+            return;
+          }
+          if (time.textContent !== formatted) time.textContent = formatted;
+          var label = lang === "ja" ? "公開日" : lang === "zh-TW" ? "發布日期" : "Published";
+          var first = dateEl.firstChild;
+          if (first && first.nodeType === 3 && first.textContent.trim() !== label) {
+            first.textContent = label + " ";
+          }
+        });
+      }
+
+      // 下メニュー・上部メニューの選択状態を、押した移動先に合わせる。
+      function syncNav(activeIndex) {
+        [".bottom-navigation .nav-button", ".top-pc-navigation .top-pc-nav-button"].forEach(function (selector) {
+          document.querySelectorAll(selector).forEach(function (button, index) {
+            button.classList.toggle("active", index === activeIndex);
+            if (index === activeIndex) {
+              button.setAttribute("aria-current", "page");
+            } else {
+              button.removeAttribute("aria-current");
+            }
+          });
+        });
+      }
+      [".bottom-navigation .nav-button", ".top-pc-navigation .top-pc-nav-button"].forEach(function (selector) {
+        document.querySelectorAll(selector).forEach(function (button, index) {
+          button.addEventListener("click", function () {
+            // 現在地(2番目)は移動先ではなく取得の操作なので、選択状態は変えない。
+            if (index !== 2) syncNav(index);
+          });
+        });
+      });
+
+      document.querySelectorAll("#languageSwitcher .language-switch-button").forEach(function (button) {
+        button.addEventListener("click", function () {
+          setTimeout(apply, 0);
+        });
+      });
+
+      var observer = new MutationObserver(function () { apply(); });
+      ["regionRecommendationHeading", "favoriteList", "columnEntryCardList", "savedArticleList"].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) observer.observe(el, { childList: true, subtree: true, characterData: true });
+      });
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", apply);
+      } else {
+        apply();
+      }
+    })();
+  </script>
 </body>
 </html>

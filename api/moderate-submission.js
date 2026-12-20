@@ -24298,9 +24298,9 @@ const COLUMN_ARTICLE_PAGE_UI_TEXT =
     },
 
     updatedLabel: {
-      ja: "／更新日：",
-      en: " / Updated: ",
-      "zh-TW": " / 更新日期："
+      ja: "／情報確認日（更新日）：",
+      en: " / Information last checked (updated): ",
+      "zh-TW": " / 資訊確認日（更新日期）："
     },
 
     ctaText: {
@@ -24327,7 +24327,7 @@ const COLUMN_ARTICLE_PAGE_UI_TEXT =
       "zh-TW": "← 返回 Machinau 首頁"
     },
 
-    // 読みもの全文ページ｜記事上部の「← 戻る」と、本文直後の保存ボタン(旅の保存箱)。
+    // 読みもの全文ページ｜記事上部の「← 戻る」と、本文直後の保存ボタン(保存箱)。
     backButton: {
       ja: "← 戻る",
       en: "← Back",
@@ -24335,9 +24335,9 @@ const COLUMN_ARTICLE_PAGE_UI_TEXT =
     },
 
     saveButton: {
-      ja: "♡ お気に入りに保存",
-      en: "♡ Save to favorites",
-      "zh-TW": "♡ 儲存到收藏"
+      ja: "♡ 保存箱に保存",
+      en: "♡ Save to Saved Box",
+      "zh-TW": "♡ 儲存到收藏箱"
     },
 
     savedButton: {
@@ -24347,21 +24347,21 @@ const COLUMN_ARTICLE_PAGE_UI_TEXT =
     },
 
     saveButtonAriaLabel: {
-      ja: "この読み物を旅の保存箱に保存",
-      en: "Save this read to your Travel Box",
-      "zh-TW": "將這篇文章儲存到旅行收藏箱"
+      ja: "この読み物を保存箱に保存",
+      en: "Save this read to your Saved Box",
+      "zh-TW": "將這篇文章儲存到收藏箱"
     },
 
     savedButtonAriaLabel: {
       ja: "この読み物の保存を解除",
-      en: "Remove this read from your Travel Box",
+      en: "Remove this read from your Saved Box",
       "zh-TW": "取消儲存這篇文章"
     },
 
     saveLimitReached: {
-      ja: "保存できる読み物は{MAX}件までです。旅の保存箱で保存を解除してから、もう一度お試しください。",
-      en: "You can save up to {MAX} reads. Remove some in your Travel Box, then try again.",
-      "zh-TW": "最多可儲存 {MAX} 篇文章。請先在旅行收藏箱中取消一些儲存，再試一次。"
+      ja: "保存できる読み物は{MAX}件までです。保存箱で保存を解除してから、もう一度お試しください。",
+      en: "You can save up to {MAX} reads. Remove some in your Saved Box, then try again.",
+      "zh-TW": "最多可儲存 {MAX} 篇文章。請先在收藏箱中取消一些儲存，再試一次。"
     },
 
     saveFailed: {
@@ -26522,6 +26522,44 @@ async function handleColumnArticleTranslationGetRequest(
 // 管理者入力であってもHTMLタグは一切許可しない(admin-post.js等、既存の
 // マチナウ運営コンテンツもすべてプレーンテキスト入力のみで、リッチテキスト
 // 入力欄を持たせる既存資産が無いため、この方針を踏襲する)。
+// 段落全体が「**文字**」だけの時、その中身が見出しらしい短い行なら
+// 中身を返し、そうでなければ空文字を返す(呼び出し側は従来の<p>描画へ)。
+// 条件：1行だけ／60文字以内／文末に句読点(。．.!！?？、，)が無い／
+// 途中に「。」が無い(文の途中で切れた強調文を見出しにしない)／
+// リンク・URL・別の太字を含まない／署名そのものではない。
+function getColumnArticleBoldOnlyHeadingText(
+  paragraph
+) {
+  const match =
+    /^\*\*([^*\n]+)\*\*$/.exec(
+      String(paragraph || "").trim()
+    );
+
+  if (!match) {
+    return "";
+  }
+
+  const headingText =
+    match[1].trim();
+
+  if (
+    headingText === "" ||
+    [...headingText].length > 60 ||
+    /[。．.!！?？、，]$/.test(headingText) ||
+    headingText.includes("。") ||
+    /https?:\/\//.test(headingText) ||
+    headingText.includes("[") ||
+    !/[\p{L}\p{N}]/u.test(headingText) ||
+    headingText === "マチナウ運営" ||
+    headingText === "Machinau Team" ||
+    headingText === "Machinau 團隊"
+  ) {
+    return "";
+  }
+
+  return headingText;
+}
+
 function buildColumnArticleParagraphsHtml(
   content
 ) {
@@ -26571,6 +26609,23 @@ function buildColumnArticleParagraphsHtml(
   return paragraphs
     .map(
       function(paragraph) {
+        // 太字だけの短い段落(既存記事の見出しの書き方)は小見出しにする。
+        // 長い太字文や文末に句読点のある文は、強調文として従来どおり<p>のまま。
+        const boldOnlyHeadingText =
+          getColumnArticleBoldOnlyHeadingText(
+            paragraph
+          );
+
+        if (boldOnlyHeadingText !== "") {
+          return (
+            '<h3 class="article-heading">' +
+            renderColumnArticleInlineForRender(
+              boldOnlyHeadingText
+            ) +
+            "</h3>"
+          );
+        }
+
         // 読み物の見出し・太字｜「## 」で始まる行だけを小見出しにし、それ以外の
         // 連続する行は従来どおり<br>区切りの1つの<p>にする(見出しの無い段落の
         // 出力は従来と完全に同じ)。
@@ -26669,6 +26724,28 @@ function buildColumnArticleTextLinkHtml(
   label,
   url
 ) {
+  // .article-text-link::after が矢印を1つ付けるため、表示文字の末尾に
+  // 既に「→」がある場合は取り除き、「→ →」の二重表示にしない。
+  let displayLabel =
+    String(label || "")
+      .trim()
+      .replace(
+        /[ \t\u3000]*→$/,
+        ""
+      )
+      .trim();
+
+  if (displayLabel === "") {
+    displayLabel =
+      String(label || "").trim();
+  }
+
+  // 翻訳で生じやすい不自然な英語表示だけを自然な形に直す。
+  if (/^Rakuten Travel here$/i.test(displayLabel)) {
+    displayLabel =
+      "View on Rakuten Travel";
+  }
+
   return (
     '<a class="article-text-link" href="' +
     escapeHtmlForRender(
@@ -26676,7 +26753,7 @@ function buildColumnArticleTextLinkHtml(
     ) +
     '" target="_blank" rel="noopener noreferrer">' +
     escapeHtmlForRender(
-      label
+      displayLabel
     ) +
     "</a>"
   );
@@ -26700,6 +26777,11 @@ function renderColumnArticleInlineForRender(
       .replaceAll(
         COLUMN_ARTICLE_TEXT_LINK_SENTINEL,
         ""
+      )
+      // 「→ →」のように矢印が連続した場合は1つにまとめる。
+      .replace(
+        /→(?:[ \t\u3000]*→)+/g,
+        "→"
       )
       .replace(
         COLUMN_ARTICLE_TEXT_LINK_PATTERN,
@@ -27701,10 +27783,7 @@ function buildColumnArticleHtml(
       background: var(--white); color: var(--blue); font-weight: 700;
       font-size: 14px; text-decoration: none;
     }
-    .byline {
-      margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--border);
-      font-size: 12px; color: var(--subtext);
-    }
+    .article-byline { font-weight: 900; color: var(--navy); }
     .back-link {
       display: inline-block; margin-top: 24px; font-size: 13px;
       font-weight: 700; color: var(--blue); text-decoration: none;
@@ -27745,7 +27824,7 @@ function buildColumnArticleHtml(
     }
     .comment-form input:focus, .comment-form textarea:focus { border-color: var(--cyan); background: var(--white); }
     .comment-form textarea { min-height: 90px; resize: vertical; }
-    .comment-honeypot-field { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+    .comment-honeypot-field { display: none; }
     .comment-submit-button {
       justify-self: start; min-height: 44px; padding: 11px 22px; border: none; border-radius: 999px;
       color: var(--white); background: linear-gradient(135deg, var(--blue), var(--cyan));
@@ -27785,6 +27864,7 @@ function buildColumnArticleHtml(
       <span class="article-category">${escapedCategory}</span>
 
       <p class="article-meta">
+        <span class="article-byline">${escapeHtmlForRender(getColumnArticlePageText("byline", language))}</span><br>
         ${escapeHtmlForRender(getColumnArticlePageText("publishedLabel", language))}<time datetime="${publishedAttribute}">${publishedDisplay}</time>${escapeHtmlForRender(getColumnArticlePageText("updatedLabel", language))}<time datetime="${updatedAttribute}">${updatedDisplay}</time>
       </p>
 
@@ -27810,8 +27890,6 @@ function buildColumnArticleHtml(
         <p>${escapeHtmlForRender(getColumnArticlePageText("ctaText", language))}</p>
         <a class="cta-button" href="../" onclick="if (typeof gtag === 'function') { gtag('event', 'column_cta_click', { article_slug: ${escapedSlugForJs} }); }">${escapeHtmlForRender(getColumnArticlePageText("ctaButton", language))}</a>
       </div>
-
-      <p class="byline">${escapeHtmlForRender(getColumnArticlePageText("byline", language))}</p>
 
       ${buildColumnArticleRelatedSectionHtml(article.relatedArticles, language)}
 

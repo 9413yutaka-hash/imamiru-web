@@ -443,7 +443,8 @@
 
     <!-- 新規登録 -->
     <section class="panel" id="signupView" hidden>
-      <h2 data-i18n="store_account_title_signup">新規アカウント登録</h2>
+      <!-- 見出しはページ上部の h1(#pageHeading)だけに出す(同じ見出しの重複を避ける)。 -->
+      <p class="note" id="signupFreeNote" style="margin-bottom: 12px;">登録しただけでは料金はかかりません。アカウントを作成すると、次に確認メールが届きます。</p>
       <form id="signupForm" novalidate>
         <div class="field">
           <label for="signupEmail" data-i18n="store_account_email_label">メールアドレス</label>
@@ -900,6 +901,14 @@
         return getMachinauTranslation(key, currentLanguage);
       }
 
+      // 新規登録の案内(登録だけでは料金なし・次に確認メール)。辞書(translations.js)に
+      // まだ無い文言のため、ここで同じ3言語の形で持つ。
+      const SIGNUP_FREE_NOTE_TEXTS = {
+        ja: "登録しただけでは料金はかかりません。アカウントを作成すると、次に確認メールが届きます。",
+        en: "Creating an account does not cost anything. After you create it, a verification email will be sent to you.",
+        "zh-TW": "僅註冊帳號不會產生費用。建立帳號後，您將收到一封確認郵件。"
+      };
+
       function applyLanguage() {
         document.documentElement.lang = currentLanguage;
         document.title = t("store_account_doc_title");
@@ -907,6 +916,10 @@
           element.textContent = t(element.getAttribute("data-i18n"));
         });
         document.getElementById("pageHeading").textContent = t(VIEW_HEADINGS[currentView]);
+        const signupFreeNote = document.getElementById("signupFreeNote");
+        if (signupFreeNote) {
+          signupFreeNote.textContent = SIGNUP_FREE_NOTE_TEXTS[currentLanguage] || SIGNUP_FREE_NOTE_TEXTS.ja;
+        }
         document.querySelectorAll("[data-language]").forEach(function (button) {
           button.setAttribute("aria-pressed", button.getAttribute("data-language") === currentLanguage ? "true" : "false");
         });
@@ -972,6 +985,18 @@
           document.getElementById(name + "View").hidden = name !== view;
         });
         document.getElementById("pageHeading").textContent = t(VIEW_HEADINGS[view]);
+        // 画面の切替に合わせてURLの ?view= も切り替える(claim等の他のパラメータは残す)。
+        try {
+          const url = new URL(window.location.href);
+          if (view === "login" || view === "signup" || view === "reset") {
+            url.searchParams.set("view", view);
+          } else {
+            url.searchParams.delete("view");
+          }
+          window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+        } catch (error) {
+          // URLを書き換えられなくても画面の切替は続ける。
+        }
         if (typeof renderClaimEntryNotice === "function") {
           renderClaimEntryNotice();
         }

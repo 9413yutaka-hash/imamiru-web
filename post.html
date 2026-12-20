@@ -205,6 +205,37 @@
       font-weight: 700;
     }
 
+    .top-bar-inner {
+      flex-wrap: wrap;
+    }
+
+    .language-switch {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--background);
+    }
+
+    .language-switch button {
+      border: none;
+      background: transparent;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--subtext);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .language-switch button[aria-pressed="true"] {
+      background: var(--white);
+      color: var(--blue);
+      box-shadow: 0 2px 6px rgba(20, 52, 82, 0.12);
+    }
+
     .home-link {
       padding:
         9px
@@ -1162,6 +1193,12 @@
 
       </div>
 
+      <div class="language-switch" role="group" aria-label="Language">
+        <button type="button" data-language="ja" aria-pressed="true">日本語</button>
+        <button type="button" data-language="en" aria-pressed="false">English</button>
+        <button type="button" data-language="zh-TW" aria-pressed="false">繁體中文</button>
+      </div>
+
       <a
         id="topHomeLink"
         class="home-link"
@@ -2057,6 +2094,23 @@
         });
       });
     })();
+    // 言語切替(TOPと同じ保存値)。選んだ言語を保存して読み直し、data-i18n と tr() の
+    // 両方をその言語で描き直す(入力途中の内容は保持されない)。
+    document.querySelectorAll(".language-switch [data-language]").forEach(function (button) {
+      button.setAttribute("aria-pressed", button.getAttribute("data-language") === PAGE_LANGUAGE ? "true" : "false");
+      button.addEventListener("click", function () {
+        const language = button.getAttribute("data-language");
+        if (!MACHINAU_SUPPORTED_LANGUAGES.includes(language) || language === PAGE_LANGUAGE) {
+          return;
+        }
+        try {
+          localStorage.setItem("machinauLanguage", language);
+        } catch (error) {
+          // 保存できなくても読み直しは続ける(表示は保存値で決まるため変わらない場合がある)。
+        }
+        window.location.reload();
+      });
+    });
   </script>
   <script>
     // サイト全体改善 第4弾｜サーバー(cloudinarySignature)が返す利用者向けのメッセージ(日本語)を、英語の時は対応する訳にする。
@@ -2321,13 +2375,8 @@
       return false;
     }
 
-    if (
-      !isGeneralPublicShopSubmissionCurrentlyEnabled() &&
-      postModeShopButton
-    ) {
-      postModeShopButton.style.display =
-        "none";
-    }
+    // お店・施設からのお知らせは、店舗アカウント側(shop.html)で受け付ける。
+    // ボタンは隠さず、押したら shop.html へ案内する(下のクリック処理)。
 
     // 店舗専用投稿URL Phase2｜cloudinaryAnonymousAuthPromise(single-flight
     // 用の状態変数、実体・関数定義はgetAnonymousIdTokenForImageUpload()
@@ -2457,9 +2506,6 @@
     if (durationHelpText) {
       durationHelpText.style.whiteSpace = "pre-line";
     }
-
-    const contentInput =
-      document.getElementById("content");
 
     const STREET_DISCOVERY_CATEGORY_VALUE =
       "街の発見";
@@ -2599,9 +2645,8 @@
     postModeShopButton.addEventListener(
       "click",
       function() {
-        applyPostMode(
-          "shop"
-        );
+        window.location.href =
+          "shop.html";
       }
     );
 
@@ -2684,9 +2729,9 @@
         applyPostMode(
           "shop"
         );
-      } else if (postModeShopUnavailableNotice) {
-        postModeShopUnavailableNotice.style.display =
-          "";
+      } else {
+        window.location.href =
+          "shop.html";
       }
     }
 

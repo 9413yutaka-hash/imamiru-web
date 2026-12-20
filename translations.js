@@ -197,7 +197,7 @@ const MACHINAU_TRANSLATIONS = {
 
   feed_filter_imadake: {
     ja: "今だけ投稿",
-    en: "Live posts",
+    en: "Just for Now posts",
     "zh-TW": "今日限定貼文"
   },
 
@@ -221,7 +221,7 @@ const MACHINAU_TRANSLATIONS = {
 
   feed_badge_imadake: {
     ja: "今だけ投稿",
-    en: "Live post",
+    en: "Just for Now post",
     "zh-TW": "今日限定貼文"
   },
 
@@ -348,13 +348,13 @@ const MACHINAU_TRANSLATIONS = {
   // 今だけ投稿が0件の日の「今日の今」(ページ内の既存の枠への移動だけ)。
   today_now_empty_heading: {
     ja: "今日の今だけ投稿",
-    en: "Today's limited-time posts",
+    en: "Today's Just for Now posts",
     "zh-TW": "今天的今日限定貼文"
   },
 
   today_now_empty_text: {
     ja: "近くでは、まだ掲載中の「今だけ投稿」がありません。",
-    en: "There are no limited-time posts nearby yet.",
+    en: "There are no Just for Now posts nearby yet.",
     "zh-TW": "附近還沒有刊登中的「今日限定貼文」。"
   },
 
@@ -817,7 +817,7 @@ const MACHINAU_TRANSLATIONS = {
   // 16項目⑨｜正式店舗の詳細から、その店舗の今だけ投稿(TOP の枠のカード)へ移るボタン。
   shop_modal_imadake_link: {
     ja: "この店舗の今だけ投稿を見る →",
-    en: "See this shop's limited-time post →",
+    en: "See this shop's Just for Now post →",
     "zh-TW": "查看這家店的今日限定貼文 →"
   },
 
@@ -1011,9 +1011,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   category_favorite: {
-    ja: "お気に入り",
-    en: "Favorites",
-    "zh-TW": "收藏"
+    ja: "保存箱",
+    en: "Saved Box",
+    "zh-TW": "收藏箱"
   },
 
   category_power_spot: {
@@ -1392,7 +1392,7 @@ const MACHINAU_TRANSLATIONS = {
 
   nav_mypage: {
     ja: "保存箱",
-    en: "Saved",
+    en: "Saved Box",
     "zh-TW": "收藏箱"
   },
 
@@ -1810,7 +1810,7 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "關閉"
   },
 
-  // サイト全体改善 G｜旅の保存箱の共有。送るのは公開中のお店・施設の ID だけ(位置情報・利用者の情報は含めない)。
+  // サイト全体改善 G｜保存箱の共有。送るのは公開中のお店・施設の ID だけ(位置情報・利用者の情報は含めない)。
   travel_box_share_button: {
     ja: "保存したお店・施設をシェアする",
     en: "Share saved shops & places",
@@ -2018,9 +2018,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "請避免使用可辨識個人的照片，並請注意隱私"
   },
   contribute_rule_review: {
-    ja: "投稿内容は確認のうえ公開される場合があります",
-    en: "Posts may be reviewed before they are published.",
-    "zh-TW": "發布內容可能會在確認後才公開"
+    ja: "街の発見・今だけ投稿はAI審査で安全と判定されれば自動で公開されます（安全・災害・交通キーワードに触れた投稿と掲示板の一般投稿のみ運営が確認します）",
+    en: "Spotted Nearby and Just for Now posts are published automatically if they pass an AI safety check. Only posts touching on safety, disaster or traffic keywords, and general board posts, are reviewed by the Machinau team first.",
+    "zh-TW": "「街頭發現」與「今日限定」貼文通過 AI 安全審查後會自動公開。只有涉及安全、災害、交通關鍵字的貼文，以及留言板的一般貼文，才會先由營運團隊確認。"
   },
   contribute_rule_emergency: {
     ja: "危険情報・緊急を要する情報は、まず消防・警察等の公的機関へご連絡ください",
@@ -2828,9 +2828,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "傳遞最新資訊"
   },
   post_form_lead: {
-    ja: "投稿後、マチナウ運営による確認を行います。 承認された情報だけがトップページに掲載されます。",
-    en: "After you post, the Machinau team reviews it. Only approved posts appear on the top page.",
-    "zh-TW": "發布後，將由 Machinau 營運團隊進行確認。只有通過審核的資訊才會刊登在首頁。"
+    ja: "街の発見・今だけ投稿は、AI審査で安全と判定されれば自動で公開されます。安全・災害・交通に関するキーワードに触れた投稿と、掲示板の一般投稿のみ、運営が確認してから公開します。",
+    en: "Spotted Nearby and Just for Now posts are published automatically if they pass an AI safety check. Only posts touching on safety, disaster or traffic keywords, and general board posts, are reviewed by the Machinau team before publishing.",
+    "zh-TW": "「街頭發現」與「今日限定」貼文通過 AI 安全審查後會自動公開。只有涉及安全、災害、交通關鍵字的貼文，以及留言板的一般貼文，才會由營運團隊確認後公開。"
   },
   post_mode_question: {
     ja: "どんな「今」を届けますか？",
@@ -2998,9 +2998,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "結束刊登"
   },
   post_security_note: {
-    ja: "投稿された情報は、マチナウ運営の確認後に公開されます。このページで、パスワードやカード情報を入力することはありません。",
-    en: "Posts are published after the Machinau team reviews them. You will never be asked for passwords or card details on this page.",
-    "zh-TW": "發布的資訊將在 Machinau 營運團隊確認後公開。這個頁面不會要求您輸入密碼或信用卡資訊。"
+    ja: "街の発見・今だけ投稿はAI審査で安全と判定されれば自動で公開され、安全・災害・交通キーワードに触れた投稿と掲示板の一般投稿のみ運営が確認してから公開します。このページで、パスワードやカード情報を入力することはありません。",
+    en: "Spotted Nearby and Just for Now posts are published automatically if they pass an AI safety check; only posts touching on safety, disaster or traffic keywords, and general board posts, are reviewed by the Machinau team first. You will never be asked for passwords or card details on this page.",
+    "zh-TW": "「街頭發現」與「今日限定」貼文通過 AI 安全審查後會自動公開；只有涉及安全、災害、交通關鍵字的貼文，以及留言板的一般貼文，才會先由營運團隊確認。這個頁面不會要求您輸入密碼或信用卡資訊。"
   },
   post_hero_heading: {
     ja: "街の「今」を、\nみんなへ届けよう。",
@@ -3008,9 +3008,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "把城市的「現況」，\n傳遞給大家。"
   },
   post_duration_help: {
-    ja: "運営による承認後、選択した時間が経過すると、トップページから自動で非表示になります。\n※この時間と営業時間は別です。実際のお店の営業時間は、下の「店舗の営業時間」で設定してください。",
-    en: "After approval, your post is hidden from the top page automatically once the selected time has passed.\nThis is separate from business hours.",
-    "zh-TW": "經營運團隊審核通過後，經過所選時間，將自動從首頁隱藏。\n※這個時間與營業時間無關。店家的實際營業時間請在下方的「店家營業時間」中設定。"
+    ja: "公開後、選択した時間が経過すると、トップページから自動で非表示になります。\n※この時間と営業時間は別です。実際のお店の営業時間は、下の「店舗の営業時間」で設定してください。",
+    en: "After publishing, your post is hidden from the top page automatically once the selected time has passed.\nThis is separate from business hours.",
+    "zh-TW": "公開後，經過所選時間，將自動從首頁隱藏。\n※這個時間與營業時間無關。店家的實際營業時間請在下方的「店家營業時間」中設定。"
   },
   post_image_upload_description: {
     ja: "JPG・PNG・WEBPに対応しています。\n1枚につき10MB以内、最大5枚まで選択できます。\n自分で撮影した写真、または掲載する権利のある写真のみご利用ください。",
@@ -3018,9 +3018,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "支援 JPG、PNG、WEBP。\n每張 10MB 以內，最多可選擇 5 張。\n請僅使用您自己拍攝的照片，或您有權刊登的照片。"
   },
   post_footer: {
-    ja: "マチナウ\n沖縄の「今」を、みんなへ。",
-    en: "Machinau\nWhat's happening in Okinawa, for everyone.",
-    "zh-TW": "Machinau\n把沖繩的「現況」，傳遞給大家。"
+    ja: "マチナウ\n街の今を知れば、もっと、いい旅になる。",
+    en: "Machinau\nKnow what's happening in town now, and make your trip even better.",
+    "zh-TW": "Machinau\n了解城市現況，讓旅行更加美好。"
   },
   post_label_duration: {
     ja: "いつまで役立つ情報ですか？",
@@ -3078,9 +3078,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "請輸入發現的地點或事物的名稱。"
   },
   post_street_duration_help: {
-    ja: "確認後、選択した時間が経過すると、トップページから自動で非表示になります。",
-    en: "After review, your post is hidden from the top page automatically once the selected time has passed.",
-    "zh-TW": "確認後，經過所選時間，將自動從首頁隱藏。"
+    ja: "公開後、選択した時間が経過すると、トップページから自動で非表示になります。",
+    en: "After publishing, your post is hidden from the top page automatically once the selected time has passed.",
+    "zh-TW": "公開後，經過所選時間，將自動從首頁隱藏。"
   },
   post_street_content_placeholder: {
     ja: "例：今、虹が出ています。海のほうを見てみてください！",
@@ -3133,14 +3133,14 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "已複製"
   },
   post_published_street: {
-    ja: "内容の安全確認後、トップページの「街の発見」に、近く（15km以内）にいる方向けに掲載されます。反映まで少し時間がかかる場合があります。",
-    en: "After a safety check, it appears in \"Spotted Nearby\" on the top page for people within 15 km. It may take a little while to show up.",
-    "zh-TW": "內容通過安全確認後，將刊登在首頁的「街頭發現」，供附近（15 公里以內）的人查看。顯示可能需要一點時間。"
+    ja: "AI審査で安全と判定されれば自動で公開され、トップページの「街の発見」に、近く（15km以内）にいる方向けに掲載されます。安全・災害・交通キーワードに触れた場合は、運営が確認してから公開します。反映まで少し時間がかかる場合があります。",
+    en: "If it passes the AI safety check, it is published automatically in \"Spotted Nearby\" on the top page for people within 15 km. Posts touching on safety, disaster or traffic keywords are reviewed by the Machinau team first. It may take a little while to show up.",
+    "zh-TW": "通過 AI 安全審查後會自動公開，刊登在首頁的「街頭發現」，供附近（15 公里以內）的人查看。涉及安全、災害、交通關鍵字時，會先由營運團隊確認。顯示可能需要一點時間。"
   },
   post_published_shop: {
-    ja: "内容の安全確認後、トップページに掲載されます。",
-    en: "After a safety check, it appears on the top page.",
-    "zh-TW": "內容通過安全確認後，將刊登在首頁。"
+    ja: "AI審査で安全と判定されれば自動で公開され、トップページに掲載されます。安全・災害・交通キーワードに触れた場合は、運営が確認してから公開します。",
+    en: "If it passes the AI safety check, it is published automatically on the top page. Posts touching on safety, disaster or traffic keywords are reviewed by the Machinau team first.",
+    "zh-TW": "通過 AI 安全審查後會自動公開，刊登在首頁。涉及安全、災害、交通關鍵字時，會先由營運團隊確認。"
   },
   post_received_html: {
     ja: "投稿を受け付けました。<br><br>",
@@ -3429,13 +3429,13 @@ const MACHINAU_TRANSLATIONS = {
   },
   shared_trip_save_all: {
     ja: "まとめて自分の保存箱に保存",
-    en: "Save all to my Travel Box",
+    en: "Save all to my Saved Box",
     "zh-TW": "一次全部儲存到我的收藏箱"
   },
   shared_trip_saved: {
-    ja: "旅の保存箱に保存しました。",
-    en: "Saved to your Travel Box.",
-    "zh-TW": "已儲存至旅行收藏箱。"
+    ja: "保存箱に保存しました。",
+    en: "Saved to your Saved Box.",
+    "zh-TW": "已儲存至收藏箱。"
   },
   shared_trip_close: {
     ja: "閉じる",
@@ -3461,21 +3461,21 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "目前還沒有儲存的店家・設施。點選卡片上的♡，就會儲存到這裡。"
   },
 
-  // 旅の保存箱 Phase 1a｜保存の種類ごとの見出しと、保存先の説明。
-  // Phase 1b｜代表確定仕様の見出し(❤️ お気に入り／📖 お気に入り読み物)へ変更。
+  // 保存箱 Phase 1a｜保存の種類ごとの見出しと、保存先の説明。
+  // 呼び名統一(2026-12-21)｜保存箱の中の見出しは「保存した〜」とし、箱の名前と分ける。
   travel_box_shops_heading: {
-    ja: "お気に入り",
-    en: "Favorites",
-    "zh-TW": "收藏"
+    ja: "保存したお店・施設",
+    en: "Saved shops & places",
+    "zh-TW": "收藏的店家・設施"
   },
 
   travel_box_articles_heading: {
-    ja: "お気に入り読み物",
+    ja: "保存した読み物",
     en: "Saved Reads",
     "zh-TW": "收藏的文章"
   },
 
-  // 旅の保存箱 Phase 1b｜読みもの保存の案内・ボタン文言。
+  // 保存箱 Phase 1b｜読みもの保存の案内・ボタン文言。
   travel_box_articles_empty: {
     ja: "まだ保存した読み物はありません。「マチナウ読み物」の♡を押すと、ここに保存されます。",
     en: "No reads saved yet. Tap ♡ on a Machinau Reads card to save it here.",
@@ -3495,14 +3495,14 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   column_save_aria_label: {
-    ja: "この読み物を旅の保存箱に保存",
-    en: "Save this read to your Travel Box",
-    "zh-TW": "將這篇文章儲存至旅行收藏箱"
+    ja: "この読み物を保存箱に保存",
+    en: "Save this read to your Saved Box",
+    "zh-TW": "將這篇文章儲存至收藏箱"
   },
 
   column_unsave_aria_label: {
     ja: "この読み物の保存を解除",
-    en: "Remove this read from your Travel Box",
+    en: "Remove this read from your Saved Box",
     "zh-TW": "取消收藏這篇文章"
   },
 
@@ -3513,9 +3513,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   saved_items_limit_reached: {
-    ja: "保存できる読み物は{MAX}件までです。旅の保存箱で保存を解除してから、もう一度お試しください。",
-    en: "You can save up to {MAX} reads. Remove some in your Travel Box, then try again.",
-    "zh-TW": "最多可收藏 {MAX} 篇文章。請先在旅行收藏箱中取消收藏，再試一次。"
+    ja: "保存できる読み物は{MAX}件までです。保存箱で保存を解除してから、もう一度お試しください。",
+    en: "You can save up to {MAX} reads. Remove some in your Saved Box, then try again.",
+    "zh-TW": "最多可收藏 {MAX} 篇文章。請先在收藏箱中取消收藏，再試一次。"
   },
 
   saved_items_save_failed: {
@@ -3531,9 +3531,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   mypage_favorite_list_button: {
-    ja: "❤️ お気に入り一覧",
-    en: "❤️ View Favorites",
-    "zh-TW": "❤️ 收藏清單"
+    ja: "❤️ 保存箱を見る",
+    en: "❤️ View Saved Box",
+    "zh-TW": "❤️ 查看收藏箱"
   },
 
   map_heading: {
@@ -4127,9 +4127,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   shop_favorite_aria_label: {
-    ja: "お気に入り",
-    en: "Favorite",
-    "zh-TW": "收藏"
+    ja: "保存箱に保存",
+    en: "Save to Saved Box",
+    "zh-TW": "儲存至收藏箱"
   },
 
   shop_load_error: {
@@ -6038,7 +6038,7 @@ const MACHINAU_TRANSLATIONS = {
   },
   store_management_pricing_note: {
     ja: "マチナウには、無料オーナーカード（無料）と、有料店舗カード（初月800円のみ（税込）、2か月目から月額300円（税込））があります。新規店舗登録も、掲載済み店舗の引き継ぎも、無料・有料のどちらも選べます。お店の新規登録と店舗情報の編集は、メールアドレスの確認だけでできます（下書きとして保存され、旅行者には表示されません）。お店を公開するには、本人確認のためのクレジットカード登録が必要です。無料オーナーカードは同意とカード登録だけで公開でき（写真3枚まで表示、専用アドレスなし、今だけ投稿は使えません）、有料店舗カードでは専用アドレスと今だけ投稿が使えます。アカウントの作成とカード登録だけでは料金はかからず（登録時0円）、無料の間は課金しません。有料への移行は、あなたの明示的な同意の後にだけ行います（有料の初回料金は、申し込んだ月の料金として請求します）。",
-    en: "Machinau offers a free owner card (free) and a paid store card (¥800 for the first month only, then ¥300 per month from the second month, both tax included). Whether you register a new shop or take over a listed one, you can choose either the free or the paid card. You can register a new shop and edit its information with just email verification (saved as a draft, not shown to travelers). To publish your shop, you need to register a credit card to verify your identity. The free owner card can be published with just your consent and card registration (up to 3 photos shown, no dedicated address, no \"today only\" posts), while the paid store card gives you a dedicated address and \"today only\" posts. Creating an account and registering a card cost nothing (¥0 to register), and you are not charged while on the free card. Any move to a paid plan happens only after your explicit consent (the first paid fee is charged as part of the subscription month's fee).",
+    en: "Machinau offers a free owner card (free) and a paid store card (¥800 for the first month only, then ¥300 per month from the second month, both tax included). Whether you register a new shop or take over a listed one, you can choose either the free or the paid card. You can register a new shop and edit its information with just email verification (saved as a draft, not shown to travelers). To publish your shop, you need to register a credit card to verify your identity. The free owner card can be published with just your consent and card registration (up to 3 photos shown, no dedicated address, no Just for Now posts), while the paid store card gives you a dedicated address and Just for Now posts. Creating an account and registering a card cost nothing (¥0 to register), and you are not charged while on the free card. Any move to a paid plan happens only after your explicit consent (the first paid fee is charged as part of the subscription month's fee).",
     "zh-TW": "Machinau 有免費店主卡（免費）與付費店家卡（首月僅 800 日圓（含稅）、第二個月起每月 300 日圓（含稅））。新註冊店家或接手已刊登店家，都可選擇免費或付費。只需驗證電子郵件即可新註冊店家並編輯店家資訊（以草稿儲存，不會向旅客顯示）。若要公開店家，需要為確認本人身分註冊信用卡。免費店主卡只需同意並註冊信用卡即可公開（最多顯示 3 張照片、無專屬網址、不能使用「今日限定」投稿），付費店家卡則可使用專屬網址與「今日限定」投稿。建立帳戶及註冊信用卡不收費（登錄時 0 日圓），免費期間不收費。轉為付費只會在您明確同意之後進行（首次付費費用將作為申請當月的費用收費）。"
   },
 
@@ -8172,7 +8172,7 @@ const MACHINAU_TRANSLATIONS = {
   // STEP 44-B｜月額100円プランの申込・解約(店主の編集画面)。
   store_custom_plan_none_signup: {
     ja: "有料店舗カードは未契約です。店舗情報の保存・編集はそのままできます。無料オーナーカード（同意＋本人確認のためのカード登録）で無料公開することもできます。専用アドレスと今だけ投稿を使うには、有料店舗カードの契約（初月800円のみ、2か月目から月額300円・税込）が必要です。料金と条件を確認し、明示的に同意して申し込むと、有料で公開できるようになります。",
-    en: "You do not have a paid store card subscription. You can save and edit your shop information as-is, and you can also publish for free with a free owner card (consent + card registration to verify your identity). A paid store card subscription (¥800 for the first month only, then ¥300/month from the second month, tax included) is required to use a dedicated address and \"today only\" posts. Review the fees and terms and subscribe with your explicit consent to publish on the paid plan.",
+    en: "You do not have a paid store card subscription. You can save and edit your shop information as-is, and you can also publish for free with a free owner card (consent + card registration to verify your identity). A paid store card subscription (¥800 for the first month only, then ¥300/month from the second month, tax included) is required to use a dedicated address and Just for Now posts. Review the fees and terms and subscribe with your explicit consent to publish on the paid plan.",
     "zh-TW": "尚未簽約付費店家卡。可直接儲存與編輯店家資訊，也可使用免費店主卡（同意＋為確認本人身分註冊信用卡）免費公開。如需使用專屬網址與「今日限定」投稿，需要付費店家卡合約（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）。確認費用與條件並明確同意申請後，即可付費公開。"
   },
 
@@ -8413,7 +8413,7 @@ const MACHINAU_TRANSLATIONS = {
 
   store_managed_plan_terms_scope: {
     ja: "運営が代行するのは、お店のページの情報の更新（月1回まで）です。今だけ投稿は代行の対象外で、お店ご自身で行います。",
-    en: "We update your shop page information up to once a month. 'Now only' posts are not included; please post those yourself.",
+    en: "We update your shop page information up to once a month. Just for Now posts are not included; please post those yourself.",
     "zh-TW": "營運團隊代為處理的是店家頁面的資訊更新（每月最多 1 次）。今日限定貼文不在代辦範圍內，請店家自行發布。"
   },
 
@@ -8685,7 +8685,7 @@ const MACHINAU_TRANSLATIONS = {
 
   store_custom_intro: {
     ja: "有料店舗カードは、1店舗につき初月800円のみ（税込）、2か月目から月額300円（税込）です。基本情報（紹介文・写真10枚まで・営業時間など）と、メニュー・商品紹介、追加リンク、お店のこだわり・ストーリーをすべて含み、専用アドレスと今だけ投稿が使えます。無料オーナーカード（写真3枚まで表示、専用アドレスなし、今だけ投稿なし）の間は課金されません。有料への移行は、あなたの明示的な同意の後にだけ行います。",
-    en: "The paid store card costs ¥800 for the first month only, then ¥300 per month from the second month, per shop (tax included). It includes everything: basic information (description, up to 10 photos, business hours, etc.), menu and product introductions, extra links, and the shop's story, plus a dedicated address and \"today only\" posts. You are not charged while on the free owner card (up to 3 photos shown, no dedicated address, no \"today only\" posts). Any move to a paid plan happens only after your explicit consent.",
+    en: "The paid store card costs ¥800 for the first month only, then ¥300 per month from the second month, per shop (tax included). It includes everything: basic information (description, up to 10 photos, business hours, etc.), menu and product introductions, extra links, and the shop's story, plus a dedicated address and Just for Now posts. You are not charged while on the free owner card (up to 3 photos shown, no dedicated address, no Just for Now posts). Any move to a paid plan happens only after your explicit consent.",
     "zh-TW": "付費店家卡每家店首月僅 800 日圓（含稅）、第二個月起每月 300 日圓（含稅）。包含基本資訊（介紹文、最多 10 張照片、營業時間等）、菜單・商品介紹、追加連結，以及店家的堅持・故事，並可使用專屬網址與「今日限定」投稿。免費店主卡期間（最多顯示 3 張照片、無專屬網址、無「今日限定」投稿）不收費。轉為付費只會在您明確同意之後進行。"
   },
 
@@ -9458,7 +9458,7 @@ const MACHINAU_TRANSLATIONS = {
   },
   store_claim_plan_paid: {
     ja: "有料店舗カード（初月800円のみ、2か月目から月額税込300円・専用アドレスと今だけ投稿）",
-    en: "Paid store card (¥800 first month only, then ¥300/month tax included, dedicated address and \"today only\" posts)",
+    en: "Paid store card (¥800 first month only, then ¥300/month tax included, dedicated address and Just for Now posts)",
     "zh-TW": "付費店家卡（首月僅 800 日圓、第二個月起每月含稅 300 日圓、專屬網址與「今日限定」投稿）"
   },
   store_free_card_heading: {
@@ -9468,7 +9468,7 @@ const MACHINAU_TRANSLATIONS = {
   },
   store_free_card_intro: {
     ja: "まず無料で、街を探している旅行者に知ってもらえます。写真は3枚まで、店名・住所・営業時間・電話番号と簡易紹介が表示されます。専用アドレスと今だけ投稿は有料店舗カード（初月800円のみ、2か月目から月額税込300円）の機能です。",
-    en: "Start for free and be found by travelers exploring the town. Up to 3 photos, with your name, address, hours, phone number and a short introduction. A dedicated address and \"today only\" posts are paid store card features (¥800 for the first month only, then ¥300/month tax included).",
+    en: "Start for free and be found by travelers exploring the town. Up to 3 photos, with your name, address, hours, phone number and a short introduction. A dedicated address and Just for Now posts are paid store card features (¥800 for the first month only, then ¥300/month tax included).",
     "zh-TW": "先免費讓正在探索街道的旅客認識您。最多 3 張照片，顯示店名、地址、營業時間、電話與簡短介紹。專屬網址與「今日限定」投稿為付費店家卡功能（首月僅 800 日圓、第二個月起每月含稅 300 日圓）。"
   },
   store_free_card_no_charge: {
@@ -9478,7 +9478,7 @@ const MACHINAU_TRANSLATIONS = {
   },
   store_free_card_consent_label: {
     ja: "無料オーナーカードの条件（写真3枚まで・専用アドレスなし・今だけ投稿なし・無料の間は課金なし）に同意します",
-    en: "I agree to the free owner card terms (up to 3 photos, no dedicated address, no \"today only\" posts, no charges while free)",
+    en: "I agree to the free owner card terms (up to 3 photos, no dedicated address, no Just for Now posts, no charges while free)",
     "zh-TW": "我同意免費店主卡的條件（最多 3 張照片、無專屬網址、無「今日限定」投稿、免費期間不收費）"
   },
   store_free_card_card_required: {
@@ -9493,7 +9493,7 @@ const MACHINAU_TRANSLATIONS = {
   },
   store_free_card_active_note: {
     ja: "無料オーナーカードで公開中です。専用アドレスと今だけ投稿を使うには、下の有料店舗カードをお申し込みください。",
-    en: "You are published with a free owner card. To use a dedicated address and \"today only\" posts, subscribe to the paid store card below.",
+    en: "You are published with a free owner card. To use a dedicated address and Just for Now posts, subscribe to the paid store card below.",
     "zh-TW": "目前以免費店主卡公開中。如需專屬網址與「今日限定」投稿，請申請下方的付費店家卡。"
   },
   shop_free_owner_card_badge: {
@@ -9582,7 +9582,7 @@ const MACHINAU_TRANSLATIONS = {
 
   store_claim_process_note: {
     ja: "引き継ぎでは、無料オーナーカード（同意＋本人確認のためのカード登録、無料の間は課金なし）か、有料店舗カードの契約（初月800円のみ、2か月目から月額300円・税込）のどちらかを選べます。カード登録と下の同意が済むと、マチナウ運営の確認なしで、すぐに引き継ぎが完了します。掲載中の紹介文・営業時間などは、あなたの店舗情報（非公開の下書き）に引き継がれます。無料オーナーカードで公開する場合は専用アドレスはなく（写真3枚まで表示、今だけ投稿は使えません）、有料店舗カードで公開すると、お店専用の独自アドレス（URL）がもらえ、マップやSNSから直接リンクできます。旅行者への表示は、店舗情報を公開するまで変わりません（公開の瞬間に無料掲載と切り替わります）。",
-    en: "When taking over a listing, you can choose either the free owner card (consent + card registration to verify your identity, no charges while free) or the paid store card plan (¥800 for the first month only, then ¥300/month from the second month, tax included). Once your card is registered and you agree below, the takeover completes immediately without Machinau's review. The published description, business hours, etc. are carried into your shop information (an unpublished draft). Publishing with a free owner card has no dedicated address (up to 3 photos shown, no \"today only\" posts); publishing with a paid store card gives you your own unique address (URL) for your shop, which you can link directly from maps and social media. What travelers see does not change until you publish (the free listing switches over at the moment you publish).",
+    en: "When taking over a listing, you can choose either the free owner card (consent + card registration to verify your identity, no charges while free) or the paid store card plan (¥800 for the first month only, then ¥300/month from the second month, tax included). Once your card is registered and you agree below, the takeover completes immediately without Machinau's review. The published description, business hours, etc. are carried into your shop information (an unpublished draft). Publishing with a free owner card has no dedicated address (up to 3 photos shown, no Just for Now posts); publishing with a paid store card gives you your own unique address (URL) for your shop, which you can link directly from maps and social media. What travelers see does not change until you publish (the free listing switches over at the moment you publish).",
     "zh-TW": "接手時可選擇免費店主卡（同意＋為確認本人身分註冊信用卡，免費期間不收費）或付費店家卡合約（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）。完成信用卡註冊並同意下方條款後，無需 Machinau 營運方確認即可立即完成接手。刊登中的介紹文、營業時間等，將繼承至您的店家資訊（未公開的草稿）。以免費店主卡公開時無專屬網址（最多顯示 3 張照片、不能使用「今日限定」投稿）；以付費店家卡公開時，您將獲得店家專屬的獨特網址（URL），可從地圖或社群媒體直接連結。在公開店家資訊之前，旅客看到的內容不會改變（公開的瞬間會與免費刊登切換）。"
   },
 
@@ -9830,7 +9830,7 @@ const MACHINAU_TRANSLATIONS = {
 
   store_delete_summary_posts: {
     ja: "掲載中・審査待ちの今だけ投稿",
-    en: "Live or pending \"Now only\" posts",
+    en: "Live or pending Just for Now posts",
     "zh-TW": "刊登中・審核中的今日限定貼文"
   },
 
@@ -9866,13 +9866,13 @@ const MACHINAU_TRANSLATIONS = {
 
   store_delete_effect_posts: {
     ja: "掲載中・審査待ちの今だけ投稿は掲載を終了します。",
-    en: "Live and pending \"Now only\" posts are ended.",
+    en: "Live and pending Just for Now posts are ended.",
     "zh-TW": "刊登中・審核中的今日限定貼文將結束刊登。"
   },
 
   store_delete_effect_plan: {
     ja: "新しい今だけ投稿・有料のご利用はできなくなります。ご契約中の有料のプランは解約します（その月の分はご請求します）。",
-    en: "New \"Now only\" posts and paid features are no longer available. Any paid plan you have is canceled (that month is still billed).",
+    en: "New Just for Now posts and paid features are no longer available. Any paid plan you have is canceled (that month is still billed).",
     "zh-TW": "將無法再發布新的今日限定貼文，也無法使用付費功能。合約中的付費方案將取消（當月費用仍會收費）。"
   },
 
@@ -9981,7 +9981,7 @@ const MACHINAU_TRANSLATIONS = {
 
   store_delete_withdraw_confirm_lead: {
     ja: "退会の申し込みを取り消します。店舗・施設の情報は非公開のままです。終了した今だけ投稿・解約した有料のプランは元に戻りません。退会の前のご請求は、これまでどおりお支払いが必要です。",
-    en: "This withdraws your closure request. Your business information stays private. Ended \"Now only\" posts and canceled paid plans are not restored. Charges from before the request still need to be paid.",
+    en: "This withdraws your closure request. Your business information stays private. Ended Just for Now posts and canceled paid plans are not restored. Charges from before the request still need to be paid.",
     "zh-TW": "要取消退會申請。店家・設施資訊將維持未公開。已結束的今日限定貼文、已取消的付費方案無法復原。退會之前的收費仍需照常付款。"
   },
 
@@ -10005,7 +10005,7 @@ const MACHINAU_TRANSLATIONS = {
 
   store_delete_withdraw_guide_posts: {
     ja: "今だけ投稿は終了したままです。必要な場合は新しく投稿してください。",
-    en: "\"Now only\" posts remain ended. Create a new post if needed.",
+    en: "Just for Now posts remain ended. Create a new post if needed.",
     "zh-TW": "今日限定貼文仍維持結束狀態。如有需要，請重新發布。"
   },
 
@@ -10035,13 +10035,13 @@ const MACHINAU_TRANSLATIONS = {
 
   store_delete_blocker_imadake_invoice: {
     ja: "今だけ投稿のご請求に、お支払いが済んでいないもの、または決済結果が確定していないものがあります。",
-    en: "A \"Now only\" post charge is unpaid or its payment result is not yet confirmed.",
+    en: "A Just for Now post charge is unpaid or its payment result is not yet confirmed.",
     "zh-TW": "今日限定貼文的收費中，有尚未付款，或付款結果尚未確定的項目。"
   },
 
   store_delete_blocker_imadake_unbilled: {
     ja: "今だけ投稿のまだご請求していない料金があります（月末に締め、翌月2日にご請求します）。",
-    en: "There are \"Now only\" post fees not yet billed (closed at month end and billed on the 2nd of the following month).",
+    en: "There are Just for Now post fees not yet billed (closed at month end and billed on the 2nd of the following month).",
     "zh-TW": "今日限定貼文有尚未收費的費用（月底結算，隔月 2 日收費）。"
   },
 
@@ -10463,7 +10463,7 @@ const MACHINAU_TRANSLATIONS = {
   // imadake_heading(機能の名前)は店舗アカウント側のリンク文言にも使うため、枠の見出しはこちらで分ける。
   imadake_frame_heading: {
     ja: "店舗・施設・イベントからの<br>今だけ投稿",
-    en: "Limited-time posts<br>from shops, facilities & events",
+    en: "Just for Now posts<br>from shops, facilities & events",
     "zh-TW": "來自店家、設施與活動的<br>今日限定貼文"
   },
 
@@ -11235,9 +11235,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   imadake_post_about_4: {
-    ja: "安全確認のあとに公開します（内容によっては運営が確認してから公開します）",
-    en: "Posts go live after a safety check (some posts are reviewed by Machinau first)",
-    "zh-TW": "通過安全確認後公開（視內容而定，可能會由營運團隊確認後再公開）"
+    ja: "AI審査で安全と判定されれば自動で公開します（安全・災害・交通キーワードに触れた場合のみ、運営が確認してから公開します）",
+    en: "Posts are published automatically if they pass an AI safety check (only posts touching on safety, disaster or traffic keywords are reviewed by the Machinau team first)",
+    "zh-TW": "通過 AI 安全審查後會自動公開（只有涉及安全、災害、交通關鍵字時，才會先由營運團隊確認）"
   },
 
   imadake_post_about_5: {
