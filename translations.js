@@ -4296,6 +4296,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "這個城市的留言板還沒有貼文。"
   },
 
+  community_board_select_area_guide: {
+    ja: "街を選ぶと、その街の掲示板がここに表示されます。",
+    en: "Choose a town and its community board will appear here.",
+    "zh-TW": "選擇城市後，該城市的留言板會顯示在這裡。"
+  },
+
   community_board_watch_video: {
     ja: "🎥 動画を見る",
     en: "🎥 Watch video",
@@ -4324,6 +4330,24 @@ const MACHINAU_TRANSLATIONS = {
     ja: "この街では、まだ発見がありません。",
     en: "No discoveries in this town yet.",
     "zh-TW": "這個城市還沒有任何發現。"
+  },
+
+  empty_discovery_heading: {
+    ja: "この街の最初の発見者になろう！",
+    en: "Be the first to discover this town!",
+    "zh-TW": "成為這座城市的第一位發現者！"
+  },
+
+  empty_discovery_text: {
+    ja: "まだ投稿がありません。あなたの「今」が、誰かのいい旅になります。",
+    en: "No posts yet. Your “now” could make someone's trip better.",
+    "zh-TW": "還沒有貼文。你的「現在」能讓別人的旅程更美好。"
+  },
+
+  empty_discovery_button: {
+    ja: "今を投稿する",
+    en: "Post the now",
+    "zh-TW": "分享現在"
   },
 
   street_discovery_area_note_prefix: {

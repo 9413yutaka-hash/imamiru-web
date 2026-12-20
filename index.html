@@ -2079,7 +2079,8 @@
         padding-top: 6px;
       }
 
-      #shopsSection:not(.shops-show-all) .shop-info-row .info-chip-distance {
+      #shopsSection:not(.shops-show-all) .shop-info-row .info-chip-distance,
+      #shopsSection:not(.shops-show-all) .shop-info-row .info-chip-area {
         padding: 4px 9px;
         border-radius: 999px;
         font-size: 12px;
@@ -2626,7 +2627,7 @@
 
     #shopsSection:not(.shops-show-all) .shop-description,
     #shopsSection:not(.shops-show-all) .time-limit,
-    #shopsSection:not(.shops-show-all) .shop-info-row .info-chip:not(.info-chip-distance):not(.info-chip-time),
+    #shopsSection:not(.shops-show-all) .shop-info-row .info-chip:not(.info-chip-distance):not(.info-chip-time):not(.info-chip-area),
     #shopsSection:not(.shops-show-all) .shop-actions .map-button,
     #shopsSection:not(.shops-show-all) .shop-actions .source-link-button {
       display: none;
@@ -3306,6 +3307,11 @@
 
       <div id="todayFeedList" class="today-feed-grid"></div>
       <p id="todayFeedEmpty" class="today-feed-empty" data-i18n="feed_empty_location">現在地を取得するか街を選ぶと、今日の「今」がここに集まります。</p>
+      <div id="todayFeedEmptyDiscovery" class="empty-discovery" hidden>
+        <p class="empty-discovery-heading" data-i18n="empty_discovery_heading">この街の最初の発見者になろう！</p>
+        <p class="empty-discovery-text" data-i18n="empty_discovery_text">まだ投稿がありません。あなたの「今」が、誰かのいい旅になります。</p>
+        <a class="empty-discovery-button" href="post.html?mode=street" data-i18n="empty_discovery_button">今を投稿する</a>
+      </div>
     </section>
 
     <!-- 「この街の情報」Phase1｜置き場所は今日のフィードの直下・

@@ -18,7 +18,7 @@
 // (店舗の有無・状態を漏らさない。noindex)。
 //
 // 検索：公開中の店舗だけ index。title・description・canonical・OGP・構造化データ(LocalBusiness)を店舗ごとに出す。
-// 英語の表示(?lang=en)は画面の文言は英語、紹介文は保存済みの自動翻訳があればその訳(無ければ原文)、ストーリー・メニューは原文のため noindex、
+// 英語・繁體中文の表示(?lang=en / ?lang=zh-TW)は画面の文言はその言語、紹介文・ストーリー・営業時間注記は保存済みの自動翻訳があればその訳(無ければ原文)、メニューは原文に訳を併記するため noindex、
 // canonical は日本語のページ。キャッシュは共有リンクと同じく短い(60秒＋60秒)。
 // このファイルは Vercel Function ではない(api/moderate-submission.js から呼ばれる)。
 // ==========================================================================
@@ -33,6 +33,9 @@ import {
   computeStoreProfileDescriptionHash,
   computeStoreMenuItemSourceHash
 } from "./store-profile-translation.js";
+
+import { buildQrCodeSvg } from "./qr-code.js";
+import { JAPAN_MUNICIPALITY_ROMAJI_BY_PREFECTURE } from "./japan-municipality-romaji.js";
 
 export const STORE_PAGE_ORIGIN =
   "https://machinau.jp";
@@ -54,9 +57,6 @@ const STORE_PAGE_DEFAULT_IMAGE =
 
 const STORE_PAGE_IMAGE_PREFIX =
   "https://res.cloudinary.com/";
-
-const SITE_NAME =
-  "マチナウ";
 
 // 画面の文言(translations.js の同じキーの文言と同じ。試験で一致を確かめる)。
 export const STORE_PAGE_LABELS = {
@@ -498,6 +498,8 @@ export const STORE_PAGE_LABELS = {
     shareNative: "共有する",
     shareThreads: "Threadsでポスト",
     shareCopied: "コピーしました",
+    siteName: "マチナウ",
+    shareQrCaption: "QRコードを読み取ると、このページが開きます",
     photoAlt: "{NAME}の写真{N}",
     menuPhotoAlt: "{NAME}の写真",
     allergensHeading: "含まれる原材料（アレルギー）",
@@ -943,6 +945,8 @@ export const STORE_PAGE_LABELS = {
     shareNative: "Share",
     shareThreads: "Post on Threads",
     shareCopied: "Copied",
+    siteName: "Machinau",
+    shareQrCaption: "Scan the QR code to open this page",
     photoAlt: "Photo {N} of {NAME}",
     menuPhotoAlt: "Photo of {NAME}",
     allergensHeading: "Contains (allergens)",
@@ -1390,6 +1394,8 @@ export const STORE_PAGE_LABELS = {
     shareNative: "分享",
     shareThreads: "在 Threads 發文",
     shareCopied: "已複製",
+    siteName: "Machinau",
+    shareQrCaption: "掃描 QR 碼即可開啟此頁面",
     photoAlt: "{NAME}的照片{N}",
     menuPhotoAlt: "{NAME}的照片",
     allergensHeading: "含有原料（過敏原）",
@@ -1530,8 +1536,71 @@ function readLanguageDisplayName(code, language) {
   }
 }
 
-function buildAreaText(location) {
-  return [readText(location && location.prefecture), readText(location && location.city)].join("");
+// 都道府県名の英語表記(47都道府県)。市区町村は japan-municipality-romaji.js の表を使う。
+const PREFECTURE_NAME_EN = {
+  "北海道": "Hokkaido", "青森県": "Aomori", "岩手県": "Iwate", "宮城県": "Miyagi",
+  "秋田県": "Akita", "山形県": "Yamagata", "福島県": "Fukushima", "茨城県": "Ibaraki",
+  "栃木県": "Tochigi", "群馬県": "Gunma", "埼玉県": "Saitama", "千葉県": "Chiba",
+  "東京都": "Tokyo", "神奈川県": "Kanagawa", "新潟県": "Niigata", "富山県": "Toyama",
+  "石川県": "Ishikawa", "福井県": "Fukui", "山梨県": "Yamanashi", "長野県": "Nagano",
+  "岐阜県": "Gifu", "静岡県": "Shizuoka", "愛知県": "Aichi", "三重県": "Mie",
+  "滋賀県": "Shiga", "京都府": "Kyoto", "大阪府": "Osaka", "兵庫県": "Hyogo",
+  "奈良県": "Nara", "和歌山県": "Wakayama", "鳥取県": "Tottori", "島根県": "Shimane",
+  "岡山県": "Okayama", "広島県": "Hiroshima", "山口県": "Yamaguchi", "徳島県": "Tokushima",
+  "香川県": "Kagawa", "愛媛県": "Ehime", "高知県": "Kochi", "福岡県": "Fukuoka",
+  "佐賀県": "Saga", "長崎県": "Nagasaki", "熊本県": "Kumamoto", "大分県": "Oita",
+  "宮崎県": "Miyazaki", "鹿児島県": "Kagoshima", "沖縄県": "Okinawa"
+};
+
+// 繁體中文で字形が変わる主な漢字(地名用)。表に無い字はそのまま(日中共通の字が多い)。
+const TRADITIONAL_KANJI = {
+  "県": "縣", "縄": "繩", "沢": "澤", "浜": "濱", "広": "廣", "区": "區", "戸": "戶",
+  "塩": "鹽", "亀": "龜", "竜": "龍", "桜": "櫻", "巣": "巢", "徳": "德", "恵": "惠",
+  "栄": "榮", "斉": "齊", "斎": "齋", "済": "濟", "渋": "澀", "滝": "瀧", "瀬": "瀨",
+  "辺": "邊", "遥": "遙", "嶋": "島", "児": "兒", "国": "國", "旧": "舊",
+  "糸": "絲", "会": "會", "来": "來", "条": "條", "万": "萬",
+  "両": "兩", "関": "關", "覇": "霸"
+};
+
+function toTraditionalKanji(text) {
+  return Array.from(text).map(function(character) {
+    return TRADITIONAL_KANJI[character] || character;
+  }).join("");
+}
+
+// エリア表示(都道府県＋市区町村)を表示言語に合わせる。
+// 英語はローマ字表で引けた時だけ英語にし、引けない時は日本語のままにする(推測で作らない)。
+function buildAreaText(location, language) {
+  const prefecture = readText(location && location.prefecture);
+  const city = readText(location && location.city);
+  const japanese = prefecture + city;
+
+  if (language === "zh-TW") {
+    return toTraditionalKanji(japanese);
+  }
+
+  if (language !== "en" || japanese === "") {
+    return japanese;
+  }
+
+  const prefectureEn = PREFECTURE_NAME_EN[prefecture] || "";
+  const rows = JAPAN_MUNICIPALITY_ROMAJI_BY_PREFECTURE[prefecture] || [];
+  let row = rows.find(function(candidate) { return candidate[0] === city; });
+
+  // 政令指定都市の区(例：名古屋市港区)は表に市名だけがあるため、市の行で引く。
+  if (!row && city.endsWith("区")) {
+    const cityOnly = city.replace(/[^市区町村]+区$/, "市");
+    row = rows.find(function(candidate) { return candidate[0] === cityOnly; });
+  }
+
+  if (!row) {
+    return prefectureEn !== "" && city === "" ? prefectureEn : japanese;
+  }
+
+  const typeLabel = { shi: "City", ku: "Ward", town: "Town", village: "Village" }[row[2]] || "";
+  const cityEn = row[1].charAt(0).toUpperCase() + row[1].slice(1) + (typeLabel !== "" ? " " + typeLabel : "");
+
+  return prefectureEn !== "" ? cityEn + ", " + prefectureEn : cityEn;
 }
 
 function isAllDay(range) {
@@ -1561,7 +1630,7 @@ function buildDayHoursText(businessHours, day, labels) {
     }).join(" / ");
 }
 
-function buildHoursRowsHtml(businessHours, labels, todayCode) {
+function buildHoursRowsHtml(businessHours, labels, todayCode, translatedNote) {
   if (!businessHours || !businessHours.weekly) {
     return "";
   }
@@ -1576,7 +1645,7 @@ function buildHoursRowsHtml(businessHours, labels, todayCode) {
     );
   });
 
-  const note = readText(businessHours.note);
+  const note = readText(translatedNote) !== "" ? readText(translatedNote) : readText(businessHours.note);
 
   return (
     "<table class=\"hours\">" + rows.join("") + "</table>" +
@@ -2110,6 +2179,8 @@ const STORE_PAGE_STYLE = `
     ul.contact { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
     ul.contact li a { display: flex; flex-direction: column; justify-content: center; min-height: 52px; padding: 10px 16px; background: var(--surface); border: 1px solid #cfe3f2; border-radius: var(--radius-control); text-decoration: none; font-weight: 700; }
     ul.contact li .label { display: block; color: var(--sub); font-size: 12px; font-weight: 600; }
+    .share-qr { display: block; width: 168px; height: 168px; margin: 14px auto 6px; border: 1px solid #d7e6f0; border-radius: 12px; }
+    .share-qr-caption { margin: 0 0 12px; text-align: center; color: var(--sub); font-size: 13px; }
     .share-url { display: block; padding: 10px 12px; background: var(--ground); border-radius: 10px; font-size: 14px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
     .actions { display: flex; flex-direction: column; gap: 8px; margin: 32px 0 8px; }
     .actions a { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 52px; padding: 12px; border-radius: var(--radius-control); text-decoration: none; font-weight: 700; }
@@ -2176,16 +2247,26 @@ function buildFooterHtml(labels) {
   );
 }
 
-// 英語の表示で使える紹介文の訳(G案で保存済み・今の原文と一致する時だけ。ここから翻訳は頼まない)。
-function readStorePageTranslatedDescription(store, language) {
-  const entry = store.descriptionTranslations && store.descriptionTranslations[language];
-  const original = readText(store.description);
+// 外国語の表示で使える保存済みの自動翻訳(今の原文と一致する時だけ。ここから翻訳は頼まない)。
+function readStorePageTranslatedText(translations, language, originalText) {
+  const entry = translations && translations[language];
+  const original = readText(originalText);
 
-  if (!entry || original === "" || typeof entry.description !== "string" || readText(entry.description) === "") {
+  if (!entry || original === "" || typeof entry.text !== "string" || readText(entry.text) === "") {
     return "";
   }
 
-  return entry.sourceHash === computeStoreProfileDescriptionHash(original) ? readText(entry.description) : "";
+  return entry.sourceHash === computeStoreProfileDescriptionHash(original) ? readText(entry.text) : "";
+}
+
+function readStorePageTranslatedDescription(store, language) {
+  const entry = store.descriptionTranslations && store.descriptionTranslations[language];
+
+  return readStorePageTranslatedText(
+    entry ? { [language]: { sourceHash: entry.sourceHash, text: entry.description } } : null,
+    language,
+    store.description
+  );
 }
 
 function buildSectionHtml(heading, bodyHtml, id) {
@@ -2206,16 +2287,24 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
   const pageUrl = buildStorePageUrl(storeId);
   const selfUrl = language === "ja" ? pageUrl : pageUrl + "?lang=" + language;
   const location = store.location || {};
-  const areaText = buildAreaText(location);
+  const areaText = buildAreaText(location, language);
   const categoryText = labels.category[store.categoryCode] || labels.category.other;
   const name = readText(store.storeName);
   // SEO改善(2026-12-11代表承認)｜titleにカテゴリ語を入れる。
-  // 形式は全言語共通で「店名｜カテゴリ・エリア｜マチナウ」
-  // (エリアが無い店舗は「店名｜カテゴリ｜マチナウ」)。
+  // 形式は「店名｜カテゴリ・エリア｜サイト名」で、カテゴリ・エリア・サイト名は
+  // 表示言語に合わせる(英語は Onna Village, Okinawa / Machinau、繁體中文は沖繩縣恩納村)。
+  // エリアが無い店舗は「店名｜カテゴリ｜サイト名」。
+  const areaSeparator = language === "en" ? " · " : "・";
   const title =
-    name + "｜" + categoryText + (areaText !== "" ? "・" + areaText : "") + "｜" + SITE_NAME;
-  const fallbackDescription = name + (areaText !== "" ? "（" + areaText + "・" + categoryText + "）" : "（" + categoryText + "）");
-  const description = buildStorePageDescription(store.description, fallbackDescription);
+    name + "｜" + categoryText + (areaText !== "" ? areaSeparator + areaText : "") + "｜" + labels.siteName;
+  const fallbackDescription = language === "en"
+    ? name + (areaText !== "" ? " (" + areaText + " · " + categoryText + ")" : " (" + categoryText + ")")
+    : name + (areaText !== "" ? "（" + areaText + "・" + categoryText + "）" : "（" + categoryText + "）");
+  const translatedDescriptionForMeta = language === "ja" ? "" : readStorePageTranslatedDescription(store, language);
+  const description = buildStorePageDescription(
+    translatedDescriptionForMeta !== "" ? translatedDescriptionForMeta : store.description,
+    fallbackDescription
+  );
   const photos = (store.photos || []).map(function(photo) { return photo && photo.url; }).filter(isSafeImageUrl);
   const image = photos.length > 0 ? photos[0] : STORE_PAGE_DEFAULT_IMAGE;
   const todayCode = readStorePageTodayCode(options && Number.isFinite(options.nowMillis) ? options.nowMillis : Date.now());
@@ -2227,7 +2316,11 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
   const mapUrl = hasCoordinates
     ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(location.latitude + "," + location.longitude)
     : "";
-  const machinauUrl = "/?shop=" + encodeURIComponent(PUBLIC_STORE_ID_PREFIX + storeId);
+  // 下部リンク「近くの『今』を見る」は、この店の街(都道府県＋市区町村)の表示へ飛ばす。
+  // 街が分からない店舗はトップへ。自分の店の共有リンク(/?shop=)にはしない。
+  const machinauUrl = readText(location.prefecture) !== "" && readText(location.city) !== ""
+    ? "/?pref=" + encodeURIComponent(readText(location.prefecture)) + "&city=" + encodeURIComponent(readText(location.city))
+    : "/";
   // マチナウ内決済（ハンドメイド限定）。options.payment は条件を満たす時だけ
   // サーバー（readPublicStorePayment）が渡す。無ければ購入ボタン・特商法表記は一切出さない。
   const payment =
@@ -2236,7 +2329,7 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
       : null;
 
   // ---- ファーストビュー：写真(1枚目)・種類と地域・店名 ----
-  const eyebrow = categoryText + (areaText !== "" ? "・" + areaText : "");
+  const eyebrow = categoryText + (areaText !== "" ? areaSeparator + areaText : "");
   const heroHtml = photos.length > 0
     ? "<div class=\"hero\">" +
         "<img src=\"" + escapeStorePageHtml(buildStorePageImageUrl(photos[0], 1200)) + "\" alt=\"" + escapeStorePageHtml(fillLabel(labels.photoAlt, { name: name, n: 1 })) + "\" fetchpriority=\"high\" decoding=\"async\">" +
@@ -2299,9 +2392,15 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
   const jaAttribute = language === "ja" ? "" : " lang=\"ja\"";
 
   if (custom && readText(custom.story) !== "") {
+    const translatedStory = language === "ja"
+      ? ""
+      : readStorePageTranslatedText(store.storyTranslations, language, custom.story);
+    const storyBodyHtml = translatedStory !== ""
+      ? "<p class=\"text\">" + escapeStorePageHtml(translatedStory) + "</p><p class=\"note\">" + escapeStorePageHtml(labels.translatedNote) + "</p>"
+      : "<p class=\"text\"" + jaAttribute + ">" + escapeStorePageHtml(readText(custom.story)) + "</p>";
     sections.push(buildSectionHtml(
       labels.headingStory,
-      "<div class=\"story\"><p class=\"text\"" + jaAttribute + ">" + escapeStorePageHtml(readText(custom.story)) + "</p></div>"
+      "<div class=\"story\">" + storyBodyHtml + "</div>"
     ));
   }
 
@@ -2417,7 +2516,10 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
     ));
   }
 
-  const hoursHtml = buildHoursRowsHtml(store.businessHours, labels, todayCode);
+  const translatedHoursNote = language === "ja" || !store.businessHours
+    ? ""
+    : readStorePageTranslatedText(store.hoursNoteTranslations, language, store.businessHours.note);
+  const hoursHtml = buildHoursRowsHtml(store.businessHours, labels, todayCode, translatedHoursNote);
 
   if (hoursHtml !== "") {
     sections.push(buildSectionHtml(
@@ -2562,10 +2664,12 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
   }
 
   // ---- 共有：固定の URL(選んでコピーできる)と LINE・X の共有の画面へのリンク ----
-  const shareText = name + "｜" + SITE_NAME;
+  const shareText = name + "｜" + labels.siteName;
+  const shareQrSvg = buildQrCodeSvg(pageUrl, labels.shareQrCaption);
   sections.push(buildSectionHtml(
     labels.headingShare,
     "<div class=\"panel\"><p class=\"note\" style=\"margin-top:0\">" + escapeStorePageHtml(labels.shareNote) + "</p>" +
+      (shareQrSvg !== "" ? shareQrSvg + "<p class=\"share-qr-caption\">" + escapeStorePageHtml(labels.shareQrCaption) + "</p>" : "") +
       "<code class=\"share-url\">" + escapeStorePageHtml(pageUrl) + "</code>" +
       "<div class=\"button-row share-buttons\">" +
         "<button type=\"button\" class=\"button primary\" data-share-native data-share-url=\"" + escapeStorePageHtml(pageUrl) + "\" data-share-text=\"" + escapeStorePageHtml(shareText) + "\" data-share-label=\"" + escapeStorePageHtml(labels.shareNative) + "\" data-share-copied=\"" + escapeStorePageHtml(labels.shareCopied) + "\">" + escapeStorePageHtml(labels.shareNative) + "</button>" +
@@ -2604,7 +2708,7 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
   <meta name="description" content="${escapeStorePageHtml(description)}">
   <link rel="canonical" href="${escapeStorePageHtml(pageUrl)}">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="${SITE_NAME}">
+  <meta property="og:site_name" content="${escapeStorePageHtml(labels.siteName)}">
   <meta property="og:locale" content="${language === "en" ? "en_US" : language === "zh-TW" ? "zh_TW" : "ja_JP"}">
   <meta property="og:title" content="${escapeStorePageHtml(title)}">
   <meta property="og:description" content="${escapeStorePageHtml(description)}">
@@ -2622,7 +2726,7 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
 </head>
 <body>
   <header class="site">
-    <a class="brand" href="/">${SITE_NAME}</a>
+    <a class="brand" href="/">${escapeStorePageHtml(labels.siteName)}</a>
     ${buildLanguageNavHtml(storeId, language)}
   </header>
   <main data-store-page="${escapeStorePageHtml(storeId)}" data-self-url="${escapeStorePageHtml(selfUrl)}">
@@ -2698,13 +2802,13 @@ export function buildStorePageEndHtml(languageValue, kind) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
-  <title>${escapeStorePageHtml(heading)}｜${SITE_NAME}</title>
+  <title>${escapeStorePageHtml(heading)}｜${escapeStorePageHtml(labels.siteName)}</title>
   <link rel="icon" type="image/png" href="/favicon.png?v=2">
   <style>${STORE_PAGE_STYLE}</style>
 </head>
 <body>
   <header class="site">
-    <a class="brand" href="/">${SITE_NAME}</a>
+    <a class="brand" href="/">${escapeStorePageHtml(labels.siteName)}</a>
   </header>
   <main>
     <section class="block">
@@ -2724,7 +2828,7 @@ export async function readPublicStorePage(database, storeId, deps) {
     return null;
   }
 
-  const store = await readPublicStoreProfileForShare(database, storeId, { includeContact: true, includeDescriptionTranslations: ["en", "zh-TW"], includeMenuTranslations: ["en", "zh-TW"] });
+  const store = await readPublicStoreProfileForShare(database, storeId, { includeContact: true, includeDescriptionTranslations: ["en", "zh-TW"], includeMenuTranslations: ["en", "zh-TW"], includeTextTranslations: ["en", "zh-TW"] });
 
   // 2026-12-16｜無料オーナーカードには専用アドレスが無い(モーダル表示のみ)。
   if (!store || store.planTier === "free") {

@@ -31988,7 +31988,17 @@ function buildStoreProfileTranslationDeps() {
 
       return custom.menuItems;
     },
-    translateMenuItems: callOpenAiStoreMenuTranslation
+    translateMenuItems: callOpenAiStoreMenuTranslation,
+    // ストーリーの翻訳(2026-12-21追加)：公開中のカスタムプロフィールからストーリーだけを取り出す。
+    readPublicStory: async function(database, storeId, nowMillis) {
+      const customByStoreId =
+        await readPublicStoreCustomProfiles(database, [storeId], nowMillis);
+
+      const custom =
+        customByStoreId.get(storeId);
+
+      return custom && typeof custom.story === "string" ? custom.story : "";
+    }
   };
 }
 

@@ -55,7 +55,7 @@ function publicReader(m, hidden = new Set()) {
   return async (db, storeId) => {
     const p = m.get("storeProfiles", storeId);
     if (!p || p.status !== "published" || hidden.has(storeId)) return null;
-    return { id: "sp_" + storeId, description: String(p.description || "").trim(), sourceLanguage: p.sourceLanguage || "" };
+    return { id: "sp_" + storeId, description: String(p.description || "").trim(), sourceLanguage: p.sourceLanguage || "", businessHours: p.businessHours || null };
   };
 }
 function translator(counter, opts = {}) {
@@ -77,6 +77,7 @@ function deps(m, counter, opts = {}) {
     hashClientIpAddress: () => "iphash",
     readPublicStore: opts.readPublicStore || publicReader(m, opts.hidden),
     translateDescriptions: opts.translator || translator(counter, opts),
+    ...(opts.readPublicStory ? { readPublicStory: opts.readPublicStory } : {}),
     now: () => clock,
     randomId: (() => { let n = 0; return () => "claim-" + (++n); })()
   };
@@ -242,6 +243,44 @@ const counter = () => ({ calls: 0, items: 0, batches: [] });
   m2.seed("storeProfiles", "S1", profile({ extra: { translations: { en: { description: { status: "generating", sourceHash: hash, claimId: "old", generatingStartedAt: TS(clock - 30e3), errorCount: 0 } } } } }));
   const r2 = await call(deps(m2, c), { storeIds: ["sp_S1"], language: "en" });
   t("H8 generating under 60s -> pending, no OpenAI call", c.calls === 0 && r2.body.pending.includes("sp_S1"));
+}
+
+
+// ---------- H9: story / hours note / zh-TW (2026-12-21) ----------
+{
+  const m = makeDb(); const c = counter();
+  const story = "シーグラスを使った手作り雑貨の工房です。体験は60分です。";
+  const note = "予約最終受付は15:00または16:00となっております。";
+  m.seed("storeProfiles", "S1", profile({ extra: { businessHours: { weekly: {}, note } } }));
+  m.seed("storeCustomProfiles", "S1", { story, menuItems: [], links: [] });
+  const d = deps(m, c, { readPublicStory: async (db, storeId) => (m.get("storeCustomProfiles", storeId) || {}).story || "" });
+  let r = await call(d, { storeIds: ["sp_S1"], language: "zh-TW" });
+  const zh = m.get("storeProfiles", "S1").translations["zh-TW"];
+  t("H9 zh-TW: description, story and hours note are translated in one request and saved",
+    r.code === 200 && typeof r.body.translations.sp_S1 === "string" && r.body.translations.sp_S1.startsWith("EN(zh-TW)") &&
+    typeof r.body.storyTranslations.sp_S1 === "string" && r.body.storyTranslations.sp_S1.includes("60") &&
+    typeof r.body.hoursNoteTranslations.sp_S1 === "string" && r.body.hoursNoteTranslations.sp_S1.includes("15:00") &&
+    zh.description.status === "ready" && zh.story.status === "ready" && zh.hoursNote.status === "ready" &&
+    zh.story.sourceHash === TR.computeStoreProfileDescriptionHash(story) &&
+    zh.hoursNote.sourceHash === TR.computeStoreProfileDescriptionHash(note) && budget(m) === 3,
+    { body: r.body, zh });
+  const callsBefore = c.calls;
+  r = await call(d, { storeIds: ["sp_S1"], language: "zh-TW" });
+  t("H9 cached story / hours note -> no OpenAI call, budget unchanged",
+    c.calls === callsBefore && budget(m) === 3 && typeof r.body.storyTranslations.sp_S1 === "string" && typeof r.body.hoursNoteTranslations.sp_S1 === "string", r.body);
+  // story が変わったら訳し直す(古い訳は返さない)
+  const custom = m.get("storeCustomProfiles", "S1"); custom.story = "新しいストーリー。体験は90分です。"; m.seed("storeCustomProfiles", "S1", custom);
+  const d2 = deps(m, c, { readPublicStory: async () => custom.story });
+  r = await call(d2, { storeIds: ["sp_S1"], language: "zh-TW" });
+  t("H9 story source changed -> retranslated once with the new digits",
+    r.body.storyTranslations.sp_S1.includes("90") && budget(m) === 4, r.body);
+  // readPublicStory が無い環境では story は扱わない(営業時間注記は扱う)
+  const m2 = makeDb(); const c2 = counter();
+  m2.seed("storeProfiles", "S1", profile({ extra: { businessHours: { weekly: {}, note } } }));
+  m2.seed("storeCustomProfiles", "S1", { story, menuItems: [], links: [] });
+  r = await call(deps(m2, c2), { storeIds: ["sp_S1"], language: "en" });
+  t("H9 without readPublicStory the story is not translated, hours note still is",
+    JSON.stringify(r.body.storyTranslations) === "{}" && typeof r.body.hoursNoteTranslations.sp_S1 === "string", r.body);
 }
 
 // ---------- R: route wiring ----------
