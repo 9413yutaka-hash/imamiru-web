@@ -7536,7 +7536,10 @@ function openShopModal(
     if (claimable) {
       modalClaimLink.href =
         "store-account.html?claim=" +
-        encodeURIComponent(selectedShop.firestoreId);
+        encodeURIComponent(selectedShop.firestoreId) +
+        (selectedShop.name
+          ? "&claimName=" + encodeURIComponent(selectedShop.name)
+          : "");
     }
   }
 
@@ -22001,6 +22004,39 @@ if (regionRecommendationAreaPickerElement) {
             behavior: "smooth"
           }
         );
+      }
+    } else if (
+      typeof JAPAN_MUNICIPALITIES_BY_PREFECTURE !== "undefined" &&
+      Array.isArray(
+        JAPAN_MUNICIPALITIES_BY_PREFECTURE[selectedPrefectureName]
+      ) &&
+      JAPAN_MUNICIPALITIES_BY_PREFECTURE[selectedPrefectureName].includes(
+        enteredAreaName
+      )
+    ) {
+      // 2026-12-21修正｜市区町村は選択肢から選ばれているので「街を確認
+      // できませんでした」とは言わない。掲示板側の解決に失敗しても、
+      // 選んだ街の店舗・施設は表示済みなので、そちらへ案内する。
+      hideCommunityBoardAreaSearchError();
+      regionRecommendationAreaPickerElement.style.display =
+        "none";
+      const shopsSectionForSelectedRegion =
+        document.getElementById("shopsSection");
+      if (shopsSectionForSelectedRegion) {
+        const topBarElementForSelectedRegion =
+          document.querySelector(".top-bar");
+        const topBarHeightForSelectedRegion =
+          topBarElementForSelectedRegion
+            ? topBarElementForSelectedRegion.offsetHeight
+            : 0;
+        window.scrollTo({
+          top:
+            shopsSectionForSelectedRegion.getBoundingClientRect().top +
+            window.scrollY -
+            topBarHeightForSelectedRegion -
+            8,
+          behavior: "smooth"
+        });
       }
     } else {
       showCommunityBoardAreaSearchError();

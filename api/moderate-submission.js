@@ -28970,6 +28970,10 @@ async function handleRenderColumnListRequest(
                 formatDateForDisplay(
                   publishedAtDate
                 ),
+              publishedMonth:
+                formatColumnArticleMonthKey(
+                  publishedAtDate
+                ),
               publishedAtMillis:
                 publishedAtDate
                   ? publishedAtDate.getTime()
@@ -29034,7 +29038,7 @@ async function handleRenderColumnListRequest(
                         { width: 600 }
                       )
                     ) +
-                    '" alt="" loading="lazy">'
+                    '" alt="" loading="lazy" onerror="this.remove()">'
                   : "") +
                 '<div class="article-card-body">' +
                 (article.category !== ""
@@ -29122,10 +29126,40 @@ async function handleRenderColumnListRequest(
       : "public, max-age=0, s-maxage=60"
   );
 
+  // 掲載年月の選択肢もサーバーで入れる(API取得前・失敗時でも「すべて」だけにしない)。
+  const monthOptionsHtml =
+    articles && articles.length > 0
+      ? Array.from(
+          new Set(
+            articles
+              .map(function (article) { return article.publishedMonth || ""; })
+              .filter(function (monthKey) { return monthKey !== ""; })
+          )
+        )
+          .sort()
+          .reverse()
+          .map(function (monthKey) {
+            const parts = monthKey.split("-");
+            const label =
+              parts.length === 2
+                ? Number(parts[0]) + "年" + Number(parts[1]) + "月"
+                : monthKey;
+            return (
+              '<option value="' +
+              escapeHtmlForRender(monthKey) +
+              '">' +
+              escapeHtmlForRender(label) +
+              "</option>"
+            );
+          })
+          .join("")
+      : "";
+
   return response.status(200).send(
     buildColumnListPageHtml(
       structuredDataHtml,
-      articleCardsHtml
+      articleCardsHtml,
+      monthOptionsHtml
     )
   );
 }

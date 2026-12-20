@@ -294,6 +294,7 @@ const PAGE_BEFORE_ARTICLE_CARDS =
           <label for="filterMonthInput" data-i18n="column_list_month_label">掲載年月</label>
           <select id="filterMonthInput">
             <option value="" data-i18n="column_list_all">すべて</option>
+            <!--MONTH_OPTIONS-->
           </select>
         </div>
 
@@ -489,6 +490,9 @@ const PAGE_AFTER_ARTICLE_CARDS =
     }
 
     function renderFilteredArticles() {
+      if (loadedArticles.length === 0 && articleList.querySelector("[data-ssr-article]")) {
+        return;
+      }
       const month = filterMonthInput.value;
       const category = filterCategoryInput.value;
 
@@ -561,12 +565,16 @@ const PAGE_AFTER_ARTICLE_CARDS =
 // structuredDataHtml：head に入れる構造化データ(無ければ空)。articleCardsHtml：#articleList の中身(エスケープ済み)。
 export function buildColumnListPageHtml(
   structuredDataHtml,
-  articleCardsHtml
+  articleCardsHtml,
+  monthOptionsHtml
 ) {
   return (
     PAGE_BEFORE_STRUCTURED_DATA +
     (structuredDataHtml || "") +
-    PAGE_BEFORE_ARTICLE_CARDS +
+    PAGE_BEFORE_ARTICLE_CARDS.replace(
+      "<!--MONTH_OPTIONS-->",
+      monthOptionsHtml || ""
+    ) +
     (articleCardsHtml || COLUMN_LIST_LOADING_HTML) +
     PAGE_AFTER_ARTICLE_CARDS
   );

@@ -1340,7 +1340,7 @@
             required
           >
 
-          <p class="form-help" data-i18n="post_shop_name_help">
+          <p class="form-help" id="shopNameHelpText" data-i18n="post_shop_name_help">
             お客様に表示される正式な名称を入力してください。
             お店・イベント名だけでなく、見つけた場所や出来事の名前でも構いません。
           </p>
@@ -1496,7 +1496,7 @@
             </option>
           </select>
 
-          <p class="form-help" data-i18n-lines="post_duration_help">
+          <p class="form-help" id="durationHelpText" data-i18n-lines="post_duration_help">
             運営による承認後、選択した時間が経過すると、
             トップページから自動で非表示になります。
             <br>
@@ -2448,6 +2448,19 @@
         "contentLabelText"
       );
 
+    const shopNameHelpText =
+      document.getElementById("shopNameHelpText");
+
+    const durationHelpText =
+      document.getElementById("durationHelpText");
+
+    if (durationHelpText) {
+      durationHelpText.style.whiteSpace = "pre-line";
+    }
+
+    const contentInput =
+      document.getElementById("content");
+
     const STREET_DISCOVERY_CATEGORY_VALUE =
       "街の発見";
 
@@ -2524,6 +2537,21 @@
 
         contentLabelText.textContent =
           CONTENT_LABEL_TEXT_STREET;
+
+        // 街の発見モードでは、お店向けの説明・例文を出さない
+        // (店舗の営業時間の欄も無いため)。
+        if (shopNameHelpText) {
+          shopNameHelpText.textContent =
+            tr("post_street_name_help");
+        }
+        if (durationHelpText) {
+          durationHelpText.textContent =
+            tr("post_street_duration_help");
+        }
+        if (contentInput) {
+          contentInput.placeholder =
+            tr("post_street_content_placeholder");
+        }
       } else {
         // 一般公開の shop 選択(postModeShopButton経由、現在は準備中で到達しない)の表示。
         postModeSelectedLabel.textContent =
@@ -2552,6 +2580,19 @@
 
         contentLabelText.textContent =
           CONTENT_LABEL_TEXT_SHOP;
+
+        if (shopNameHelpText) {
+          shopNameHelpText.textContent =
+            tr("post_shop_name_help");
+        }
+        if (durationHelpText) {
+          durationHelpText.textContent =
+            tr("post_duration_help");
+        }
+        if (contentInput) {
+          contentInput.placeholder =
+            tr("post_content_placeholder");
+        }
       }
     }
 
