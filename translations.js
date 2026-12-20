@@ -4296,6 +4296,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "這個城市的留言板還沒有貼文。"
   },
 
+  community_board_select_area_guide: {
+    ja: "街を選ぶと、その街の掲示板がここに表示されます。",
+    en: "Choose a town and its community board will appear here.",
+    "zh-TW": "選擇城市後，該城市的留言板會顯示在這裡。"
+  },
+
   community_board_watch_video: {
     ja: "🎥 動画を見る",
     en: "🎥 Watch video",

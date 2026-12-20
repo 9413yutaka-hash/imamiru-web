@@ -1627,7 +1627,8 @@
         display: none;
       }
 
-      .shop-info-row .info-chip-distance {
+      .shop-info-row .info-chip-distance,
+      .shop-info-row .info-chip-area {
         display: inline-block;
         padding: 4px 7px;
         font-size: 10px;

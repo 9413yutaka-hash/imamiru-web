@@ -3156,6 +3156,30 @@ export async function readPublicStoreProfileForShare(database, storeId, options)
     });
   }
 
+  // 2026-12-21｜店舗ページのストーリー・営業時間注記の表示用：保存済みの訳
+  // (storeProfileTranslationGet が translations.{language}.story / .hoursNote に保存したもの)。
+  // 読むだけで、ここから翻訳を頼むことはない。原文との一致は店舗ページの側で確かめる。
+  if (options && Array.isArray(options.includeTextTranslations)) {
+    store.storyTranslations = {};
+    store.hoursNoteTranslations = {};
+
+    options.includeTextTranslations.forEach(function(language) {
+      const entries = profile.translations && profile.translations[language];
+
+      if (!entries || typeof entries !== "object") {
+        return;
+      }
+
+      if (entries.story && typeof entries.story === "object" && entries.story.status === "ready" && typeof entries.story.text === "string") {
+        store.storyTranslations[language] = { sourceHash: entries.story.sourceHash, text: entries.story.text };
+      }
+
+      if (entries.hoursNote && typeof entries.hoursNote === "object" && entries.hoursNote.status === "ready" && typeof entries.hoursNote.text === "string") {
+        store.hoursNoteTranslations[language] = { sourceHash: entries.hoursNote.sourceHash, text: entries.hoursNote.text };
+      }
+    });
+  }
+
   // 2026-11-21｜店舗ページのメニュー併記用：保存済みのメニュー一式の訳(storeProfileTranslationGet が保存したもの)。
   // 読むだけで、ここから翻訳を頼むことはない。項目との対応は店舗ページの側で原文ハッシュで確かめる。
   if (options && Array.isArray(options.includeMenuTranslations)) {

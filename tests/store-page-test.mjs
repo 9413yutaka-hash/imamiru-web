@@ -154,11 +154,16 @@ seedStore("M2", "um", "published", { latitude: 26.40, longitude: 127.90 }); mont
   // STEP 57｜店主が公開用に入力した電話・予約先は店舗ページに出す(本部指示 STEP 56-B 4-A)。
   t("B8 非公開の項目を出さない(店主が入力した住所の文字列・uid・メール・契約)。電話・予約先は STEP 57 から表示", html.includes('href="tel:0981112222"') && html.includes('href="https://reserve.example.com/SN"') && !html.includes("沖縄県那覇市牧志1-1-1") && !html.includes("un@example.com") && !/ownerUid|storeCustomPlans|"un"/.test(html));
   t("B9 スマートフォン：viewport・1段の幅(最大760px)・横にはみ出さない指定", html.includes('name="viewport" content="width=device-width, initial-scale=1.0"') && html.includes("max-width: 760px") && html.includes("overflow-wrap: anywhere"));
-  t("B10 マチナウの TOP の同じ店舗の表示(/?shop=sp_SN)へのリンク・地図へのリンク", html.includes('href="/?shop=sp_SN"') && html.includes("https://www.google.com/maps/search/?api=1&amp;query=26.215%2C127.688"));
+  t("B10 下部リンク「近くの『今』を見る」はこの店の街(/?pref=沖縄県&city=那覇市)の表示へ・地図へのリンク", html.includes('href="/?pref=' + encodeURIComponent("沖縄県") + '&amp;city=' + encodeURIComponent("那覇市") + '"') && !html.includes("/?shop=sp_SN") && html.includes("https://www.google.com/maps/search/?api=1&amp;query=26.215%2C127.688"));
+  t("B10b 共有欄にQRコード(SVG・外部CDNなし)と読み取りの案内が出る", html.includes('<svg class="share-qr"') && html.includes("QRコードを読み取ると、このページが開きます") && !/api\.qrserver|chart\.googleapis|quickchart/.test(html));
 
   const en = await page("SN", "en");
   const enHtml = String(en.body || "");
   t("B11 英語(?lang=en)：画面の文言は英語・店舗の文章はそのまま・noindex・canonical は日本語のページ", en.code === 200 && enHtml.includes('<html lang="en">') && enHtml.includes("Cafés &amp; sweets") && enHtml.includes("Opening hours") && enHtml.includes("紹介文SN") && enHtml.includes('<meta name="robots" content="noindex">') && en.headers["X-Robots-Tag"] === "noindex" && enHtml.includes('<link rel="canonical" href="https://machinau.jp/shop/SN">'));
+  t("B11b 英語のtitle・エリア・サイト名は英語(Naha City, Okinawa / Machinau)で日英が混ざらない", enHtml.includes("<title>店SN｜Cafés &amp; sweets · Naha City, Okinawa｜Machinau</title>") && enHtml.includes("Cafés &amp; sweets · Naha City, Okinawa") && !enHtml.includes("沖縄県那覇市｜マチナウ"));
+  const zh = await page("SN", "zh-TW");
+  const zhHtml = String(zh.body || "");
+  t("B11c 繁體中文のtitle・エリア・サイト名は繁體中文(沖繩縣那霸市 / Machinau)", zh.code === 200 && zhHtml.includes("沖繩縣那霸市") && zhHtml.includes("｜Machinau</title>") && !zhHtml.includes("沖縄県那覇市｜マチナウ"), zhHtml.slice(zhHtml.indexOf("<title>"), zhHtml.indexOf("</title>") + 10));
   t("B12 日本語・英語の切り替えのリンク(同じ固定の URL)", html.includes('href="/shop/SN?lang=en"') && enHtml.includes('href="/shop/SN"'));
 
   const st = await page("ST");
@@ -203,6 +208,24 @@ seedStore("M2", "um", "published", { latitude: 26.40, longitude: 127.90 }); mont
   const html = String((await page("SN")).body);
   const hasCustom = html.includes(story) && html.includes("ぜんざい") && html.includes("500円") && html.includes("https://instagram.com/sn");
   t("C1 契約中：ストーリー・メニュー・追加リンクを店舗ページにも表示", hasCustom, html.slice(html.indexOf("<main"), html.indexOf("<main") + 1500));
+  // 保存済みの自動翻訳(ストーリー・営業時間注記・紹介文)があれば外国語ページに出す
+  const { createHash } = await import("node:crypto");
+  const hash = (text) => createHash("sha256").update(text, "utf8").digest("hex");
+  const profileSn = S.docs.get("storeProfiles/SN");
+  profileSn.translations = {
+    en: {
+      description: { status: "ready", sourceHash: hash("紹介文SN"), description: "About SN in English" },
+      story: { status: "ready", sourceHash: hash(story), text: "We care about Okinawan ingredients." },
+      hoursNote: { status: "ready", sourceHash: hash("祝日は休み"), text: "Closed on national holidays" }
+    }
+  };
+  S.docs.set("storeProfiles/SN", profileSn);
+  const enCustom = String((await page("SN", "en")).body);
+  t("C1b 英語ページ：紹介文・ストーリー・営業時間注記は保存済みの訳を表示(meta descriptionも訳)",
+    enCustom.includes("About SN in English") && enCustom.includes("We care about Okinawan ingredients.") &&
+    enCustom.includes("Closed on national holidays") && !enCustom.includes(story) && !enCustom.includes("祝日は休み"));
+  delete profileSn.translations;
+  S.docs.set("storeProfiles/SN", profileSn);
   monthlyPlan("SN", "un", { status: "canceled", accessUntil: Timestamp.fromMillis(Date.now() - DAY) });
   const gone = await page("SN");
   t("C2 契約が終わると、店舗ページは 404(有料の内容も出ない)", gone.code === 404 && !String(gone.body).includes(story));

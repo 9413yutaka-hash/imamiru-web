@@ -1,8 +1,9 @@
 // ==========================================================================
-// 店主の店舗カード(正式店舗)の紹介文の英語自動翻訳(2026-11-07 代表承認 G案)
+// 店主の店舗カード(正式店舗)の紹介文・メニュー・ストーリー・営業時間注記の自動翻訳(2026-11-07 代表承認 G案)
 // ==========================================================================
 // TOPの店舗カード・詳細は紹介文の原文をすぐ表示し、ここで作った訳が届いたら紹介文だけを
-// 差し替える。店名・住所・営業時間・電話・URL・有料の内容(custom)は翻訳しない。
+// 差し替える。店名・住所・電話・URLは翻訳しない。メニュー・ストーリー・営業時間注記は
+// 2026-12-21から同じ仕組みで訳す(ストーリーは公開中の有料の内容だけ)。
 // POST mode=storeProfileTranslationGet から呼ばれる。原文(storeProfiles.description)は変えない。
 //
 // 対象：旅行者向けの一覧(publicStoreProfiles)と同じ判定で公開中の店舗だけ
@@ -700,6 +701,304 @@ async function saveStoreMenuTranslationResult(
   );
 }
 
+
+// ---- こだわり・ストーリー／営業時間注記の翻訳(2026-12-21追加) ----
+// 紹介文・メニューと同じ要求・同じ上限(1日50件・1要求で新規5件)を共用し、
+// 1店舗×1言語×1項目を1件と数える。保存先は translations.{language}.story /
+// .hoursNote で、形は紹介文と同じ(status・sourceHash・text)。
+// 原文の場所：story は storeCustomProfiles/{storeId}.story(公開中の有料の内容だけを
+// deps.readPublicStory が返す)、hoursNote は storeProfiles の businessHours.note。
+export const STORE_TEXT_TRANSLATION_MAX_LENGTHS =
+  Object.freeze({ story: 6000, hoursNote: 600 });
+
+function getTextTranslationFieldPath(language, field) {
+  return "translations." + language + "." + field;
+}
+
+function readTextTranslationEntry(profile, language, field) {
+  return profile &&
+    profile.translations &&
+    profile.translations[language] &&
+    typeof profile.translations[language][field] === "object"
+    ? profile.translations[language][field]
+    : null;
+}
+
+function readTextTranslationSource(profile, custom, field) {
+  if (field === "story") {
+    return custom && typeof custom.story === "string" ? custom.story.trim() : "";
+  }
+
+  return profile &&
+    profile.businessHours &&
+    typeof profile.businessHours.note === "string"
+    ? profile.businessHours.note.trim()
+    : "";
+}
+
+// 1項目の生成権とその日の新規翻訳枠を確保する(紹介文と同じ数え方)。
+// expectedText は公開の確認時点で読めた原文。確認の後に原文が変わった・
+// 非公開になった時は訳さない。
+async function claimStoreTextTranslation(
+  database,
+  storeId,
+  language,
+  field,
+  expectedText,
+  nowMillis,
+  claimId,
+  allowNewClaim
+) {
+  const profileRef =
+    database
+      .collection(STORE_PROFILES_COLLECTION)
+      .doc(storeId);
+
+  const customRef =
+    database
+      .collection(STORE_CUSTOM_PROFILES_COLLECTION_FOR_MENU)
+      .doc(storeId);
+
+  const dayKey =
+    computeImadakeTranslationDayKey(nowMillis);
+
+  const budgetRef =
+    database
+      .collection(STORE_PROFILE_TRANSLATION_BUDGETS_COLLECTION)
+      .doc(dayKey);
+
+  const expectedHash =
+    computeStoreProfileDescriptionHash(expectedText);
+
+  return database.runTransaction(
+    async function(transaction) {
+      const profileSnapshot =
+        await transaction.get(profileRef);
+
+      const customSnapshot =
+        field === "story" ? await transaction.get(customRef) : null;
+
+      const budgetSnapshot =
+        await transaction.get(budgetRef);
+
+      const profile =
+        profileSnapshot.exists
+          ? profileSnapshot.data() || {}
+          : null;
+
+      if (
+        profile === null ||
+        profile.status !== "published" ||
+        readSourceLanguage(profile) === language
+      ) {
+        return { outcome: "unavailable" };
+      }
+
+      const sourceText =
+        readTextTranslationSource(
+          profile,
+          customSnapshot && customSnapshot.exists ? customSnapshot.data() || {} : null,
+          field
+        );
+
+      if (
+        sourceText === "" ||
+        computeStoreProfileDescriptionHash(sourceText) !== expectedHash
+      ) {
+        return { outcome: "unavailable" };
+      }
+
+      const entry =
+        readTextTranslationEntry(profile, language, field);
+
+      const state =
+        decideImadakeCardTranslationState(
+          entry,
+          expectedHash,
+          nowMillis
+        );
+
+      if (state === "ready") {
+        return {
+          outcome: "ready",
+          text: typeof entry.text === "string" ? entry.text : ""
+        };
+      }
+
+      if (state !== "claimable") {
+        return { outcome: state };
+      }
+
+      if (!allowNewClaim) {
+        return { outcome: "deferred" };
+      }
+
+      let errorCount =
+        entry && entry.sourceHash === expectedHash
+          ? Number(entry.errorCount) || 0
+          : 0;
+
+      if (
+        entry &&
+        entry.status === "generating" &&
+        entry.sourceHash === expectedHash
+      ) {
+        errorCount += 1;
+
+        const staleFailure =
+          buildFailureEntry(expectedHash, errorCount, nowMillis, "stale_generating");
+
+        if (staleFailure.status === "failed") {
+          transaction.update(profileRef, {
+            [getTextTranslationFieldPath(language, field)]: staleFailure
+          });
+
+          return { outcome: "failed" };
+        }
+      }
+
+      const budgetData =
+        budgetSnapshot.exists
+          ? budgetSnapshot.data() || {}
+          : {};
+
+      const usedCount =
+        Number(budgetData.count) || 0;
+
+      if (usedCount >= STORE_PROFILE_TRANSLATION_DAILY_LIMIT) {
+        return { outcome: "limited" };
+      }
+
+      transaction.set(
+        budgetRef,
+        {
+          dayKey: dayKey,
+          count: usedCount + 1,
+          limit: STORE_PROFILE_TRANSLATION_DAILY_LIMIT,
+          updatedAt: Timestamp.fromMillis(nowMillis)
+        },
+        { merge: true }
+      );
+
+      transaction.update(profileRef, {
+        [getTextTranslationFieldPath(language, field)]: {
+          status: "generating",
+          sourceHash: expectedHash,
+          claimId: claimId,
+          generatingStartedAt: Timestamp.fromMillis(nowMillis),
+          errorCount: errorCount,
+          retryAfter: null
+        }
+      });
+
+      return {
+        outcome: "claimed",
+        sourceHash: expectedHash,
+        text: sourceText,
+        errorCount: errorCount
+      };
+    }
+  );
+}
+
+// 自分の生成権のまま・公開中・原文が同じ時だけ結果を保存する。それ以外は捨てる。
+async function saveStoreTextTranslationResult(
+  database,
+  storeId,
+  language,
+  field,
+  claim,
+  claimId,
+  nowMillis,
+  result
+) {
+  const profileRef =
+    database
+      .collection(STORE_PROFILES_COLLECTION)
+      .doc(storeId);
+
+  const customRef =
+    database
+      .collection(STORE_CUSTOM_PROFILES_COLLECTION_FOR_MENU)
+      .doc(storeId);
+
+  return database.runTransaction(
+    async function(transaction) {
+      const snapshot =
+        await transaction.get(profileRef);
+
+      const customSnapshot =
+        field === "story" ? await transaction.get(customRef) : null;
+
+      const profile =
+        snapshot.exists
+          ? snapshot.data() || {}
+          : null;
+
+      const entry =
+        readTextTranslationEntry(profile, language, field);
+
+      if (
+        profile === null ||
+        !entry ||
+        entry.status !== "generating" ||
+        entry.claimId !== claimId
+      ) {
+        return { saved: false };
+      }
+
+      const sourceText =
+        readTextTranslationSource(
+          profile,
+          customSnapshot && customSnapshot.exists ? customSnapshot.data() || {} : null,
+          field
+        );
+
+      const stillValid =
+        profile.status === "published" &&
+        sourceText !== "" &&
+        computeStoreProfileDescriptionHash(sourceText) === claim.sourceHash;
+
+      if (!stillValid) {
+        transaction.update(profileRef, {
+          [getTextTranslationFieldPath(language, field)]:
+            buildFailureEntry(claim.sourceHash, claim.errorCount + 1, nowMillis, "source_changed_or_unpublished")
+        });
+
+        return { saved: false };
+      }
+
+      if (result.ok) {
+        transaction.update(profileRef, {
+          [getTextTranslationFieldPath(language, field)]: {
+            status: "ready",
+            sourceHash: claim.sourceHash,
+            text: result.description,
+            model: STORE_PROFILE_TRANSLATION_MODEL,
+            generatedAt: Timestamp.fromMillis(nowMillis),
+            usage: result.usage || null,
+            estimatedCostUsd:
+              typeof result.estimatedCostUsd === "number"
+                ? result.estimatedCostUsd
+                : null,
+            errorCount: claim.errorCount,
+            retryAfter: null
+          }
+        });
+
+        return { saved: true };
+      }
+
+      transaction.update(profileRef, {
+        [getTextTranslationFieldPath(language, field)]:
+          buildFailureEntry(claim.sourceHash, claim.errorCount + 1, nowMillis, result.reason || "error")
+      });
+
+      return { saved: false };
+    }
+  );
+}
+
 // メニューの訳の検証。件数・空・長すぎ・数字の並び(価格・数量)が原文と違う訳は失敗として扱う。
 export function validateStoreMenuTranslation(
   sourceItems,
@@ -917,7 +1216,8 @@ export async function callOpenAiStoreMenuTranslation(
 // 訳の検証。空・長すぎ・数字の並び(価格・時間・数量)が原文と違う訳は失敗として扱う。
 export function validateStoreProfileDescriptionTranslation(
   sourceDescription,
-  translatedDescription
+  translatedDescription,
+  maxLength
 ) {
   if (typeof translatedDescription !== "string") {
     return { ok: false, reason: "shape" };
@@ -928,7 +1228,7 @@ export function validateStoreProfileDescriptionTranslation(
 
   if (
     description === "" ||
-    description.length > STORE_PROFILE_TRANSLATED_DESCRIPTION_MAX_LENGTH
+    description.length > (Number.isInteger(maxLength) && maxLength > 0 ? maxLength : STORE_PROFILE_TRANSLATED_DESCRIPTION_MAX_LENGTH)
   ) {
     return { ok: false, reason: "length" };
   }
@@ -945,11 +1245,18 @@ export function validateStoreProfileDescriptionTranslation(
 
 function buildStoreProfileTranslationPrompt(
   items,
-  targetLanguage
+  targetLanguage,
+  kind
 ) {
+  const subject =
+    kind === "story"
+      ? "shop stories (the owner's commitment and background)"
+      : kind === "hoursNote"
+        ? "short business-hours notes (such as last reservation times)"
+        : "shop introductions";
   return {
     systemInstruction:
-      "You translate shop introductions written by shop owners for travelers. Translate each item's \"description\" from Japanese into natural " +
+      "You translate " + subject + " written by shop owners for travelers. Translate each item's \"description\" from Japanese into natural " +
       (targetLanguage === "en" ? "English" : targetLanguage === "zh-TW" ? "Traditional Chinese (Taiwan)" : targetLanguage) +
       ". Rules: keep every number, price, currency symbol, time, date, quantity and unit exactly as written (same digits); " +
       "keep shop names, place names, product names, phone numbers and URLs unchanged; do not add, remove, exaggerate or guess information; " +
@@ -970,7 +1277,8 @@ function buildStoreProfileTranslationPrompt(
 // OpenAIでまとめて翻訳する(サーバー側だけ)。件数が合わない時は例外。
 export async function callOpenAiStoreProfileTranslation(
   items,
-  targetLanguage
+  targetLanguage,
+  kind
 ) {
   const apiKey =
     process.env.OPENAI_API_KEY;
@@ -980,7 +1288,7 @@ export async function callOpenAiStoreProfileTranslation(
   }
 
   const prompt =
-    buildStoreProfileTranslationPrompt(items, targetLanguage);
+    buildStoreProfileTranslationPrompt(items, targetLanguage, kind);
 
   const controller =
     new AbortController();
@@ -1139,7 +1447,8 @@ function readRequestedStoreIds(
 
 // mode: storeProfileTranslationGet (POST、匿名認証必須)
 //   入力 { storeIds: ["sp_..."(最大10件)], language: "en" }
-//   出力 { success, translations: { "sp_...": description }, pending: ["sp_..."], limited }
+//   出力 { success, translations: { "sp_...": description }, pending: ["sp_..."], limited,
+//          menuTranslations, menuPending, storyTranslations, hoursNoteTranslations }
 //   pendingは別のリクエストが翻訳中、または今回の新規翻訳の上限で後回しにした店舗
 //   (少し後にもう一度頼めば届く可能性がある)。limitedは今日の新規翻訳の上限に達した。
 //   公開中でない店舗・訳せない店舗は、どこにも入れない(店舗の有無・状態を返さない)。
@@ -1235,6 +1544,10 @@ export async function handleStoreProfileTranslationGet(
     const claimedItems =
       [];
 
+    // 営業時間注記の翻訳で使うため、公開確認で読めた店舗を覚えておく。
+    const publicStoresById =
+      new Map();
+
     // 生成権と1日の枠は1件ずつ確保する(同じ日の枠のドキュメントを共有するため)。
     for (const storeId of storeIds) {
       const publicId =
@@ -1248,6 +1561,10 @@ export async function handleStoreProfileTranslationGet(
       } catch (readError) {
         console.error("店舗の紹介文の翻訳：公開状態の確認に失敗：", readError && readError.message);
         continue;
+      }
+
+      if (publicStore) {
+        publicStoresById.set(storeId, publicStore);
       }
 
       if (
@@ -1379,14 +1696,15 @@ export async function handleStoreProfileTranslationGet(
     const menuPending =
       [];
 
+    // 新規翻訳の上限(1要求5件)は紹介文・メニュー・ストーリー・営業時間注記で共用する。
+    let newClaimsUsed =
+      claimedItems.length;
+
     if (typeof deps.readPublicMenuItems === "function") {
       const translateMenuItems =
         typeof deps.translateMenuItems === "function"
           ? deps.translateMenuItems
           : callOpenAiStoreMenuTranslation;
-
-      let newClaimsUsed =
-        claimedItems.length;
 
       const claimedMenuItems =
         [];
@@ -1518,13 +1836,189 @@ export async function handleStoreProfileTranslationGet(
       }
     }
 
+
+    // こだわり・ストーリー／営業時間注記の翻訳(2026-12-21追加)。紹介文・メニューと
+    // 同じ要求で、同じ上限を共用する。story は公開中の有料の内容を読む手段がある時だけ、
+    // hoursNote は公開確認で読めた営業時間注記がある時だけ扱う。
+    const storyTranslations =
+      {};
+
+    const hoursNoteTranslations =
+      {};
+
+    for (const field of ["story", "hoursNote"]) {
+      const resultByPublicId =
+        field === "story" ? storyTranslations : hoursNoteTranslations;
+      const claimedTextItems =
+        [];
+
+      for (const storeId of storeIds) {
+        const publicId =
+          PUBLIC_STORE_ID_PREFIX + storeId;
+        let sourceText = "";
+
+        try {
+          if (field === "story") {
+            if (typeof deps.readPublicStory !== "function") {
+              continue;
+            }
+
+            const story =
+              await deps.readPublicStory(database, storeId, now());
+
+            sourceText =
+              typeof story === "string" ? story.trim() : "";
+          } else {
+            const publicStore =
+              publicStoresById.get(storeId);
+
+            sourceText =
+              publicStore &&
+              publicStore.businessHours &&
+              typeof publicStore.businessHours.note === "string"
+                ? publicStore.businessHours.note.trim()
+                : "";
+          }
+        } catch (readError) {
+          console.error("店舗の文章の翻訳：公開内容の確認に失敗：", readError && readError.message);
+          continue;
+        }
+
+        if (sourceText === "") {
+          continue;
+        }
+
+        const claimId =
+          newClaimId();
+        let claim;
+
+        try {
+          claim =
+            await claimStoreTextTranslation(
+              database,
+              storeId,
+              language,
+              field,
+              sourceText,
+              now(),
+              claimId,
+              newClaimsUsed < STORE_PROFILE_TRANSLATION_MAX_NEW_PER_REQUEST
+            );
+        } catch (claimError) {
+          console.error("店舗の文章の翻訳：生成権の確保に失敗：", claimError && claimError.message);
+          continue;
+        }
+
+        if (claim.outcome === "ready" && claim.text !== "") {
+          resultByPublicId[publicId] = claim.text;
+        } else if (
+          claim.outcome === "generating" ||
+          claim.outcome === "deferred"
+        ) {
+          if (!pending.includes(publicId)) {
+            pending.push(publicId);
+          }
+        } else if (claim.outcome === "limited") {
+          limited = true;
+        } else if (claim.outcome === "claimed") {
+          claimedTextItems.push({
+            storeId: storeId,
+            publicId: publicId,
+            claimId: claimId,
+            claim: claim
+          });
+
+          newClaimsUsed += 1;
+        }
+      }
+
+      if (claimedTextItems.length === 0) {
+        continue;
+      }
+
+      let batchResult =
+        null;
+      let batchErrorReason =
+        "";
+
+      try {
+        batchResult =
+          await deps.translateDescriptions(
+            claimedTextItems.map(function(item) {
+              return {
+                id: item.publicId,
+                description: item.claim.text
+              };
+            }),
+            language,
+            field
+          );
+      } catch (translationError) {
+        console.error("店舗の文章の翻訳：生成エラー：", translationError && translationError.message);
+        batchErrorReason =
+          translationError && translationError.reason === "output_truncated"
+            ? "output_truncated"
+            : "translation_error";
+      }
+
+      for (const item of claimedTextItems) {
+        let result;
+
+        if (batchResult === null) {
+          result = { ok: false, reason: batchErrorReason };
+        } else {
+          const validation =
+            validateStoreProfileDescriptionTranslation(
+              item.claim.text,
+              batchResult.byId[item.publicId],
+              STORE_TEXT_TRANSLATION_MAX_LENGTHS[field]
+            );
+
+          result =
+            validation.ok
+              ? {
+                  ok: true,
+                  description: validation.description,
+                  usage: batchResult.usage,
+                  estimatedCostUsd:
+                    typeof batchResult.estimatedCostUsd === "number"
+                      ? batchResult.estimatedCostUsd / claimedTextItems.length
+                      : null
+                }
+              : validation;
+        }
+
+        try {
+          const saved =
+            await saveStoreTextTranslationResult(
+              database,
+              item.storeId,
+              language,
+              field,
+              item.claim,
+              item.claimId,
+              now(),
+              result
+            );
+
+          if (saved.saved && result.ok) {
+            resultByPublicId[item.publicId] = result.description;
+          }
+        } catch (saveError) {
+          console.error("店舗の文章の翻訳：結果の保存に失敗：", saveError && saveError.message);
+        }
+      }
+    }
+
     return response.status(200).json({
       success: true,
       translations: translations,
       pending: pending,
       limited: limited,
       menuTranslations: menuTranslations,
-      menuPending: menuPending
+      menuPending: menuPending,
+      storyTranslations: storyTranslations,
+      hoursNoteTranslations: hoursNoteTranslations
     });
   } catch (error) {
     console.error("店舗の紹介文の翻訳に失敗しました：", error && error.message);

@@ -45,9 +45,11 @@ let hasAppliedSubmissionsForStoreProfiles = false;
 // 一覧と同じ条件(引き継ぎで外した無料掲載を出さない)で開くために待つ。
 let storeProfileListFetchSettled = false;
 
-// 2026-11-07 G案｜店主の店舗カードの紹介文の英語訳の状態(処理は requestStoreProfileTranslationsIfNeeded)。
+// 2026-11-07 G案｜店主の店舗カードの紹介文の自動翻訳の状態(処理は requestStoreProfileTranslationsIfNeeded)。
+// サーバー(storeProfileTranslationGet)は en / zh-TW に対応する。2026-12-21まで画面が en だけを
+// 頼んでいたため、繁體中文の訳が生成されず店舗ページでも日本語のままだった。
 const STORE_PROFILE_TRANSLATION_LANGUAGES =
-  ["en"];
+  ["en", "zh-TW"];
 
 const STORE_PROFILE_TRANSLATION_MAX_STORES_PER_REQUEST =
   10;
@@ -66,6 +68,14 @@ const storeProfileDescriptionTranslations =
 // 取得したメニューの訳。{ "sp_...": { en: [{ sourceName, sourceDescription, name, description }] } }
 // 紹介文と同じ要求(storeProfileTranslationGet)で届く。モーダルのメニュー併記にだけ使う。
 const storeMenuTranslations =
+  {};
+
+// 取得したストーリー・営業時間注記の訳(2026-12-21追加)。紹介文と同じ要求で届く。
+// { "sp_...": { en: { source: 訳した時の原文, text: 訳 } } }
+const storeStoryTranslations =
+  {};
+
+const storeHoursNoteTranslations =
   {};
 
 // 頼んだ店舗("language:sp_...")。同じ店舗を何度も頼まない。
@@ -4029,6 +4039,8 @@ function buildStoreProfileListShop(store) {
     address: formatStoreProfileListAddress(store.location.formattedAddress),
     locationPrefecture: typeof store.location.prefecture === "string" ? store.location.prefecture : "",
     locationCity: typeof store.location.city === "string" ? store.location.city : "",
+    // 無料掲載の shop.area と同じ意味(市区町村名)。カードの市町村表示・地域判定の共通部品が読む。
+    area: typeof store.location.city === "string" ? store.location.city : "",
     paymentMethods: Array.isArray(store.paymentMethodCodes)
       ? store.paymentMethodCodes.filter(function(value) {
           return ALLOWED_PAYMENT_METHOD_VALUES.includes(value);
@@ -4160,7 +4172,7 @@ function formatShopMenuPriceText(priceText, language) {
 // modal-message は white-space: pre-line のため、タグの間に改行を入れない。
 // menuTranslationItems は表示言語のメニューの訳(無ければ null)。日本語は主役のまま、
 // 原文(名前・説明)が一致する項目にだけ訳を下へ併記する(置き換えない)。
-function buildStoreProfileCustomHtml(custom, language, menuTranslationItems) {
+function buildStoreProfileCustomHtml(custom, language, menuTranslationItems, storyTranslationText) {
   if (!custom) {
     return "";
   }
@@ -4171,7 +4183,11 @@ function buildStoreProfileCustomHtml(custom, language, menuTranslationItems) {
     parts.push(
       '<section class="shop-custom-section">' +
         '<h3 class="shop-custom-heading">' + escapeHtml(getMachinauTranslation("shop_custom_story_heading", language)) + "</h3>" +
-        '<p class="shop-custom-text">' + escapeHtml(custom.story) + "</p>" +
+        '<p class="shop-custom-text">' + escapeHtml(
+          typeof storyTranslationText === "string" && storyTranslationText !== ""
+            ? storyTranslationText
+            : custom.story
+        ) + "</p>" +
       "</section>"
     );
   }
@@ -4795,6 +4811,11 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
         </div>
         <p class="shop-description">${escapeHtml(getShopDisplayMessage(shop, language))}</p>
         <div class="shop-info-row">
+          ${
+            shop.locationCity
+              ? `<span class="info-chip info-chip-area">📍 ${escapeHtml(shop.locationCity)}</span>`
+              : ""
+          }
           ${
             selectedShopRegion
               ? ""
@@ -7388,7 +7409,15 @@ function openShopModal(
       }).join("<br>"));
     }
     if (typeof selectedShop.businessHours.note === "string" && selectedShop.businessHours.note !== "") {
-      modalPermanentInfoParts.push(escapeHtml(selectedShop.businessHours.note));
+      const translatedHoursNote = getStoreProfileTranslatedText(
+        storeHoursNoteTranslations,
+        selectedShop.firestoreId,
+        getCurrentMachinauLanguage(),
+        selectedShop.businessHours.note.trim()
+      );
+      modalPermanentInfoParts.push(escapeHtml(
+        translatedHoursNote !== "" ? translatedHoursNote : selectedShop.businessHours.note
+      ));
     }
   }
 
@@ -7483,9 +7512,15 @@ function openShopModal(
       buildStoreProfileCustomHtml(
         selectedShop.custom,
         modalCurrentLanguage,
-        storeMenuTranslations[selectedShop.id]
-          ? storeMenuTranslations[selectedShop.id][modalCurrentLanguage]
-          : null
+        storeMenuTranslations[selectedShop.firestoreId]
+          ? storeMenuTranslations[selectedShop.firestoreId][modalCurrentLanguage]
+          : null,
+        getStoreProfileTranslatedText(
+          storeStoryTranslations,
+          selectedShop.firestoreId,
+          modalCurrentLanguage,
+          selectedShop.custom ? selectedShop.custom.story : ""
+        )
       );
   }
 
@@ -20282,10 +20317,10 @@ function getShopDisplayMessage(shop, language) {
     : shop.message;
 }
 
-// ---- 2026-11-07 G案｜店主の店舗カードの紹介文の英語訳 ----
+// ---- 2026-11-07 G案｜店主の店舗カードの自動翻訳(紹介文・メニュー・ストーリー・営業時間注記) ----
 // サーバー(storeProfileTranslationGet)が訳を保存・再利用し、原文が変わった時だけ訳し直す。
 // 画面は表示中の店舗だけを頼み、訳が届くまで・失敗した時は原文のまま。
-// 店名・住所・営業時間・有料の内容は訳さない。
+// 店名・住所は訳さない。
 // 一覧の原文と同じ原文から作った訳だけを返す(一覧の再取得で紹介文が変わっていたら使わない)。
 function getStoreProfileTranslatedMessages(store) {
   const translatedMessages =
@@ -20314,6 +20349,33 @@ function getStoreProfileTranslatedMessages(store) {
   });
 
   return translatedMessages;
+}
+
+// ストーリー・営業時間注記の訳。訳した時の原文と今の原文が一致する時だけ返す。
+function getStoreProfileTranslatedText(translationsByStore, publicId, language, sourceText) {
+  const entry =
+    translationsByStore[publicId] && translationsByStore[publicId][language];
+
+  return entry &&
+    entry.source === sourceText &&
+    typeof entry.text === "string" &&
+    entry.text !== ""
+    ? entry.text
+    : "";
+}
+
+function readStoreProfileStorySource(store) {
+  return store && store.custom && typeof store.custom.story === "string"
+    ? store.custom.story.trim()
+    : "";
+}
+
+function readStoreProfileHoursNoteSource(store) {
+  return store &&
+    store.businessHours &&
+    typeof store.businessHours.note === "string"
+    ? store.businessHours.note.trim()
+    : "";
 }
 
 function findStoreProfileListStore(publicId) {
@@ -20348,13 +20410,29 @@ function requestStoreProfileTranslationsIfNeeded() {
         const store =
           findStoreProfileListStore(publicId);
 
+        if (
+          store === null ||
+          store.sourceLanguage === language ||
+          storeProfileTranslationRequestedKeys.has(language + ":" + publicId)
+        ) {
+          return false;
+        }
+
+        const storySource =
+          readStoreProfileStorySource(store);
+        const hoursNoteSource =
+          readStoreProfileHoursNoteSource(store);
+
+        // 紹介文・ストーリー・営業時間注記のどれか1つでも訳が無ければ頼む
+        // (同じ要求で全部届く。紹介文の訳だけある店舗のストーリーもこれで生成される)。
         return (
-          store !== null &&
-          typeof store.description === "string" &&
-          store.description.trim() !== "" &&
-          store.sourceLanguage !== language &&
-          !getStoreProfileTranslatedMessages(store)[language] &&
-          !storeProfileTranslationRequestedKeys.has(language + ":" + publicId)
+          (typeof store.description === "string" &&
+            store.description.trim() !== "" &&
+            !getStoreProfileTranslatedMessages(store)[language]) ||
+          (storySource !== "" &&
+            getStoreProfileTranslatedText(storeStoryTranslations, publicId, language, storySource) === "") ||
+          (hoursNoteSource !== "" &&
+            getStoreProfileTranslatedText(storeHoursNoteTranslations, publicId, language, hoursNoteSource) === "")
         );
       })
       .slice(0, STORE_PROFILE_TRANSLATION_MAX_STORES_PER_REQUEST);
@@ -20474,6 +20552,42 @@ async function fetchStoreProfileTranslations(
 
       didUpdate = true;
     }
+  });
+
+  // ストーリー・営業時間注記の訳も同じ応答で届く。頼んだ時点の原文と組で覚える。
+  [
+    ["storyTranslations", storeStoryTranslations, readStoreProfileStorySource],
+    ["hoursNoteTranslations", storeHoursNoteTranslations, readStoreProfileHoursNoteSource]
+  ].forEach(function(fieldConfig) {
+    const fieldTranslations =
+      responseData[fieldConfig[0]] && typeof responseData[fieldConfig[0]] === "object"
+        ? responseData[fieldConfig[0]]
+        : {};
+
+    storeIds.forEach(function(publicId) {
+      const text =
+        fieldTranslations[publicId];
+      const store =
+        findStoreProfileListStore(publicId);
+      const source =
+        store ? fieldConfig[2](store) : "";
+
+      if (
+        typeof text === "string" &&
+        text !== "" &&
+        source !== ""
+      ) {
+        fieldConfig[1][publicId] =
+          Object.assign({}, fieldConfig[1][publicId] || {}, {
+            [language]: {
+              source: source,
+              text: text
+            }
+          });
+
+        didUpdate = true;
+      }
+    });
   });
 
   // 生成中・後回しの店舗は、少し後に頼み直す(1店舗あたり最大3回。上限到達の日は頼まない)。
@@ -22704,6 +22818,29 @@ if (heroActionAreaElement) {
       if (targetSection.style.display === "none") {
         targetSection.style.display =
           "";
+      }
+
+      // まだ街が選ばれていない時は、見出しだけの空区画にせず案内を出す
+      // (街を選ぶと読み込み中→掲示板の内容に置き換わる)。
+      const boardListElement =
+        document.getElementById(
+          "regionRecommendationList"
+        );
+
+      if (
+        boardListElement &&
+        communityBoardDisplayedAreaName === "" &&
+        boardListElement.innerHTML.trim() === ""
+      ) {
+        boardListElement.innerHTML =
+          '<p class="region-recommendation-empty-message" data-i18n="community_board_select_area_guide">' +
+          escapeHtml(
+            getMachinauTranslation(
+              "community_board_select_area_guide",
+              getCurrentMachinauLanguage()
+            )
+          ) +
+          "</p>";
       }
 
       const areaPickerElement =
