@@ -398,6 +398,7 @@
       <div class="language-switch" role="group" aria-label="Language">
         <button type="button" data-language="ja" aria-pressed="true">日本語</button>
         <button type="button" data-language="en" aria-pressed="false">English</button>
+        <button type="button" data-language="zh-TW" aria-pressed="false">繁體中文</button>
       </div>
     </div>
     <h1 id="pageHeading" data-i18n="store_account_title_login">ログイン</h1>
@@ -2908,6 +2909,7 @@
             const result = response.result || {};
             if (response.status === 200 && result.success) {
               claimPreview = result;
+              renderClaimEntryNotice();
               return renderClaimPreview();
             }
             document.getElementById("claimFormArea").hidden = true;
@@ -3629,8 +3631,12 @@
         }
         // 店名が無い経路(古いリンク・パラメータ欠け)では空の「「」の引き継ぎ」にせず、
         // 一般文言の見出しに落とす。
-        document.getElementById("claimEntryTitle").textContent = CLAIM_SHOP_NAME !== ""
-          ? t("store_claim_entry_title").replace("{SHOP}", CLAIM_SHOP_NAME)
+        const previewName = claimPreview && claimPreview.listing &&
+          typeof claimPreview.listing.name === "string"
+          ? claimPreview.listing.name.trim().slice(0, 60) : "";
+        const claimDisplayName = CLAIM_SHOP_NAME !== "" ? CLAIM_SHOP_NAME : previewName;
+        document.getElementById("claimEntryTitle").textContent = claimDisplayName !== ""
+          ? t("store_claim_entry_title").replace("{SHOP}", claimDisplayName)
           : t("store_claim_entry_title_generic");
         notice.hidden = false;
       }

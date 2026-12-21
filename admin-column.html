@@ -736,6 +736,7 @@
     const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
     let editingDocumentId = null;
+    let editingOriginalContentLength = 0;
     let allArticles = [];
 
     // { url, publicId, isPendingUpload, file } | null
@@ -934,6 +935,7 @@
 
     function resetForm() {
       editingDocumentId = null;
+      editingOriginalContentLength = 0;
       formTitle.textContent = "新規作成";
       saveButton.textContent = "保存する";
       cancelEditButton.style.display = "none";
@@ -986,6 +988,7 @@
 
         descriptionInput.value = article.description || "";
         contentInput.value = article.content || "";
+        editingOriginalContentLength = contentInput.value.trim().length;
         customSlugInput.value = documentId;
         customSlugInput.disabled = true;
         isPublishedInput.checked = article.status === "published";
@@ -1128,6 +1131,20 @@
 
       if (content === "") {
         showFormMessage("本文を入力してください。", "error");
+        return;
+      }
+
+      // 本文消失の再発防止：編集前の半分未満に減っていたら確認する。
+      if (
+        editingDocumentId &&
+        editingOriginalContentLength > 200 &&
+        content.length < editingOriginalContentLength / 2 &&
+        !window.confirm(
+          "本文が編集前の半分未満に減っています（" +
+          editingOriginalContentLength + "文字 → " + content.length +
+          "文字）。このまま保存しますか？"
+        )
+      ) {
         return;
       }
 

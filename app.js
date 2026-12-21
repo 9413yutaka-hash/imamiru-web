@@ -3614,6 +3614,15 @@ function renderStreetDiscoverySection() {
   const currentLanguage =
     getCurrentMachinauLanguage();
 
+  if (nearbyStreetItems.length === 0 && !isShopsLoadedForMachinauSuggestion) {
+    list.innerHTML =
+      '<p class="region-recommendation-empty-message" role="status">' +
+      escapeHtml(getMachinauTranslation("feed_day_loading", currentLanguage)) +
+      "</p>";
+    section.style.display = "";
+    return;
+  }
+
   if (nearbyStreetItems.length === 0) {
     // 投稿が無くても枠は出す(街の今スレッドと同じ)。文言も同じ形にする。
     const emptyKey =
@@ -18726,9 +18735,38 @@ function resolveGooglePlaceIdForPrefectureAndAreaName(
                 }
               );
 
+            const level2Candidate =
+              validCandidates.find(
+                function(result) {
+                  if (
+                    !Array.isArray(result.types) ||
+                    !result.types.includes("administrative_area_level_2")
+                  ) {
+                    return false;
+                  }
+                  const level2Component =
+                    findComponent(
+                      result.address_components,
+                      "administrative_area_level_2"
+                    );
+                  const localityComponent =
+                    findComponent(
+                      result.address_components,
+                      "locality"
+                    );
+                  return (
+                    (level2Component &&
+                      level2Component.long_name === safeAreaName) ||
+                    (localityComponent &&
+                      localityComponent.long_name === safeAreaName)
+                  );
+                }
+              );
+
             const chosenResult =
               localityCandidate ||
-              subLocalityLevel1Candidate;
+              subLocalityLevel1Candidate ||
+              level2Candidate;
 
             if (
               !chosenResult ||
@@ -18742,7 +18780,9 @@ function resolveGooglePlaceIdForPrefectureAndAreaName(
             const administrativeLevel =
               localityCandidate
                 ? "locality"
-                : "sublocality_level_1";
+                : subLocalityLevel1Candidate
+                  ? "sublocality_level_1"
+                  : "administrative_area_level_2";
 
             const countryComponent =
               findComponent(
@@ -18759,7 +18799,10 @@ function resolveGooglePlaceIdForPrefectureAndAreaName(
             let regionName =
               "";
 
-            if (administrativeLevel === "locality") {
+            if (
+              administrativeLevel === "locality" ||
+              administrativeLevel === "administrative_area_level_2"
+            ) {
               const localityComponent =
                 findComponent(
                   chosenResult.address_components,
@@ -18768,9 +18811,10 @@ function resolveGooglePlaceIdForPrefectureAndAreaName(
 
               regionName =
                 localityComponent &&
-                typeof localityComponent.long_name === "string"
+                typeof localityComponent.long_name === "string" &&
+                localityComponent.long_name !== ""
                   ? localityComponent.long_name
-                  : "";
+                  : safeAreaName;
             } else {
               // 街の掲示板 Phase10 STEP6｜sublocality_level_1(政令指定都市の
               // 区等)は、同じresult内のlocality(親市名)＋sublocality_level_1
@@ -18928,11 +18972,22 @@ async function loadCommunityBoardForSelectedArea(
     resolvedRegion
   );
 
-  const fetchResult =
+  let fetchResult =
     await fetchCommunityBoardPostsForCurrentArea(
       resolvedRegion.googlePlaceId,
       resolvedRegion.countryCode
     );
+
+  if (fetchResult.loadFailed === true) {
+    await new Promise(function(resolve) { setTimeout(resolve, 800); });
+    if (requestSequence === communityBoardLoadSequence) {
+      fetchResult =
+        await fetchCommunityBoardPostsForCurrentArea(
+          resolvedRegion.googlePlaceId,
+          resolvedRegion.countryCode
+        );
+    }
+  }
 
   if (requestSequence !== communityBoardLoadSequence) {
     return "stale";
@@ -27213,6 +27268,7 @@ function isTodayFeedDayLoading(dayKey) {
   }
 
   return (
+    !isShopsLoadedForMachinauSuggestion ||
     currentRegionTodayInfoStatus === "loading" ||
     currentRegionTodayInfoStatus === "generating"
   );
@@ -28111,6 +28167,7 @@ function renderTodayFeed() {
     if (emptyDiscoveryElement) {
       emptyDiscoveryElement.hidden = !(
         hasLocationContext &&
+        !isTodayFeedDayLoading(todayFeedDay) &&
         allItems.length === 0 &&
         todayFeedDay === "today" &&
         todayFeedFilter === "all" &&
