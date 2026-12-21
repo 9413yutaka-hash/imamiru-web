@@ -29945,6 +29945,10 @@ function validateColumnArticleFields(
     );
   }
 
+  if (/\uFFFD/.test(title + String(requestBody.description || "") + String(requestBody.content || ""))) {
+    throw new Error("文字化け（�）が含まれています。該当箇所を直してから保存してください。");
+  }
+
   const category =
     String(
       requestBody.category || ""

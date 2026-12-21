@@ -1458,7 +1458,10 @@ export function buildStorePageUrl(storeId) {
 }
 
 function readStorePageLanguage(value) {
-  return value === "en" || value === "zh-TW" ? value : "ja";
+  const tag = String(value || "").toLowerCase();
+  if (tag.indexOf("zh") === 0) return "zh-TW";
+  if (tag.indexOf("en") === 0) return "en";
+  return "ja";
 }
 
 // 紹介の冒頭(改行・連続空白を1つにまとめ、120文字で切る)。

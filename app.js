@@ -405,6 +405,12 @@ function switchMachinauLanguage(language) {
   }
 
   saveMachinauLanguage(language);
+  try {
+    const url = new URL(window.location.href);
+    if (language === MACHINAU_DEFAULT_LANGUAGE) { url.searchParams.delete("lang"); }
+    else { url.searchParams.set("lang", language); }
+    window.history.replaceState(null, "", url.toString());
+  } catch (error) {}
   applyMachinauLanguage(language);
 
   // shops配列のcategoryText再計算(内部でrenderShops()を呼ぶため、
@@ -3934,7 +3940,14 @@ const STORE_PROFILE_FEATURE_CODES = [
   "reservations_ok",
   "private_rental",
   "english_menu",
-  "allergy_friendly"
+  "allergy_friendly",
+  "shared_kitchen",
+  "laundry",
+  "shared_bath",
+  "meals_available",
+  "shuttle_service",
+  "long_stay",
+  "women_only"
 ];
 
 // 2026-11-21追加｜形態タグcode(サーバーのSTORE_BUSINESS_FORM_CODESと同じ並び・同じcode)。
@@ -26621,6 +26634,11 @@ document.addEventListener(
       prefectureName,
       municipalityName
     );
+
+    if (params.get("board") === "1") {
+      const section = document.getElementById("regionRecommendationSection");
+      if (section) { section.scrollIntoView(); }
+    }
   }
 );
 
