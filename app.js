@@ -121,6 +121,20 @@ function getCurrentMachinauLanguage() {
   return MACHINAU_DEFAULT_LANGUAGE;
 }
 
+// 2026-12-21 外部レビュー指摘｜見出し等へ埋め込む地名を表示言語に合わせる。
+// 正式名(台帳キー・URL・完全一致解決用)は変えず、表示の時だけ変換する。
+// 変換表は japan-place-names-i18n.js(読み込めない環境では日本語のまま)。
+function formatPlaceNameForCurrentLanguage(name, prefectureName) {
+  if (typeof formatMachinauPlaceNameForLanguage !== "function") {
+    return name;
+  }
+  return formatMachinauPlaceNameForLanguage(
+    name,
+    getCurrentMachinauLanguage(),
+    prefectureName
+  );
+}
+
 function saveMachinauLanguage(language) {
   try {
     localStorage.setItem(MACHINAU_LANGUAGE_STORAGE_KEY, language);
@@ -200,6 +214,10 @@ function refreshAdSlotAreaTexts() {
 
 function updateAdSlotAreaTexts(language) {
   const areaName = adSlotCurrentAreaName;
+  const displayAreaName =
+    typeof formatMachinauPlaceNameForLanguage === "function"
+      ? formatMachinauPlaceNameForLanguage(areaName, language)
+      : areaName;
 
   // 広告専用フォームへ表示中のエリアを引き継ぐ(掲載希望エリアの初期値になる)。
   const adButtonElement =
@@ -228,22 +246,22 @@ function updateAdSlotAreaTexts(language) {
   if (language === "en") {
     if (headingElement) {
       headingElement.textContent =
-        "Only 3 slots for all of " + areaName + ". First come, first served.";
+        "Only 3 slots for all of " + displayAreaName + ". First come, first served.";
     }
 
     if (audienceElement) {
       audienceElement.textContent =
-        "These ads rotate on every Machinau page across " + areaName + ".";
+        "These ads rotate on every Machinau page across " + displayAreaName + ".";
     }
   } else if (language === "zh-TW") {
     if (headingElement) {
       headingElement.textContent =
-        areaName + "全區僅有3個名額。先到先得。";
+        displayAreaName + "全區僅有3個名額。先到先得。";
     }
 
     if (audienceElement) {
       audienceElement.textContent =
-        "這個廣告欄位會在" + areaName + "的 Machinau 所有頁面輪播顯示。";
+        "這個廣告欄位會在" + displayAreaName + "的 Machinau 所有頁面輪播顯示。";
     }
   } else {
     if (headingElement) {
@@ -389,7 +407,7 @@ function refreshRegionRecommendationHeadingForCurrentLanguage() {
       getCurrentMachinauLanguage()
     ).replace(
       "{AREA}",
-      currentRegionRecommendationAreaName
+      formatPlaceNameForCurrentLanguage(currentRegionRecommendationAreaName)
     );
 }
 
@@ -3332,7 +3350,10 @@ function updateShopsSectionRegionUi() {
           currentLanguage
         ).replace(
           "{AREA}",
-          selectedShopRegion.municipalityName
+          formatPlaceNameForCurrentLanguage(
+            selectedShopRegion.municipalityName,
+            selectedShopRegion.prefectureName
+          )
         );
     } else if (
       shopsHeadingElement.getAttribute("data-i18n") !==
@@ -3476,7 +3497,7 @@ function setStreetDiscoveryAreaNote(
     ) +
     "</span><strong>" +
     escapeHtml(
-      regionName
+      formatPlaceNameForCurrentLanguage(regionName)
     ) +
     '</strong><span data-i18n="street_discovery_area_note_suffix">' +
     escapeHtml(
@@ -10782,7 +10803,7 @@ function updateAiConciergeChatInitialMessage() {
       language
     ).replace(
       "{AREA}",
-      areaName
+      formatPlaceNameForCurrentLanguage(areaName)
     );
 
   aiConciergeChatHistory[0] =
@@ -16555,7 +16576,7 @@ function showCommunityBoardLoading(
             getCurrentMachinauLanguage()
           ).replace(
             "{AREA}",
-            areaName
+            formatPlaceNameForCurrentLanguage(areaName)
           )
         : getMachinauTranslation(
             "hero_board_title",
@@ -16689,7 +16710,7 @@ function refreshCommunityBoardTextsForCurrentLanguage() {
         currentLanguage
       ).replace(
         "{AREA}",
-        communityBoardDisplayedAreaName
+        formatPlaceNameForCurrentLanguage(communityBoardDisplayedAreaName)
       );
   }
 
@@ -16709,7 +16730,7 @@ function refreshCommunityBoardTextsForCurrentLanguage() {
         currentLanguage
       ).replace(
         "{AREA}",
-        communityBoardDisplayedAreaName
+        formatPlaceNameForCurrentLanguage(communityBoardDisplayedAreaName)
       );
   }
 }
@@ -16789,7 +16810,7 @@ function renderCommunityBoardForCurrentArea(
           currentLanguage
         ).replace(
           "{AREA}",
-          regionName
+          formatPlaceNameForCurrentLanguage(regionName)
         )
       : getMachinauTranslation(
           "hero_board_title",
@@ -16857,7 +16878,7 @@ function renderCommunityBoardForCurrentArea(
           currentLanguage
         ).replace(
           "{AREA}",
-          regionName
+          formatPlaceNameForCurrentLanguage(regionName)
         );
 
       const remotePostParams =
@@ -16902,7 +16923,7 @@ function renderCommunityBoardForCurrentArea(
           currentLanguage
         ).replace(
           "{AREA}",
-          regionName
+          formatPlaceNameForCurrentLanguage(regionName)
         );
 
       postLink.setAttribute(
@@ -19143,7 +19164,7 @@ async function showRegionRecommendationsForArea(
         getCurrentMachinauLanguage()
       ).replace(
         "{AREA}",
-        areaName
+        formatPlaceNameForCurrentLanguage(areaName)
       );
   }
 
@@ -21972,7 +21993,7 @@ function buildCommunityBoardAreaSearchFormHtml() {
             '<option value="' +
             escapeHtml(prefectureName) +
             '">' +
-            escapeHtml(prefectureName) +
+            escapeHtml(formatPlaceNameForCurrentLanguage(prefectureName)) +
             "</option>"
           );
         }
@@ -22130,7 +22151,7 @@ if (regionRecommendationAreaPickerElement) {
           municipalityName;
 
         municipalityOption.textContent =
-          municipalityName;
+          formatPlaceNameForCurrentLanguage(municipalityName, prefectureName);
 
         communityBoardAreaNameInputElement.appendChild(
           municipalityOption
@@ -28122,8 +28143,8 @@ function updateTodayFeedRadiusLabel() {
 
     text =
       getMachinauTranslation(key, language)
-        .replace("{AREA}", selectedShopRegion.municipalityName)
-        .replace("{PREF}", selectedShopRegion.prefectureName);
+        .replace("{AREA}", formatPlaceNameForCurrentLanguage(selectedShopRegion.municipalityName, selectedShopRegion.prefectureName))
+        .replace("{PREF}", formatPlaceNameForCurrentLanguage(selectedShopRegion.prefectureName));
   } else if (isMachinauLocationAcquired()) {
     key =
       "feed_radius_value_location";

@@ -10236,7 +10236,7 @@ const MACHINAU_TRANSLATIONS = {
   location_area_usage_note: {
     ja: "現在地から分かった市区町村名（座標は残しません）は、地域ごとの利用統計にも使います。",
     en: "The municipality name found from your location (your coordinates are not kept) is also used for area usage statistics.",
-    "zh-TW": "由目前位置得知的市区町村名稱（不會保存座標），也會用於各區的使用統計。"
+    "zh-TW": "由目前位置得知的市區町村名稱（不會保存座標），也會用於各區的使用統計。"
   },
 
   location_area_usage_note_link: {
@@ -10387,13 +10387,13 @@ const MACHINAU_TRANSLATIONS = {
   area_usage_status_not_covered: {
     ja: "{city}は、まだ集計の対象の地域ではありません。対象の地域は沖縄県の市区町村から順に広げていきます。",
     en: "{city} is not covered yet. We are starting with the municipalities of Okinawa and will expand from there.",
-    "zh-TW": "{city}還不是統計對象地區。對象地區將從沖繩縣的市区町村開始依序擴大。"
+    "zh-TW": "{city}還不是統計對象地區。對象地區將從沖繩縣的市區町村開始依序擴大。"
   },
 
   area_usage_status_area_unknown: {
     ja: "お店の所在地の市区町村を確認できないため、利用状況を表示できません。",
     en: "We cannot show usage because the municipality of your shop's address could not be confirmed.",
-    "zh-TW": "由於無法確認店家所在地的市区町村，無法顯示使用狀況。"
+    "zh-TW": "由於無法確認店家所在地的市區町村，無法顯示使用狀況。"
   },
 
   area_usage_status_load_failed: {
