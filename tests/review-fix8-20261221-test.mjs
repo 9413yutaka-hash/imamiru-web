@@ -33,7 +33,7 @@ t("生成直後にsummary誤訳チェックがある", /translatedDescription ==
 t("生成直後に本文誤訳チェックがある", api.includes("読み物本文の翻訳に既知の誤訳が含まれていました"));
 
 // 3. イベント翻訳
-t("イベント翻訳キャッシュ版数がv3", api.includes("region-today-info-translation-v3:"));
+t("イベント翻訳キャッシュ版数がv4", api.includes("region-today-info-translation-v4:"));
 t("イベント用語集に井戸=水井がある", /buildRegionTodayInfoTranslationPrompt[\s\S]*?井戸 = 水井/.test(api));
 t("イベント用語集に宿泊=住宿がある", /buildRegionTodayInfoTranslationPrompt[\s\S]*?宿泊 = 住宿/.test(api));
 t("井戶信仰の決定的置換がある", api.includes('.replace(/井戶信仰/g, "水井信仰")'));

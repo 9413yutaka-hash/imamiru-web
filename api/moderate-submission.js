@@ -14631,11 +14631,12 @@ function computeRegionTodayInfoFindingsHash(
 
   // 2026-12-21｜v2: 翻訳文の上限を言語別に広げたため、旧上限で途中で
   // 切れて保存された翻訳キャッシュを無効化。v3: 用語集(井戸=水井等)を
-  // 追加したため、旧用語集の訳も無効化する。版数を混ぜることで
+  // 追加したため、旧用語集の訳も無効化する。v4: イベント名等の公式名称を
+  // 意訳だけで置き換えない指示を追加したため、旧訳も無効化する。版数を混ぜることで
   // 既存キャッシュはsourceHash不一致となり、次回表示時に作り直される。
   return createHash("sha256")
     .update(
-      "region-today-info-translation-v3:" +
+      "region-today-info-translation-v4:" +
         canonicalJson,
       "utf8"
     )
@@ -14716,6 +14717,12 @@ function buildRegionTodayInfoTranslationPrompt(
     "translation — translate the wording only, never the underlying " +
     "fact. Do not guess or invent an address, coordinate, or time that " +
     "was not in the original text. " +
+    "\n- Keep event names and other official names recognizable: " +
+    "never replace an official name (especially a katakana name such " +
+    "as ハッピードリームサーカス) with a meaning-only translation. " +
+    "Write the official name in its standard " + targetLanguageName +
+    " form (e.g. Happy Dream Circus) and, only if helpful, add a " +
+    "translated gloss in parentheses after it. " +
     "\n- Keep organization/facility names recognizable. If you are " +
     "confident of a commonly used " + targetLanguageName + " name for a " +
     "well-known place, you may use it; otherwise translate/transliterate " +
