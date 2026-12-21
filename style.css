@@ -779,6 +779,8 @@
     }
 
     .category-scroll {
+      background: transparent;
+      color: #516072;
       display: flex;
       gap: 9px;
       overflow-x: auto;
@@ -803,13 +805,10 @@
       position: relative;
     }
 
-    /* 右に続きがあることを伝える(2026-11-15 代表決定): 右端を薄くし、
-       › の印を出す。続きが無い時と最後まで送った時は、印もフェードも
-       消える(JSの initCategoryScrollHint が has-more を付け外しする)。 */
-    .category-scroll-wrap.has-more .category-scroll {
-      -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 99%);
-      mask-image: linear-gradient(to right, #000 92%, transparent 99%);
-    }
+    /* 右に続きがあることを伝える(2026-11-15 代表決定): › の印を出す。
+       mask-imageのフェードは環境により黒い帯に見えるため2026-12-21に外した。
+       続きが無い時と最後まで送った時は印が消える
+       (JSの initCategoryScrollHint が has-more を付け外しする)。 */
 
     .category-scroll-hint {
       position: absolute;
@@ -853,8 +852,9 @@
       padding: 9px 15px;
       border: 1px solid var(--border);
       border-radius: 999px;
-      background: var(--white);
+      background: #ffffff;
       color: #516072;
+      -webkit-text-fill-color: #516072;
       font-size: 13px;
       font-weight: 800;
       cursor: pointer;
@@ -867,7 +867,8 @@
     .category-button.active {
       border-color: transparent;
       background: var(--navy);
-      color: var(--white);
+      color: #ffffff;
+      -webkit-text-fill-color: #ffffff;
       box-shadow: 0 8px 18px rgba(7, 26, 51, 0.16);
     }
 
@@ -3798,15 +3799,11 @@ body:has(#todayFeedSection) #columnEntryCardList .region-recommendation-card {
 }
 
 /* 右にまだ続きがあることを伝える(お店のカテゴリ行と同じ作法):
-   右端を薄くし、› の印を出す。最後まで送ると消える。 */
+   › の印を出す。mask-imageフェードは黒い帯対策で2026-12-21に外した。 */
 .column-scroll-wrap {
   position: relative;
 }
 
-.column-scroll-wrap.has-more #columnEntryCardList {
-  -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 99%);
-  mask-image: linear-gradient(to right, #000 92%, transparent 99%);
-}
 
 .column-scroll-hint {
   position: absolute;
@@ -4077,11 +4074,13 @@ body:has(#todayFeedSection) .category-button[data-category] {
   background: var(--cat-bg, #ffffff);
   border-color: var(--cat-border, #c9d8de);
   color: var(--cat-fg, #00467e);
+  -webkit-text-fill-color: var(--cat-fg, #00467e);
 }
 body:has(#todayFeedSection) .category-button[data-category].active {
   background: var(--cat-active, var(--navy));
   border-color: var(--cat-active, var(--navy));
   color: #ffffff;
+  -webkit-text-fill-color: #ffffff;
 }
 .category-button[data-category="すべて"] { --cat-bg:#e6f4f1; --cat-border:#9fd3c7; --cat-fg:#00695c; --cat-active:#00897b; }
 .category-button[data-category="お気に入り"] { --cat-bg:#fdeef2; --cat-border:#f3b8c6; --cat-fg:#b03060; --cat-active:#d14a72; }

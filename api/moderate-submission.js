@@ -31830,7 +31830,7 @@ function buildStoreSelfServiceDeps() {
       deps.readBearerToken = function() { return "store-page"; };
       deps.verifyIdToken = async function() { return {}; };
       deps.readRequestBody = function() {
-        return { language: language, storeIds: [storeId] };
+        return { language: language, storeIds: ["sp_" + storeId] };
       };
       const stubResponse = {
         setHeader: function() {},

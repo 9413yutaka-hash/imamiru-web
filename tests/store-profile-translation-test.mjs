@@ -291,5 +291,18 @@ const counter = () => ({ calls: 0, items: 0, batches: [] });
   t("R POST storeProfileTranslationGet is routed (401 without token, no-store)", res.code === 401 && /認証/.test(res.body.message) && res.headers["Cache-Control"] === "no-store", { code: res.code, body: res.body });
 }
 
+// ---------- S: store page translation entrance uses public id form ----------
+// 2026-12-21: ensureStorePageTranslation が storeId をそのまま渡し、
+// readRequestedStoreIds(sp_必須)に弾かれて専用ページの訳が生成されなかった再発防止。
+{
+  const { readFileSync } = await import("node:fs");
+  const src = readFileSync(REPO + "/api/moderate-submission.js", "utf8");
+  const at = src.indexOf("ensureStorePageTranslation");
+  const block = at >= 0 ? src.slice(at, at + 800) : "";
+  t("S ensureStorePageTranslation passes sp_-prefixed storeIds",
+    block.includes('storeIds: ["sp_" + storeId]') && !block.includes("storeIds: [storeId]"),
+    block.slice(0, 400));
+}
+
 console.log(`TOTAL ${pass + fail} PASS ${pass} FAIL ${fail}`);
 process.exit(fail === 0 ? 0 : 1);
