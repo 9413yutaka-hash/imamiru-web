@@ -124,7 +124,9 @@ const PHONE_PATTERN = /^[0-9+\-() ]{8,20}$/;
 const STRIPE_API_BASE = "https://api.stripe.com";
 const STRIPE_REQUEST_TIMEOUT_MS = 10000;
 // Accounts v2 は JSON 形式。版を固定して、Stripe 側の既定変更に引きずられない。
-const STRIPE_V2_VERSION = "2025-09-30.clover";
+// Express ダッシュボードで fees/losses とも Stripe 負担にする組み合わせは
+// 2026-11-18.endive 以降で対応するため、それより古い版には戻さない。
+const STRIPE_V2_VERSION = "2026-11-18.endive";
 
 const DEFAULT_ORIGIN = "https://machinau.jp";
 
@@ -498,7 +500,9 @@ export function buildConnectedAccountParams(input) {
       },
       recipient: {
         capabilities: {
-          stripe_transfers: { requested: true }
+          stripe_balance: {
+            stripe_transfers: { requested: true }
+          }
         }
       }
     },
@@ -516,13 +520,14 @@ export function buildConnectedAccountParams(input) {
 }
 
 // オンボーディングリンク作成のリクエスト本文（Accounts v2・JSON）。
+// 2026-09-30.endive 以降、configurations は廃止され、Stripe が
+// アカウントの設定から収集対象を自動判定する。
 export function buildAccountLinkParams(input) {
   return {
     account: input.accountId,
     use_case: {
       type: "account_onboarding",
       account_onboarding: {
-        configurations: ["merchant", "recipient"],
         collection_options: {
           fields: "currently_due",
           future_requirements: "include"
@@ -920,7 +925,10 @@ export async function handleStorePaymentOnboardStart(request, response, deps) {
         buildConnectedAccountParams({ contactEmail: contactEmail, storeId: storeId }),
         {
           json: true,
-          idempotencyKey: "machinau-store-payment-account-" + config.mode + "-" + storeId
+          // 旧形式のリクエストで使ったキーと衝突しないよう、版数入りの新しい名前空間にする。
+          // 店舗・モードごとに固定し、応答喪失時の再試行で二重作成しない。
+          idempotencyKey:
+            "machinau-store-payment-account-20261118-" + config.mode + "-" + storeId
         }
       );
 
