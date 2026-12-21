@@ -107,9 +107,15 @@ export const STORE_PAYMENT_SALE_LIMITS = {
   quantityMax: 99
 };
 
-// 在庫確保の保持時間。Stripe Checkout の expires_at の最小（30分）に合わせる。
+// 在庫確保の保持時間。Stripeセッション期限より後に切れるよう余裕を持たせる。
+// （セッション期限と同時刻だと、Stripe到達時点で最小30分を割り毎回拒否される）
 export const STORE_PAYMENT_RESERVATION_MS =
-  30 * 60 * 1000;
+  40 * 60 * 1000;
+
+// Stripe Checkout の expires_at は送信時点で30分〜24時間先が必須。
+// 送信直前に「今から31分後」で計算し、最小値を確実に超える。
+export const STORE_PAYMENT_CHECKOUT_EXPIRES_MS =
+  31 * 60 * 1000;
 
 const STORE_ACCOUNTS_COLLECTION = "storeAccounts";
 const STORE_MEMBERS_COLLECTION = "storeMembers";
@@ -1504,7 +1510,7 @@ export async function handlePublicStorePaymentCheckout(request, response, deps) 
         successUrl: origin + "/checkout.html?result=success&store=" + encodeURIComponent(input.storeId),
         cancelUrl: origin + "/checkout.html?result=cancel&store=" + encodeURIComponent(input.storeId) +
           "&item=" + input.itemIndex,
-        expiresAtSeconds: Math.floor(reservationExpiresAtMillis / 1000)
+        expiresAtSeconds: Math.floor((readNowMillis(deps) + STORE_PAYMENT_CHECKOUT_EXPIRES_MS) / 1000)
       }),
       {
         stripeAccount: accountId,

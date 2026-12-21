@@ -199,10 +199,19 @@
       document.getElementById("backLink").href = shopUrl;
       document.getElementById("resultBackLink").href = shopUrl;
 
-      function showMessage(key, type) {
+      function showMessage(key, type, detail) {
         const box = document.getElementById("message");
-        box.textContent = t(key);
+        box.textContent = t(key) + (detail ? " (" + detail + ")" : "");
         box.className = "message show " + (type || "info");
+      }
+
+      // 切り分け用に理由コードだけ出す（キーやStripe本文は出さない）。
+      function reasonDetail(data) {
+        const reason = typeof data.reason === "string" &&
+          /^[A-Za-z0-9_]{1,80}$/.test(data.reason) ? data.reason : "";
+        const status = Number.isInteger(data.stripeStatus) ? data.stripeStatus : null;
+        if (!reason) return "";
+        return reason + (status !== null ? " / stripeStatus=" + status : "");
       }
 
       function hideMessage() {
@@ -360,7 +369,8 @@
               : data.reason === "invalid_input"
                 ? "checkout_err_input"
                 : "checkout_unavailable",
-            "error"
+            "error",
+            reasonDetail(data)
           );
         }).catch(function () {
           busy = false;

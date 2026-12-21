@@ -531,6 +531,12 @@ t("P58b store-profile.html：決済エラーにstripeStatus/type/codeを出す",
   && profileHtml.includes('"type=" + result.stripeErrorType')
   && profileHtml.includes('"code=" + result.stripeErrorCode'));
 const rules = readFileSync(join(ROOT, "firestore.rules"), "utf8");
+t("P59b expires_atは30分超・在庫確保はセッション期限より後",
+  SP.STORE_PAYMENT_CHECKOUT_EXPIRES_MS > 30 * 60 * 1000
+  && SP.STORE_PAYMENT_RESERVATION_MS > SP.STORE_PAYMENT_CHECKOUT_EXPIRES_MS);
+t("P59c checkout.html：失敗表示に理由コードを出す",
+  checkoutHtml.includes("reasonDetail(data)")
+  && checkoutHtml.includes('" / stripeStatus=" + status'));
 t("P59 firestore.rules：新規コレクションはブラウザ直接アクセス拒否",
   ["storePayments", "storePaymentOrders", "storePaymentPartnerRewards", "storePaymentWebhookEvents"]
     .every((name) => rules.includes("match /" + name + "/")));
