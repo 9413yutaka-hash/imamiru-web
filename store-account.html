@@ -3631,9 +3631,10 @@
         }
         // 店名が無い経路(古いリンク・パラメータ欠け)では空の「「」の引き継ぎ」にせず、
         // 一般文言の見出しに落とす。
+        // サーバーの掲載サマリー(buildListingSummary)の店名は shopName。
         const previewName = claimPreview && claimPreview.listing &&
-          typeof claimPreview.listing.name === "string"
-          ? claimPreview.listing.name.trim().slice(0, 60) : "";
+          typeof claimPreview.listing.shopName === "string"
+          ? claimPreview.listing.shopName.trim().slice(0, 60) : "";
         const claimDisplayName = CLAIM_SHOP_NAME !== "" ? CLAIM_SHOP_NAME : previewName;
         document.getElementById("claimEntryTitle").textContent = claimDisplayName !== ""
           ? t("store_claim_entry_title").replace("{SHOP}", claimDisplayName)

@@ -18763,7 +18763,31 @@ function resolveGooglePlaceIdForPrefectureAndAreaName(
                 }
               );
 
+            // 町村など、種類(locality等)が想定と違っても、市区町村名が
+            // そのまま一致する候補は採用する(恩納村で掲示板が開けない指摘への対応)。
+            // 都道府県・国の一致だけでは採用しない。
+            const namedCandidate =
+              validCandidates.find(
+                function(result) {
+                  return (
+                    Array.isArray(result.address_components) &&
+                    result.address_components.some(
+                      function(component) {
+                        return (
+                          component &&
+                          component.long_name === safeAreaName &&
+                          Array.isArray(component.types) &&
+                          !component.types.includes("country") &&
+                          !component.types.includes("administrative_area_level_1")
+                        );
+                      }
+                    )
+                  );
+                }
+              );
+
             const chosenResult =
+              namedCandidate ||
               localityCandidate ||
               subLocalityLevel1Candidate ||
               level2Candidate;
@@ -18928,11 +18952,23 @@ async function loadCommunityBoardForSelectedArea(
     areaName
   );
 
-  const resolvedRegion =
+  let resolvedRegion =
     await resolveGooglePlaceIdForPrefectureAndAreaName(
       prefectureName,
       areaName
     );
+
+  // 地域解決の一時的な失敗(Geocoderの混雑等)で掲示板エラーにしないよう、1回だけ再試行する。
+  if (!resolvedRegion && requestSequence === communityBoardLoadSequence) {
+    await new Promise(function(resolve) { setTimeout(resolve, 800); });
+    if (requestSequence === communityBoardLoadSequence) {
+      resolvedRegion =
+        await resolveGooglePlaceIdForPrefectureAndAreaName(
+          prefectureName,
+          areaName
+        );
+    }
+  }
 
   if (requestSequence !== communityBoardLoadSequence) {
     return "stale";

@@ -790,6 +790,15 @@
       display: none;
     }
 
+    /* 保存箱はカテゴリではないため、カテゴリの並びと区切り線で分ける。 */
+    .category-separator {
+      flex: 0 0 auto;
+      align-self: stretch;
+      width: 1px;
+      margin: 2px 2px 10px;
+      background: #d7e3ec;
+    }
+
     .category-scroll-wrap {
       position: relative;
     }

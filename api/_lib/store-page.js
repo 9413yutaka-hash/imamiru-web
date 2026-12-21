@@ -2871,6 +2871,21 @@ function sendStorePageEnd(response, status, language, kind) {
 }
 
 // GET mode=renderStorePage&storeId=&lang=
+// 外国語表示に必要な訳(紹介文・ストーリー・営業時間注記)のどれかが欠けているか。
+function storePageTranslationMissing(page, language) {
+  const store = page.store || {};
+  const custom = page.custom || {};
+  return (
+    (readText(store.description) !== "" &&
+      readStorePageTranslatedDescription(store, language) === "") ||
+    (readText(custom.story) !== "" &&
+      readStorePageTranslatedText(store.storyTranslations, language, custom.story) === "") ||
+    (store.businessHours &&
+      readText(store.businessHours.note) !== "" &&
+      readStorePageTranslatedText(store.hoursNoteTranslations, language, store.businessHours.note) === "")
+  );
+}
+
 export async function handleRenderStorePage(request, response, deps) {
   const query = request.query || {};
   const storeId = typeof query.storeId === "string" ? query.storeId.trim() : "";
@@ -2900,6 +2915,28 @@ export async function handleRenderStorePage(request, response, deps) {
 
   if (!page) {
     return sendStorePageEnd(response, 404, language, "not_found");
+  }
+
+  // 外国語表示で紹介文・ストーリー・営業時間注記の訳がまだ無い時は、
+  // ここで生成を頼んでから描く(TOPのカード表示を待たない。生成は
+  // storeProfileTranslationGet と同じ上限・生成権で守る。失敗時は原文のまま)。
+  if (
+    language !== "ja" &&
+    deps &&
+    typeof deps.ensureStorePageTranslation === "function" &&
+    storePageTranslationMissing(page, language)
+  ) {
+    try {
+      await deps.ensureStorePageTranslation(request, storeId, language);
+      const refreshed = await readPublicStorePage(
+        deps.getFirestore(deps.getFirebaseAdminApp()), storeId, deps
+      );
+      if (refreshed) {
+        page = refreshed;
+      }
+    } catch (translationError) {
+      console.error("店舗ページ：翻訳生成エラー：", translationError && translationError.message);
+    }
   }
 
   response.setHeader("Content-Type", "text/html; charset=utf-8");
