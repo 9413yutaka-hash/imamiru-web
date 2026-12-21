@@ -224,8 +224,8 @@ export const STORE_PAGE_LABELS = {
     handmadeCustomOrderUnavailable: "受け付けていない",
     handmadeShippingLabel: "県外発送",
     handmadeOverseasShippingLabel: "海外発送",
-    handmadeShippingAvailable: "発送できる",
-    handmadeShippingUnavailable: "発送できない",
+    handmadeShippingAvailable: "発送に対応しています",
+    handmadeShippingUnavailable: "発送には対応していません",
     headingExperiencePlans: "体験プラン",
     categoryBudgetLabel: "予算の目安",
     categoryPriceLabel: "価格の目安",
@@ -242,8 +242,8 @@ export const STORE_PAGE_LABELS = {
     categoryReservationLabel: "予約",
     categoryReservationAvailable: "予約できる",
     categoryReservationUnavailable: "予約は受け付けていない",
-    categoryShippingAvailable: "発送できる",
-    categoryShippingUnavailable: "発送できない",
+    categoryShippingAvailable: "発送に対応しています",
+    categoryShippingUnavailable: "発送には対応していません",
     headingGourmet: "お食事の案内",
     headingCafe: "カフェの案内",
     cafeLongStayLabel: "長居・作業",
@@ -1458,7 +1458,10 @@ export function buildStorePageUrl(storeId) {
 }
 
 function readStorePageLanguage(value) {
-  return value === "en" || value === "zh-TW" ? value : "ja";
+  const tag = String(value || "").toLowerCase();
+  if (tag.indexOf("zh") === 0) return "zh-TW";
+  if (tag.indexOf("en") === 0) return "en";
+  return "ja";
 }
 
 // 紹介の冒頭(改行・連続空白を1つにまとめ、120文字で切る)。

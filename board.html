@@ -282,7 +282,7 @@
 
   <header>
     <span class="page-label" data-i18n="board_page_label">街の掲示板</span>
-    <h1 id="boardHeading">街の掲示板</h1>
+    <h1 id="boardHeading" data-i18n="hero_board_title">街の掲示板</h1>
     <p data-i18n="board_page_lead">この街を訪れる人へ、地元のひとことを残す場所です。</p>
     <p class="board-language-switch">
       <button type="button" data-board-lang="ja">日本語</button>
@@ -329,7 +329,7 @@
   <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js"></script>
   <script src="firebase.js"></script>
 
-  <script src="translations.js"></script>
+  <script src="translations.js?v=20261221s"></script>
   <script src="japan-place-names-i18n.js"></script>
   <script src="japan-municipalities.js"></script>
   <script>
@@ -718,8 +718,11 @@
     }
     document.querySelectorAll("[data-board-lang]").forEach(function (button) {
       button.addEventListener("click", function () {
-        try { localStorage.setItem("machinauLanguage", button.getAttribute("data-board-lang")); } catch (error) {}
-        window.location.reload();
+        const lang = button.getAttribute("data-board-lang");
+        try { localStorage.setItem("machinauLanguage", lang); } catch (error) {}
+        const url = new URL(window.location.href);
+        if (lang === "ja") { url.searchParams.delete("lang"); } else { url.searchParams.set("lang", lang); }
+        window.location.href = url.toString();
       });
     });
     function showBoardAreaPicker() {
@@ -741,11 +744,17 @@
           citySelect.appendChild(option);
         });
       }
-      prefSelect.value = "沖縄県";
+      const initialPref = boardUrlParams.get("pref") || boardUrlParams.get("prefectureName") || "";
+      const initialCity = boardUrlParams.get("city") || boardUrlParams.get("regionName") || "";
+      prefSelect.value = JAPAN_MUNICIPALITIES_BY_PREFECTURE[initialPref] ? initialPref : "沖縄県";
       fillCities();
+      if ((JAPAN_MUNICIPALITIES_BY_PREFECTURE[prefSelect.value] || []).includes(initialCity)) {
+        citySelect.value = initialCity;
+      }
       prefSelect.addEventListener("change", fillCities);
       document.getElementById("boardAreaGo").addEventListener("click", function () {
-        const params = new URLSearchParams({ pref: prefSelect.value, city: citySelect.value });
+        const params = new URLSearchParams({ pref: prefSelect.value, city: citySelect.value, board: "1" });
+        if (PAGE_LANGUAGE !== "ja") { params.set("lang", PAGE_LANGUAGE); }
         window.location.href = "/?" + params.toString();
       });
     }

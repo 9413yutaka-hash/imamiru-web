@@ -377,6 +377,7 @@ const PAGE_AFTER_ARTICLE_CARDS =
 
     function escapeHtml(value) {
       return String(value ?? "")
+        .replaceAll("\uFFFD", "")
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")

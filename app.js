@@ -405,6 +405,12 @@ function switchMachinauLanguage(language) {
   }
 
   saveMachinauLanguage(language);
+  try {
+    const url = new URL(window.location.href);
+    if (language === MACHINAU_DEFAULT_LANGUAGE) { url.searchParams.delete("lang"); }
+    else { url.searchParams.set("lang", language); }
+    window.history.replaceState(null, "", url.toString());
+  } catch (error) {}
   applyMachinauLanguage(language);
 
   // shops配列のcategoryText再計算(内部でrenderShops()を呼ぶため、
@@ -432,6 +438,13 @@ function switchMachinauLanguage(language) {
   // TOP下部の導線整理｜掲示板表示中は、見出し(📌 ○○の掲示板)と
   // 投稿リンク(○○について投稿する)を現在の言語で組み立て直す。
   refreshCommunityBoardTextsForCurrentLanguage();
+
+  // 街の今スレッドの選んだ街の注記も、覚えている正式名から今の言語で描き直す。
+  if (typeof setTownNowThreadsAreaNote === "function") {
+    setTownNowThreadsAreaNote(
+      lastTownNowThreadsAreaNoteRegionName
+    );
+  }
 
   // 初心回帰後の新トップ体験 Phase1｜「近くの『今』」パネル・街情報ボタンの
   // 一覧内テキストは、data-i18n属性ではなくbuildAwarenessNoticeText()等が
@@ -3461,6 +3474,11 @@ function setStreetDiscoveryAreaNote(
     return;
   }
 
+  lastTownNowThreadsAreaNoteRegionName =
+    typeof regionName === "string"
+      ? regionName
+      : "";
+
   if (
     typeof regionName !== "string" ||
     regionName === ""
@@ -3690,7 +3708,9 @@ function renderStreetDiscoverySection() {
             shop.address !== ""
           ) {
             placeParts.push(
-              shop.address
+              formatPlaceNameForCurrentLanguage(
+                shop.address
+              )
             );
           }
 
@@ -3920,7 +3940,14 @@ const STORE_PROFILE_FEATURE_CODES = [
   "reservations_ok",
   "private_rental",
   "english_menu",
-  "allergy_friendly"
+  "allergy_friendly",
+  "shared_kitchen",
+  "laundry",
+  "shared_bath",
+  "meals_available",
+  "shuttle_service",
+  "long_stay",
+  "women_only"
 ];
 
 // 2026-11-21追加｜形態タグcode(サーバーのSTORE_BUSINESS_FORM_CODESと同じ並び・同じcode)。
@@ -17548,7 +17575,11 @@ function restoreTownNowThreadsAfterRegionView() {
   }
 }
 
-// 選んだ街の名前の注記(現在地の時は隠す)。街の名前は日本語の正式名のまま、前後の文だけ翻訳する。
+// 選んだ街の名前の注記(現在地の時は隠す)。街の名前は表示言語に合わせて
+// 変換し、言語切替時に描き直せるよう正式名を覚えておく。
+let lastTownNowThreadsAreaNoteRegionName =
+  "";
+
 function setTownNowThreadsAreaNote(
   regionName
 ) {
@@ -17585,7 +17616,9 @@ function setTownNowThreadsAreaNote(
     ) +
     "</span><strong>" +
     escapeHtml(
-      regionName
+      formatPlaceNameForCurrentLanguage(
+        regionName
+      )
     ) +
     '</strong><span data-i18n="town_now_area_note_suffix">' +
     escapeHtml(
@@ -21932,7 +21965,7 @@ function buildRegionRecommendationAreaPickerHtml() {
                   '<button type="button" class="region-recommendation-area-option" data-area="' +
                   escapeHtml(municipalityName) +
                   '">' +
-                  escapeHtml(municipalityName) +
+                  escapeHtml(formatPlaceNameForCurrentLanguage(municipalityName)) +
                   "</button>"
                 );
               }
@@ -26601,6 +26634,11 @@ document.addEventListener(
       prefectureName,
       municipalityName
     );
+
+    if (params.get("board") === "1") {
+      const section = document.getElementById("regionRecommendationSection");
+      if (section) { section.scrollIntoView(); }
+    }
   }
 );
 
@@ -27763,7 +27801,7 @@ function buildTodayFeedCardHtml(
   if (item.area !== "") {
     metaParts.push(
       '<span class="feed-area">' +
-        escapeHtml(item.area) +
+        escapeHtml(formatPlaceNameForCurrentLanguage(item.area)) +
         "</span>"
     );
   }

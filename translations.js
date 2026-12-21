@@ -150,9 +150,9 @@ const MACHINAU_TRANSLATIONS = {
   // 2026-12-21 外部レビュー指摘｜イベントは県内全域が対象のため、
   // 「半径15km」だけでは実態とずれる。状態に合わせて出し分ける。
   feed_radius_value_location: {
-    ja: "半径15km中心・イベントは県内全域",
-    en: "Within 15 km · events across the prefecture",
-    "zh-TW": "以半徑15公里為中心・活動為全縣"
+    ja: "半径15km中心・イベントは同じ都道府県内",
+    en: "Within 15 km · events in the same prefecture",
+    "zh-TW": "以半徑15公里為中心・活動為同一都道府縣內"
   },
 
   feed_radius_value_region: {
@@ -164,7 +164,7 @@ const MACHINAU_TRANSLATIONS = {
   feed_radius_value_none: {
     ja: "現在地か街を選んでください",
     en: "Get your location or pick a town",
-    "zh-TW": "請取得目前位置或選擇城市"
+    "zh-TW": "請取得目前位置或選擇地區"
   },
 
   community_board_original_japanese: {
@@ -204,9 +204,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   feed_chip_soon_note: {
-    ja: "明日・週末は準備中です",
-    en: "Tomorrow & weekend are coming soon",
-    "zh-TW": "明天・週末即將推出"
+    ja: "明日・週末の情報は、まだ届いていません",
+    en: "No tomorrow or weekend updates yet",
+    "zh-TW": "明天・週末的資訊尚未送達"
   },
 
   feed_filter_label: {
@@ -290,7 +290,7 @@ const MACHINAU_TRANSLATIONS = {
   feed_empty_location: {
     ja: "現在地を取得するか街を選ぶと、今日の「今」がここに集まります。",
     en: "Get your location or pick a town, and today's “now” will gather here.",
-    "zh-TW": "取得目前位置或選擇城市後，今天的「現況」就會匯集在這裡。"
+    "zh-TW": "取得目前位置或選擇地區後，今天的「現況」就會匯集在這裡。"
   },
 
   feed_empty_none: {
@@ -538,7 +538,7 @@ const MACHINAU_TRANSLATIONS = {
   town_now_area_note_prefix: {
     ja: "選んだ街「",
     en: "Today's threads in ",
-    "zh-TW": "所選城市「"
+    "zh-TW": "所選地區「"
   },
 
   town_now_area_note_suffix: {
@@ -561,9 +561,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   shop_owner_cta_text: {
-    ja: "マチナウは、旅行者と地元の人に「街の今」を届ける場所です。あなたのお店の「今」も、ここから届けられます。",
+    ja: "マチナウは、旅行者と地元の人に「街の今」を届ける場所です。お店の「今」も、ここから届けられます。",
     en: "Machinau brings what's happening in town to travelers and locals. Your shop's latest news can reach them from here, too.",
-    "zh-TW": "Machinau 是把「城市現況」傳遞給旅客和在地人的地方。你店家的「現況」，也可以從這裡傳遞出去。"
+    "zh-TW": "Machinau 是把「城市現況」傳遞給旅客和在地人的地方。您店家的「現況」，也可以從這裡傳遞出去。"
   },
 
   shop_owner_cta_button: {
@@ -780,7 +780,7 @@ const MACHINAU_TRANSLATIONS = {
   how_to_step2_button: {
     ja: "🗺️ 行きたい街を探す",
     en: "🗺️ Find a town to visit",
-    "zh-TW": "🗺️ 搜尋想去的城市"
+    "zh-TW": "🗺️ 搜尋想去的地區"
   },
 
   how_to_step3_title: {
@@ -830,7 +830,7 @@ const MACHINAU_TRANSLATIONS = {
   how_to_step4_reach: {
     ja: "今いる場所で立てると<strong>5km以内の人へ</strong>、<br>街を選んで立てると<strong>その街にいる人へ</strong>届きます。",
     en: "Start one from your current location and it reaches <strong>people within 5 km</strong>;<br>pick a town and it reaches <strong>people in that town</strong>.",
-    "zh-TW": "在目前所在位置建立時，會傳送給<strong>5 公里內的人</strong>；<br>選擇城市建立時，則會傳送給<strong>在那座城市的人</strong>。"
+    "zh-TW": "在目前所在位置建立時，會傳送給<strong>5 公里內的人</strong>；<br>選擇地區建立時，則會傳送給<strong>在那個地區的人</strong>。"
   },
 
   how_to_step4_author: {
@@ -856,7 +856,7 @@ const MACHINAU_TRANSLATIONS = {
   how_to_threads_board_note: {
     ja: "※スレッドと掲示板は、現在地を取得するか、「地域から探す」で街を選ぶと表示されます。",
     en: "* Threads and the board appear once you get your location or pick a town in “Explore by Area.”",
-    "zh-TW": "※討論串和留言板，在取得目前位置，或在「依地區搜尋」選擇城市後就會顯示。"
+    "zh-TW": "※討論串和留言板，在取得目前位置，或在「依地區搜尋」選擇地區後就會顯示。"
   },
 
   how_to_step4_closing: {
@@ -934,7 +934,7 @@ const MACHINAU_TRANSLATIONS = {
   how_to_final_area: {
     ja: "🗺️ 行きたい街から探す",
     en: "🗺️ Search a town I want to visit",
-    "zh-TW": "🗺️ 從想去的城市搜尋"
+    "zh-TW": "🗺️ 從想去的地區搜尋"
   },
 
   how_to_close: {
@@ -1685,7 +1685,7 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   location_permission_android_note2: {
-    ja: "それでも直らない場合は、Chromeの<strong>︙ → 設定 → サイトの設定 → 位置情報</strong>から確認する方法もあります。",
+    ja: "うまくいかない場合は、Chromeの<strong>︙ → 設定 → サイトの設定 → 位置情報</strong>から確認する方法もあります。",
     en: "If that doesn't help, you can also check via Chrome's <strong>︙ → Settings → Site settings → Location</strong>.",
     "zh-TW": "如果還是無法解決，也可以從 Chrome 的<strong>︙ → 設定 → 網站設定 → 位置資訊</strong>檢查。"
   },
@@ -1745,7 +1745,7 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   location_permission_pc_note1: {
-    ja: "それでも直らない場合は、Chromeの<strong>︙ → 設定 → プライバシーとセキュリティ → サイトの設定 → 位置情報</strong>も確認してください。",
+    ja: "うまくいかない場合は、Chromeの<strong>︙ → 設定 → プライバシーとセキュリティ → サイトの設定 → 位置情報</strong>も確認してください。",
     en: "If that doesn't help, also check via Chrome's <strong>︙ → Settings → Privacy and security → Site settings → Location</strong>.",
     "zh-TW": "如果還是無法解決，也請檢查 Chrome 的<strong>︙ → 設定 → 隱私權與安全性 → 網站設定 → 位置資訊</strong>。"
   },
@@ -1785,7 +1785,7 @@ const MACHINAU_TRANSLATIONS = {
   shops_region_note: {
     ja: "選んだ街に掲載中のお店・施設です（現在地からの距離では絞り込んでいません）。",
     en: "Shops and spots listed in the town you picked (not limited by distance from you).",
-    "zh-TW": "這是你所選城市中刊登的店家・設施（並未依與目前位置的距離篩選）。"
+    "zh-TW": "這是您所選地區中刊登的店家・設施（並未依與目前位置的距離篩選）。"
   },
 
   shops_region_back_button: {
@@ -2683,7 +2683,7 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "廣告刊登聯絡"
   },
   ad_contact_badge: {
-    ja: "広告枠は都道府県ごとに最大3社まで。同業種は1社だけ、先着順です。",
+    ja: "広告枠は広域エリアごとに最大3社まで。同業種は1社だけ、先着順です。",
     en: "Up to 3 advertisers per prefecture, one per industry, first come first served.",
     "zh-TW": "每個都道府縣最多 3 家，同一業種僅限 1 家，先到先得。"
   },
@@ -2743,7 +2743,7 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "希望刊登的地區"
   },
   ad_contact_area_hint: {
-    ja: "広告枠は都道府県ごとです。",
+    ja: "広告枠は広域エリアごとです。",
     en: "Slots are per prefecture.",
     "zh-TW": "廣告名額以都道府縣為單位。"
   },
@@ -2874,9 +2874,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "您想傳遞什麼樣的「現況」？"
   },
   post_shop_unavailable: {
-    ja: "店舗・施設からの投稿は現在準備中です。「街で見つけた！」からの投稿はご利用いただけます。",
-    en: "Posts from shops and venues aren't available yet. You can post with \"Spotted in town!\"",
-    "zh-TW": "店家・設施的發布功能目前準備中。您可以使用「在街上發現了！」來發布。"
+    ja: "お店・施設からのお知らせは、店舗アカウントの「今だけ投稿」から出せます。街で見つけたことは「街で見つけた！」から投稿できます。",
+    en: "Shops and venues can share updates with Just for Now posts from their store account. Things you spotted in town can be posted with \"Spotted in town!\"",
+    "zh-TW": "店家・設施的通知可從店家帳號的「即時貼文」發布。在街上發現的事，可使用「在街上發現了！」來發布。"
   },
   post_mode_shop: {
     ja: "お店・施設からのお知らせ",
@@ -3135,7 +3135,7 @@ const MACHINAU_TRANSLATIONS = {
   },
   post_address_placeholder: {
     ja: "例：沖縄県那覇市〇〇1-2-3",
-    en: "e.g. 1-2-3 ○○, Naha, Okinawa",
+    en: "e.g. 1-2-3 Kumoji, Naha, Okinawa",
     "zh-TW": "例：沖繩縣那霸市〇〇1-2-3"
   },
   post_label_street_name: {
@@ -4311,7 +4311,7 @@ const MACHINAU_TRANSLATIONS = {
   board_page_no_area: {
     ja: "街が選ばれていません。都道府県と市区町村を選んでください。",
     en: "No town is selected yet. Please choose a prefecture and a city, ward, town or village.",
-    "zh-TW": "尚未選擇城市。請選擇都道府縣與市區町村。"
+    "zh-TW": "尚未選擇地區。請選擇都道府縣與市區町村。"
   },
 
   // 街の掲示板 停止防止｜掲示板を取得できなかった時(投稿0件とは別の表示)。
@@ -4324,13 +4324,13 @@ const MACHINAU_TRANSLATIONS = {
   community_board_empty: {
     ja: "この街の掲示板は、まだ投稿がありません。",
     en: "There are no posts on this community board yet.",
-    "zh-TW": "這個城市的留言板還沒有貼文。"
+    "zh-TW": "這個地區的留言板還沒有貼文。"
   },
 
   community_board_select_area_guide: {
     ja: "街を選ぶと、その街の掲示板がここに表示されます。",
     en: "Choose a town and its community board will appear here.",
-    "zh-TW": "選擇城市後，該城市的留言板會顯示在這裡。"
+    "zh-TW": "選擇地區後，該地區的留言板會顯示在這裡。"
   },
 
   community_board_watch_video: {
@@ -4360,7 +4360,7 @@ const MACHINAU_TRANSLATIONS = {
   street_discovery_empty_region: {
     ja: "この街では、まだ発見がありません。",
     en: "No discoveries in this town yet.",
-    "zh-TW": "這個城市還沒有任何發現。"
+    "zh-TW": "這個地區還沒有任何發現。"
   },
 
   empty_discovery_heading: {
@@ -4384,7 +4384,7 @@ const MACHINAU_TRANSLATIONS = {
   street_discovery_area_note_prefix: {
     ja: "選んだ街「",
     en: "Discoveries in ",
-    "zh-TW": "您選擇的城市「"
+    "zh-TW": "您選擇的地區「"
   },
 
   street_discovery_area_note_suffix: {
@@ -4450,7 +4450,7 @@ const MACHINAU_TRANSLATIONS = {
   community_board_area_search_button: {
     ja: "この街を見る",
     en: "View this city",
-    "zh-TW": "查看這個城市"
+    "zh-TW": "查看這個地區"
   },
 
   community_board_area_search_error: {
@@ -5318,9 +5318,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_signup_unavailable: {
-    ja: "いまは店舗カードのプランの申し込みを受け付けていないため、登録・引き継ぎができません。時間をおいてお試しください。",
-    en: "Store card plan subscriptions are not being accepted right now, so registering or taking over a shop is not possible. Please try again later.",
-    "zh-TW": "目前未受理店家卡方案的申請，因此無法註冊・接手。請稍後再試。"
+    ja: "いまは有料店舗カードの申し込みを受け付けていません。アカウント作成と、お店の下書き登録・編集はできます。公開の手続きは、受付が再開してからご案内します。",
+    en: "Paid store card subscriptions are not being accepted right now. You can still create an account and register or edit your shop as a draft. We will guide you through publishing when subscriptions reopen.",
+    "zh-TW": "目前未受理付費店家卡的申請。您仍可建立帳號，並以草稿註冊或編輯店家。公開手續將於重新受理後再行說明。"
   },
 
   store_claim_plan_note: {
@@ -5341,7 +5341,7 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_account_store_cancel_button: {
-    ja: "やめる",
+    ja: "キャンセル",
     en: "Cancel",
     "zh-TW": "取消"
   },
@@ -5475,9 +5475,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_billing_consent: {
-    ja: "利用規約（料金・お支払いの条項を含みます）に同意し、このカードを本人確認のために登録することに同意します。無料の間は課金されず、有料への移行は私の明示的な同意の後にだけ行われます。有料店舗カードや今だけ投稿（月末締め・翌月まとめて請求）の料金は、このカードで支払います。",
-    en: "I agree to the Terms of Service (including the fees and payment terms) and to registering this card to verify my identity. I will not be charged while on the free card, and any move to a paid plan will happen only after my explicit consent. Paid store card and Just for Now fees (closed at month end and billed the following month) will be paid with this card.",
-    "zh-TW": "我同意使用條款（包含費用與付款條款），並同意為確認本人身分註冊此信用卡。免費期間不收費，轉為付費只會在我明確同意之後進行。付費店家卡與今日限定貼文的費用（每月月底結算、次月合併收費）將以此信用卡支付。"
+    ja: "利用規約（料金・お支払いの条項を含みます）に同意し、このカードを本人確認のために登録することに同意します。無料の間は課金されず、有料への移行は私の明示的な同意の後にだけ行われます。有料店舗カードや今だけ投稿（月末締め・翌月2日に、それぞれ別々に請求）の料金は、このカードで支払います。",
+    en: "I agree to the Terms of Service (including the fees and payment terms) and to registering this card to verify my identity. I will not be charged while on the free card, and any move to a paid plan will happen only after my explicit consent. Paid store card and Just for Now fees (closed at month end and billed separately on the 2nd of the following month) will be paid with this card.",
+    "zh-TW": "我同意使用條款（包含費用與付款條款），並同意為確認本人身分註冊此信用卡。免費期間不收費，轉為付費只會在我明確同意之後進行。付費店家卡與今日限定貼文的費用（每月月底結算、次月2日分別收費）將以此信用卡支付。"
   },
 
   store_billing_submit_button: {
@@ -5512,7 +5512,7 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_billing_cancel_button: {
-    ja: "やめる",
+    ja: "キャンセル",
     en: "Cancel",
     "zh-TW": "取消"
   },
@@ -6000,7 +6000,7 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "儲存變更"
   },
   store_identity_cancel_button: {
-    ja: "やめる",
+    ja: "キャンセル",
     en: "Cancel",
     "zh-TW": "取消"
   },
@@ -6075,7 +6075,7 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "將這個 URL 放在 Google 地圖的「網站」欄位及 Instagram、LINE 的個人檔案中，找到您店家的人就能直接來到這個頁面。"
   },
   store_management_pricing_note: {
-    ja: "マチナウには、無料オーナーカード（無料）と、有料店舗カード（初月800円のみ（税込）、2か月目から月額300円（税込））があります。新規店舗登録も、掲載済み店舗の引き継ぎも、無料・有料のどちらも選べます。お店の新規登録と店舗情報の編集は、メールアドレスの確認だけでできます（下書きとして保存され、旅行者には表示されません）。お店を公開するには、本人確認のためのクレジットカード登録が必要です。無料オーナーカードは同意とカード登録だけで公開でき（写真3枚まで表示、専用アドレスなし、今だけ投稿は使えません）、有料店舗カードでは専用アドレスと今だけ投稿が使えます。アカウントの作成とカード登録だけでは料金はかからず（登録時0円）、無料の間は課金しません。有料への移行は、あなたの明示的な同意の後にだけ行います（有料の初回料金は、申し込んだ月の料金として請求します）。",
+    ja: "マチナウには、無料オーナーカード（無料）と、有料店舗カード（初月800円のみ（税込）、2か月目から月額300円（税込））があります。新規店舗登録も、掲載済み店舗の引き継ぎも、無料・有料のどちらも選べます。お店の新規登録と店舗情報の編集は、メールアドレスの確認だけでできます（下書きとして保存され、旅行者には表示されません）。お店を公開するには、本人確認のためのクレジットカード登録が必要です。無料オーナーカードは、店舗情報の入力と同意、本人確認のためのカード登録が済むと公開でき（写真3枚まで表示、専用アドレスなし、今だけ投稿は使えません）、有料店舗カードでは専用アドレスと今だけ投稿が使えます。アカウントの作成とカード登録だけでは料金はかからず（登録時0円）、無料の間は課金しません。有料への移行は、あなたの明示的な同意の後にだけ行います（有料の初回料金は、申し込んだ月の料金として請求します）。",
     en: "Machinau offers a free owner card (free) and a paid store card (¥800 for the first month only, then ¥300 per month from the second month, both tax included). Whether you register a new shop or take over a listed one, you can choose either the free or the paid card. You can register a new shop and edit its information with just email verification (saved as a draft, not shown to travelers). To publish your shop, you need to register a credit card to verify your identity. The free owner card can be published with just your consent and card registration (up to 3 photos shown, no dedicated address, no Just for Now posts), while the paid store card gives you a dedicated address and Just for Now posts. Creating an account and registering a card cost nothing (¥0 to register), and you are not charged while on the free card. Any move to a paid plan happens only after your explicit consent (the first paid fee is charged as part of the subscription month's fee).",
     "zh-TW": "Machinau 有免費店主卡（免費）與付費店家卡（首月僅 800 日圓（含稅）、第二個月起每月 300 日圓（含稅））。新註冊店家或接手已刊登店家，都可選擇免費或付費。只需驗證電子郵件即可新註冊店家並編輯店家資訊（以草稿儲存，不會向旅客顯示）。若要公開店家，需要為確認本人身分註冊信用卡。免費店主卡只需同意並註冊信用卡即可公開（最多顯示 3 張照片、無專屬網址、不能使用「今日限定」投稿），付費店家卡則可使用專屬網址與「今日限定」投稿。建立帳戶及註冊信用卡不收費（登錄時 0 日圓），免費期間不收費。轉為付費只會在您明確同意之後進行（首次付費費用將作為申請當月的費用收費）。"
   },
@@ -6464,9 +6464,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_profile_not_editable_plan: {
-    ja: "店舗情報の保存・編集は、このお店の店舗カードの契約中だけできます。下の「店舗カード（初月800円のみ、2か月目から月額300円・税込）」から料金と条件を確認して申し込んでください。",
-    en: "Shop information can be saved and edited only while this shop has an active store card contract. Review the fees and terms under \"Store card (¥800 for the first month only, then ¥300/month from the second month, tax included)\" below and subscribe.",
-    "zh-TW": "只有在該店家的店家卡合約期間內，才能儲存與編輯店家資訊。請從下方的「店家卡（首月僅 800 日圓、第二個月起每月 300 日圓，含稅）」確認費用與條件後申請。"
+    ja: "このお店の店舗情報は、今の状態では保存・編集できません。無料オーナーカードでも店舗情報の編集はできます。状態を確認してから、もう一度お試しください。",
+    en: "This shop information cannot be saved or edited in its current state. Editing is available on the free owner card as well. Please check the status and try again.",
+    "zh-TW": "此店家的資訊在目前狀態下無法儲存與編輯。免費店主卡也可以編輯店家資訊。請確認狀態後再試一次。"
   },
 
   store_profile_err_not_editable: {
@@ -6832,7 +6832,7 @@ const MACHINAU_TRANSLATIONS = {
   store_profile_lodging_license_hint: {
     ja: "旅館業の許可番号、民泊（住宅宿泊事業）の届出番号など。旅行者の安心のために表示されます。",
     en: "E.g. your hotel business license number or minpaku registration number. Shown to reassure guests.",
-    "zh-TW": "例如旅館業許可編號或民泊（住宅宿泊事業）申報編號。會顯示出來讓旅客安心。"
+    "zh-TW": "例如旅館業許可編號或民泊（住宅住宿事業）申報編號。會顯示出來讓旅客安心。"
   },
   store_profile_err_lodging: {
     ja: "宿泊の情報に問題があります。料金と定員は数字、チェックイン・アウトは時刻で入力してください。",
@@ -6993,12 +6993,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "寄送至縣外"
   },
   store_profile_handmade_shipping_available: {
-    ja: "発送できる",
+    ja: "発送に対応しています",
     en: "Available",
     "zh-TW": "可寄送"
   },
   store_profile_handmade_shipping_unavailable: {
-    ja: "発送できない",
+    ja: "発送には対応していません",
     en: "Not available",
     "zh-TW": "無法寄送"
   },
@@ -7095,12 +7095,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "無法提供"
   },
   store_profile_cat_shipping_available: {
-    ja: "発送できる",
+    ja: "発送に対応しています",
     en: "Available",
     "zh-TW": "可寄送"
   },
   store_profile_cat_shipping_unavailable: {
-    ja: "発送できない",
+    ja: "発送には対応していません",
     en: "Not available",
     "zh-TW": "無法寄送"
   },
@@ -8257,9 +8257,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_custom_plan_trial_note: {
-    ja: "現在は試験運用中です。申し込んでも料金は請求されません。利用期限は申込から1か月です（試験用の仮の期限）。",
-    en: "This is a trial. You will not be charged. The plan is available for one month from sign-up (a temporary trial period).",
-    "zh-TW": "目前為試營運中。即使申請也不會收取費用。使用期限為申請起 1 個月（試用用的暫定期限）。"
+    ja: "料金は、初月800円のみ、2か月目から月額300円（税込）です。月末締めで、翌月2日に登録済みのカードへ請求します。",
+    en: "The fee is ¥800 for the first month only, then ¥300/month from the second month (tax included), billed to your registered card on the 2nd of the following month.",
+    "zh-TW": "費用為首月僅 800 日圓、第二個月起每月 300 日圓（含稅），於次月 2 日向已註冊的信用卡請款。"
   },
 
   store_custom_plan_card_required: {
@@ -9945,7 +9945,7 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_delete_cancel_button: {
-    ja: "やめる",
+    ja: "キャンセル",
     en: "Cancel",
     "zh-TW": "取消"
   },
@@ -11237,9 +11237,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   imadake_post_spot_placeholder: {
-    ja: "例：北谷町美浜9-1 ○○パーク前",
-    en: "Example: 9-1 Mihama, Chatan — in front of ○○ Park",
-    "zh-TW": "例：北谷町美浜9-1 ○○公園前"
+    ja: "例：北谷町美浜9-1 公園前",
+    en: "Example: 9-1 Mihama, Chatan — in front of the park",
+    "zh-TW": "例：北谷町美浜9-1 公園前"
   },
 
   imadake_post_spot_required: {
@@ -12348,7 +12348,10 @@ function resolveMachinauLanguage() {
   var supported = MACHINAU_SUPPORTED_LANGUAGES;
   try {
     var params = new URLSearchParams(window.location.search);
-    var fromUrl = params.get("lang");
+    var fromUrlRaw = String(params.get("lang") || "").toLowerCase();
+    var fromUrl = fromUrlRaw.indexOf("zh") === 0 ? "zh-TW"
+      : fromUrlRaw.indexOf("en") === 0 ? "en"
+      : fromUrlRaw.indexOf("ja") === 0 ? "ja" : fromUrlRaw;
     if (fromUrl && supported.includes(fromUrl)) {
       try { localStorage.setItem("machinauLanguage", fromUrl); } catch (e) {}
       return fromUrl;
