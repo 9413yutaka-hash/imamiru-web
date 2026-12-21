@@ -1126,6 +1126,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "租借"
   },
 
+  category_spiritual: {
+    ja: "占い・ヒーリング",
+    en: "Fortune-telling & healing",
+    "zh-TW": "占卜・療癒"
+  },
+
   category_lodging: {
     ja: "宿泊",
     en: "Stay",
@@ -5440,6 +5446,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "租借"
   },
 
+  store_account_category_spiritual: {
+    ja: "占い・ヒーリング",
+    en: "Fortune-telling & healing",
+    "zh-TW": "占卜・療癒"
+  },
+
   store_account_category_lodging: {
     ja: "宿泊",
     en: "Lodging",
@@ -7616,6 +7628,96 @@ const MACHINAU_TRANSLATIONS = {
     en: "License / registration no. (optional)",
     "zh-TW": "許可・登錄編號（選填）"
   },
+  store_profile_spiritual_heading: {
+    ja: "占い・ヒーリングの情報",
+    en: "Fortune-telling & healing details",
+    "zh-TW": "占卜・療癒資訊"
+  },
+  store_profile_spiritual_hint: {
+    ja: "カテゴリが「占い・ヒーリング」の時だけ、店舗ページに表示されます。メニュー欄は「鑑定メニュー」、案内は「鑑定の案内」として表示されます。経歴・得意分野は「こだわり・ストーリー」に書くのがおすすめです。住所・電話を載せたくない場合は、下の表示設定で切り替えられます（登録時の住所入力は必要ですが、旅行者には市町村までしか表示されません）。",
+    en: "Shown on your store page only when the category is Fortune-telling & healing. The menu section appears as “Reading menu” and the guide as “About the readings”. Your background and specialties fit well in “Our story”. If you do not want your address or phone number shown, use the display settings below (an address is still required at registration, but travelers only see it up to the city/town).",
+    "zh-TW": "僅在類別為「占卜・療癒」時顯示於店家頁面。菜單欄會以「鑑定菜單」、資訊欄會以「鑑定資訊」顯示。經歷・擅長領域建議寫在「堅持・故事」中。若不想刊登地址・電話，可在下方顯示設定切換（註冊時仍需輸入地址，但旅客只會看到市町村為止）。"
+  },
+  store_profile_spiritual_genre_label: {
+    ja: "ジャンル（最大10個）",
+    en: "Services (up to 10)",
+    "zh-TW": "項目（最多10個）"
+  },
+  store_profile_spiritual_genre_hint: {
+    ja: "グループを開いて選んでください。最大10個まで選べます。",
+    en: "Open a group to choose. You can select up to 10.",
+    "zh-TW": "請展開群組選擇，最多可選10個。"
+  },
+  store_profile_spiritual_genre_limit: {
+    ja: "ジャンルは最大10個までです。",
+    en: "You can select up to 10 services.",
+    "zh-TW": "最多只能選擇10個項目。"
+  },
+  store_profile_spiritual_genre_other_label: {
+    ja: "その他のジャンル（任意）",
+    en: "Other service (optional)",
+    "zh-TW": "其他項目（選填）"
+  },
+  store_profile_spiritual_genre_other_hint: {
+    ja: "「その他」を選んだ場合は、内容を短く書いてください。安全確認の対象になります。",
+    en: "If you selected “Other”, briefly describe it. This text is checked for safety.",
+    "zh-TW": "若勾選「其他」，請簡短填寫內容。此文字會進行安全確認。"
+  },
+  store_profile_spiritual_format_label: {
+    ja: "対応形式",
+    en: "How sessions are offered",
+    "zh-TW": "進行方式"
+  },
+  store_profile_spiritual_price_label: {
+    ja: "鑑定料金の目安（円）",
+    en: "Reading fee guide (JPY)",
+    "zh-TW": "鑑定費用參考（日圓）"
+  },
+  store_profile_spiritual_reservation_label: {
+    ja: "予約",
+    en: "Reservations",
+    "zh-TW": "預約"
+  },
+  store_profile_spiritual_hide_address_label: {
+    ja: "住所の表示",
+    en: "Address display",
+    "zh-TW": "地址顯示"
+  },
+  store_profile_spiritual_hide_address_unset: {
+    ja: "未設定（住所をそのまま表示）",
+    en: "Not set (show the address as is)",
+    "zh-TW": "未設定（照常顯示地址）"
+  },
+  store_profile_spiritual_hide_address_available: {
+    ja: "市町村まで表示（番地・地図・距離を出さない）",
+    en: "Show only up to city/town (no street address, map or distance)",
+    "zh-TW": "只顯示到市町村（不顯示門牌・地圖・距離）"
+  },
+  store_profile_spiritual_hide_address_unavailable: {
+    ja: "住所をそのまま表示",
+    en: "Show the address as is",
+    "zh-TW": "照常顯示地址"
+  },
+  store_profile_spiritual_hide_phone_label: {
+    ja: "電話番号の表示",
+    en: "Phone number display",
+    "zh-TW": "電話號碼顯示"
+  },
+  store_profile_spiritual_hide_phone_unset: {
+    ja: "未設定（電話番号を表示）",
+    en: "Not set (show the phone number)",
+    "zh-TW": "未設定（顯示電話號碼）"
+  },
+  store_profile_spiritual_hide_phone_available: {
+    ja: "電話番号を載せない",
+    en: "Do not show the phone number",
+    "zh-TW": "不刊登電話號碼"
+  },
+  store_profile_spiritual_hide_phone_unavailable: {
+    ja: "電話番号を表示",
+    en: "Show the phone number",
+    "zh-TW": "顯示電話號碼"
+  },
   store_profile_other_heading: {
     ja: "ご案内の情報",
     en: "Details",
@@ -8102,6 +8204,582 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "租借空間"
   },
   store_rental_genre_other: {
+    ja: "その他",
+    en: "Other",
+    "zh-TW": "其他"
+  },
+
+  store_spiritual_genre_tarot: {
+    ja: "タロット",
+    en: "Tarot",
+    "zh-TW": "塔羅牌"
+  },
+  store_spiritual_genre_intuitive_tarot: {
+    ja: "霊感タロット",
+    en: "Intuitive tarot",
+    "zh-TW": "靈感塔羅"
+  },
+  store_spiritual_genre_oracle_card: {
+    ja: "オラクルカード",
+    en: "Oracle cards",
+    "zh-TW": "神諭卡"
+  },
+  store_spiritual_genre_lenormand: {
+    ja: "ルノルマンカード",
+    en: "Lenormand cards",
+    "zh-TW": "雷諾曼卡"
+  },
+  store_spiritual_genre_angel_card: {
+    ja: "エンジェルカード",
+    en: "Angel cards",
+    "zh-TW": "天使卡"
+  },
+  store_spiritual_genre_geomancy: {
+    ja: "ジオマンシー",
+    en: "Geomancy",
+    "zh-TW": "地占術"
+  },
+  store_spiritual_genre_rune: {
+    ja: "ルーン占い",
+    en: "Rune reading",
+    "zh-TW": "盧恩占卜"
+  },
+  store_spiritual_genre_dowsing: {
+    ja: "ダウジング（ペンデュラム）",
+    en: "Dowsing (pendulum)",
+    "zh-TW": "探測術（靈擺）"
+  },
+  store_spiritual_genre_iching: {
+    ja: "易占い（周易・断易）",
+    en: "I Ching",
+    "zh-TW": "易經占卜（周易・斷易）"
+  },
+  store_spiritual_genre_qimen: {
+    ja: "奇門遁甲",
+    en: "Qimen Dunjia",
+    "zh-TW": "奇門遁甲"
+  },
+  store_spiritual_genre_liuren: {
+    ja: "六壬神課",
+    en: "Liuren",
+    "zh-TW": "六壬神課"
+  },
+  store_spiritual_genre_dream: {
+    ja: "夢占い・夢診断",
+    en: "Dream interpretation",
+    "zh-TW": "夢境占卜・解夢"
+  },
+  store_spiritual_genre_four_pillars: {
+    ja: "四柱推命",
+    en: "Four Pillars of Destiny",
+    "zh-TW": "四柱推命"
+  },
+  store_spiritual_genre_sanmeigaku: {
+    ja: "算命学",
+    en: "Sanmeigaku",
+    "zh-TW": "算命學"
+  },
+  store_spiritual_genre_western_astrology: {
+    ja: "西洋占星術（ホロスコープ）",
+    en: "Western astrology (horoscope)",
+    "zh-TW": "西洋占星術（星盤）"
+  },
+  store_spiritual_genre_vedic_astrology: {
+    ja: "インド占星術（ジョーティシュ）",
+    en: "Vedic astrology (Jyotish)",
+    "zh-TW": "印度占星術（吠陀占星）"
+  },
+  store_spiritual_genre_ziwei: {
+    ja: "紫微斗数",
+    en: "Zi Wei Dou Shu",
+    "zh-TW": "紫微斗數"
+  },
+  store_spiritual_genre_nine_star: {
+    ja: "九星気学",
+    en: "Nine Star Ki",
+    "zh-TW": "九星氣學"
+  },
+  store_spiritual_genre_six_star: {
+    ja: "六星占術",
+    en: "Six-Star astrology",
+    "zh-TW": "六星占術"
+  },
+  store_spiritual_genre_shukuyo: {
+    ja: "宿曜占星術",
+    en: "Shukuyo astrology",
+    "zh-TW": "宿曜占星術"
+  },
+  store_spiritual_genre_numerology: {
+    ja: "数秘術",
+    en: "Numerology",
+    "zh-TW": "生命靈數"
+  },
+  store_spiritual_genre_maya_calendar: {
+    ja: "マヤ暦（ツォルキン）",
+    en: "Maya calendar (Tzolk'in)",
+    "zh-TW": "馬雅曆（卓爾金曆）"
+  },
+  store_spiritual_genre_animal_fortune: {
+    ja: "動物占い・個性心理学",
+    en: "Animal fortune-telling",
+    "zh-TW": "動物占卜・個性心理學"
+  },
+  store_spiritual_genre_blood_type_birthday: {
+    ja: "血液型・誕生日占い",
+    en: "Blood type & birthday fortune",
+    "zh-TW": "血型・生日占卜"
+  },
+  store_spiritual_genre_name_fortune: {
+    ja: "姓名判断",
+    en: "Name fortune-telling",
+    "zh-TW": "姓名學"
+  },
+  store_spiritual_genre_direction_fortune: {
+    ja: "方位・吉方位（気学・風水方位）",
+    en: "Lucky directions",
+    "zh-TW": "方位・吉方位（氣學・風水方位）"
+  },
+  store_spiritual_genre_palmistry: {
+    ja: "手相",
+    en: "Palmistry",
+    "zh-TW": "手相"
+  },
+  store_spiritual_genre_physiognomy: {
+    ja: "人相・顔相",
+    en: "Face reading",
+    "zh-TW": "面相"
+  },
+  store_spiritual_genre_body_reading: {
+    ja: "骨相・体相",
+    en: "Bone & body reading",
+    "zh-TW": "骨相・體相"
+  },
+  store_spiritual_genre_feng_shui: {
+    ja: "風水（家相・間取り）",
+    en: "Feng shui (home layout)",
+    "zh-TW": "風水（家相・格局）"
+  },
+  store_spiritual_genre_seal_reading: {
+    ja: "印相（はんこ）",
+    en: "Seal (hanko) reading",
+    "zh-TW": "印相"
+  },
+  store_spiritual_genre_handwriting: {
+    ja: "筆跡診断",
+    en: "Handwriting analysis",
+    "zh-TW": "筆跡分析"
+  },
+  store_spiritual_genre_voice_reading: {
+    ja: "声・話し方診断",
+    en: "Voice & speech reading",
+    "zh-TW": "聲音・說話方式分析"
+  },
+  store_spiritual_genre_clairvoyance: {
+    ja: "霊視・霊感",
+    en: "Clairvoyance / spiritual insight",
+    "zh-TW": "靈視・靈感"
+  },
+  store_spiritual_genre_remote_viewing: {
+    ja: "透視",
+    en: "Remote viewing",
+    "zh-TW": "透視"
+  },
+  store_spiritual_genre_clairaudience: {
+    ja: "霊聴（声を聞く）",
+    en: "Clairaudience",
+    "zh-TW": "靈聽"
+  },
+  store_spiritual_genre_channeling: {
+    ja: "チャネリング",
+    en: "Channeling",
+    "zh-TW": "通靈傳訊"
+  },
+  store_spiritual_genre_guardian_spirit: {
+    ja: "守護霊・指導霊メッセージ",
+    en: "Guardian spirit messages",
+    "zh-TW": "守護靈・指導靈訊息"
+  },
+  store_spiritual_genre_higher_self: {
+    ja: "ハイヤーセルフ",
+    en: "Higher self",
+    "zh-TW": "高我"
+  },
+  store_spiritual_genre_past_life: {
+    ja: "前世・過去世リーディング",
+    en: "Past-life reading",
+    "zh-TW": "前世・過去世解讀"
+  },
+  store_spiritual_genre_soul_mission: {
+    ja: "来世・魂の使命",
+    en: "Future life & soul mission",
+    "zh-TW": "來世・靈魂使命"
+  },
+  store_spiritual_genre_aura_reading: {
+    ja: "オーラリーディング・オーラ診断",
+    en: "Aura reading",
+    "zh-TW": "氣場解讀・診斷"
+  },
+  store_spiritual_genre_psychic_reading: {
+    ja: "サイキックリーディング",
+    en: "Psychic reading",
+    "zh-TW": "靈能解讀"
+  },
+  store_spiritual_genre_akashic: {
+    ja: "アカシックレコード",
+    en: "Akashic records",
+    "zh-TW": "阿卡西紀錄"
+  },
+  store_spiritual_genre_ancestor_message: {
+    ja: "先祖供養・先祖メッセージ",
+    en: "Ancestor messages",
+    "zh-TW": "祖先供養・訊息"
+  },
+  store_spiritual_genre_mediumship: {
+    ja: "故人との対話（ミディアム）",
+    en: "Mediumship (connecting with the deceased)",
+    "zh-TW": "與逝者對話（靈媒）"
+  },
+  store_spiritual_genre_animal_communication: {
+    ja: "ペットの気持ち（アニマルコミュニケーション）",
+    en: "Animal communication",
+    "zh-TW": "寵物溝通"
+  },
+  store_spiritual_genre_space_clearing: {
+    ja: "土地・家の浄化（スペースクリアリング）",
+    en: "Space clearing",
+    "zh-TW": "土地・房屋淨化"
+  },
+  store_spiritual_genre_spirit_cleansing: {
+    ja: "除霊・浄霊",
+    en: "Spirit cleansing",
+    "zh-TW": "除靈・淨靈"
+  },
+  store_spiritual_genre_prayer_ritual: {
+    ja: "祈祷・祈願・お祓い",
+    en: "Prayers & purification rituals",
+    "zh-TW": "祈禱・祈願・驅邪"
+  },
+  store_spiritual_genre_love_prayer: {
+    ja: "縁結び・縁切り祈願",
+    en: "Love & relationship prayers",
+    "zh-TW": "結緣・斬緣祈願"
+  },
+  store_spiritual_genre_power_stone: {
+    ja: "パワーストーン選び・浄化",
+    en: "Power stone selection & cleansing",
+    "zh-TW": "能量石挑選・淨化"
+  },
+  store_spiritual_genre_amulet: {
+    ja: "お守り・護符・言霊",
+    en: "Amulets & talismans",
+    "zh-TW": "護身符・符咒・言靈"
+  },
+  store_spiritual_genre_yuta: {
+    ja: "ユタ（沖縄の霊媒・判断）",
+    en: "Yuta (Okinawan spiritual medium)",
+    "zh-TW": "尤塔（沖繩靈媒）"
+  },
+  store_spiritual_genre_noro: {
+    ja: "ノロ（祝女・神女）",
+    en: "Noro (Okinawan priestess)",
+    "zh-TW": "諾羅（祝女・神女）"
+  },
+  store_spiritual_genre_misa: {
+    ja: "ミーサ（口寄せ・新仏降ろし）",
+    en: "Misa (Okinawan spirit mediumship)",
+    "zh-TW": "米薩（口寄せ）"
+  },
+  store_spiritual_genre_ancestor_worship: {
+    ja: "先祖供養・屋敷の拝み",
+    en: "Ancestor worship & household prayers",
+    "zh-TW": "祖先供養・家宅祭拜"
+  },
+  store_spiritual_genre_traditional_ritual: {
+    ja: "神事・拝み（地域の伝統）",
+    en: "Traditional rituals",
+    "zh-TW": "神事・祭拜（地方傳統）"
+  },
+  store_spiritual_genre_shamanism: {
+    ja: "シャーマニズム",
+    en: "Shamanism",
+    "zh-TW": "薩滿"
+  },
+  store_spiritual_genre_reiki: {
+    ja: "レイキヒーリング",
+    en: "Reiki healing",
+    "zh-TW": "靈氣療癒"
+  },
+  store_spiritual_genre_remote_healing: {
+    ja: "遠隔ヒーリング",
+    en: "Remote healing",
+    "zh-TW": "遠距療癒"
+  },
+  store_spiritual_genre_chakra: {
+    ja: "チャクラヒーリング・調整",
+    en: "Chakra healing & balancing",
+    "zh-TW": "脈輪療癒・調整"
+  },
+  store_spiritual_genre_aura_healing: {
+    ja: "オーラヒーリング・波動調整",
+    en: "Aura & energy healing",
+    "zh-TW": "氣場療癒・波動調整"
+  },
+  store_spiritual_genre_crystal_healing: {
+    ja: "クリスタルヒーリング",
+    en: "Crystal healing",
+    "zh-TW": "水晶療癒"
+  },
+  store_spiritual_genre_angel_healing: {
+    ja: "エンジェルヒーリング",
+    en: "Angel healing",
+    "zh-TW": "天使療癒"
+  },
+  store_spiritual_genre_theta_healing: {
+    ja: "シータヒーリング",
+    en: "ThetaHealing",
+    "zh-TW": "希塔療癒"
+  },
+  store_spiritual_genre_access_bars: {
+    ja: "アクセスバーズ",
+    en: "Access Bars",
+    "zh-TW": "Access Bars"
+  },
+  store_spiritual_genre_emotion_code: {
+    ja: "エモーションコード／ボディコード",
+    en: "Emotion Code / Body Code",
+    "zh-TW": "情緒密碼／身體密碼"
+  },
+  store_spiritual_genre_pranic_healing: {
+    ja: "プラニックヒーリング",
+    en: "Pranic healing",
+    "zh-TW": "普拉尼克療癒"
+  },
+  store_spiritual_genre_quantum_touch: {
+    ja: "クォンタムタッチ",
+    en: "Quantum-Touch",
+    "zh-TW": "量子觸療"
+  },
+  store_spiritual_genre_qigong_healing: {
+    ja: "気功ヒーリング",
+    en: "Qigong healing",
+    "zh-TW": "氣功療癒"
+  },
+  store_spiritual_genre_sound_healing: {
+    ja: "サウンドヒーリング（シンギングボウル等）",
+    en: "Sound healing (singing bowls etc.)",
+    "zh-TW": "聲音療癒（頌缽等）"
+  },
+  store_spiritual_genre_aroma_healing: {
+    ja: "アロマヒーリング",
+    en: "Aroma healing",
+    "zh-TW": "芳香療癒"
+  },
+  store_spiritual_genre_flower_essence: {
+    ja: "フラワーエッセンス",
+    en: "Flower essences",
+    "zh-TW": "花精"
+  },
+  store_spiritual_genre_color_therapy: {
+    ja: "カラーヒーリング・カラーセラピー",
+    en: "Color healing & therapy",
+    "zh-TW": "色彩療癒"
+  },
+  store_spiritual_genre_hypnotherapy: {
+    ja: "ヒプノセラピー（催眠療法）",
+    en: "Hypnotherapy",
+    "zh-TW": "催眠療法"
+  },
+  store_spiritual_genre_past_life_therapy: {
+    ja: "前世療法（過去生退行催眠）",
+    en: "Past-life regression",
+    "zh-TW": "前世回溯催眠"
+  },
+  store_spiritual_genre_inner_child: {
+    ja: "年齢退行・インナーチャイルドワーク",
+    en: "Age regression & inner child work",
+    "zh-TW": "年齡回溯・內在小孩"
+  },
+  store_spiritual_genre_subconscious: {
+    ja: "潜在意識書き換え",
+    en: "Subconscious reprogramming",
+    "zh-TW": "潛意識改寫"
+  },
+  store_spiritual_genre_nlp: {
+    ja: "NLP（神経言語プログラミング）",
+    en: "NLP",
+    "zh-TW": "神經語言程式學"
+  },
+  store_spiritual_genre_eft: {
+    ja: "タッピング（EFT）",
+    en: "Tapping (EFT)",
+    "zh-TW": "敲擊療法（EFT）"
+  },
+  store_spiritual_genre_meditation: {
+    ja: "瞑想・マインドフルネス指導",
+    en: "Meditation & mindfulness guidance",
+    "zh-TW": "冥想・正念指導"
+  },
+  store_spiritual_genre_breathing: {
+    ja: "呼吸法・リラクゼーション指導",
+    en: "Breathing & relaxation guidance",
+    "zh-TW": "呼吸法・放鬆指導"
+  },
+  store_spiritual_genre_self_hypnosis: {
+    ja: "自己催眠指導",
+    en: "Self-hypnosis guidance",
+    "zh-TW": "自我催眠指導"
+  },
+  store_spiritual_genre_spiritual_counseling: {
+    ja: "スピリチュアルカウンセリング",
+    en: "Spiritual counseling",
+    "zh-TW": "靈性諮詢"
+  },
+  store_spiritual_genre_relationship_counseling: {
+    ja: "恋愛相談・人間関係相談",
+    en: "Love & relationship counseling",
+    "zh-TW": "戀愛・人際關係諮詢"
+  },
+  store_spiritual_genre_life_counseling: {
+    ja: "人生相談・進路相談",
+    en: "Life & career counseling",
+    "zh-TW": "人生・進路諮詢"
+  },
+  store_spiritual_genre_psychological_counseling: {
+    ja: "心理カウンセリング",
+    en: "Psychological counseling",
+    "zh-TW": "心理諮詢"
+  },
+  store_spiritual_genre_coaching: {
+    ja: "コーチング（人生・仕事）",
+    en: "Coaching (life & work)",
+    "zh-TW": "教練（人生・工作）"
+  },
+  store_spiritual_genre_listening: {
+    ja: "傾聴・お話し相手",
+    en: "Listening & conversation support",
+    "zh-TW": "傾聽・陪聊"
+  },
+  store_spiritual_genre_fortune_lesson: {
+    ja: "占い講座・占い師養成",
+    en: "Fortune-telling courses",
+    "zh-TW": "占卜講座・占卜師培訓"
+  },
+  store_spiritual_genre_tarot_lesson: {
+    ja: "タロット講座",
+    en: "Tarot courses",
+    "zh-TW": "塔羅講座"
+  },
+  store_spiritual_genre_astrology_lesson: {
+    ja: "占星術講座",
+    en: "Astrology courses",
+    "zh-TW": "占星講座"
+  },
+  store_spiritual_genre_reiki_attunement: {
+    ja: "レイキ伝授・アチューンメント",
+    en: "Reiki attunement",
+    "zh-TW": "靈氣傳授・點化"
+  },
+  store_spiritual_genre_healing_lesson: {
+    ja: "ヒーリング講座",
+    en: "Healing courses",
+    "zh-TW": "療癒講座"
+  },
+  store_spiritual_genre_meditation_workshop: {
+    ja: "瞑想会・ワークショップ",
+    en: "Meditation sessions & workshops",
+    "zh-TW": "冥想會・工作坊"
+  },
+  store_spiritual_genre_certification_lesson: {
+    ja: "資格取得講座",
+    en: "Certification courses",
+    "zh-TW": "資格取得講座"
+  },
+  store_spiritual_genre_other: {
+    ja: "その他",
+    en: "Other",
+    "zh-TW": "其他"
+  },
+  store_spiritual_format_in_person: {
+    ja: "対面（店舗・サロン）",
+    en: "In person (shop / salon)",
+    "zh-TW": "面對面（店面・沙龍）"
+  },
+  store_spiritual_format_visiting_event: {
+    ja: "対面（出張・イベント出店）",
+    en: "In person (visiting / events)",
+    "zh-TW": "面對面（到府・活動擺攤）"
+  },
+  store_spiritual_format_phone: {
+    ja: "電話鑑定",
+    en: "Phone readings",
+    "zh-TW": "電話占卜"
+  },
+  store_spiritual_format_online: {
+    ja: "オンライン（Zoom等）",
+    en: "Online (Zoom etc.)",
+    "zh-TW": "線上（Zoom等）"
+  },
+  store_spiritual_format_line_chat: {
+    ja: "LINE・チャット鑑定",
+    en: "LINE / chat readings",
+    "zh-TW": "LINE・聊天占卜"
+  },
+  store_spiritual_format_email_report: {
+    ja: "メール・鑑定書（PDF・書面）",
+    en: "Email / written reports",
+    "zh-TW": "郵件・鑑定書（PDF・書面）"
+  },
+  store_spiritual_format_remote_healing: {
+    ja: "遠隔ヒーリング",
+    en: "Remote healing",
+    "zh-TW": "遠距療癒"
+  },
+  store_spiritual_group_card: {
+    ja: "カード占い（卜術）",
+    en: "Card readings",
+    "zh-TW": "牌卡占卜（卜術）"
+  },
+  store_spiritual_group_birthdate: {
+    ja: "生年月日占い（命術）",
+    en: "Birth-date fortune-telling",
+    "zh-TW": "生年月日占卜（命術）"
+  },
+  store_spiritual_group_form: {
+    ja: "形で見る占い（相術）",
+    en: "Reading by form",
+    "zh-TW": "形相占卜（相術）"
+  },
+  store_spiritual_group_psychic: {
+    ja: "霊感・スピリチュアル鑑定",
+    en: "Psychic & spiritual readings",
+    "zh-TW": "靈感・靈性鑑定"
+  },
+  store_spiritual_group_okinawa: {
+    ja: "沖縄・地域の伝統系",
+    en: "Okinawan & regional traditions",
+    "zh-TW": "沖繩・地方傳統"
+  },
+  store_spiritual_group_healing: {
+    ja: "ヒーリング",
+    en: "Healing",
+    "zh-TW": "療癒"
+  },
+  store_spiritual_group_hypnosis: {
+    ja: "催眠・潜在意識系",
+    en: "Hypnosis & subconscious",
+    "zh-TW": "催眠・潛意識"
+  },
+  store_spiritual_group_counseling: {
+    ja: "カウンセリング・コーチング系",
+    en: "Counseling & coaching",
+    "zh-TW": "諮詢・教練"
+  },
+  store_spiritual_group_teaching: {
+    ja: "教える・講座系",
+    en: "Courses & teaching",
+    "zh-TW": "講座・教學"
+  },
+  store_spiritual_group_other: {
     ja: "その他",
     en: "Other",
     "zh-TW": "其他"
@@ -8842,6 +9520,12 @@ const MACHINAU_TRANSLATIONS = {
     ja: "レンタル料金",
     en: "Rental fees",
     "zh-TW": "租借費用"
+  },
+
+  store_custom_menu_label_spiritual: {
+    ja: "鑑定メニュー",
+    en: "Reading menu",
+    "zh-TW": "鑑定菜單"
   },
 
   store_custom_menu_allergens_label: {

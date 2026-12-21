@@ -77,6 +77,7 @@ export const LISTING_CATEGORY_TO_CODE = {
   "写真・撮影": "photo",
   "習い事・教室": "lessons",
   "レンタル": "rental",
+  "占い・ヒーリング": "spiritual",
   "宿泊": "lodging"
 };
 

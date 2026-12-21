@@ -225,6 +225,10 @@
     .photo-actions .small-button { min-height: 36px; padding: 4px 10px; font-size: 12px; }
     .save-progress { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--sky); color: var(--navy); font-size: 13px; font-weight: 800; }
 
+    .spiritual-genre-group { border: 1px solid var(--border); border-radius: 12px; padding: 8px 12px; margin: 0 0 8px; }
+    .spiritual-genre-group summary { cursor: pointer; font-size: 13.5px; font-weight: 800; color: var(--navy); }
+    .spiritual-genre-group .check-group { margin-top: 8px; }
+
     .feature-more { margin-top: 12px; }
     .feature-more summary { cursor: pointer; font-size: 13.5px; font-weight: 800; color: var(--blue); }
     .feature-more .check-group { margin-top: 8px; }
@@ -780,6 +784,44 @@
           </div>
         </section>
 
+        <!-- 2026-12-21追加｜占い・ヒーリングの情報(該当カテゴリの時だけ表示・保存は常時) -->
+        <section class="panel" id="spiritualPanel" hidden>
+          <h2 data-i18n="store_profile_spiritual_heading">占い・ヒーリングの情報</h2>
+          <p class="hint" style="margin: 0 0 10px;" data-i18n="store_profile_spiritual_hint"></p>
+          <div class="field">
+            <label data-i18n="store_profile_spiritual_genre_label">ジャンル（最大10個）</label>
+            <p class="hint" data-i18n="store_profile_spiritual_genre_hint"></p>
+            <div id="spiritualGenreGroups"></div>
+            <p class="hint" id="spiritualGenreCount"></p>
+          </div>
+          <div class="field">
+            <label for="spiritualGenreOtherInput" data-i18n="store_profile_spiritual_genre_other_label">その他のジャンル（任意）</label>
+            <input type="text" id="spiritualGenreOtherInput" maxlength="60">
+            <p class="hint" data-i18n="store_profile_spiritual_genre_other_hint"></p>
+          </div>
+          <div class="field">
+            <label data-i18n="store_profile_spiritual_format_label">対応形式</label>
+            <div class="check-group" id="spiritualFormatGroup"></div>
+          </div>
+          <div class="field">
+            <label for="spiritualPriceInput" data-i18n="store_profile_spiritual_price_label">鑑定料金の目安（円）</label>
+            <input type="number" id="spiritualPriceInput" min="1" max="1000000" step="1" inputmode="numeric" placeholder="3000">
+            <p class="hint" data-i18n="store_profile_cat_price_hint"></p>
+          </div>
+          <div class="field">
+            <label for="spiritualReservationSelect" data-i18n="store_profile_spiritual_reservation_label">予約</label>
+            <select id="spiritualReservationSelect"></select>
+          </div>
+          <div class="field">
+            <label for="spiritualHideAddressSelect" data-i18n="store_profile_spiritual_hide_address_label">住所の表示</label>
+            <select id="spiritualHideAddressSelect"></select>
+          </div>
+          <div class="field">
+            <label for="spiritualHidePhoneSelect" data-i18n="store_profile_spiritual_hide_phone_label">電話番号の表示</label>
+            <select id="spiritualHidePhoneSelect"></select>
+          </div>
+        </section>
+
         <!-- 2026-12-13追加｜その他の情報(該当カテゴリの時だけ表示・保存は常時) -->
         <section class="panel" id="otherPanel" hidden>
           <h2 data-i18n="store_profile_other_heading">ご案内の情報</h2>
@@ -1080,7 +1122,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="firebase.js"></script>
-  <script src="translations.js?v=20261221u"></script>
+  <script src="translations.js?v=20261221v"></script>
   <script src="japan-municipalities.js"></script>
 
   <script>
@@ -1093,7 +1135,7 @@
       const SOCIAL_LINKS_MAX = 3;
 
       // サーバー(api/_lib/store-profile.js・store-self-service.js)と同じcode。
-      const CATEGORY_CODES = ["gourmet", "cafe_sweets", "shopping", "handmade", "sightseeing_experience", "nightlife", "beauty_relaxation", "fitness", "pet_service", "photo", "lessons", "rental", "lodging", "other"];
+      const CATEGORY_CODES = ["gourmet", "cafe_sweets", "shopping", "handmade", "sightseeing_experience", "nightlife", "beauty_relaxation", "fitness", "pet_service", "photo", "lessons", "rental", "spiritual", "lodging", "other"];
       const WEEKDAY_CODES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
       const SOCIAL_TYPES = ["instagram", "x", "facebook", "tiktok", "youtube", "threads", "line", "other"];
       const PAYMENT_CODES = ["cash", "card", "qr"];
@@ -1208,6 +1250,13 @@
         rentalDeliveryCode: "store_profile_err_category_detail",
         rentalReservationCode: "store_profile_err_category_detail",
         rentalLicenseNumber: "store_profile_err_category_detail",
+        spiritualGenreCodes: "store_profile_err_category_detail",
+        spiritualGenreOtherText: "store_profile_err_category_detail",
+        spiritualFormatCodes: "store_profile_err_category_detail",
+        spiritualPriceFromJpy: "store_profile_err_category_detail",
+        spiritualReservationCode: "store_profile_err_category_detail",
+        spiritualHideAddressCode: "store_profile_err_category_detail",
+        spiritualHidePhoneCode: "store_profile_err_category_detail",
         otherPriceFromJpy: "store_profile_err_category_detail",
         otherReservationCode: "store_profile_err_category_detail"
       };
@@ -1442,6 +1491,7 @@
         ["photo", "photoPanel"],
         ["lessons", "lessonPanel"],
         ["rental", "rentalPanel"],
+        ["spiritual", "spiritualPanel"],
         ["other", "otherPanel"]
       ];
 
@@ -1470,6 +1520,86 @@
           profile ? profile.lessonAudienceCodes : null, options && options.lessonAudienceCodes);
         buildGenreChecks("rentalGenreGroup", "data-rental-genre", "store_rental_genre_",
           profile ? profile.rentalGenreCodes : null, options && options.rentalGenreCodes);
+        buildSpiritualGenreChecks(profile, options);
+        buildGenreChecks("spiritualFormatGroup", "data-spiritual-format", "store_spiritual_format_",
+          profile ? profile.spiritualFormatCodes : null, options && options.spiritualFormatCodes);
+      }
+
+      // 2026-12-21追加｜占い・ヒーリングのジャンル(98項目)はグループごとに折りたたんで出す。
+      // 選択肢(code)の正はサーバーの options.spiritualGenreCodes で、ここは表示の
+      // グループ分けだけを持つ。グループに無いcodeは最後(その他)へ足す。
+      const SPIRITUAL_GENRE_MAX = 10;
+      const SPIRITUAL_GENRE_GROUPS = [
+        { key: "card", codes: ["tarot", "intuitive_tarot", "oracle_card", "lenormand", "angel_card", "geomancy", "rune", "dowsing", "iching", "qimen", "liuren", "dream"] },
+        { key: "birthdate", codes: ["four_pillars", "sanmeigaku", "western_astrology", "vedic_astrology", "ziwei", "nine_star", "six_star", "shukuyo", "numerology", "maya_calendar", "animal_fortune", "blood_type_birthday", "name_fortune", "direction_fortune"] },
+        { key: "form", codes: ["palmistry", "physiognomy", "body_reading", "feng_shui", "seal_reading", "handwriting", "voice_reading"] },
+        { key: "psychic", codes: ["clairvoyance", "remote_viewing", "clairaudience", "channeling", "guardian_spirit", "higher_self", "past_life", "soul_mission", "aura_reading", "psychic_reading", "akashic", "ancestor_message", "mediumship", "animal_communication", "space_clearing", "spirit_cleansing", "prayer_ritual", "love_prayer", "power_stone", "amulet"] },
+        { key: "okinawa", codes: ["yuta", "noro", "misa", "ancestor_worship", "traditional_ritual", "shamanism"] },
+        { key: "healing", codes: ["reiki", "remote_healing", "chakra", "aura_healing", "crystal_healing", "angel_healing", "theta_healing", "access_bars", "emotion_code", "pranic_healing", "quantum_touch", "qigong_healing", "sound_healing", "aroma_healing", "flower_essence", "color_therapy"] },
+        { key: "hypnosis", codes: ["hypnotherapy", "past_life_therapy", "inner_child", "subconscious", "nlp", "eft", "meditation", "breathing", "self_hypnosis"] },
+        { key: "counseling", codes: ["spiritual_counseling", "relationship_counseling", "life_counseling", "psychological_counseling", "coaching", "listening"] },
+        { key: "teaching", codes: ["fortune_lesson", "tarot_lesson", "astrology_lesson", "reiki_attunement", "healing_lesson", "meditation_workshop", "certification_lesson"] },
+        { key: "other", codes: ["other"] }
+      ];
+
+      function buildSpiritualGenreChecks(profile, options) {
+        const container = document.getElementById("spiritualGenreGroups");
+        const optionCodes = (options && options.spiritualGenreCodes) || [];
+        const checked = profile && Array.isArray(profile.spiritualGenreCodes)
+          ? profile.spiritualGenreCodes
+          : readCheckedCodes("data-spiritual-genre", optionCodes);
+        const openGroups = new Set(Array.from(container.querySelectorAll("details[data-spiritual-group][open]"))
+          .map(function (element) { return element.getAttribute("data-spiritual-group"); }));
+        const grouped = new Set();
+        SPIRITUAL_GENRE_GROUPS.forEach(function (group) {
+          group.codes.forEach(function (code) { grouped.add(code); });
+        });
+        container.textContent = "";
+        SPIRITUAL_GENRE_GROUPS.forEach(function (group) {
+          let codes = group.codes.filter(function (code) { return optionCodes.includes(code); });
+          if (group.key === "other") {
+            codes = codes.concat(optionCodes.filter(function (code) { return !grouped.has(code); }));
+          }
+          if (codes.length === 0) {
+            return;
+          }
+          const details = document.createElement("details");
+          details.className = "spiritual-genre-group";
+          details.setAttribute("data-spiritual-group", group.key);
+          if (openGroups.has(group.key) || codes.some(function (code) { return checked.includes(code); })) {
+            details.open = true;
+          }
+          const summary = document.createElement("summary");
+          summary.setAttribute("data-spiritual-group-summary", group.key);
+          details.appendChild(summary);
+          const box = document.createElement("div");
+          box.className = "check-group";
+          codes.forEach(function (code) {
+            box.appendChild(createCodeCheckbox("data-spiritual-genre", code,
+              t("store_spiritual_genre_" + code) || code, checked.includes(code)));
+          });
+          details.appendChild(box);
+          container.appendChild(details);
+        });
+        updateSpiritualGenreCount(false);
+      }
+
+      function updateSpiritualGenreCount(limitHit) {
+        const inputs = Array.from(document.querySelectorAll("[data-spiritual-genre]"));
+        const selected = inputs.filter(function (input) { return input.checked; }).length;
+        const count = document.getElementById("spiritualGenreCount");
+        if (count) {
+          count.textContent = selected + " / " + SPIRITUAL_GENRE_MAX +
+            (limitHit ? " " + t("store_profile_spiritual_genre_limit") : "");
+        }
+        document.querySelectorAll("[data-spiritual-group-summary]").forEach(function (summary) {
+          const key = summary.getAttribute("data-spiritual-group-summary");
+          const group = SPIRITUAL_GENRE_GROUPS.find(function (entry) { return entry.key === key; });
+          const inGroup = inputs.filter(function (input) {
+            return input.checked && group && group.codes.includes(input.value);
+          }).length;
+          summary.textContent = t("store_spiritual_group_" + key) + (inGroup > 0 ? "（" + inGroup + "）" : "");
+        });
       }
 
       function buildGenreChecks(groupId, attribute, keyPrefix, profileCodes, optionCodes) {
@@ -1528,6 +1658,16 @@
           ["group", "store_profile_lesson_format_group"],
           ["both", "store_profile_lesson_format_both"]
         ];
+        const spiritualHideAddress = [
+          ["", "store_profile_spiritual_hide_address_unset"],
+          ["available", "store_profile_spiritual_hide_address_available"],
+          ["unavailable", "store_profile_spiritual_hide_address_unavailable"]
+        ];
+        const spiritualHidePhone = [
+          ["", "store_profile_spiritual_hide_phone_unset"],
+          ["available", "store_profile_spiritual_hide_phone_available"],
+          ["unavailable", "store_profile_spiritual_hide_phone_unavailable"]
+        ];
         const categoryWeather = [
           ["", "store_profile_cat_unset"],
           ["weather_dependent", "store_profile_cat_weather_dependent"],
@@ -1561,6 +1701,9 @@
           ["rentalSameDaySelect", categoryCan],
           ["rentalDeliverySelect", categoryCan],
           ["rentalReservationSelect", categoryReservation],
+          ["spiritualReservationSelect", categoryReservation],
+          ["spiritualHideAddressSelect", spiritualHideAddress],
+          ["spiritualHidePhoneSelect", spiritualHidePhone],
           ["otherReservationSelect", categoryReservationAvailability]
         ].forEach(function (pair) {
           const select = document.getElementById(pair[0]);
@@ -1603,7 +1746,8 @@
         pet_service: "store_custom_menu_label_pet",
         photo: "store_custom_menu_label_photo",
         lessons: "store_custom_menu_label_lessons",
-        rental: "store_custom_menu_label_rental"
+        rental: "store_custom_menu_label_rental",
+        spiritual: "store_custom_menu_label_spiritual"
       };
 
       function syncCustomMenuCategory() {
@@ -2071,6 +2215,11 @@
         document.getElementById("rentalDeliverySelect").value = profile.rentalDeliveryCode || "";
         document.getElementById("rentalReservationSelect").value = profile.rentalReservationCode || "";
         document.getElementById("rentalLicenseInput").value = profile.rentalLicenseNumber || "";
+        document.getElementById("spiritualGenreOtherInput").value = profile.spiritualGenreOtherText || "";
+        document.getElementById("spiritualPriceInput").value = profile.spiritualPriceFromJpy === null || profile.spiritualPriceFromJpy === undefined ? "" : String(profile.spiritualPriceFromJpy);
+        document.getElementById("spiritualReservationSelect").value = profile.spiritualReservationCode || "";
+        document.getElementById("spiritualHideAddressSelect").value = profile.spiritualHideAddressCode || "";
+        document.getElementById("spiritualHidePhoneSelect").value = profile.spiritualHidePhoneCode || "";
         document.getElementById("otherPriceInput").value = profile.otherPriceFromJpy === null || profile.otherPriceFromJpy === undefined ? "" : String(profile.otherPriceFromJpy);
         document.getElementById("otherReservationSelect").value = profile.otherReservationCode || "";
         syncCategoryPanels();
@@ -2944,6 +3093,13 @@
             rentalDeliveryCode: document.getElementById("rentalDeliverySelect").value,
             rentalReservationCode: document.getElementById("rentalReservationSelect").value,
             rentalLicenseNumber: document.getElementById("rentalLicenseInput").value.trim(),
+            spiritualGenreCodes: readCheckedCodes("data-spiritual-genre", loaded.options && loaded.options.spiritualGenreCodes),
+            spiritualGenreOtherText: document.getElementById("spiritualGenreOtherInput").value.trim(),
+            spiritualFormatCodes: readCheckedCodes("data-spiritual-format", loaded.options && loaded.options.spiritualFormatCodes),
+            spiritualPriceFromJpy: readCategoryNumber("spiritualPriceInput"),
+            spiritualReservationCode: document.getElementById("spiritualReservationSelect").value,
+            spiritualHideAddressCode: document.getElementById("spiritualHideAddressSelect").value,
+            spiritualHidePhoneCode: document.getElementById("spiritualHidePhoneSelect").value,
             otherPriceFromJpy: readCategoryNumber("otherPriceInput"),
             otherReservationCode: document.getElementById("otherReservationSelect").value,
             description: description,
@@ -4678,6 +4834,15 @@
             syncCustomMenuCategory();
             renderCustomMenu();
             loadPayment();
+          }
+          if (event.target.hasAttribute && event.target.hasAttribute("data-spiritual-genre")) {
+            const selected = document.querySelectorAll("[data-spiritual-genre]:checked").length;
+            if (selected > SPIRITUAL_GENRE_MAX) {
+              event.target.checked = false;
+              updateSpiritualGenreCount(true);
+            } else {
+              updateSpiritualGenreCount(false);
+            }
           }
           if (event.target.hasAttribute && event.target.hasAttribute("data-lesson-genre")) {
             syncCustomMenuCategory();

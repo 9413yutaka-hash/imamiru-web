@@ -306,6 +306,114 @@ export const STORE_RENTAL_GENRE_CODES = [
   "other"
 ];
 
+// 2026-12-21追加｜占い・ヒーリングのジャンル・対応形式(カテゴリ「占い・ヒーリング」の
+// 時だけ意味を持つ複数選択)。ジャンルは全10グループ98項目で、選択は上限10個
+// (全部チェック防止。サーバーでも検証する)。codeは追加のみ・改名しない。
+// 住所・電話を載せない設定は三値(""=未設定 / "available"=載せない /
+// "unavailable"=そのまま表示)。未設定の既存店の表示は変えない。
+export const STORE_SPIRITUAL_GENRE_MAX = 10;
+export const STORE_SPIRITUAL_GENRE_CODES = [
+  "tarot",
+  "intuitive_tarot",
+  "oracle_card",
+  "lenormand",
+  "angel_card",
+  "geomancy",
+  "rune",
+  "dowsing",
+  "iching",
+  "qimen",
+  "liuren",
+  "dream",
+  "four_pillars",
+  "sanmeigaku",
+  "western_astrology",
+  "vedic_astrology",
+  "ziwei",
+  "nine_star",
+  "six_star",
+  "shukuyo",
+  "numerology",
+  "maya_calendar",
+  "animal_fortune",
+  "blood_type_birthday",
+  "name_fortune",
+  "direction_fortune",
+  "palmistry",
+  "physiognomy",
+  "body_reading",
+  "feng_shui",
+  "seal_reading",
+  "handwriting",
+  "voice_reading",
+  "clairvoyance",
+  "remote_viewing",
+  "clairaudience",
+  "channeling",
+  "guardian_spirit",
+  "higher_self",
+  "past_life",
+  "soul_mission",
+  "aura_reading",
+  "psychic_reading",
+  "akashic",
+  "ancestor_message",
+  "mediumship",
+  "animal_communication",
+  "space_clearing",
+  "spirit_cleansing",
+  "prayer_ritual",
+  "love_prayer",
+  "power_stone",
+  "amulet",
+  "yuta",
+  "noro",
+  "misa",
+  "ancestor_worship",
+  "traditional_ritual",
+  "shamanism",
+  "reiki",
+  "remote_healing",
+  "chakra",
+  "aura_healing",
+  "crystal_healing",
+  "angel_healing",
+  "theta_healing",
+  "access_bars",
+  "emotion_code",
+  "pranic_healing",
+  "quantum_touch",
+  "qigong_healing",
+  "sound_healing",
+  "aroma_healing",
+  "flower_essence",
+  "color_therapy",
+  "hypnotherapy",
+  "past_life_therapy",
+  "inner_child",
+  "subconscious",
+  "nlp",
+  "eft",
+  "meditation",
+  "breathing",
+  "self_hypnosis",
+  "spiritual_counseling",
+  "relationship_counseling",
+  "life_counseling",
+  "psychological_counseling",
+  "coaching",
+  "listening",
+  "fortune_lesson",
+  "tarot_lesson",
+  "astrology_lesson",
+  "reiki_attunement",
+  "healing_lesson",
+  "meditation_workshop",
+  "certification_lesson",
+  "other"
+];
+export const STORE_SPIRITUAL_FORMAT_CODES = ["in_person", "visiting_event", "phone", "online", "line_chat", "email_report", "remote_healing"];
+
 // 2026-11-21追加｜形態タグ(軸2：どう営業しているか)。カテゴリー(業種)とも
 // 設備・サービス(featureCodes)とも別の軸。「ある」ものだけを保存する(codeなし＝
 // 固定店舗などの通常形態・未登録)。一度使ったcodeは改名・意味変更しない(追加のみ)。
@@ -868,6 +976,12 @@ export function validateStoreProfileInput(body) {
     return rental;
   }
 
+  const spiritual = readSpiritualFields(body);
+
+  if (!spiritual.ok) {
+    return spiritual;
+  }
+
   const other = readOtherFields(body);
 
   if (!other.ok) {
@@ -978,6 +1092,13 @@ export function validateStoreProfileInput(body) {
       rentalDeliveryCode: rental.rentalDeliveryCode,
       rentalReservationCode: rental.rentalReservationCode,
       rentalLicenseNumber: rental.rentalLicenseNumber,
+      spiritualGenreCodes: spiritual.spiritualGenreCodes,
+      spiritualGenreOtherText: spiritual.spiritualGenreOtherText,
+      spiritualFormatCodes: spiritual.spiritualFormatCodes,
+      spiritualPriceFromJpy: spiritual.spiritualPriceFromJpy,
+      spiritualReservationCode: spiritual.spiritualReservationCode,
+      spiritualHideAddressCode: spiritual.spiritualHideAddressCode,
+      spiritualHidePhoneCode: spiritual.spiritualHidePhoneCode,
       otherPriceFromJpy: other.otherPriceFromJpy,
       otherReservationCode: other.otherReservationCode
     }, optionalFields)
@@ -1633,6 +1754,67 @@ function readRentalFields(body) {
   };
 }
 
+// 占い・ヒーリングの情報の読み取り。ジャンルは上限10個(超過は不正)。
+// 「その他」の自由入力は短文(60文字まで・1行)で、紹介文等と同じく
+// Moderation対象テキストに含める(buildProfileModerationText)。
+// 住所・電話を載せない設定は三値(""=未設定 / "available"=載せない /
+// "unavailable"=そのまま表示)。登録時の住所必須は変えない(表示だけ切り替える)。
+function readSpiritualFields(body) {
+  const spiritualGenreCodes = readCategoryGenreCodes(body.spiritualGenreCodes, STORE_SPIRITUAL_GENRE_CODES);
+
+  if (!spiritualGenreCodes.ok || spiritualGenreCodes.value.length > STORE_SPIRITUAL_GENRE_MAX) {
+    return { ok: false, field: "spiritualGenreCodes" };
+  }
+
+  const spiritualGenreOtherText = readSingleLineText(
+    body.spiritualGenreOtherText === undefined ? "" : body.spiritualGenreOtherText, 60);
+
+  if (spiritualGenreOtherText === null) {
+    return { ok: false, field: "spiritualGenreOtherText" };
+  }
+
+  const spiritualFormatCodes = readCategoryGenreCodes(body.spiritualFormatCodes, STORE_SPIRITUAL_FORMAT_CODES);
+
+  if (!spiritualFormatCodes.ok) {
+    return { ok: false, field: "spiritualFormatCodes" };
+  }
+
+  const spiritualPriceFromJpy = readOptionalIntegerInRange(body.spiritualPriceFromJpy, 1, 1000000);
+
+  if (!spiritualPriceFromJpy.ok) {
+    return { ok: false, field: "spiritualPriceFromJpy" };
+  }
+
+  const spiritualReservationCode = readCategoryCode(body.spiritualReservationCode, STORE_CATEGORY_RESERVATION_CODES);
+
+  if (spiritualReservationCode === null) {
+    return { ok: false, field: "spiritualReservationCode" };
+  }
+
+  const spiritualHideAddressCode = readCategoryAvailabilityCode(body.spiritualHideAddressCode);
+
+  if (spiritualHideAddressCode === null) {
+    return { ok: false, field: "spiritualHideAddressCode" };
+  }
+
+  const spiritualHidePhoneCode = readCategoryAvailabilityCode(body.spiritualHidePhoneCode);
+
+  if (spiritualHidePhoneCode === null) {
+    return { ok: false, field: "spiritualHidePhoneCode" };
+  }
+
+  return {
+    ok: true,
+    spiritualGenreCodes: spiritualGenreCodes.value,
+    spiritualGenreOtherText: spiritualGenreOtherText,
+    spiritualFormatCodes: spiritualFormatCodes.value,
+    spiritualPriceFromJpy: spiritualPriceFromJpy.value,
+    spiritualReservationCode: spiritualReservationCode,
+    spiritualHideAddressCode: spiritualHideAddressCode,
+    spiritualHidePhoneCode: spiritualHidePhoneCode
+  };
+}
+
 // その他の情報の読み取り。
 function readOtherFields(body) {
   const otherPriceFromJpy = readOptionalIntegerInRange(body.otherPriceFromJpy, 1, 1000000);
@@ -1782,6 +1964,13 @@ function buildProfileResponse(profileData) {
     rentalDeliveryCode: typeof data.rentalDeliveryCode === "string" ? data.rentalDeliveryCode : "",
     rentalReservationCode: typeof data.rentalReservationCode === "string" ? data.rentalReservationCode : "",
     rentalLicenseNumber: typeof data.rentalLicenseNumber === "string" ? data.rentalLicenseNumber : "",
+    spiritualGenreCodes: Array.isArray(data.spiritualGenreCodes) ? data.spiritualGenreCodes : [],
+    spiritualGenreOtherText: typeof data.spiritualGenreOtherText === "string" ? data.spiritualGenreOtherText : "",
+    spiritualFormatCodes: Array.isArray(data.spiritualFormatCodes) ? data.spiritualFormatCodes : [],
+    spiritualPriceFromJpy: Number.isInteger(data.spiritualPriceFromJpy) ? data.spiritualPriceFromJpy : null,
+    spiritualReservationCode: typeof data.spiritualReservationCode === "string" ? data.spiritualReservationCode : "",
+    spiritualHideAddressCode: typeof data.spiritualHideAddressCode === "string" ? data.spiritualHideAddressCode : "",
+    spiritualHidePhoneCode: typeof data.spiritualHidePhoneCode === "string" ? data.spiritualHidePhoneCode : "",
     otherPriceFromJpy: Number.isInteger(data.otherPriceFromJpy) ? data.otherPriceFromJpy : null,
     otherReservationCode: typeof data.otherReservationCode === "string" ? data.otherReservationCode : "",
     businessFormCodes: Array.isArray(data.businessFormCodes) ? data.businessFormCodes : [],
@@ -1794,10 +1983,16 @@ function buildProfileResponse(profileData) {
   };
 }
 
-// 保存時のModeration対象の文章(紹介文＋営業時間の補足)。保存済みの moderatedText と
-// 同じ組み立て方で比べるため、保存処理と公開条件の確認の両方でこの関数を使う。
-function buildProfileModerationText(description, businessHours) {
-  return [description, businessHours && typeof businessHours === "object" ? businessHours.note : ""]
+// 保存時のModeration対象の文章(紹介文＋営業時間の補足＋占い・ヒーリングの
+// 「その他」自由入力)。保存済みの moderatedText と同じ組み立て方で比べるため、
+// 保存処理と公開条件の確認の両方でこの関数を使う。自由入力が未設定の既存店は
+// 組み立て結果が従来と同一になる(空文字は filter で落ちる)。
+function buildProfileModerationText(description, businessHours, spiritualGenreOtherText) {
+  return [
+    description,
+    businessHours && typeof businessHours === "object" ? businessHours.note : "",
+    typeof spiritualGenreOtherText === "string" ? spiritualGenreOtherText : ""
+  ]
     .filter(Boolean)
     .join("\n");
 }
@@ -1817,7 +2012,7 @@ async function callTextModeration(storeName, text, deps) {
 // 紹介文・営業時間の補足をModerationにかける。flagged → 保存しない、
 // Moderationが使えない → 例外(呼び出し元は保存せず503)。
 async function moderateProfileText(storeName, fields, deps) {
-  const text = buildProfileModerationText(fields.description, fields.businessHours);
+  const text = buildProfileModerationText(fields.description, fields.businessHours, fields.spiritualGenreOtherText);
 
   if (text === "") {
     return { flagged: false, text: "" };
@@ -2052,7 +2247,7 @@ export function evaluateStorePublishConditions(input) {
     moderation:
       profile.moderationStatus === "passed" &&
       typeof profile.moderatedText === "string" &&
-      profile.moderatedText === buildProfileModerationText(profile.description, profile.businessHours),
+      profile.moderatedText === buildProfileModerationText(profile.description, profile.businessHours, profile.spiritualGenreOtherText),
     owner: input.ownerActive === true,
     store_active: isEditableStore(account),
     location: hasValidCoordinates(account) || hasMobileActivityArea(account),
@@ -2208,6 +2403,9 @@ export async function handleStoreProfileGet(request, response, deps) {
         lessonGenreCodes: STORE_LESSON_GENRE_CODES,
         lessonAudienceCodes: STORE_LESSON_AUDIENCE_CODES,
         rentalGenreCodes: STORE_RENTAL_GENRE_CODES,
+        spiritualGenreCodes: STORE_SPIRITUAL_GENRE_CODES,
+        spiritualFormatCodes: STORE_SPIRITUAL_FORMAT_CODES,
+        spiritualGenreMax: STORE_SPIRITUAL_GENRE_MAX,
         photosMax: STORE_PHOTOS_MAX
       }
     });
@@ -2296,7 +2494,7 @@ export async function handleStoreProfileUpdate(request, response, deps) {
     // 文章が前回の確認済みの内容から変わった時だけModerationを呼ぶ。
     const moderationTextBefore =
       typeof profileBefore.moderatedText === "string" ? profileBefore.moderatedText : null;
-    const nextText = buildProfileModerationText(input.fields.description, input.fields.businessHours);
+    const nextText = buildProfileModerationText(input.fields.description, input.fields.businessHours, input.fields.spiritualGenreOtherText);
     let moderationUpdate = {};
 
     if (nextText !== moderationTextBefore) {
@@ -2865,6 +3063,15 @@ function readPublicBusinessHours(value) {
 // linkedListingIds(有効な紐付けの無料掲載ID)は STEP 4C-2 で追加(お気に入りの別名用)。
 // 紐付けのclaimId・運営者・申請者などの情報は返さない。
 function buildPublicStoreProfile(storeId, account, profile, linkedListingIds, planTier) {
+  // 2026-12-21追加｜占い・ヒーリングの住所・電話を載せない設定(案1：登録時の住所は
+  // 必須のまま、旅行者表示だけ切り替える)。hideAddress="available" の時は、住所を
+  // 都道府県＋市区町村までに切り、座標を返さない(地図・距離・ピンの対象にならない。
+  // 住所なし(mobile)店舗と同じ扱い)。未設定・"unavailable" の既存店は表示不変。
+  // カテゴリを変えた後も、本人の「載せない」意思を優先して抑制を続ける。
+  const hideAddress = profile.spiritualHideAddressCode === "available";
+  const hidePhone = profile.spiritualHidePhoneCode === "available";
+  const spiritualGenreCodes = readPublicCodes(profile.spiritualGenreCodes, STORE_SPIRITUAL_GENRE_CODES)
+    .slice(0, STORE_SPIRITUAL_GENRE_MAX);
   const store = {
     id: PUBLIC_STORE_ID_PREFIX + storeId,
     listingType: PUBLIC_STORE_LISTING_TYPE,
@@ -2891,12 +3098,14 @@ function buildPublicStoreProfile(storeId, account, profile, linkedListingIds, pl
       // 住所なし(mobile)の店舗は、表示用の住所として活動エリア(都道府県＋市区町村)を返す
       // (カードの住所行と地域検索の判定がこの文字列を使うため)。
       formattedAddress:
-        account.locationMode === "mobile"
+        account.locationMode === "mobile" || hideAddress
           ? readPublicText(account.prefecture) + readPublicText(account.city)
           : readPublicText(account.locationFormattedAddress),
       locationMode: account.locationMode === "mobile" ? "mobile" : "fixed",
-      latitude: account.latitude,
-      longitude: account.longitude
+      // 住所を載せない設定の印(店舗ページの構造化データで番地相当を出さないため)。
+      addressHidden: hideAddress,
+      latitude: hideAddress ? null : account.latitude,
+      longitude: hideAddress ? null : account.longitude
     },
     businessHours: readPublicBusinessHours(profile.businessHours),
     // 2026-12-10追加｜宿泊の情報(表示は店舗ページ側でカテゴリ「宿泊」の時だけ)。
@@ -3001,6 +3210,17 @@ function buildPublicStoreProfile(storeId, account, profile, linkedListingIds, pl
       reservationCode: readPublicCategoryCode(profile.rentalReservationCode, STORE_CATEGORY_RESERVATION_CODES),
       licenseNumber: readPublicText(profile.rentalLicenseNumber)
     },
+    // 2026-12-21追加｜占い・ヒーリングの情報(表示は店舗ページ側で該当カテゴリの時だけ)。
+    // 「その他」自由入力は、「その他」を選んでいる時だけ返す。
+    spiritual: {
+      genreCodes: spiritualGenreCodes,
+      genreOtherText: spiritualGenreCodes.includes("other") ? readPublicText(profile.spiritualGenreOtherText) : "",
+      formatCodes: readPublicCodes(profile.spiritualFormatCodes, STORE_SPIRITUAL_FORMAT_CODES),
+      priceFromJpy: readPublicIntegerInRange(profile.spiritualPriceFromJpy, 1, 1000000),
+      reservationCode: readPublicCategoryCode(profile.spiritualReservationCode, STORE_CATEGORY_RESERVATION_CODES),
+      hideAddressCode: readPublicCategoryCode(profile.spiritualHideAddressCode, STORE_CATEGORY_AVAILABILITY_CODES),
+      hidePhoneCode: readPublicCategoryCode(profile.spiritualHidePhoneCode, STORE_CATEGORY_AVAILABILITY_CODES)
+    },
     other: {
       priceFromJpy: readPublicIntegerInRange(profile.otherPriceFromJpy, 1, 1000000),
       reservationCode: readPublicCategoryCode(profile.otherReservationCode, STORE_CATEGORY_AVAILABILITY_CODES)
@@ -3023,16 +3243,18 @@ function buildPublicStoreProfile(storeId, account, profile, linkedListingIds, pl
   if (planTier === "free") {
     // 無料オーナーカードは基本情報(店名・住所・営業時間・電話番号)まで。
     // 電話番号は無料カードのモーダル表示用にだけ返す(有料は店舗ページの contact で出す)。
-    store.phone = typeof validateImadakePhone(profile.phone) === "string"
-      ? validateImadakePhone(profile.phone)
-      : "";
+    store.phone = hidePhone
+      ? ""
+      : typeof validateImadakePhone(profile.phone) === "string"
+        ? validateImadakePhone(profile.phone)
+        : "";
     // 写真は3枚まで。業種別の詳しい項目・Webサイト・設備等は有料カードの内容として出さない。
     store.photos = store.photos.slice(0, STORE_FREE_PHOTOS_MAX);
     store.websiteUrl = "";
     store.featureCodes = [];
     store.paymentMethodCodes = [];
     ["lodging", "handmade", "gourmet", "cafe", "shopping", "sightseeing", "nightlife",
-      "beauty", "fitness", "pet", "photo", "lessons", "rental", "other"].forEach(function(key) {
+      "beauty", "fitness", "pet", "photo", "lessons", "rental", "spiritual", "other"].forEach(function(key) {
       Object.keys(store[key]).forEach(function(field) {
         store[key][field] = Array.isArray(store[key][field]) ? [] : typeof store[key][field] === "string" ? "" : null;
       });
@@ -3053,7 +3275,8 @@ function readPublicContactUrl(value) {
 
 export function buildPublicStoreContact(profile) {
   const source = profile || {};
-  const phone = validateImadakePhone(source.phone);
+  // 占い・ヒーリングの「電話番号は載せない」設定時は、店舗ページにも電話を出さない。
+  const phone = source.spiritualHidePhoneCode === "available" ? "" : validateImadakePhone(source.phone);
   const reservationUrl = readPublicContactUrl(source.reservationUrl);
   const shopUrl = readPublicContactUrl(source.shopUrl);
   const socialLinks = (Array.isArray(source.socialLinks) ? source.socialLinks : [])

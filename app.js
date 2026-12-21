@@ -791,6 +791,7 @@ const CATEGORY_TRANSLATION_KEYS_BY_INTERNAL_CATEGORY = {
   "写真・撮影": "category_photo",
   "習い事・教室": "category_lessons",
   レンタル: "category_rental",
+  "占い・ヒーリング": "category_spiritual",
   宿泊: "category_lodging",
   パワースポット: "category_power_spot",
   お知らせ: "category_notice"
@@ -941,6 +942,17 @@ function getCategoryDisplay(
 
       visualClass:
         "visual-rental"
+    },
+
+    "占い・ヒーリング": {
+      categoryText:
+        "占い・ヒーリング",
+
+      emoji:
+        "🔮",
+
+      visualClass:
+        "visual-spiritual"
     },
 
     宿泊: {
@@ -3838,6 +3850,7 @@ const STORE_PROFILE_CATEGORY_TO_INTERNAL = {
   photo: "写真・撮影",
   lessons: "習い事・教室",
   rental: "レンタル",
+  spiritual: "占い・ヒーリング",
   lodging: "宿泊"
 };
 
