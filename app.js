@@ -20488,6 +20488,22 @@ function getShopAddressHtml(address) {
     return escapeHtml(address);
   }
 
+  // 2026-12-21 外部レビュー指摘｜住所が市区町村名だけ(無料掲載等)の場合は
+  // 地名として表示言語に変換する。番地入りの住所は日本語表記のまま案内を添える。
+  const trimmedAddress =
+    typeof address === "string" ? address.trim() : "";
+  if (
+    trimmedAddress !== "" &&
+    trimmedAddress.length <= 12 &&
+    !/[0-9０-９\s\-]/.test(trimmedAddress)
+  ) {
+    const convertedAddress =
+      formatPlaceNameForCurrentLanguage(trimmedAddress);
+    if (convertedAddress !== trimmedAddress) {
+      return escapeHtml(convertedAddress);
+    }
+  }
+
   return (
     '<span class="address-language-note">' +
     escapeHtml(getMachinauTranslation("shop_address_in_japanese_label", language)) +

@@ -393,7 +393,7 @@
 <body class="machinau-page">
 <div id="shopLangNotice" hidden style="margin:12px;padding:12px;border:1px solid #ccc;border-radius:8px;"></div>
 <script>
-(function(){var lang="ja";try{var p=new URLSearchParams(location.search).get("lang");var s=localStorage.getItem("machinauLanguage");var n=(navigator.language||"").toLowerCase();lang=(p==="en"||p==="zh-TW")?p:((s==="en"||s==="zh-TW")?s:(n.indexOf("zh")===0?"zh-TW":(n.indexOf("ja")===0?"ja":"en")));}catch(e){}
+(function(){var lang="ja";try{var p=new URLSearchParams(location.search).get("lang");var s=localStorage.getItem("machinauLanguage");var n=(navigator.language||"").toLowerCase();lang=(p==="ja"||p==="en"||p==="zh-TW")?p:((s==="en"||s==="zh-TW")?s:(n.indexOf("zh")===0?"zh-TW":(n.indexOf("ja")===0?"ja":"en")));}catch(e){}
 if(lang!=="ja"){var el=document.getElementById("shopLangNotice");el.hidden=false;el.textContent=(lang==="zh-TW")?"本頁目前僅提供日文版。店家註冊與管理畫面可使用繁體中文；使用條款與隱私權政策僅提供日文版。":"This page is currently available in Japanese only. Shop registration and management screens are available in English; the Terms of Use and Privacy Policy are in Japanese only.";}})();
 </script>
 

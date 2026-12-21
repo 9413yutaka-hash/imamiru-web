@@ -26,7 +26,7 @@ t("英語description上限が600", enDesc && enDesc[1] === "600", enDesc && enDe
 t("翻訳プロンプトに上限を伝えている", api.includes("LENGTH LIMITS") && api.includes("Never end a field in the middle"));
 t("文末・単語の切れ目で切る安全弁がある", api.includes("function truncateTranslatedRegionTodayInfoText"));
 t("翻訳組み立てが安全弁を使う", (api.match(/truncateTranslatedRegionTodayInfoText\(/g) || []).length >= 6);
-t("旧キャッシュ無効化の版数が入っている", api.includes("region-today-info-translation-v3:"));
+t("旧キャッシュ無効化の版数が入っている", api.includes("region-today-info-translation-v4:"));
 
 // 安全弁の実挙動（関数を抜き出して実行）
 const fnSrc = api.match(/function truncateTranslatedRegionTodayInfoText\([\s\S]*?\n\}\n/)[0];
