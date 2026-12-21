@@ -24777,6 +24777,15 @@ function getColumnArticleSummaryFromData(
   };
 }
 
+
+// 既知の誤訳を含む翻訳キャッシュは完成扱いにしない(原文が変わらなくても
+// 次回表示で再翻訳させる)。耳がキーン=ears ring等の指摘対応。
+function hasKnownColumnTranslationMistranslation(texts) {
+  const joined = (Array.isArray(texts) ? texts : [texts])
+    .filter(function(t){ return typeof t === "string"; }).join("\n");
+  return /ears ring|ear ringing|liability insurance|self-burden|Kan gen Hotel|Sesokojima|\[here\]/i.test(joined);
+}
+
 // SEO(2026-10-24)｜保存済みの翻訳が今の原文に対して完成しているか(読むだけ。翻訳の生成・保存はしない)。
 // 見出し・説明(summary)と本文(content)の両方が status "ready" で、原文のハッシュが一致する時だけ true。
 function isColumnArticleTranslationReady(
@@ -24810,7 +24819,11 @@ function isColumnArticleTranslationReady(
         computeColumnArticleSummaryHash(
           summarySource.title,
           summarySource.description
-        )
+        ) &&
+      !hasKnownColumnTranslationMistranslation([
+        translation.summary.title,
+        translation.summary.description
+      ])
     );
 
   const content =
@@ -24826,7 +24839,10 @@ function isColumnArticleTranslationReady(
       translation.content.sourceHash ===
         computeShopMessageHash(
           content
-        )
+        ) &&
+      !hasKnownColumnTranslationMistranslation(
+        translation.content.content
+      )
     );
 
   return summaryReady && contentReady;
@@ -24879,7 +24895,11 @@ function readReadyColumnArticleSummaryTranslations(
         typeof summary.title === "string" &&
         summary.title.trim() !== "" &&
         typeof summary.description === "string" &&
-        summary.description.trim() !== ""
+        summary.description.trim() !== "" &&
+        !hasKnownColumnTranslationMistranslation([
+          summary.title,
+          summary.description
+        ])
       ) {
         result[language] =
           {
@@ -24987,6 +25007,14 @@ function buildColumnArticleSummaryTranslationPrompt(
         "different-sounding name; use the standard, widely-recognized " +
         "English romanization instead of inventing one. ") +
 
+    (targetLanguage === "en"
+      ? "\n- Glossary: 免責補償 = collision damage waiver (CDW), never " +
+        "\"liability insurance\". 耳がキーンとなる = ears pop / ear " +
+        "pressure, never \"ears ring\" or \"ringing\". 自己負担 = " +
+        "out-of-pocket cost, never \"self-burden\". 還元ホテル = " +
+        "Kangen Hotel (keep the name whole). 瀬長島 = Senaga Island, " +
+        "never Sesokojima. Never output placeholder text such as [here]. "
+      : "") +
     "\n\nOUTPUT: respond with a JSON object of exactly this form: " +
     "{\"items\":[{\"id\":\"...\",\"title\":\"...\"," +
     "\"description\":\"...\"}, ...]}. Output nothing else — no " +
@@ -25378,7 +25406,11 @@ async function claimColumnArticleSummaryTranslationGeneration(
       if (
         existingSummaryTranslation &&
         existingSummaryTranslation.status === "ready" &&
-        existingSummaryTranslation.sourceHash === sourceHash
+        existingSummaryTranslation.sourceHash === sourceHash &&
+        !hasKnownColumnTranslationMistranslation([
+          existingSummaryTranslation.title,
+          existingSummaryTranslation.description
+        ])
       ) {
         return {
           outcome: "ready",
@@ -25585,6 +25617,14 @@ function buildColumnArticleContentTranslationPrompt(
     "\n- The output must be plain text only — no HTML tags, no " +
     "Markdown formatting (no \"#\", \"*\", \"-\", or similar markup). " +
 
+    (targetLanguage === "en"
+      ? "\n- Glossary: 免責補償 = collision damage waiver (CDW), never " +
+        "\"liability insurance\". 耳がキーンとなる = ears pop / ear " +
+        "pressure, never \"ears ring\" or \"ringing\". 自己負担 = " +
+        "out-of-pocket cost, never \"self-burden\". 還元ホテル = " +
+        "Kangen Hotel (keep the name whole). 瀬長島 = Senaga Island, " +
+        "never Sesokojima. Never output placeholder text such as [here]. "
+      : "") +
     "\n\nOUTPUT: respond with a JSON object of exactly this form: " +
     "{\"content\":\"...\"}. Output nothing else — no preamble, no " +
     "explanation, no markdown.";
@@ -25886,7 +25926,10 @@ async function claimColumnArticleContentTranslationGeneration(
       if (
         existingContentTranslation &&
         existingContentTranslation.status === "ready" &&
-        existingContentTranslation.sourceHash === sourceHash
+        existingContentTranslation.sourceHash === sourceHash &&
+        !hasKnownColumnTranslationMistranslation(
+          existingContentTranslation.content
+        )
       ) {
         return {
           outcome: "ready",
@@ -26582,7 +26625,7 @@ function getColumnArticlePlainHeadingText(
     /https?:\/\//.test(text) ||
     text.includes("[") ||
     text.includes("**") ||
-    /^[※・\-「『]/.test(text) ||
+    /^[※・\-「『#▫■□●◆▶►]/.test(text) ||
     /(?:です|ます|でした|ました|である|だ)$/.test(text) ||
     text === "マチナウ運営" ||
     text === "Machinau Team" ||
@@ -26772,7 +26815,7 @@ function buildColumnArticleParagraphsHtml(
 // 読み物の見出し・太字｜本格的なMarkdownではなく、この2種類だけを扱う。
 // 「## 」(半角#2つ＋空白)で始まる行＝小見出し。
 const COLUMN_ARTICLE_HEADING_LINE_PATTERN =
-  /^\s*##[ \t\u3000]+(\S.*)$/;
+  /^\s*##[ \t\u3000]*(\S.*)$/;
 
 // 既存記事の見出しの書き方「▫️なぜ耳がキーンとなるのか？」等の記号付き行と、
 // 行全体が「【見出し】」の行も小見出しにする(記号・括弧は表示しない)。
@@ -28457,7 +28500,11 @@ async function loadRelatedColumnArticlesForRender(
                   summarySource.description
                 ) &&
               typeof cachedSummary.title === "string" &&
-              cachedSummary.title !== ""
+              cachedSummary.title !== "" &&
+              !hasKnownColumnTranslationMistranslation([
+                cachedSummary.title,
+                cachedSummary.description
+              ])
             ) {
               displayTitle =
                 cachedSummary.title;

@@ -2832,6 +2832,16 @@ const MACHINAU_TRANSLATIONS = {
     en: "Spotted Nearby and Just for Now posts are, in principle, published right away after a safety check. Depending on the content, the Machinau team may review a post before publishing it.",
     "zh-TW": "「街頭發現」與「今日限定」貼文原則上會在安全確認後立即公開。視內容而定，可能會先由營運團隊確認再公開。"
   },
+  post_street_form_lead: {
+    ja: "街の発見は、安全確認のうえ原則すぐ公開されます。内容によっては、運営が確認してから公開します。",
+    en: "Spotted Nearby posts are, in principle, published right away after a safety check. Depending on the content, the Machinau team may review a post before publishing it.",
+    "zh-TW": "「街頭發現」貼文原則上會在安全確認後立即公開。視內容而定，可能會先由營運團隊確認再公開。"
+  },
+  post_street_security_note: {
+    ja: "街の発見は、安全確認のうえ原則すぐ公開されます。内容によっては、運営が確認してから公開します。このページで、パスワードやカード情報を入力することはありません。",
+    en: "Spotted Nearby posts are, in principle, published right away after a safety check. Depending on the content, the Machinau team may review a post before publishing it. You will never be asked for passwords or card details on this page.",
+    "zh-TW": "「街頭發現」貼文原則上會在安全確認後立即公開。視內容而定，可能會先由營運團隊確認再公開。這個頁面不會要求您輸入密碼或信用卡資訊。"
+  },
   post_mode_question: {
     ja: "どんな「今」を届けますか？",
     en: "What would you like to share?",
@@ -2858,7 +2868,7 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "重新選擇"
   },
   post_photo_notice: {
-    ja: "写真は最大5枚まで選択できます。 1枚目の写真がトップページのメイン画像になります。 写真を付けずに投稿することもできます。",
+    ja: "写真は最大5枚まで選択できます。1枚目の写真がトップページのメイン画像になります。写真を付けずに投稿することもできます。",
     en: "You can choose up to 5 photos. The first photo becomes the main image on the top page. You can also post without photos.",
     "zh-TW": "照片最多可選擇 5 張。第 1 張照片將成為首頁的主圖。也可以不附照片發布。"
   },
