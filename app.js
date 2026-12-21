@@ -14851,8 +14851,13 @@ async function fetchColumnArticleSummaryTranslations(
 // initGoogleMap()本体・updateShopMarkers()・showCurrentLocationMarker()・
 // showShopInfoWindow()・getLocation()には一切触れない。
 
+// language=ja&region=JP固定：Geocoderの住所要素(都道府県・市区町村名)を
+// ブラウザ言語によらず日本語で受け取るため。指定が無いと英語ブラウザでは
+// 「Okinawa」「Onna」のように返り、日本語名との完全一致で地域解決する
+// 街の掲示板が開けなくなる(2026-12-21 外部レビュー指摘)。地域名は
+// サーバー側の地域台帳のキーにもなるため、言語で表記が割れるのも防ぐ。
 const GOOGLE_MAPS_SCRIPT_URL =
-  "https://maps.googleapis.com/maps/api/js?key=AIzaSyC7LLuNBYIXKT1YcrIaiuwyFssKQyMMjkU&libraries=places";
+  "https://maps.googleapis.com/maps/api/js?key=AIzaSyC7LLuNBYIXKT1YcrIaiuwyFssKQyMMjkU&libraries=places&language=ja&region=JP";
 
 let googleMapsLoadPromise = null;
 
