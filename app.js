@@ -791,7 +791,7 @@ function getCategoryDisplay(
   const categorySettings = {
     グルメ: {
       categoryText:
-        "グルメ・飲食店",
+        "グルメ",
 
       emoji:
         "🍜",
@@ -1005,7 +1005,7 @@ function getCategoryDisplay(
   // 表示ラベル(categoryText)だけを選択言語の辞書で差し替える。内部の
   // category値・emoji・visualClassには一切触れない(translations.js未読込・
   // 未対応カテゴリーの場合は何もせず日本語のまま返す)。
-  // 選択言語が日本語(正本)の場合は、既存のcategoryText(「グルメ・飲食店」等の
+  // 選択言語が日本語(正本)の場合は、既存のcategoryText(「ショッピング・お土産」等の
   // 詳しい表記)をそのまま使い続けるため上書きしない。翻訳辞書のja値は
   // カテゴリーボタン等の短いラベル用であり、この長い表記とは別物のため。
   const translationKey =
@@ -20512,6 +20512,16 @@ function getShopAddressHtml(address) {
   const language =
     getCurrentMachinauLanguage();
 
+  // 日本語以外の表示では、番地の全角数字・全角ハイフンを半角にして読みやすくする
+  // (住所の原文自体は変えない。表示だけの正規化)。
+  const normalizeAddressDigits = function (text) {
+    return String(text)
+      .replace(/[０-９]/g, function (ch) {
+        return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+      })
+      .replace(/[－−]/g, "-");
+  };
+
   if (language === MACHINAU_DEFAULT_LANGUAGE) {
     return escapeHtml(address);
   }
@@ -20558,7 +20568,7 @@ function getShopAddressHtml(address) {
       return (
         escapeHtml(convertedPrefix) +
         (restPart !== ""
-          ? ' <span lang="ja">' + escapeHtml(restPart) + "</span>"
+          ? ' <span lang="ja">' + escapeHtml(normalizeAddressDigits(restPart)) + "</span>"
           : "")
       );
     }
@@ -20568,7 +20578,7 @@ function getShopAddressHtml(address) {
     '<span class="address-language-note">' +
     escapeHtml(getMachinauTranslation("shop_address_in_japanese_label", language)) +
     '</span><br><span lang="ja">' +
-    escapeHtml(address) +
+    escapeHtml(normalizeAddressDigits(address)) +
     "</span>"
   );
 }
