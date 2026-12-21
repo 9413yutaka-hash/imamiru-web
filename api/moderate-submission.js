@@ -14629,12 +14629,13 @@ function computeRegionTodayInfoFindingsHash(
       findings
     );
 
-  // 2026-12-21｜翻訳文の上限を言語別に広げたため、旧上限で途中で
-  // 切れて保存された翻訳キャッシュを無効化する。版数を混ぜることで
+  // 2026-12-21｜v2: 翻訳文の上限を言語別に広げたため、旧上限で途中で
+  // 切れて保存された翻訳キャッシュを無効化。v3: 用語集(井戸=水井等)を
+  // 追加したため、旧用語集の訳も無効化する。版数を混ぜることで
   // 既存キャッシュはsourceHash不一致となり、次回表示時に作り直される。
   return createHash("sha256")
     .update(
-      "region-today-info-translation-v2:" +
+      "region-today-info-translation-v3:" +
         canonicalJson,
       "utf8"
     )
@@ -14720,6 +14721,21 @@ function buildRegionTodayInfoTranslationPrompt(
     "well-known place, you may use it; otherwise translate/transliterate " +
     "conservatively rather than inventing a name. " +
 
+    "\n- Preserve every negation exactly (ない / なし / ず): never " +
+    "drop or reverse a negative. " +
+    (targetLanguage === "zh-TW"
+      ? "\n- Glossary: マチナウ = Machinau (always this spelling; " +
+        "never katakana, never MachiNau). 宿泊 = 住宿 (never 宿泊). " +
+        "発信 = 發布 or 宣傳 (never 發信). 井戸 = 水井 " +
+        "(井戸信仰 = 水井信仰, never 井戶信仰). 沖縄 = 沖繩, " +
+        "那覇 = 那霸. 車なし = 不開車 / 沒有車 (never 搭車). " +
+        "Place names in standard Traditional Chinese characters used " +
+        "in Taiwan; never Simplified Chinese. "
+      : "\n- Glossary: マチナウ = Machinau (always this spelling, " +
+        "never MachiNau). サングヮー = Sangwā. 瀬長島 = Senaga Island, " +
+        "never Sesokojima. 車なしでも = even without a car. " +
+        "Never output placeholder text such as [here]. ") +
+
     "\n\nOUTPUT: respond with a JSON object of exactly this form: " +
     "{\"findings\":[{\"index\":0,\"area\":\"...\",\"name\":\"...\"," +
     "\"time\":\"...\",\"place\":\"...\",\"description\":\"...\"}, ...]}. " +
@@ -14781,11 +14797,28 @@ function buildTranslatedRegionTodayInfoFindings(
     const originalFinding =
       originalFindings[index];
 
+    // 用語集の決定的な安全弁：AIが旧表記を出しても保存前に直す。
+    const applyEventTranslationGlossary =
+      function(text) {
+        if (typeof text !== "string") {
+          return text;
+        }
+        let result = text.replace(/マチナウ/g, "Machinau");
+        if (targetLanguage === "zh-TW") {
+          result = result
+            .replace(/井戶信仰/g, "水井信仰")
+            .replace(/井戸信仰/g, "水井信仰");
+        }
+        return result;
+      };
+
     const description =
-      stripCitationArtifactsFromAiText(
-        truncateTranslatedRegionTodayInfoText(
-          aiItem.description,
-          translatedMaxLengths.description
+      applyEventTranslationGlossary(
+        stripCitationArtifactsFromAiText(
+          truncateTranslatedRegionTodayInfoText(
+            aiItem.description,
+            translatedMaxLengths.description
+          )
         )
       );
 
@@ -14796,27 +14829,35 @@ function buildTranslatedRegionTodayInfoFindings(
     translatedFindings.push(
       {
         area:
-          truncateTranslatedRegionTodayInfoText(
-            aiItem.area,
-            translatedMaxLengths.area
+          applyEventTranslationGlossary(
+            truncateTranslatedRegionTodayInfoText(
+              aiItem.area,
+              translatedMaxLengths.area
+            )
           ),
 
         name:
-          truncateTranslatedRegionTodayInfoText(
-            aiItem.name,
-            translatedMaxLengths.name
+          applyEventTranslationGlossary(
+            truncateTranslatedRegionTodayInfoText(
+              aiItem.name,
+              translatedMaxLengths.name
+            )
           ),
 
         time:
-          truncateTranslatedRegionTodayInfoText(
-            aiItem.time,
-            translatedMaxLengths.time
+          applyEventTranslationGlossary(
+            truncateTranslatedRegionTodayInfoText(
+              aiItem.time,
+              translatedMaxLengths.time
+            )
           ),
 
         place:
-          truncateTranslatedRegionTodayInfoText(
-            aiItem.place,
-            translatedMaxLengths.place
+          applyEventTranslationGlossary(
+            truncateTranslatedRegionTodayInfoText(
+              aiItem.place,
+              translatedMaxLengths.place
+            )
           ),
 
         description: description,
@@ -24927,7 +24968,7 @@ function getColumnArticleSummaryFromData(
 function hasKnownColumnTranslationMistranslation(texts) {
   const joined = (Array.isArray(texts) ? texts : [texts])
     .filter(function(t){ return typeof t === "string"; }).join("\n");
-  return /ears ring|ear ringing|liability insurance|self-burden|Kan gen Hotel|Sesokojima|\[here\]|MachiNau|Sanguwā|sanguwā|マチナウ|宿泊和|宿泊與|發信|井戶信仰/.test(joined);
+  return /ears ring|ear ringing|liability insurance|self-burden|Kan gen Hotel|Sesokojima|\[here\]|MachiNau|Sanguwā|sanguwā|マチナウ|宿泊和|宿泊與|發信|井戶信仰|搭車遊覽觀光景點/.test(joined);
 }
 
 // SEO(2026-10-24)｜保存済みの翻訳が今の原文に対して完成しているか(読むだけ。翻訳の生成・保存はしない)。
@@ -25145,6 +25186,9 @@ function buildColumnArticleSummaryTranslationPrompt(
     "exactly one entry per input item, with the same \"id\" value. " +
     "\n- Never change or invent numbers, dates, place names, or facts — " +
     "translate the wording only, never the underlying fact. " +
+    "\n- Preserve every negation exactly (ない / なし / ず / でも〜ない): " +
+    "never drop or reverse a negative, and never turn 'without X' into " +
+    "'with X'. " +
     (targetLanguage === "zh-TW"
       ? "\n- Place names must be written in the standard Traditional " +
         "Chinese characters used in Taiwan (for example 沖繩 for 沖縄 " +
@@ -25162,11 +25206,14 @@ function buildColumnArticleSummaryTranslationPrompt(
         "Kangen Hotel (keep the name whole). 瀬長島 = Senaga Island, " +
         "never Sesokojima. サングヮー = Sangwā (always this spelling). " +
         "マチナウ = Machinau (always this spelling, never MachiNau). " +
+        "車なしでも = even without a car (never drop the negation). " +
         "Never output placeholder text such as [here]. "
       : "\n- Glossary: マチナウ = Machinau (always this spelling; " +
         "never write it in katakana and never MachiNau). 宿泊 = 住宿 " +
         "(never 宿泊). 発信 = 發布 or 宣傳 (never 發信). " +
-        "井戸 = 水井 (井戸信仰 = 水井信仰). 沖縄 = 沖繩, 那覇 = 那霸. ") +
+        "井戸 = 水井 (井戸信仰 = 水井信仰). 沖縄 = 沖繩, 那覇 = 那霸. " +
+        "車なし = 不開車 / 沒有車 (車なしでも = 即使不開車也; never drop " +
+        "the negation and never render it as 搭車). ") +
     "\n- Keep each title within " +
     getColumnArticleTranslatedSummaryMaxLengths(targetLanguage).title +
     " characters and each description within " +
@@ -25260,7 +25307,11 @@ function buildTranslatedColumnArticleSummaries(
 
     if (
       translatedTitle === "" ||
-      translatedDescription === ""
+      translatedDescription === "" ||
+      hasKnownColumnTranslationMistranslation([
+        translatedTitle,
+        translatedDescription
+      ])
     ) {
       return null;
     }
@@ -25765,6 +25816,9 @@ function buildColumnArticleContentTranslationPrompt(
         "translation. ") +
     "\n- Do not invent URLs or web links that are not in the original " +
     "text. " +
+    "\n- Preserve every negation exactly (ない / なし / ず / でも〜ない): " +
+    "never drop or reverse a negative, and never turn 'without X' into " +
+    "'with X'. " +
     "\n- The text may contain placeholders of the form [[MACHINAU_URL_1]], " +
     "[[MACHINAU_URL_2]], and so on. Copy every placeholder into the " +
     "translation exactly as written (same characters, same number), at " +
@@ -25792,11 +25846,14 @@ function buildColumnArticleContentTranslationPrompt(
         "Kangen Hotel (keep the name whole). 瀬長島 = Senaga Island, " +
         "never Sesokojima. サングヮー = Sangwā (always this spelling). " +
         "マチナウ = Machinau (always this spelling, never MachiNau). " +
+        "車なしでも = even without a car (never drop the negation). " +
         "Never output placeholder text such as [here]. "
       : "\n- Glossary: マチナウ = Machinau (always this spelling; " +
         "never write it in katakana and never MachiNau). 宿泊 = 住宿 " +
         "(never 宿泊). 発信 = 發布 or 宣傳 (never 發信). " +
-        "井戸 = 水井 (井戸信仰 = 水井信仰). 沖縄 = 沖繩, 那覇 = 那霸. ") +
+        "井戸 = 水井 (井戸信仰 = 水井信仰). 沖縄 = 沖繩, 那覇 = 那霸. " +
+        "車なし = 不開車 / 沒有車 (車なしでも = 即使不開車也; never drop " +
+        "the negation and never render it as 搭車). ") +
     "\n\nOUTPUT: respond with a JSON object of exactly this form: " +
     "{\"content\":\"...\"}. Output nothing else — no preamble, no " +
     "explanation, no markdown.";
@@ -26400,6 +26457,20 @@ async function resolveColumnArticleContentTranslation(
         ),
         protectedSource.urls
       );
+
+    if (
+      hasKnownColumnTranslationMistranslation(
+        translatedContent
+      )
+    ) {
+      const mistranslationError =
+        new Error("読み物本文の翻訳に既知の誤訳が含まれていました。");
+
+      mistranslationError.isTransient =
+        true;
+
+      throw mistranslationError;
+    }
 
     await saveColumnArticleContentTranslationReadyResult(
       database,

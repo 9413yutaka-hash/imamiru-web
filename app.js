@@ -445,6 +445,13 @@ function switchMachinauLanguage(language) {
   // 投稿リンク(○○について投稿する)を現在の言語で組み立て直す。
   refreshCommunityBoardTextsForCurrentLanguage();
 
+  // 街の今スレッドの選んだ街の注記も、覚えている正式名から今の言語で描き直す。
+  if (typeof setTownNowThreadsAreaNote === "function") {
+    setTownNowThreadsAreaNote(
+      lastTownNowThreadsAreaNoteRegionName
+    );
+  }
+
   // 初心回帰後の新トップ体験 Phase1｜「近くの『今』」パネル・街情報ボタンの
   // 一覧内テキストは、data-i18n属性ではなくbuildAwarenessNoticeText()等が
   // 都度組み立てる文字列のため、applyMachinauLanguage()のdata-i18n一括置換
@@ -3473,6 +3480,11 @@ function setStreetDiscoveryAreaNote(
     return;
   }
 
+  lastTownNowThreadsAreaNoteRegionName =
+    typeof regionName === "string"
+      ? regionName
+      : "";
+
   if (
     typeof regionName !== "string" ||
     regionName === ""
@@ -3702,7 +3714,9 @@ function renderStreetDiscoverySection() {
             shop.address !== ""
           ) {
             placeParts.push(
-              shop.address
+              formatPlaceNameForCurrentLanguage(
+                shop.address
+              )
             );
           }
 
@@ -4843,7 +4857,7 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
         <div class="shop-info-row">
           ${
             shop.locationCity
-              ? `<span class="info-chip info-chip-area">📍 ${escapeHtml(shop.locationCity)}</span>`
+              ? `<span class="info-chip info-chip-area">📍 ${escapeHtml(formatPlaceNameForCurrentLanguage(shop.locationCity, shop.locationPrefecture))}</span>`
               : ""
           }
           ${
@@ -15641,7 +15655,7 @@ function buildRegionRecommendationCardHtml(
     article.regionName.trim() !== ""
       ? `
         <span class="region-recommendation-card-label">
-          ${escapeHtml(article.regionName)}
+          ${escapeHtml(formatPlaceNameForCurrentLanguage(article.regionName))}
         </span>
       `
       : "";
@@ -17560,7 +17574,11 @@ function restoreTownNowThreadsAfterRegionView() {
   }
 }
 
-// 選んだ街の名前の注記(現在地の時は隠す)。街の名前は日本語の正式名のまま、前後の文だけ翻訳する。
+// 選んだ街の名前の注記(現在地の時は隠す)。街の名前は表示言語に合わせて
+// 変換し、言語切替時に描き直せるよう正式名を覚えておく。
+let lastTownNowThreadsAreaNoteRegionName =
+  "";
+
 function setTownNowThreadsAreaNote(
   regionName
 ) {
@@ -17597,7 +17615,9 @@ function setTownNowThreadsAreaNote(
     ) +
     "</span><strong>" +
     escapeHtml(
-      regionName
+      formatPlaceNameForCurrentLanguage(
+        regionName
+      )
     ) +
     '</strong><span data-i18n="town_now_area_note_suffix">' +
     escapeHtml(
@@ -21944,7 +21964,7 @@ function buildRegionRecommendationAreaPickerHtml() {
                   '<button type="button" class="region-recommendation-area-option" data-area="' +
                   escapeHtml(municipalityName) +
                   '">' +
-                  escapeHtml(municipalityName) +
+                  escapeHtml(formatPlaceNameForCurrentLanguage(municipalityName)) +
                   "</button>"
                 );
               }
@@ -27775,7 +27795,7 @@ function buildTodayFeedCardHtml(
   if (item.area !== "") {
     metaParts.push(
       '<span class="feed-area">' +
-        escapeHtml(item.area) +
+        escapeHtml(formatPlaceNameForCurrentLanguage(item.area)) +
         "</span>"
     );
   }
