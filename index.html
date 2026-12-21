@@ -153,7 +153,7 @@
 
   <link
     rel="stylesheet"
-    href="style.css?v=20261221w"
+    href="style.css?v=20261221x"
   >
 
   <!-- トップページ改修(モカ案ブレンド・見た目)｜見出し用の丸ゴシック。
@@ -3280,10 +3280,14 @@
           <h2 id="todayFeedHeading" data-i18n="feed_today_copy_title">今日の街を、近い順に。</h2>
           <p data-i18n="feed_today_copy_text">お店からのお知らせ、<br>今日のイベント、<br>街の人の投稿が、ここに集まります。</p>
         </div>
-        <div class="today-hero-radius">
+        <div class="today-hero-radius is-unselected" id="todayFeedRadius">
           <span data-i18n="feed_radius_label">表示範囲</span>
-          <span class="today-hero-km" id="todayFeedRadiusValue" data-i18n="feed_radius_value">半径 15km</span>
-          <span class="today-hero-order" data-i18n="feed_order_note">距離順・新しい順</span>
+          <span class="today-hero-km" id="todayFeedRadiusValue" data-i18n="feed_radius_value_none">街がまだ選ばれていません</span>
+          <span class="today-hero-order" id="todayFeedOrderNote" data-i18n="feed_order_note" hidden>距離順・新しい順</span>
+          <div class="today-hero-unselected-actions" id="todayFeedUnselectedActions">
+            <button type="button" class="today-hero-use-location" data-location-trigger data-i18n="feed_use_location">現在地を使う</button>
+            <button type="button" class="today-hero-pick-town" id="todayFeedPickTownButton" data-i18n="feed_pick_town">街を選ぶ</button>
+          </div>
         </div>
       </div>
 
@@ -4485,11 +4489,11 @@
   <script src="firebase.js?v=20261115"></script>
 
   <!-- 固定UI文言専用の翻訳辞書(投稿本文は扱わない)。app.jsより先に読み込む -->
-  <script src="translations.js?v=20261221v"></script>
+  <script src="translations.js?v=20261221x"></script>
 
   <!-- 街の掲示板：全国市区町村の選択肢データ(静的・出典クレジットはフッター参照)。app.jsより先に読み込む -->
   <script src="japan-municipalities.js?v=20261115"></script>
-  <script src="japan-place-names-i18n.js?v=20261221v"></script>
+  <script src="japan-place-names-i18n.js?v=20261221x"></script>
 
   <!-- 旅の保存箱｜保存の読み書き(読みもの全文ページと共通)。app.jsより先に読み込む -->
   <script src="saved-items.js?v=20261115"></script>
@@ -4512,7 +4516,7 @@
       window.addEventListener("resize", sync);
     })();
   </script>
-  <script src="app.js?v=20261221v"></script>
+  <script src="app.js?v=20261221x"></script>
   <!-- Google Maps JavaScript APIは常時読み込まず、地図セクション到達時または
        GPS/トイレ検索操作時にapp.jsのensureGoogleMapsLoaded()が動的に読み込む -->
 
