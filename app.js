@@ -15827,8 +15827,10 @@ function renderRegionRecommendationCards() {
   }
 
   if (regionRecommendationBackToCurrentButton) {
+    // 2026-12-21 外部レビュー指摘｜現在地が未取得なら戻る先が無いため出さない。
     regionRecommendationBackToCurrentButton.style.display =
-      isRegionRecommendationManualSelection
+      isRegionRecommendationManualSelection &&
+      isMachinauLocationAcquired()
         ? ""
         : "none";
   }
@@ -16370,11 +16372,26 @@ function buildCommunityBoardPostItemHtml(
         '</a>'
       : "";
 
+  // 2026-12-21 外部レビュー指摘｜掲示板本文は翻訳しないため、
+  // 日本語以外では原文であることを一言添える。
+  const originalNoteHtml =
+    getCurrentMachinauLanguage() !== "ja"
+      ? '<p class="community-board-original-note" data-i18n="community_board_original_japanese">' +
+        escapeHtmlForCommunityBoard(
+          getMachinauTranslation(
+            "community_board_original_japanese",
+            getCurrentMachinauLanguage()
+          )
+        ) +
+        "</p>"
+      : "";
+
   return (
     '<div class="community-board-post-item">' +
       buildCommunityBoardPostMetaHtml(
         post
       ) +
+      originalNoteHtml +
       '<p class="community-board-post-text">' +
       buildCommunityBoardPostTextHtml(
         post
@@ -16487,6 +16504,11 @@ async function fetchCommunityBoardPostsForCurrentArea(
 // が空文字へ戻す)。
 let communityBoardDisplayedAreaName =
   "";
+
+// 2026-12-21 外部レビュー指摘｜言語切替時に掲示板の投稿一覧(日付・
+// 原文注記)も描き直せるよう、直近の描画内容を覚えておく。
+let communityBoardLastRender =
+  null;
 
 // 掲示板の読み込みの順番(現在地・地域の選択で共通)。新しい読み込みを始めたら、それより前の応答では描かない。
 let communityBoardLoadSequence =
@@ -16631,6 +16653,24 @@ function clearCommunityBoardLoading() {
 // しまうのを、ここで掲示板の見出しへ戻す。Firestore再取得はしない。
 function refreshCommunityBoardTextsForCurrentLanguage() {
   if (communityBoardDisplayedAreaName === "") {
+    return;
+  }
+
+  // 2026-12-21 外部レビュー指摘｜見出し・投稿リンクだけでなく、
+  // 投稿一覧の日付表記と原文注記も今の言語で描き直す(再取得なし)。
+  if (communityBoardLastRender) {
+    const lastRender =
+      communityBoardLastRender;
+
+    renderCommunityBoardForCurrentArea(
+      lastRender.regionName,
+      lastRender.posts,
+      lastRender.isManualSelection,
+      lastRender.imageUrl,
+      lastRender.remoteRegionInfo,
+      lastRender.loadFailed
+    );
+
     return;
   }
 
@@ -16782,8 +16822,10 @@ function renderCommunityBoardForCurrentArea(
   }
 
   if (backButton) {
+    // 2026-12-21 外部レビュー指摘｜現在地が未取得なら戻る先が無いため出さない。
     backButton.style.display =
-      isManualSelection
+      isManualSelection &&
+      isMachinauLocationAcquired()
         ? ""
         : "none";
   }
@@ -16901,6 +16943,16 @@ function renderCommunityBoardForCurrentArea(
     typeof regionName === "string"
       ? regionName
       : "";
+
+  communityBoardLastRender =
+    {
+      regionName: regionName,
+      posts: posts,
+      isManualSelection: isManualSelection,
+      imageUrl: imageUrl,
+      remoteRegionInfo: remoteRegionInfo,
+      loadFailed: loadFailed
+    };
 
   if (loadFailed === true) {
     // 街の掲示板 停止防止｜取得エラーは「まだ投稿がありません」と区別して表示する。
@@ -28044,6 +28096,49 @@ function startTodayTickerAutoScroll() {
   });
 }
 
+// 2026-12-21 外部レビュー指摘｜表示範囲の文言を実態に合わせる。
+// お店・投稿は現在地15km／選んだ市区町村だが、イベント(地域情報)は
+// 県内全域が対象のため、その旨まで書く。
+function updateTodayFeedRadiusLabel() {
+  const radiusElement =
+    document.getElementById("todayFeedRadiusValue");
+
+  if (!radiusElement) {
+    return;
+  }
+
+  const language =
+    getCurrentMachinauLanguage();
+
+  let key =
+    "feed_radius_value_none";
+
+  let text =
+    "";
+
+  if (selectedShopRegion) {
+    key =
+      "feed_radius_value_region";
+
+    text =
+      getMachinauTranslation(key, language)
+        .replace("{AREA}", selectedShopRegion.municipalityName)
+        .replace("{PREF}", selectedShopRegion.prefectureName);
+  } else if (isMachinauLocationAcquired()) {
+    key =
+      "feed_radius_value_location";
+
+    text =
+      getMachinauTranslation(key, language);
+  } else {
+    text =
+      getMachinauTranslation(key, language);
+  }
+
+  radiusElement.setAttribute("data-i18n", key);
+  radiusElement.textContent = text;
+}
+
 function renderTodayFeed() {
   const list =
     document.getElementById("todayFeedList");
@@ -28056,6 +28151,7 @@ function renderTodayFeed() {
   }
 
   updateTodayFeedDateLabel();
+  updateTodayFeedRadiusLabel();
 
   const language =
     getCurrentMachinauLanguage();
