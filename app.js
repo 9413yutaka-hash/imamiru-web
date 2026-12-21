@@ -23216,6 +23216,29 @@ if (shopsRegionOtherButtonElement) {
   );
 }
 
+// 今日のフィード未選択時の「街を選ぶ」は、ヒーロー「地域から探す」
+// (#heroActionArea)と同じ既存の地域選択を開く(新しい処理は作らない)。
+const todayFeedPickTownButtonElement =
+  document.getElementById(
+    "todayFeedPickTownButton"
+  );
+
+if (todayFeedPickTownButtonElement) {
+  todayFeedPickTownButtonElement.addEventListener(
+    "click",
+    function() {
+      const heroActionAreaButtonElement =
+        document.getElementById(
+          "heroActionArea"
+        );
+
+      if (heroActionAreaButtonElement) {
+        heroActionAreaButtonElement.click();
+      }
+    }
+  );
+}
+
 // 3. 地域から探す → 既存の都道府県→市区町村の地域選択
 // (#regionRecommendationAreaPicker)。現在地不要。
 const heroActionAreaElement =
@@ -28439,6 +28462,41 @@ function updateTodayFeedRadiusLabel() {
 
   radiusElement.setAttribute("data-i18n", key);
   radiusElement.textContent = text;
+
+  // 2026-12-21 外部レビュー指摘｜未選択時は案内文を小さくし、
+  // 「現在地を使う／街を選ぶ」を出し、「距離順・新しい順」は隠す。
+  // 選択済み(現在地取得・街選択)の表示は従来どおり。
+  const isUnselected =
+    !selectedShopRegion &&
+    !isMachinauLocationAcquired();
+
+  const radiusContainer =
+    document.getElementById("todayFeedRadius");
+
+  if (radiusContainer) {
+    radiusContainer.classList.toggle(
+      "is-unselected",
+      isUnselected
+    );
+  }
+
+  const orderElement =
+    document.getElementById("todayFeedOrderNote");
+
+  if (orderElement) {
+    orderElement.hidden =
+      isUnselected;
+  }
+
+  const unselectedActions =
+    document.getElementById(
+      "todayFeedUnselectedActions"
+    );
+
+  if (unselectedActions) {
+    unselectedActions.hidden =
+      !isUnselected;
+  }
 }
 
 function renderTodayFeed() {

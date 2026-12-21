@@ -162,9 +162,23 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   feed_radius_value_none: {
-    ja: "現在地か街を選んでください",
-    en: "Get your location or pick a town",
-    "zh-TW": "請取得目前位置或選擇地區"
+    ja: "街がまだ選ばれていません",
+    en: "No town selected yet",
+    "zh-TW": "尚未選擇地區"
+  },
+
+  // 2026-12-21 外部レビュー指摘｜未選択時は案内文を小さくし、
+  // 「現在地を使う」を大きく、「街を選ぶ」を小さめの入口にする。
+  feed_use_location: {
+    ja: "現在地を使う",
+    en: "Use my location",
+    "zh-TW": "使用目前位置"
+  },
+
+  feed_pick_town: {
+    ja: "街を選ぶ",
+    en: "Pick a town",
+    "zh-TW": "選擇地區"
   },
 
   community_board_original_japanese: {

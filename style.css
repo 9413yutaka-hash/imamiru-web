@@ -2882,6 +2882,16 @@ body:has(#todayFeedSection) .hero-action-grid {
   display: none;
 }
 
+/* 2026-12-21 外部レビュー指摘｜帯が空で隠れている時は、帯の分の
+   上余白(mainの上padding＋フィードの上margin)も残さない。 */
+.today-ticker[hidden] + main {
+  padding-top: 12px;
+}
+
+body:has(#todayTicker[hidden]) .today-feed-section {
+  margin-top: 0;
+}
+
 .today-ticker-track {
   display: flex;
   width: max-content;
@@ -3018,6 +3028,60 @@ body:has(#todayFeedSection) .hero-action-grid {
 .today-hero-order {
   font-size: 13px;
   color: #3d6071;
+}
+
+.today-hero-order[hidden] {
+  display: none;
+}
+
+/* 2026-12-21 外部レビュー指摘｜未選択時は案内文を小さくし、
+   「現在地を使う」を大きく、「街を選ぶ」を小さめの入口にする
+   (現在地取得が最優先という代表決定は変えない)。 */
+.today-hero-radius.is-unselected .today-hero-km {
+  font-size: 15px;
+  font-weight: 700;
+  color: #3d6071;
+}
+
+.today-hero-unselected-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  max-width: 320px;
+  margin-top: 8px;
+}
+
+.today-hero-unselected-actions[hidden] {
+  display: none;
+}
+
+.today-hero-use-location {
+  min-height: 52px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  color: var(--white);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(5, 144, 194, 0.22);
+}
+
+.today-hero-pick-town {
+  align-self: center;
+  padding: 6px 12px;
+  border: none;
+  background: none;
+  color: #045a6e;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 @media (max-width: 620px) {
