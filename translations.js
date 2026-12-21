@@ -1822,6 +1822,13 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "正在載入刊登中的資訊…"
   },
 
+  // お店カードの紹介文の訳が届くまでの表示(原文が一瞬見えるのを防ぐ)。
+  shop_description_loading: {
+    ja: "紹介文を読み込んでいます…",
+    en: "Loading description…",
+    "zh-TW": "正在載入介紹…"
+  },
+
   more_button: {
     ja: "もっと見る",
     en: "Show More",

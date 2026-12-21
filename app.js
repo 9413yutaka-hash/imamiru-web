@@ -89,6 +89,17 @@ const storeProfileTranslationRetryCounts =
 let storeProfileTranslationInFlight =
   false;
 
+// 2026-12-21 外部レビュー指摘｜英語・繁體中文のカードで紹介文の訳が届くまで
+// 原文(日本語)が一瞬見えるのを防ぐため、訳が無い間は「読み込んでいます…」を出す。
+// 翻訳取得に失敗した店舗("language:firestoreId")はここに入れ、原文表示に戻す
+// (Loadingのまま止まらないようにする)。
+const shopDescriptionTranslationFailedKeys =
+  new Set();
+
+// 頼み直しを一度した店舗(失敗が続いても繰り返し頼まない)。
+const shopDescriptionTranslationRetriedKeys =
+  new Set();
+
 
 // ---- Ver1.7｜多言語化の器(固定UI文言専用) ----
 // ここで扱うのは画面の固定UI文言(見出し・ボタン・カテゴリー表示ラベル等)だけ。
@@ -4071,6 +4082,7 @@ function buildStoreProfileListShop(store) {
     emoji: categoryDisplay.emoji,
     visualClass: categoryDisplay.visualClass,
     message: typeof store.description === "string" ? store.description : "",
+    sourceLanguage: typeof store.sourceLanguage === "string" ? store.sourceLanguage : "",
     // 2026-11-07 G案｜紹介文の訳(取得済みで、今の原文と同じ原文から作った訳だけ)。
     // カード・詳細は無料掲載と同じく translatedMessages を読む(無い時は原文)。
     translatedMessages: getStoreProfileTranslatedMessages(store),
@@ -4800,6 +4812,8 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
   // 404になるため、カード本体・「今の情報を見る」ともモーダルを開く
   // (storePagePathも空になるので全面リンク・詳細リンクは付かない)。
   const isFreeOwnerCard = shop.planTier === "free";
+  const displayMessage = getShopCardDisplayMessage(shop, language);
+  const descriptionPending = isShopDescriptionTranslationPending(shop, language);
   const storePagePath =
     !isFreeOwnerCard &&
     typeof shop.firestoreId === "string" &&
@@ -4849,7 +4863,7 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
       </div>
       <div class="shop-body">
         <h3 class="shop-name">${escapeHtml(shop.name)}</h3>
-        ${getShopCardSummaryHtml(getShopDisplayMessage(shop, language))}
+        ${descriptionPending ? "" : getShopCardSummaryHtml(displayMessage)}
         <div class="shop-category">
           <span class="category-label ${escapeHtml(shop.visualClass)}">${escapeHtml(shop.categoryText)}</span>
         </div>
@@ -4859,7 +4873,7 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
             ? `<span class="user-post-badge store-page-badge">${escapeHtml(getMachinauTranslation("shop_free_owner_card_badge", language))}</span>`
             : `<span class="user-post-badge store-page-badge">${escapeHtml(getMachinauTranslation("shop_store_page_badge", language))}</span>`}
         </div>
-        <p class="shop-description">${escapeHtml(getShopDisplayMessage(shop, language))}</p>
+        <p class="shop-description">${escapeHtml(displayMessage)}</p>
         <div class="shop-info-row">
           ${
             shop.locationCity
@@ -5149,12 +5163,9 @@ function renderShops() {
             getCurrentMachinauLanguage();
 
           const displayMessage =
-            currentCardLanguage !== MACHINAU_DEFAULT_LANGUAGE &&
-            shop.translatedMessages &&
-            typeof shop.translatedMessages[currentCardLanguage] === "string" &&
-            shop.translatedMessages[currentCardLanguage] !== ""
-              ? shop.translatedMessages[currentCardLanguage]
-              : shop.message;
+            getShopCardDisplayMessage(shop, currentCardLanguage);
+          const descriptionPending =
+            isShopDescriptionTranslationPending(shop, currentCardLanguage);
 
           const expiryDisplayText =
             getExpiryDisplayText(
@@ -5330,7 +5341,8 @@ function renderShops() {
 
                 ${
                   // サイト全体改善 第5弾｜紹介文の最初の一文を短い紹介として出す(2行まで)。
-                  getShopCardSummaryHtml(displayMessage)
+                  // 訳の取得中は短い紹介を出さず、本文側の「読み込んでいます…」だけにする。
+                  descriptionPending ? "" : getShopCardSummaryHtml(displayMessage)
                 }
 
                 <div class="shop-category">
@@ -20407,6 +20419,7 @@ function refreshShopTranslationsIfNeeded() {
           shop &&
           typeof shop.message === "string" &&
           shop.message.trim() !== "" &&
+          !shopDescriptionTranslationFailedKeys.has(language + ":" + firestoreId) &&
           !(
             shop.translatedMessages &&
             typeof shop.translatedMessages[language] === "string" &&
@@ -20449,6 +20462,13 @@ function refreshShopTranslationsIfNeeded() {
           null;
 
         if (!translationsByShopId) {
+          // 失敗：Loadingのまま止めず原文表示に戻す(30秒後に頼み直す)。
+          markShopDescriptionTranslationFailed(
+            shopIdsNeedingTranslation,
+            language,
+            true
+          );
+          renderShops();
           return;
         }
 
@@ -20486,7 +20506,20 @@ function refreshShopTranslationsIfNeeded() {
           }
         );
 
-        if (didUpdateAnyShop) {
+        // 応答に訳が無かった店舗はLoadingのまま止めず原文表示に戻す。
+        const missingShopIds =
+          shopIdsNeedingTranslation.filter(function(firestoreId) {
+            return !(
+              typeof translationsByShopId[firestoreId] === "string" &&
+              translationsByShopId[firestoreId] !== ""
+            );
+          });
+
+        if (missingShopIds.length > 0) {
+          markShopDescriptionTranslationFailed(missingShopIds, language, true);
+        }
+
+        if (didUpdateAnyShop || missingShopIds.length > 0) {
           // 取得済みの翻訳をカード・モーダルへ反映するための再描画。
           // renderShops()は末尾で再度refreshShopTranslationsIfNeeded()を
           // 呼ぶが、今回取得した店舗は既にtranslatedMessagesを持つため、
@@ -20498,9 +20531,16 @@ function refreshShopTranslationsIfNeeded() {
     .catch(
       function(error) {
         // 店舗説明の翻訳は補助機能のため、失敗しても既存のTOP画面表示
-        // (日本語原文の表示)には一切影響させない。
+        // (日本語原文の表示)には一切影響させない。Loadingのまま止めず
+        // 原文表示に戻す(30秒後に頼み直す)。
         shopTranslationFetchInFlightKey =
           null;
+        markShopDescriptionTranslationFailed(
+          shopIdsNeedingTranslation,
+          language,
+          true
+        );
+        renderShops();
       }
     );
 }
@@ -20591,6 +20631,66 @@ function getShopDisplayMessage(shop, language) {
     shop.translatedMessages[language] !== ""
     ? shop.translatedMessages[language]
     : shop.message;
+}
+
+// 2026-12-21 外部レビュー指摘｜カードの紹介文の訳がまだ無く、取得待ちの状態か。
+// 取得待ちの間は原文(日本語)を出さず「読み込んでいます…」にする。
+// 取得に失敗した店舗・原文の言語と表示言語が同じ店舗は原文のまま。
+function isShopDescriptionTranslationPending(shop, language) {
+  return (
+    language !== MACHINAU_DEFAULT_LANGUAGE &&
+    typeof shop.message === "string" &&
+    shop.message.trim() !== "" &&
+    shop.sourceLanguage !== language &&
+    !(
+      shop.translatedMessages &&
+      typeof shop.translatedMessages[language] === "string" &&
+      shop.translatedMessages[language] !== ""
+    ) &&
+    !shopDescriptionTranslationFailedKeys.has(language + ":" + shop.firestoreId)
+  );
+}
+
+function getShopCardDisplayMessage(shop, language) {
+  return isShopDescriptionTranslationPending(shop, language)
+    ? getMachinauTranslation("shop_description_loading", language)
+    : getShopDisplayMessage(shop, language);
+}
+
+// 翻訳取得に失敗した店舗を記録し、カードを原文表示に戻す。
+// 無料掲載は少し後に一度だけ頼み直せるよう、記録は30秒で消す。
+function markShopDescriptionTranslationFailed(firestoreIds, language, retryLater) {
+  const keys =
+    firestoreIds.map(function(firestoreId) {
+      return language + ":" + firestoreId;
+    });
+
+  keys.forEach(function(key) {
+    shopDescriptionTranslationFailedKeys.add(key);
+  });
+
+  const retryKeys =
+    retryLater
+      ? keys.filter(function(key) {
+          return !shopDescriptionTranslationRetriedKeys.has(key);
+        })
+      : [];
+
+  retryKeys.forEach(function(key) {
+    shopDescriptionTranslationRetriedKeys.add(key);
+  });
+
+  if (retryKeys.length > 0) {
+    setTimeout(function() {
+      retryKeys.forEach(function(key) {
+        shopDescriptionTranslationFailedKeys.delete(key);
+      });
+
+      if (getCurrentMachinauLanguage() === language) {
+        renderShops();
+      }
+    }, 30000);
+  }
 }
 
 // ---- 2026-11-07 G案｜店主の店舗カードの自動翻訳(紹介文・メニュー・ストーリー・営業時間注記) ----
@@ -20776,6 +20876,9 @@ async function fetchStoreProfileTranslations(
     responseData.success !== true
   ) {
     // 失敗・連打制限：原文のまま。頼み直しはしない。
+    // Loadingのまま止めず原文表示に戻す。
+    markShopDescriptionTranslationFailed(storeIds, language, false);
+    renderShops();
     return;
   }
 
@@ -20893,9 +20996,36 @@ async function fetchStoreProfileTranslations(
     );
   });
 
+  // 紹介文の訳が届かず、頼み直しもしない店舗はLoadingのまま止めず原文表示に戻す。
+  const missingDescriptionStoreIds =
+    storeIds.filter(function(publicId) {
+      const store =
+        findStoreProfileListStore(publicId);
+
+      return (
+        store &&
+        typeof store.description === "string" &&
+        store.description.trim() !== "" &&
+        store.sourceLanguage !== language &&
+        !pendingStoreIds.includes(publicId) &&
+        !(
+          storeProfileDescriptionTranslations[publicId] &&
+          storeProfileDescriptionTranslations[publicId][language]
+        )
+      );
+    });
+
+  if (missingDescriptionStoreIds.length > 0) {
+    markShopDescriptionTranslationFailed(
+      missingDescriptionStoreIds,
+      language,
+      false
+    );
+  }
+
   // 訳の差し替え(カード・詳細は描き直しで translatedMessages を読む)。
   // 頼み済みの店舗は二度と頼まないので、描き直しが繰り返しにはならない。
-  if (didUpdate) {
+  if (didUpdate || missingDescriptionStoreIds.length > 0) {
     renderShops();
   }
 
