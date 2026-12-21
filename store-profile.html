@@ -1000,6 +1000,12 @@
         <div id="publishMessage" class="message" role="status" aria-live="polite"></div>
         <button type="button" class="primary-button" id="publishButton" data-i18n="store_profile_publish_button">公開する</button>
         <button type="button" class="secondary-button" id="unpublishButton" hidden data-i18n="store_profile_unpublish_button">非公開に戻す</button>
+        <!-- 2026-12-21｜公開・非公開の確認は画面内で行う（window.confirmは自動操作で無言キャンセルされるため）。 -->
+        <div class="plan-terms" id="publishConfirmBox" hidden>
+          <p class="hint" id="publishConfirmText"></p>
+          <button type="button" class="primary-button" id="publishConfirmButton"></button>
+          <button type="button" class="secondary-button" id="publishConfirmCancelButton" data-i18n="store_identity_cancel_button">キャンセル</button>
+        </div>
       </section>
 
       <!-- 契約は編集の流れの外。ページの一番下に置く(店舗カード・運営管理の申込と解約)。 -->
@@ -1218,6 +1224,7 @@
       let lastFormMessage = null;
       let lastPublishMessage = null;
       let publishing = false;
+      let pendingPublishAction = null; // "publish" | "unpublish" | null（画面内確認待ち）
       let identitySaving = false;
       let lastIdentityMessage = null;
       // Phase 2D｜サーバーが返した公開状態 { status, missing, conditionCodes }。
@@ -2197,15 +2204,46 @@
         const unpublishButton = document.getElementById("unpublishButton");
         unpublishButton.hidden = !isPublished();
         unpublishButton.disabled = publishing || saving;
+        // 画面内確認：状態が合わなくなったら閉じ、文言は現在の言語で出し直す。
+        if (pendingPublishAction === "publish" && isPublished()) pendingPublishAction = null;
+        if (pendingPublishAction === "unpublish" && !isPublished()) pendingPublishAction = null;
+        const confirmBox = document.getElementById("publishConfirmBox");
+        confirmBox.hidden = !pendingPublishAction || publishing;
+        if (pendingPublishAction) {
+          document.getElementById("publishConfirmText").textContent =
+            t(pendingPublishAction === "publish" ? "store_profile_publish_confirm" : "store_profile_unpublish_confirm");
+          const confirmButton = document.getElementById("publishConfirmButton");
+          confirmButton.textContent = pendingPublishAction === "publish"
+            ? publishButton.textContent : t("store_profile_unpublish_button");
+          confirmButton.disabled = publishing || saving || (pendingPublishAction === "publish" && dirty);
+          document.getElementById("publishConfirmCancelButton").disabled = publishing;
+        }
       }
 
-      async function handlePublish() {
+      function showPublishConfirm(action) {
+        pendingPublishAction = action;
+        clearPublishMessage();
+        renderPublication();
+        document.getElementById("publishConfirmButton").focus();
+      }
+
+      function hidePublishConfirm() {
+        pendingPublishAction = null;
+        renderPublication();
+      }
+
+      function handlePublish() {
         if (publishing || saving || dirty || isPublished()) {
           return;
         }
-        if (!window.confirm(t("store_profile_publish_confirm"))) {
+        showPublishConfirm("publish");
+      }
+
+      async function executePublish() {
+        if (publishing || saving || dirty || isPublished()) {
           return;
         }
+        pendingPublishAction = null;
         clearPublishMessage();
         publishing = true;
         renderPublication();
@@ -2242,13 +2280,18 @@
         }
       }
 
-      async function handleUnpublish() {
+      function handleUnpublish() {
         if (publishing || saving || !isPublished()) {
           return;
         }
-        if (!window.confirm(t("store_profile_unpublish_confirm"))) {
+        showPublishConfirm("unpublish");
+      }
+
+      async function executeUnpublish() {
+        if (publishing || saving || !isPublished()) {
           return;
         }
+        pendingPublishAction = null;
         clearPublishMessage();
         publishing = true;
         renderPublication();
@@ -4700,6 +4743,11 @@
           loadProfile();
         });
         document.getElementById("publishButton").addEventListener("click", handlePublish);
+        document.getElementById("publishConfirmButton").addEventListener("click", function () {
+          if (pendingPublishAction === "publish") executePublish();
+          else if (pendingPublishAction === "unpublish") executeUnpublish();
+        });
+        document.getElementById("publishConfirmCancelButton").addEventListener("click", hidePublishConfirm);
         document.getElementById("freeCardConsentCheck").addEventListener("change", renderPublication);
         document.getElementById("identityEditButton").addEventListener("click", openIdentityEditor);
         document.getElementById("identityCancelButton").addEventListener("click", function () {
