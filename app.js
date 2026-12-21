@@ -3742,6 +3742,20 @@ function renderStreetDiscoverySection() {
             );
           }
 
+          // 2026-12-21 外部レビュー指摘｜街の発見の題名・本文は翻訳しないため、
+          // 日本語以外では原文であることを一言添える(掲示板と同じ注記)。
+          const originalNoteHtml =
+            currentLanguage !== "ja"
+              ? '<p class="street-discovery-original-note" data-i18n="community_board_original_japanese">' +
+                escapeHtml(
+                  getMachinauTranslation(
+                    "community_board_original_japanese",
+                    currentLanguage
+                  )
+                ) +
+                "</p>"
+              : "";
+
           return (
             '<article class="street-discovery-card">' +
               imageHtml +
@@ -3754,6 +3768,7 @@ function renderStreetDiscoverySection() {
                     )
                   ) +
                 '</p>' +
+                originalNoteHtml +
                 '<h3 class="street-discovery-title">' +
                   escapeHtml(
                     shop.title
@@ -27773,6 +27788,7 @@ function buildTodayFeedItems(dayKey) {
       area: typeof shop.address === "string" ? shop.address : "",
       metaText: "",
       isOperator: false,
+      isOriginalJapanese: language !== "ja",
       targetId: "streetDiscoverySection"
     });
   });
@@ -28057,6 +28073,16 @@ function buildTodayFeedCardHtml(
           : '<div class="feed-card-chips">' + chipsHtml + "</div>") +
         (metaParts.length > 0
           ? '<div class="feed-card-meta">' + metaParts.join("") + "</div>"
+          : "") +
+        (item.isOriginalJapanese === true
+          ? '<p class="feed-original-note" data-i18n="community_board_original_japanese">' +
+            escapeHtml(
+              getMachinauTranslation(
+                "community_board_original_japanese",
+                language
+              )
+            ) +
+            "</p>"
           : "") +
         (item.title !== ""
           ? "<h3" + openImadakeAttrs + ">" + escapeHtml(item.title) + "</h3>"
