@@ -31822,6 +31822,24 @@ function buildStoreSelfServiceDeps() {
     readPublicStorePayment: function(database, storeId) {
       return readPublicStorePayment(database, storeId, buildStorePaymentDeps());
     },
+    // 店舗専用ページの外国語表示で訳が無い時、TOPのカード表示を待たずに生成する。
+    // 生成の上限・生成権・連打制限は storeProfileTranslationGet と同じものを使う。
+    // ページ表示そのものが入口のため、匿名認証の代わりにここで内部呼び出しする。
+    ensureStorePageTranslation: async function(request, storeId, language) {
+      const deps = buildStoreProfileTranslationDeps();
+      deps.readBearerToken = function() { return "store-page"; };
+      deps.verifyIdToken = async function() { return {}; };
+      deps.readRequestBody = function() {
+        return { language: language, storeIds: [storeId] };
+      };
+      const stubResponse = {
+        setHeader: function() {},
+        status: function() {
+          return { json: function() {} };
+        }
+      };
+      await handleStoreProfileTranslationGet(request, stubResponse, deps);
+    },
     // STEP 57｜店舗一覧(storeMyStores)の案内用：旅行者に公開されているか(一覧と同じ判定)と、月額プランの利用権限。
     isStorePubliclyVisible: function(database, storeId) {
       return readPublicStoreProfileForShare(database, storeId).then(function(store) {
