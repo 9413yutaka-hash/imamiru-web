@@ -107,9 +107,15 @@ export const STORE_PAYMENT_SALE_LIMITS = {
   quantityMax: 99
 };
 
-// 在庫確保の保持時間。Stripe Checkout の expires_at の最小（30分）に合わせる。
+// 在庫確保の保持時間。Stripeセッション期限より後に切れるよう余裕を持たせる。
+// （セッション期限と同時刻だと、Stripe到達時点で最小30分を割り毎回拒否される）
 export const STORE_PAYMENT_RESERVATION_MS =
-  30 * 60 * 1000;
+  40 * 60 * 1000;
+
+// Stripe Checkout の expires_at は送信時点で30分〜24時間先が必須。
+// 送信直前に「今から31分後」で計算し、最小値を確実に超える。
+export const STORE_PAYMENT_CHECKOUT_EXPIRES_MS =
+  31 * 60 * 1000;
 
 const STORE_ACCOUNTS_COLLECTION = "storeAccounts";
 const STORE_MEMBERS_COLLECTION = "storeMembers";
@@ -134,6 +140,23 @@ function sendError(response, status, reason, extra) {
   return response.status(status).json(
     Object.assign({ success: false, reason: reason }, extra || {})
   );
+}
+
+// Stripe のエラー切り分け用。キーや応答本文（message 等）は出さず、
+// HTTP ステータスと、安全な文字だけの type/code だけを返す。
+// 403（キー権限不足）と 400（前提条件・リクエスト内容）を画面で見分けられるようにする。
+const STRIPE_ERROR_VALUE_PATTERN = /^[A-Za-z0-9_.-]{1,80}$/;
+
+function safeStripeErrorValue(value) {
+  return typeof value === "string" && STRIPE_ERROR_VALUE_PATTERN.test(value) ? value : "";
+}
+
+function stripeErrorExtra(result) {
+  return {
+    stripeStatus: result && typeof result.status === "number" ? result.status : 0,
+    stripeErrorType: safeStripeErrorValue(result && result.type),
+    stripeErrorCode: safeStripeErrorValue(result && result.code)
+  };
 }
 
 function readNowMillis(deps) {
@@ -545,7 +568,8 @@ export function buildAccountLinkParams(input) {
 export function buildCheckoutSessionParams(input) {
   const params = {
     mode: "payment",
-    "payment_method_types[0]": "card",
+    // endive（2026-09-30）以降 payment_method_types は廃止。カードのみは allowed_ で指定する。
+    "allowed_payment_method_types[0]": "card",
     "line_items[0][quantity]": input.quantity,
     "line_items[0][price_data][currency]": "jpy",
     "line_items[0][price_data][unit_amount]": input.salePriceJpy,
@@ -673,7 +697,7 @@ async function callStripeConnect(config, deps, method, path, params, options) {
       };
     }
 
-    return { ok: true, data: data };
+    return { ok: true, status: stripeResponse.status, data: data };
   } catch (error) {
     return { ok: false, status: 0, type: "network_error", code: "" };
   } finally {
@@ -933,15 +957,23 @@ export async function handleStorePaymentOnboardStart(request, response, deps) {
       );
 
       if (!created.ok) {
-        return sendError(response, 502, "stripe_account_create_failed", {
-          stripeStatus: created.status
-        });
+        return sendError(
+          response,
+          502,
+          "stripe_account_create_failed",
+          stripeErrorExtra(created)
+        );
       }
 
       const accountState = readStripeAccountState(created.data);
 
       if (accountState.accountId === "") {
-        return sendError(response, 502, "stripe_account_create_failed");
+        return sendError(
+          response,
+          502,
+          "stripe_account_create_failed",
+          stripeErrorExtra(created)
+        );
       }
 
       accountId = accountState.accountId;
@@ -974,9 +1006,12 @@ export async function handleStorePaymentOnboardStart(request, response, deps) {
     );
 
     if (!link.ok || typeof link.data.url !== "string" || link.data.url.indexOf("https://") !== 0) {
-      return sendError(response, 502, "stripe_onboarding_link_failed", {
-        stripeStatus: link.status
-      });
+      return sendError(
+        response,
+        502,
+        "stripe_onboarding_link_failed",
+        stripeErrorExtra(link)
+      );
     }
 
     return response.status(200).json({
@@ -1476,7 +1511,7 @@ export async function handlePublicStorePaymentCheckout(request, response, deps) 
         successUrl: origin + "/checkout.html?result=success&store=" + encodeURIComponent(input.storeId),
         cancelUrl: origin + "/checkout.html?result=cancel&store=" + encodeURIComponent(input.storeId) +
           "&item=" + input.itemIndex,
-        expiresAtSeconds: Math.floor(reservationExpiresAtMillis / 1000)
+        expiresAtSeconds: Math.floor((readNowMillis(deps) + STORE_PAYMENT_CHECKOUT_EXPIRES_MS) / 1000)
       }),
       {
         stripeAccount: accountId,
@@ -1519,16 +1554,20 @@ export async function handlePublicStorePaymentCheckout(request, response, deps) 
 // ==========================================================================
 
 // Stripe-Signature ヘッダーの検証（t=...,v1=...）。許容ずれ5分。
-export function verifyStripeWebhookSignature(rawBody, signatureHeader, secret, nowSeconds) {
+// 失敗時は理由を細分化して返す（診断用。シークレット値・署名値は出さない）。
+// reason: invalid_signature_header（ヘッダー欠落・形式不正）
+//         invalid_signature_timestamp（時刻ずれ5分超）
+//         invalid_signature_mismatch（HMAC不一致）
+export function diagnoseStripeWebhookSignature(rawBody, signatureHeader, secret, nowSeconds) {
   if (typeof rawBody !== "string" || typeof signatureHeader !== "string" || !secret) {
-    return false;
+    return { ok: false, reason: "invalid_signature_header" };
   }
 
   let timestamp = "";
   const signatures = [];
 
   signatureHeader.split(",").forEach(function(part) {
-    const pair = part.split("=");
+    const pair = part.trim().split("=");
     if (pair[0] === "t") {
       timestamp = pair[1] || "";
     } else if (pair[0] === "v1") {
@@ -1538,14 +1577,14 @@ export function verifyStripeWebhookSignature(rawBody, signatureHeader, secret, n
 
   const timestampSeconds = Number(timestamp);
 
-  if (!Number.isInteger(timestampSeconds) || signatures.length === 0) {
-    return false;
+  if (!/^\d+$/.test(timestamp) || signatures.length === 0) {
+    return { ok: false, reason: "invalid_signature_header" };
   }
 
   const now = Number.isInteger(nowSeconds) ? nowSeconds : Math.floor(Date.now() / 1000);
 
   if (Math.abs(now - timestampSeconds) > 300) {
-    return false;
+    return { ok: false, reason: "invalid_signature_timestamp" };
   }
 
   const expected = createHmac("sha256", secret)
@@ -1553,11 +1592,19 @@ export function verifyStripeWebhookSignature(rawBody, signatureHeader, secret, n
     .digest("hex");
   const expectedBuffer = Buffer.from(expected, "utf8");
 
-  return signatures.some(function(signature) {
+  const matched = signatures.some(function(signature) {
     const candidate = Buffer.from(signature, "utf8");
     return candidate.length === expectedBuffer.length &&
       timingSafeEqual(candidate, expectedBuffer);
   });
+
+  return matched
+    ? { ok: true, reason: "" }
+    : { ok: false, reason: "invalid_signature_mismatch" };
+}
+
+export function verifyStripeWebhookSignature(rawBody, signatureHeader, secret, nowSeconds) {
+  return diagnoseStripeWebhookSignature(rawBody, signatureHeader, secret, nowSeconds).ok;
 }
 
 function readOrderIdFromMetadata(object) {

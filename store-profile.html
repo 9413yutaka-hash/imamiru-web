@@ -4310,10 +4310,24 @@
             window.location.href = result.onboardingUrl;
             return;
           }
+          // 切り分け用に、Stripe のステータスと安全な文字だけの type/code も出す。
+          // 例：stripe_account_create_failed / stripeStatus=403 / type=... / code=...
+          const paymentErrorDetail = [result.reason || "http_" + response.status];
+          if (typeof result.stripeStatus === "number") {
+            paymentErrorDetail.push("stripeStatus=" + result.stripeStatus);
+          }
+          if (typeof result.stripeErrorType === "string" &&
+              /^[A-Za-z0-9_.-]{1,80}$/.test(result.stripeErrorType)) {
+            paymentErrorDetail.push("type=" + result.stripeErrorType);
+          }
+          if (typeof result.stripeErrorCode === "string" &&
+              /^[A-Za-z0-9_.-]{1,80}$/.test(result.stripeErrorCode)) {
+            paymentErrorDetail.push("code=" + result.stripeErrorCode);
+          }
           showPaymentMessage(
             result.reason === "plan_not_active" ? "store_payment_err_plan" : "store_payment_err_generic",
             "error",
-            result.reason || "http_" + response.status
+            paymentErrorDetail.join(" / ")
           );
         } catch (error) {
           showPaymentMessage("store_payment_err_generic", "error");

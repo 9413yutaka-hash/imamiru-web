@@ -159,7 +159,8 @@ const sessionParams = SP.buildCheckoutSessionParams({
   expiresAtSeconds: 1765601800
 });
 t("P24 Checkout：カードのみ・国内配送・application fee・領収書メール",
-  sessionParams["payment_method_types[0]"] === "card"
+  sessionParams["allowed_payment_method_types[0]"] === "card"
+  && !("payment_method_types[0]" in sessionParams)
   && sessionParams["shipping_address_collection[allowed_countries][0]"] === "JP"
   && sessionParams["payment_intent_data[application_fee_amount]"] === 35
   && sessionParams["payment_intent_data[receipt_email]"] === "buyer@example.jp");
@@ -174,13 +175,39 @@ t("P26 Webhook署名：改ざんは拒否",
   SP.verifyStripeWebhookSignature(rawBody + " ", `t=${ts},v1=${signature}`, secret, ts) === false);
 t("P27 Webhook署名：古い時刻は拒否",
   SP.verifyStripeWebhookSignature(rawBody, `t=${ts},v1=${signature}`, secret, ts + 3600) === false);
+t("P27b Webhook署名診断：正しい署名はok",
+  SP.diagnoseStripeWebhookSignature(rawBody, `t=${ts},v1=${signature}`, secret, ts).ok === true);
+t("P27c Webhook署名診断：改ざんはmismatch",
+  SP.diagnoseStripeWebhookSignature(rawBody + " ", `t=${ts},v1=${signature}`, secret, ts).reason
+    === "invalid_signature_mismatch");
+t("P27d Webhook署名診断：古い時刻はtimestamp",
+  SP.diagnoseStripeWebhookSignature(rawBody, `t=${ts},v1=${signature}`, secret, ts + 3600).reason
+    === "invalid_signature_timestamp");
+t("P27e Webhook署名診断：ヘッダー欠落はheader",
+  SP.diagnoseStripeWebhookSignature(rawBody, "", secret, ts).reason
+    === "invalid_signature_header");
+t("P27f Webhook署名診断：形式不正はheader",
+  SP.diagnoseStripeWebhookSignature(rawBody, "v1=abc", secret, ts).reason
+    === "invalid_signature_header");
 
 // ---------- ハンドラーの検証（模擬Firestore・模擬Stripe） ----------
 const stripeCalls = [];
+let stripeErrorMode = "";
 const fakeFetch = async (url, options = {}) => {
   const u = String(url);
   stripeCalls.push({ url: u, method: options.method, headers: options.headers, body: options.body });
   const json = (data) => ({ ok: true, status: 200, json: async () => data });
+  const stripeError = (status, type, code) => ({
+    ok: false,
+    status: status,
+    json: async () => ({ error: { type: type, code: code, message: "本文は出さない" } })
+  });
+  if (stripeErrorMode === "account_create" && u.endsWith("/v2/core/accounts")) {
+    return stripeError(403, "permission_error", "account_create_forbidden");
+  }
+  if (stripeErrorMode === "account_link" && u.endsWith("/v2/core/account_links")) {
+    return stripeError(400, "invalid_request_error", "bad code/with slash");
+  }
   if (u.includes("/v2/core/accounts/acct_")) {
     return json({
       id: "acct_123",
@@ -443,6 +470,33 @@ const gourmetOnboard = await call(SP.handleStorePaymentOnboardStart, { storeId: 
 t("P56 handmade以外はオンボーディング開始不可",
   gourmetOnboard.code === 403 && gourmetOnboard.body.reason === "category_not_supported", gourmetOnboard.body);
 
+// Stripe 失敗時の切り分け情報（ステータス・type・code だけ。本文は出さない）
+seedStore("S4");
+stripeErrorMode = "account_create";
+const createFailed = await call(SP.handleStorePaymentOnboardStart, { storeId: "S4" }, deps);
+stripeErrorMode = "";
+t("P56b アカウント作成失敗：stripeStatus/type/codeを返す",
+  createFailed.code === 502
+  && createFailed.body.reason === "stripe_account_create_failed"
+  && createFailed.body.stripeStatus === 403
+  && createFailed.body.stripeErrorType === "permission_error"
+  && createFailed.body.stripeErrorCode === "account_create_forbidden", createFailed.body);
+t("P56c アカウント作成失敗：Stripe応答本文は出さない",
+  !JSON.stringify(createFailed.body).includes("本文は出さない"), createFailed.body);
+
+seedStore("S5");
+const onboardS5 = await call(SP.handleStorePaymentOnboardStart, { storeId: "S5" }, deps);
+stripeErrorMode = "account_link";
+const linkFailed = await call(SP.handleStorePaymentOnboardStart, { storeId: "S5" }, deps);
+stripeErrorMode = "";
+t("P56d リンク作成失敗：stripeStatus/typeを返し、安全でないcodeは空にする",
+  onboardS5.code === 200
+  && linkFailed.code === 502
+  && linkFailed.body.reason === "stripe_onboarding_link_failed"
+  && linkFailed.body.stripeStatus === 400
+  && linkFailed.body.stripeErrorType === "invalid_request_error"
+  && linkFailed.body.stripeErrorCode === "", linkFailed.body);
+
 // 入口（moderate-submission の実ハンドラー）経由でも、専用キー未設定なら無効応答
 // （本番で rk_live_ 未設定の間、フラグが true でも決済が動かないことの確認）
 {
@@ -487,10 +541,25 @@ t("P57 checkout.html：法定6項目と同意欄がある",
 const profileHtml = readFileSync(join(ROOT, "store-profile.html"), "utf8");
 t("P58 store-profile.html：決済セクションは初期hidden",
   profileHtml.includes('id="paymentSection" hidden') && profileHtml.includes("storePaymentStatus"));
+t("P58b store-profile.html：決済エラーにstripeStatus/type/codeを出す",
+  profileHtml.includes('"stripeStatus=" + result.stripeStatus')
+  && profileHtml.includes('"type=" + result.stripeErrorType')
+  && profileHtml.includes('"code=" + result.stripeErrorCode'));
 const rules = readFileSync(join(ROOT, "firestore.rules"), "utf8");
+t("P59b expires_atは30分超・在庫確保はセッション期限より後",
+  SP.STORE_PAYMENT_CHECKOUT_EXPIRES_MS > 30 * 60 * 1000
+  && SP.STORE_PAYMENT_RESERVATION_MS > SP.STORE_PAYMENT_CHECKOUT_EXPIRES_MS);
+t("P59c checkout.html：失敗表示に理由コードを出す",
+  checkoutHtml.includes("reasonDetail(data)")
+  && checkoutHtml.includes('" / stripeStatus=" + status'));
 t("P59 firestore.rules：新規コレクションはブラウザ直接アクセス拒否",
   ["storePayments", "storePaymentOrders", "storePaymentPartnerRewards", "storePaymentWebhookEvents"]
     .every((name) => rules.includes("match /" + name + "/")));
+const webhookJs = readFileSync(join(ROOT, "api/stripe-connect-webhook.js"), "utf8");
+t("P62 Webhook：失敗理由を細分化しストリーム優先で読む",
+  webhookJs.includes('"invalid_signature_body"')
+  && webhookJs.includes("diagnoseStripeWebhookSignature")
+  && webhookJs.indexOf("Symbol.asyncIterator") < webhookJs.indexOf("typeof request.body"));
 
 console.log(`\nTOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exit(fail ? 1 : 0);
