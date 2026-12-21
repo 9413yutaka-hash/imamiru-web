@@ -118,7 +118,21 @@ t("P21 連結アカウント：fees/lossesともStripe・Express・JP",
   && accountParams.defaults.responsibilities.losses_collector === "stripe"
   && accountParams.dashboard === "express"
   && accountParams.identity.country === "JP"
-  && accountParams.configuration.merchant.capabilities.card_payments.requested === true);
+  && accountParams.configuration.merchant.capabilities.card_payments.requested === true
+  && accountParams.configuration.recipient.capabilities.stripe_balance
+    .stripe_transfers.requested === true
+  && !("stripe_transfers" in accountParams.configuration.recipient.capabilities));
+const linkParams = SP.buildAccountLinkParams({
+  accountId: "acct_123",
+  refreshUrl: "https://preview.example.jp/store-profile.html?store=S1&payment=return",
+  returnUrl: "https://preview.example.jp/store-profile.html?store=S1&payment=return"
+});
+t("P21b オンボーディングリンク：configurationsを送らない",
+  linkParams.account === "acct_123"
+  && linkParams.use_case.type === "account_onboarding"
+  && !("configurations" in linkParams.use_case.account_onboarding)
+  && linkParams.use_case.account_onboarding.collection_options.fields === "currently_due"
+  && linkParams.use_case.account_onboarding.collection_options.future_requirements === "include");
 t("P22 アカウント状態：card_payments activeで本人確認完了", (() => {
   const state = SP.readStripeAccountState({
     id: "acct_123",
@@ -393,7 +407,18 @@ const createBody = createCall ? JSON.parse(createCall.body) : {};
 t("P51 オンボーディング：Accounts v2でfees/lossesともStripe",
   createBody.defaults.responsibilities.fees_collector === "stripe"
   && createBody.defaults.responsibilities.losses_collector === "stripe"
-  && createBody.contact_email === "owner@example.jp", createBody);
+  && createBody.contact_email === "owner@example.jp"
+  && createBody.configuration.recipient.capabilities.stripe_balance
+    .stripe_transfers.requested === true, createBody);
+t("P51b オンボーディング：版数と冪等キーが新しい形式",
+  createCall.headers["Stripe-Version"] === "2026-11-18.endive"
+  && createCall.headers["Idempotency-Key"]
+    === "machinau-store-payment-account-20261118-test-S2", createCall.headers);
+const linkCall = stripeCalls.find((c) => c.url.endsWith("/v2/core/account_links"));
+const linkBody = linkCall ? JSON.parse(linkCall.body) : {};
+t("P51c オンボーディング：リンクにconfigurationsを含めない",
+  linkCall.headers["Stripe-Version"] === "2026-11-18.endive"
+  && !("configurations" in linkBody.use_case.account_onboarding), linkBody);
 t("P52 オンボーディング：連結アカウントを保存",
   S.docs.get("storePayments/S2").accounts.test.accountId === "acct_new1");
 

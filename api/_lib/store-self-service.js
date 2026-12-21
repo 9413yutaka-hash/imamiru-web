@@ -71,6 +71,9 @@ export const STORE_CATEGORY_CODES = [
   "photo",
   "lessons",
   "rental",
+  // 2026-12-21追加｜占い・ヒーリング(占い師・ヒーラー・スピリチュアル系)。
+  // 既存カテゴリの並びは変えず、rental の後・lodging の前に足す(append-only)。
+  "spiritual",
   "lodging",
   "other"
 ];

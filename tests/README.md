@@ -72,6 +72,8 @@ done
 # 一般の投稿の安全対策(STEP 55：運営用の項目の混入・掲載時間の制限・運営の判定のメール確認済み。post.html・admin.html・firestore.rules の一覧の一致も確かめる)
 node --import ./tests/mockfa-occ/register.mjs tests/submission-safety-test.mjs
 node --import ./tests/mockfa-occ/register.mjs tests/store-page-test.mjs
+# 占い・ヒーリングカテゴリ(2026-12-21：ジャンル98項目・上限10個、住所案1の表示抑制、無料カードでも抑制)
+node --import ./tests/mockfa-occ/register.mjs tests/spiritual-category-test.mjs
 node --import ./tests/mockfa-occ/register.mjs tests/store-page-ui-test.mjs
 node --import ./tests/mockfa-occ/register.mjs tests/self-service-test.mjs
 node --import ./tests/mockfa-occ/register.mjs tests/self-service-ui-test.mjs
