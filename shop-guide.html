@@ -391,6 +391,12 @@
 </head>
 
 <body class="machinau-page">
+<div id="shopLangNotice" hidden style="margin:12px;padding:12px;border:1px solid #ccc;border-radius:8px;"></div>
+<script>
+(function(){var lang="ja";try{var p=new URLSearchParams(location.search).get("lang");var s=localStorage.getItem("machinauLanguage");var n=(navigator.language||"").toLowerCase();lang=(p==="en"||p==="zh-TW")?p:((s==="en"||s==="zh-TW")?s:(n.indexOf("zh")===0?"zh-TW":(n.indexOf("ja")===0?"ja":"en")));}catch(e){}
+if(lang!=="ja"){var el=document.getElementById("shopLangNotice");el.hidden=false;el.textContent=(lang==="zh-TW")?"本頁目前僅提供日文版。店家註冊與管理畫面可使用繁體中文；使用條款與隱私權政策僅提供日文版。":"This page is currently available in Japanese only. Shop registration and management screens are available in English; the Terms of Use and Privacy Policy are in Japanese only.";}})();
+</script>
+
 
   <header class="top-bar">
     <div class="top-bar-inner">
@@ -464,16 +470,16 @@
           届いた確認メールのリンクを開きます。確認が済むまで、店舗の機能はご利用いただけません。
         </li>
         <li>
-          <span class="step-title">クレジットカードを登録する</span>
-          店舗アカウント画面の「お支払い方法」で「カードを登録する」を押します。1つのアカウントで1枚です。本人確認のため、お店・施設を公開する時に必要です（登録時0円で、無料の間は課金しません。有料への移行は、あなたの明示的な同意の後にだけ行います）。お店・施設の登録・編集自体は、下書きとして先にできます。
-        </li>
-        <li>
           <span class="step-title">お店・施設を登録する、または引き継ぐ</span>
-          まだマチナウに載っていないお店は新しく登録し、マチナウに掲載中のお店は引き継ぎます(下でご説明します)。
+          まだマチナウに載っていないお店は新しく登録し、マチナウに掲載中のお店は引き継ぎます（下でご説明します）。
         </li>
         <li>
           <span class="step-title">お店の情報を管理する</span>
-          紹介文や写真などを整えて、旅行者に公開します(下でご説明します)。
+          紹介文や写真などを整えて、旅行者に公開します（下でご説明します）。
+        </li>
+        <li>
+          <span class="step-title">クレジットカードを登録する</span>
+          店舗アカウント画面の「お支払い方法」で「カードを登録する」を押します。1つのアカウントで1枚です。本人確認のため、お店・施設を公開する時に必要です（登録時0円で、無料の間は課金しません。有料への移行は、あなたの明示的な同意の後にだけ行います）。お店・施設の登録・編集自体は、下書きとして先にできます。
         </li>
       </ol>
 
@@ -543,7 +549,7 @@
 
       <ul class="guide-list">
         <li>
-          店舗アカウント画面のお店の一覧から「お店の基本情報を編集する」を開くと、紹介文・写真(最大10枚まで登録。表示は無料オーナーカードで3枚まで、有料店舗カードで10枚まで)・営業時間などを編集できます。
+          店舗アカウント画面のお店の一覧から「お店の基本情報を編集する」を開くと、紹介文・写真（最大10枚まで登録。表示は無料オーナーカードで3枚まで、有料店舗カードで10枚まで)・営業時間などを編集できます。
         </li>
         <li>
           店舗情報の編集・保存は、契約の前でもできます。登録・引き継ぎの直後は、旅行者には表示されない下書きです。公開の条件は、写真が1枚以上保存されていること、紹介文が保存されていること、お店の場所が地図で登録されていること、内容の自動チェックが済んでいること、無料オーナーカードへの同意とクレジットカードの登録、または有料店舗カードの契約が有効なことです（専用アドレスと今だけ投稿は、有料店舗カードの契約が有効な場合に使えます）。条件を満たすと、「公開する」で公開できます。編集画面の「確認と公開」にも、同じ条件が1つずつ表示されます。

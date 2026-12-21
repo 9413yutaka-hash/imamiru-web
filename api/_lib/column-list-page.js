@@ -339,13 +339,8 @@ const PAGE_AFTER_ARTICLE_CARDS =
   <script>
     // サイト全体改善 第3弾｜TOP で選んだ言語(machinauLanguage)を引き継ぐ。値が無い・不正なら日本語。
     function readMachinauLanguage() {
-      let stored = null;
-      try {
-        stored = localStorage.getItem("machinauLanguage");
-      } catch (error) {
-        stored = null;
-      }
-      return typeof stored === "string" && MACHINAU_SUPPORTED_LANGUAGES.includes(stored) ? stored : MACHINAU_DEFAULT_LANGUAGE;
+      return (typeof resolveMachinauLanguage === "function")
+        ? resolveMachinauLanguage() : MACHINAU_DEFAULT_LANGUAGE;
     }
 
     // 固定の文言だけを訳す。記事の題名・紹介文は原文(日本語)のまま(一覧のために翻訳を新たに呼ばない)。

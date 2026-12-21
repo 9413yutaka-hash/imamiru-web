@@ -284,6 +284,11 @@
     <span class="page-label" data-i18n="board_page_label">街の掲示板</span>
     <h1 id="boardHeading">街の掲示板</h1>
     <p data-i18n="board_page_lead">この街を訪れる人へ、地元のひとことを残す場所です。</p>
+    <p class="board-language-switch">
+      <button type="button" data-board-lang="ja">日本語</button>
+      <button type="button" data-board-lang="en">English</button>
+      <button type="button" data-board-lang="zh-TW">繁體中文</button>
+    </p>
   </header>
 
   <main>
@@ -295,6 +300,14 @@
       <p id="boardStatus" class="board-status" data-i18n="board_page_loading">読み込み中…</p>
 
       <div id="boardList"></div>
+      <div id="boardAreaPicker" style="display:none;">
+        <p data-i18n="board_page_no_area">街が選ばれていません。都道府県と市区町村を選んでください。</p>
+        <label><span data-i18n="community_board_select_area_guide">都道府県</span>
+          <select id="boardPrefectureSelect"></select></label>
+        <label><span data-i18n="community_board_area_name_label">市区町村</span>
+          <select id="boardCitySelect"></select></label>
+        <button type="button" id="boardAreaGo" data-i18n="community_board_area_search_button">この街を見る</button>
+      </div>
 
       <a
         id="boardPostLink"
@@ -317,17 +330,12 @@
   <script src="firebase.js"></script>
 
   <script src="translations.js"></script>
+  <script src="japan-place-names-i18n.js"></script>
+  <script src="japan-municipalities.js"></script>
   <script>
     // TOPで選んだ言語(machinauLanguage)を引き継ぐ(community-board-post.htmlと同じ)。
-    const PAGE_LANGUAGE = (function () {
-      let stored = null;
-      try {
-        stored = localStorage.getItem("machinauLanguage");
-      } catch (error) {
-        stored = null;
-      }
-      return typeof stored === "string" && MACHINAU_SUPPORTED_LANGUAGES.includes(stored) ? stored : MACHINAU_DEFAULT_LANGUAGE;
-    })();
+    const PAGE_LANGUAGE = (typeof resolveMachinauLanguage === "function")
+      ? resolveMachinauLanguage() : MACHINAU_DEFAULT_LANGUAGE;
     function tr(key, params) {
       let text = getMachinauTranslation(key, PAGE_LANGUAGE);
       Object.keys(params || {}).forEach(function (name) {
@@ -539,7 +547,7 @@
         let dateText = "";
         try {
           dateText = new Intl.DateTimeFormat(
-            PAGE_LANGUAGE === "ja" ? "ja-JP" : "en-US",
+            PAGE_LANGUAGE === "ja" ? "ja-JP" : (PAGE_LANGUAGE === "zh-TW" ? "zh-TW" : "en-US"),
             {
               timeZone: "Asia/Tokyo",
               year: "numeric",
@@ -702,14 +710,55 @@
     const boardRegionImageBox = document.getElementById("boardRegionImageBox");
     const boardPostLink = document.getElementById("boardPostLink");
 
+    function displayBoardRegionName() {
+      if (typeof formatMachinauPlaceNameForLanguage === "function") {
+        return formatMachinauPlaceNameForLanguage(boardRegionName, PAGE_LANGUAGE, boardUrlParams.get("prefectureName") || "");
+      }
+      return boardRegionName;
+    }
+    document.querySelectorAll("[data-board-lang]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        try { localStorage.setItem("machinauLanguage", button.getAttribute("data-board-lang")); } catch (error) {}
+        window.location.reload();
+      });
+    });
+    function showBoardAreaPicker() {
+      const picker = document.getElementById("boardAreaPicker");
+      if (!picker || typeof JAPAN_MUNICIPALITIES_BY_PREFECTURE !== "object") { return; }
+      picker.style.display = "";
+      const prefSelect = document.getElementById("boardPrefectureSelect");
+      const citySelect = document.getElementById("boardCitySelect");
+      Object.keys(JAPAN_MUNICIPALITIES_BY_PREFECTURE).forEach(function (pref) {
+        const option = document.createElement("option");
+        option.value = pref; option.textContent = pref;
+        prefSelect.appendChild(option);
+      });
+      function fillCities() {
+        citySelect.innerHTML = "";
+        (JAPAN_MUNICIPALITIES_BY_PREFECTURE[prefSelect.value] || []).forEach(function (city) {
+          const option = document.createElement("option");
+          option.value = city; option.textContent = city;
+          citySelect.appendChild(option);
+        });
+      }
+      prefSelect.value = "沖縄県";
+      fillCities();
+      prefSelect.addEventListener("change", fillCities);
+      document.getElementById("boardAreaGo").addEventListener("click", function () {
+        const params = new URLSearchParams({ pref: prefSelect.value, city: citySelect.value });
+        window.location.href = "/?" + params.toString();
+      });
+    }
+
     async function loadBoard() {
       if (boardGooglePlaceId === "" || boardCountryCode === "" || boardRegionName === "") {
-        boardStatus.textContent = tr("board_page_no_area");
+        boardStatus.textContent = "";
+        showBoardAreaPicker();
         return;
       }
 
-      boardHeading.textContent = tr("community_board_heading_dynamic", { AREA: boardRegionName });
-      document.title = tr("board_page_doc_title") + "｜" + boardRegionName;
+      boardHeading.textContent = tr("community_board_heading_dynamic", { AREA: displayBoardRegionName() });
+      document.title = tr("board_page_doc_title") + "｜" + displayBoardRegionName();
 
       const postParams = new URLSearchParams({
         googlePlaceId: boardGooglePlaceId,
@@ -717,7 +766,7 @@
         regionName: boardRegionName,
         administrativeLevel: boardAdministrativeLevel
       });
-      boardPostLink.textContent = tr("community_board_post_link_remote", { AREA: boardRegionName });
+      boardPostLink.textContent = tr("community_board_post_link_remote", { AREA: displayBoardRegionName() });
       boardPostLink.setAttribute("href", "community-board-post.html?" + postParams.toString());
       boardPostLink.style.display = "";
 

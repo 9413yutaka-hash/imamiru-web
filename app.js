@@ -103,21 +103,9 @@ const MACHINAU_LANGUAGE_STORAGE_KEY = "machinauLanguage";
 // localStorageの値が未保存・不正・利用不可な場合は必ずMACHINAU_DEFAULT_LANGUAGEへ
 // フォールバックする(空表示・エラーを避ける)。
 function getCurrentMachinauLanguage() {
-  let storedLanguage = null;
-
-  try {
-    storedLanguage = localStorage.getItem(MACHINAU_LANGUAGE_STORAGE_KEY);
-  } catch (error) {
-    storedLanguage = null;
+  if (typeof resolveMachinauLanguage === "function") {
+    return resolveMachinauLanguage();
   }
-
-  if (
-    typeof storedLanguage === "string" &&
-    MACHINAU_SUPPORTED_LANGUAGES.includes(storedLanguage)
-  ) {
-    return storedLanguage;
-  }
-
   return MACHINAU_DEFAULT_LANGUAGE;
 }
 
@@ -4843,7 +4831,7 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
         <div class="shop-info-row">
           ${
             shop.locationCity
-              ? `<span class="info-chip info-chip-area">📍 ${escapeHtml(shop.locationCity)}</span>`
+              ? `<span class="info-chip info-chip-area">📍 ${escapeHtml(formatPlaceNameForCurrentLanguage(shop.locationCity, shop.locationPrefecture))}</span>`
               : ""
           }
           ${
@@ -15641,7 +15629,7 @@ function buildRegionRecommendationCardHtml(
     article.regionName.trim() !== ""
       ? `
         <span class="region-recommendation-card-label">
-          ${escapeHtml(article.regionName)}
+          ${escapeHtml(formatPlaceNameForCurrentLanguage(article.regionName))}
         </span>
       `
       : "";
@@ -26831,7 +26819,7 @@ function renderSharedTrip() {
     items
       .map(function(item) {
         const meta =
-          [item.shop.categoryText || "", item.shop.area || ""]
+          [item.shop.categoryText || "", item.shop.area ? formatPlaceNameForCurrentLanguage(item.shop.area, item.shop.locationPrefecture || "") : ""]
             .filter(function(text) {
               return typeof text === "string" && text !== "";
             })
