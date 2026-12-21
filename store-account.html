@@ -415,7 +415,7 @@
     <!-- 引き継ぎ入口(?claim=)｜未ログインでも、どのお店かと新規登録の案内を出す -->
     <section class="panel" id="claimEntryNotice" hidden>
       <h2 id="claimEntryTitle"></h2>
-      <p class="note" data-i18n="store_claim_entry_text"></p>
+      <p class="note" id="claimEntryText"></p>
     </section>
 
     <!-- ログイン -->
@@ -446,6 +446,8 @@
     <section class="panel" id="signupView" hidden>
       <!-- 見出しはページ上部の h1(#pageHeading)だけに出す(同じ見出しの重複を避ける)。 -->
       <p class="note" id="signupFreeNote" style="margin-bottom: 12px;">登録しただけでは料金はかかりません。アカウントを作成すると、次に確認メールが届きます。</p>
+      <p class="note" data-i18n="store_signup_steps"></p>
+      <p class="note" data-i18n="store_signup_card_note"></p>
       <form id="signupForm" novalidate>
         <div class="field">
           <label for="signupEmail" data-i18n="store_account_email_label">メールアドレス</label>
@@ -917,6 +919,9 @@
           element.textContent = t(element.getAttribute("data-i18n"));
         });
         document.getElementById("pageHeading").textContent = t(VIEW_HEADINGS[currentView]);
+        if (typeof renderClaimEntryNotice === "function") {
+          renderClaimEntryNotice();
+        }
         const signupFreeNote = document.getElementById("signupFreeNote");
         if (signupFreeNote) {
           signupFreeNote.textContent = SIGNUP_FREE_NOTE_TEXTS[currentLanguage] || SIGNUP_FREE_NOTE_TEXTS.ja;
@@ -3639,6 +3644,8 @@
         document.getElementById("claimEntryTitle").textContent = claimDisplayName !== ""
           ? t("store_claim_entry_title").replace("{SHOP}", claimDisplayName)
           : t("store_claim_entry_title_generic");
+        document.getElementById("claimEntryText").textContent =
+          t(currentView === "signup" ? "store_claim_entry_text" : "store_claim_entry_text_login");
         notice.hidden = false;
       }
 

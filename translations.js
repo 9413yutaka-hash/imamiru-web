@@ -3113,6 +3113,21 @@ const MACHINAU_TRANSLATIONS = {
     en: "To claim this shop, first create an account. If you already have one, log in from the link below.",
     "zh-TW": "要接手這家店，請先建立帳號。已有帳號者請從下方連結登入。"
   },
+  store_claim_entry_text_login: {
+    ja: "ログインすると、このお店の引き継ぎに進めます。はじめての方は、下のリンクからアカウントを作成してください。",
+    en: "Log in to continue claiming this shop. If you are new here, create an account from the link below.",
+    "zh-TW": "登入後即可繼續接手這家店。若是第一次使用，請從下方連結建立帳號。"
+  },
+  store_signup_card_note: {
+    ja: "お店を公開・引き継ぐときに、本人確認のためクレジットカードを登録します（登録時0円・無料の間は課金なし）。有料への移行は、明示的な同意の後にだけ行います。",
+    en: "When you publish or claim your shop, you will register a credit card for identity verification (¥0 at registration, no charge while on the free plan). Moving to a paid plan happens only after your explicit consent.",
+    "zh-TW": "公開或接手店家時，需要登記信用卡以確認本人身分（登記時0日圓・免費期間不收費）。轉為付費方案僅在您明確同意後進行。"
+  },
+  store_signup_steps: {
+    ja: "手順：① アカウント作成 → ② メール確認 → ③ お店の情報とカード登録 → 公開",
+    en: "Steps: 1. Create an account → 2. Verify your email → 3. Shop details and card registration → Publish",
+    "zh-TW": "步驟：① 建立帳號 → ② 確認郵件 → ③ 店家資訊與信用卡登記 → 公開"
+  },
   post_street_name_help: {
     ja: "見つけた場所や出来事の名前を入力してください。",
     en: "Enter the name of the place or thing you found.",
@@ -4642,7 +4657,7 @@ const MACHINAU_TRANSLATIONS = {
 
   shop_time_message_fallback: {
     ja: "⚡ マチナウ掲載中",
-    en: "⚡ Now on Machinau",
+    en: "⚡ Listed on Machinau",
     "zh-TW": "⚡ Machinau 刊登中"
   },
 
@@ -9451,8 +9466,8 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_profile_publish_fix_duplicates: {
-    ja: "マチナウに掲載中の同じ店舗・施設がある可能性があります。お店の詳細画面の「このお店の方へ：お店の情報を管理する」から「登録済みの自分の店舗につなぐ」を選ぶと解消できます。分からない場合は公式LINE（https://lin.ee/zjtyOaQ）でご相談ください。",
-    en: "The same business may already be listed on Machinau. Open the listing's detail page, choose \"Own this business? Manage this listing\", then link it to your registered business to resolve this. If you need help, contact us on LINE: https://lin.ee/zjtyOaQ",
+    ja: "マチナウに掲載中の同じ店舗・施設がある可能性があります。お店の詳細画面の「このお店の方へ：お店の情報を管理する（引き継ぎ）」から「登録済みの自分の店舗につなぐ」を選ぶと解消できます。分からない場合は公式LINE（https://lin.ee/zjtyOaQ）でご相談ください。",
+    en: "The same business may already be listed on Machinau. Open the listing's detail page, choose \"Own this business? Claim / manage this listing\", then link it to your registered business to resolve this. If you need help, contact us on LINE: https://lin.ee/zjtyOaQ",
     "zh-TW": "Machinau 上可能已有刊登中的相同店家・設施。請從店家詳細畫面的「這間店家的業者：管理店家資訊」選擇連結到已註冊的我的店家，即可解除。如需協助，請透過官方LINE（https://lin.ee/zjtyOaQ）聯絡我們。"
   },
 
@@ -10442,9 +10457,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   modal_claim_link: {
-    ja: "このお店の方へ：お店の情報を管理する →",
-    en: "Own this business? Manage this listing →",
-    "zh-TW": "這間店家的業者：管理店家資訊 →"
+    ja: "このお店の方へ：お店の情報を管理する（引き継ぎ） →",
+    en: "Own this business? Claim / manage this listing →",
+    "zh-TW": "這間店家的業者：接手・管理店家資訊 →"
   },
 
   store_claim_err_listing_not_found: {
