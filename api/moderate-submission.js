@@ -24291,6 +24291,33 @@ const COLUMN_ARTICLE_TRANSLATED_TITLE_MAX_LENGTH =
 const COLUMN_ARTICLE_TRANSLATED_DESCRIPTION_MAX_LENGTH =
   300;
 
+// 2026-12-21 外部レビュー指摘｜読み物カードの説明文も、イベント説明と
+// 同じく言語共通300文字の機械的切断で単語の途中で切れていた。翻訳先
+// 言語ごとに上限を分ける(英語は広く、繁體中文は少しだけ広く)。
+const COLUMN_ARTICLE_TRANSLATED_SUMMARY_MAX_LENGTHS =
+  {
+    en:
+      {
+        title: 200,
+        description: 600
+      },
+
+    "zh-TW":
+      {
+        title: COLUMN_ARTICLE_TRANSLATED_TITLE_MAX_LENGTH,
+        description: COLUMN_ARTICLE_TRANSLATED_DESCRIPTION_MAX_LENGTH
+      }
+  };
+
+function getColumnArticleTranslatedSummaryMaxLengths(
+  language
+) {
+  return (
+    COLUMN_ARTICLE_TRANSLATED_SUMMARY_MAX_LENGTHS[language] ||
+    COLUMN_ARTICLE_TRANSLATED_SUMMARY_MAX_LENGTHS.en
+  );
+}
+
 const COLUMN_ARTICLE_TRANSLATED_CONTENT_MAX_LENGTH =
   9000;
 
@@ -24900,7 +24927,7 @@ function getColumnArticleSummaryFromData(
 function hasKnownColumnTranslationMistranslation(texts) {
   const joined = (Array.isArray(texts) ? texts : [texts])
     .filter(function(t){ return typeof t === "string"; }).join("\n");
-  return /ears ring|ear ringing|liability insurance|self-burden|Kan gen Hotel|Sesokojima|\[here\]/i.test(joined);
+  return /ears ring|ear ringing|liability insurance|self-burden|Kan gen Hotel|Sesokojima|\[here\]|MachiNau|Sanguwā|sanguwā|マチナウ|宿泊和|宿泊與|發信|井戶信仰/.test(joined);
 }
 
 // SEO(2026-10-24)｜保存済みの翻訳が今の原文に対して完成しているか(読むだけ。翻訳の生成・保存はしない)。
@@ -25036,9 +25063,12 @@ function computeColumnArticleSummaryHash(
   title,
   description
 ) {
+  // v2(2026-12-21)：上限言語別・用語集追加に合わせ、旧上限で切れた
+  // 翻訳キャッシュと旧用語集の訳を無効化して作り直させる。
   const canonicalJson =
     JSON.stringify(
       {
+        version: 2,
         title: title,
         description: description
       }
@@ -25130,8 +25160,19 @@ function buildColumnArticleSummaryTranslationPrompt(
         "pressure, never \"ears ring\" or \"ringing\". 自己負担 = " +
         "out-of-pocket cost, never \"self-burden\". 還元ホテル = " +
         "Kangen Hotel (keep the name whole). 瀬長島 = Senaga Island, " +
-        "never Sesokojima. Never output placeholder text such as [here]. "
-      : "") +
+        "never Sesokojima. サングヮー = Sangwā (always this spelling). " +
+        "マチナウ = Machinau (always this spelling, never MachiNau). " +
+        "Never output placeholder text such as [here]. "
+      : "\n- Glossary: マチナウ = Machinau (always this spelling; " +
+        "never write it in katakana and never MachiNau). 宿泊 = 住宿 " +
+        "(never 宿泊). 発信 = 發布 or 宣傳 (never 發信). " +
+        "井戸 = 水井 (井戸信仰 = 水井信仰). 沖縄 = 沖繩, 那覇 = 那霸. ") +
+    "\n- Keep each title within " +
+    getColumnArticleTranslatedSummaryMaxLengths(targetLanguage).title +
+    " characters and each description within " +
+    getColumnArticleTranslatedSummaryMaxLengths(targetLanguage).description +
+    " characters. Never end a title or description in the middle of " +
+    "a word or sentence; shorten the wording instead. " +
     "\n\nOUTPUT: respond with a JSON object of exactly this form: " +
     "{\"items\":[{\"id\":\"...\",\"title\":\"...\"," +
     "\"description\":\"...\"}, ...]}. Output nothing else — no " +
@@ -25152,7 +25193,8 @@ function buildColumnArticleSummaryTranslationPrompt(
 
 function buildTranslatedColumnArticleSummaries(
   originalItems,
-  aiResponseItems
+  aiResponseItems,
+  targetLanguage
 ) {
   if (
     !Array.isArray(aiResponseItems) ||
@@ -25193,19 +25235,26 @@ function buildTranslatedColumnArticleSummaries(
       return null;
     }
 
+    const summaryMaxLengths =
+      getColumnArticleTranslatedSummaryMaxLengths(
+        targetLanguage
+      );
+
+    // 上限超過時は単語・文の途中で切らず、文末か単語の切れ目で
+    // 「…」を付ける安全弁(イベント説明と同じ処理)。
     const translatedTitle =
       stripCitationArtifactsFromAiText(
-        sanitizeRegionEditorialText(
+        truncateTranslatedRegionTodayInfoText(
           aiItem.title,
-          COLUMN_ARTICLE_TRANSLATED_TITLE_MAX_LENGTH
+          summaryMaxLengths.title
         )
       );
 
     const translatedDescription =
       stripCitationArtifactsFromAiText(
-        sanitizeRegionEditorialText(
+        truncateTranslatedRegionTodayInfoText(
           aiItem.description,
-          COLUMN_ARTICLE_TRANSLATED_DESCRIPTION_MAX_LENGTH
+          summaryMaxLengths.description
         )
       );
 
@@ -25423,7 +25472,8 @@ async function callOpenAiColumnArticleSummaryTranslationBatch(
       items,
       Array.isArray(parsedContent.items)
         ? parsedContent.items
-        : null
+        : null,
+      targetLanguage
     );
 
   if (translatedById === null) {
@@ -25740,8 +25790,13 @@ function buildColumnArticleContentTranslationPrompt(
         "pressure, never \"ears ring\" or \"ringing\". 自己負担 = " +
         "out-of-pocket cost, never \"self-burden\". 還元ホテル = " +
         "Kangen Hotel (keep the name whole). 瀬長島 = Senaga Island, " +
-        "never Sesokojima. Never output placeholder text such as [here]. "
-      : "") +
+        "never Sesokojima. サングヮー = Sangwā (always this spelling). " +
+        "マチナウ = Machinau (always this spelling, never MachiNau). " +
+        "Never output placeholder text such as [here]. "
+      : "\n- Glossary: マチナウ = Machinau (always this spelling; " +
+        "never write it in katakana and never MachiNau). 宿泊 = 住宿 " +
+        "(never 宿泊). 発信 = 發布 or 宣傳 (never 發信). " +
+        "井戸 = 水井 (井戸信仰 = 水井信仰). 沖縄 = 沖繩, 那覇 = 那霸. ") +
     "\n\nOUTPUT: respond with a JSON object of exactly this form: " +
     "{\"content\":\"...\"}. Output nothing else — no preamble, no " +
     "explanation, no markdown.";
