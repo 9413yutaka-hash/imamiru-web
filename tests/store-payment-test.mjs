@@ -177,10 +177,22 @@ t("P27 Webhook署名：古い時刻は拒否",
 
 // ---------- ハンドラーの検証（模擬Firestore・模擬Stripe） ----------
 const stripeCalls = [];
+let stripeErrorMode = "";
 const fakeFetch = async (url, options = {}) => {
   const u = String(url);
   stripeCalls.push({ url: u, method: options.method, headers: options.headers, body: options.body });
   const json = (data) => ({ ok: true, status: 200, json: async () => data });
+  const stripeError = (status, type, code) => ({
+    ok: false,
+    status: status,
+    json: async () => ({ error: { type: type, code: code, message: "本文は出さない" } })
+  });
+  if (stripeErrorMode === "account_create" && u.endsWith("/v2/core/accounts")) {
+    return stripeError(403, "permission_error", "account_create_forbidden");
+  }
+  if (stripeErrorMode === "account_link" && u.endsWith("/v2/core/account_links")) {
+    return stripeError(400, "invalid_request_error", "bad code/with slash");
+  }
   if (u.includes("/v2/core/accounts/acct_")) {
     return json({
       id: "acct_123",
@@ -443,6 +455,33 @@ const gourmetOnboard = await call(SP.handleStorePaymentOnboardStart, { storeId: 
 t("P56 handmade以外はオンボーディング開始不可",
   gourmetOnboard.code === 403 && gourmetOnboard.body.reason === "category_not_supported", gourmetOnboard.body);
 
+// Stripe 失敗時の切り分け情報（ステータス・type・code だけ。本文は出さない）
+seedStore("S4");
+stripeErrorMode = "account_create";
+const createFailed = await call(SP.handleStorePaymentOnboardStart, { storeId: "S4" }, deps);
+stripeErrorMode = "";
+t("P56b アカウント作成失敗：stripeStatus/type/codeを返す",
+  createFailed.code === 502
+  && createFailed.body.reason === "stripe_account_create_failed"
+  && createFailed.body.stripeStatus === 403
+  && createFailed.body.stripeErrorType === "permission_error"
+  && createFailed.body.stripeErrorCode === "account_create_forbidden", createFailed.body);
+t("P56c アカウント作成失敗：Stripe応答本文は出さない",
+  !JSON.stringify(createFailed.body).includes("本文は出さない"), createFailed.body);
+
+seedStore("S5");
+const onboardS5 = await call(SP.handleStorePaymentOnboardStart, { storeId: "S5" }, deps);
+stripeErrorMode = "account_link";
+const linkFailed = await call(SP.handleStorePaymentOnboardStart, { storeId: "S5" }, deps);
+stripeErrorMode = "";
+t("P56d リンク作成失敗：stripeStatus/typeを返し、安全でないcodeは空にする",
+  onboardS5.code === 200
+  && linkFailed.code === 502
+  && linkFailed.body.reason === "stripe_onboarding_link_failed"
+  && linkFailed.body.stripeStatus === 400
+  && linkFailed.body.stripeErrorType === "invalid_request_error"
+  && linkFailed.body.stripeErrorCode === "", linkFailed.body);
+
 // 入口（moderate-submission の実ハンドラー）経由でも、専用キー未設定なら無効応答
 // （本番で rk_live_ 未設定の間、フラグが true でも決済が動かないことの確認）
 {
@@ -487,6 +526,10 @@ t("P57 checkout.html：法定6項目と同意欄がある",
 const profileHtml = readFileSync(join(ROOT, "store-profile.html"), "utf8");
 t("P58 store-profile.html：決済セクションは初期hidden",
   profileHtml.includes('id="paymentSection" hidden') && profileHtml.includes("storePaymentStatus"));
+t("P58b store-profile.html：決済エラーにstripeStatus/type/codeを出す",
+  profileHtml.includes('"stripeStatus=" + result.stripeStatus')
+  && profileHtml.includes('"type=" + result.stripeErrorType')
+  && profileHtml.includes('"code=" + result.stripeErrorCode'));
 const rules = readFileSync(join(ROOT, "firestore.rules"), "utf8");
 t("P59 firestore.rules：新規コレクションはブラウザ直接アクセス拒否",
   ["storePayments", "storePaymentOrders", "storePaymentPartnerRewards", "storePaymentWebhookEvents"]

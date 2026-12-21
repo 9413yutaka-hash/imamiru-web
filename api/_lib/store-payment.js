@@ -136,6 +136,23 @@ function sendError(response, status, reason, extra) {
   );
 }
 
+// Stripe のエラー切り分け用。キーや応答本文（message 等）は出さず、
+// HTTP ステータスと、安全な文字だけの type/code だけを返す。
+// 403（キー権限不足）と 400（前提条件・リクエスト内容）を画面で見分けられるようにする。
+const STRIPE_ERROR_VALUE_PATTERN = /^[A-Za-z0-9_.-]{1,80}$/;
+
+function safeStripeErrorValue(value) {
+  return typeof value === "string" && STRIPE_ERROR_VALUE_PATTERN.test(value) ? value : "";
+}
+
+function stripeErrorExtra(result) {
+  return {
+    stripeStatus: result && typeof result.status === "number" ? result.status : 0,
+    stripeErrorType: safeStripeErrorValue(result && result.type),
+    stripeErrorCode: safeStripeErrorValue(result && result.code)
+  };
+}
+
 function readNowMillis(deps) {
   return deps && typeof deps.now === "function" ? deps.now() : Date.now();
 }
@@ -673,7 +690,7 @@ async function callStripeConnect(config, deps, method, path, params, options) {
       };
     }
 
-    return { ok: true, data: data };
+    return { ok: true, status: stripeResponse.status, data: data };
   } catch (error) {
     return { ok: false, status: 0, type: "network_error", code: "" };
   } finally {
@@ -933,15 +950,23 @@ export async function handleStorePaymentOnboardStart(request, response, deps) {
       );
 
       if (!created.ok) {
-        return sendError(response, 502, "stripe_account_create_failed", {
-          stripeStatus: created.status
-        });
+        return sendError(
+          response,
+          502,
+          "stripe_account_create_failed",
+          stripeErrorExtra(created)
+        );
       }
 
       const accountState = readStripeAccountState(created.data);
 
       if (accountState.accountId === "") {
-        return sendError(response, 502, "stripe_account_create_failed");
+        return sendError(
+          response,
+          502,
+          "stripe_account_create_failed",
+          stripeErrorExtra(created)
+        );
       }
 
       accountId = accountState.accountId;
@@ -974,9 +999,12 @@ export async function handleStorePaymentOnboardStart(request, response, deps) {
     );
 
     if (!link.ok || typeof link.data.url !== "string" || link.data.url.indexOf("https://") !== 0) {
-      return sendError(response, 502, "stripe_onboarding_link_failed", {
-        stripeStatus: link.status
-      });
+      return sendError(
+        response,
+        502,
+        "stripe_onboarding_link_failed",
+        stripeErrorExtra(link)
+      );
     }
 
     return response.status(200).json({
