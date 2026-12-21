@@ -11485,6 +11485,23 @@ function buildCityInfoTranslationPrompt(
     "that a traveler who cannot read Japanese can understand what kind " +
     "of town this is. " +
 
+    "\n\nLENGTH LIMITS (characters per field, hard limits): " +
+    "area " +
+    getRegionTodayInfoTranslatedFieldMaxLengths(targetLanguage).area +
+    ", name " +
+    getRegionTodayInfoTranslatedFieldMaxLengths(targetLanguage).name +
+    ", time " +
+    getRegionTodayInfoTranslatedFieldMaxLengths(targetLanguage).time +
+    ", place " +
+    getRegionTodayInfoTranslatedFieldMaxLengths(targetLanguage).place +
+    ", description " +
+    getRegionTodayInfoTranslatedFieldMaxLengths(targetLanguage).description +
+    ". Keep every field within its limit by writing concisely. " +
+    "Never end a field in the middle of a word, a sentence, or a " +
+    "time (for example never end with \"19:\"). If you must shorten, " +
+    "drop whole trailing sentences instead, and always keep dates, " +
+    "times, and place names complete. " +
+
     "\n\nCRITICAL RULES (this is translation only, not research): " +
     "\n- This is a pure translation task. Do not search the web and do " +
     "not verify, correct, add, or infer any fact not present in the " +
@@ -13410,6 +13427,96 @@ const REGION_TODAY_INFO_FIELD_MAX_LENGTHS =
     source: 80
   };
 
+// 2026-12-21 外部レビュー指摘｜日本語200文字の説明文は英語だと2〜3倍の
+// 長さになるため、翻訳文に日本語と同じ上限を当てると単語・時刻の途中で
+// 切れて保存されていた。翻訳先言語ごとに上限を分ける(英語は広く、
+// 繁體中文は日本語と同程度のため少しだけ広く)。
+const REGION_TODAY_INFO_TRANSLATED_FIELD_MAX_LENGTHS =
+  {
+    en:
+      {
+        area: 160,
+        name: 160,
+        time: 120,
+        place: 160,
+        description: 600
+      },
+
+    "zh-TW":
+      {
+        area: 100,
+        name: 100,
+        time: 80,
+        place: 100,
+        description: 300
+      }
+  };
+
+function getRegionTodayInfoTranslatedFieldMaxLengths(
+  language
+) {
+  return (
+    REGION_TODAY_INFO_TRANSLATED_FIELD_MAX_LENGTHS[language] ||
+    REGION_TODAY_INFO_TRANSLATED_FIELD_MAX_LENGTHS.en
+  );
+}
+
+// 上限を超えた翻訳文を、単語・文の途中で切らずに収める安全弁。
+// 文末(。．.!?！？)で切れる位置が上限の6割以降にあればそこで切り、
+// 無ければ最後の空白(単語の切れ目)で切って「…」を付ける。
+// 時刻(19:30等)の途中で終わる形を避けるため、末尾の数字・コロンの
+// 並びも落とす。
+function truncateTranslatedRegionTodayInfoText(
+  rawValue,
+  maxLength
+) {
+  if (typeof rawValue !== "string") {
+    return "";
+  }
+
+  const text =
+    rawValue.trim();
+
+  if (text.length <= maxLength) {
+    return text;
+  }
+
+  const head =
+    text.slice(0, maxLength);
+
+  const sentenceEndIndex =
+    Math.max(
+      head.lastIndexOf("。"),
+      head.lastIndexOf(". "),
+      head.lastIndexOf("!"),
+      head.lastIndexOf("?"),
+      head.lastIndexOf("！"),
+      head.lastIndexOf("？")
+    );
+
+  if (sentenceEndIndex >= maxLength * 0.6) {
+    return head
+      .slice(0, sentenceEndIndex + 1)
+      .trim();
+  }
+
+  const wordEndIndex =
+    head.lastIndexOf(" ");
+
+  const cut =
+    (wordEndIndex > 0
+      ? head.slice(0, wordEndIndex)
+      : head
+    )
+      .replace(/[\s,;:：、]+$/, "")
+      .replace(/\d{1,2}:$/, "")
+      .trim();
+
+  return cut === ""
+    ? ""
+    : cut + "…";
+}
+
 // ============================================================
 // 多言語化 Phase A(regionTodayInfoのみ)
 // ============================================================
@@ -14522,9 +14629,13 @@ function computeRegionTodayInfoFindingsHash(
       findings
     );
 
+  // 2026-12-21｜翻訳文の上限を言語別に広げたため、旧上限で途中で
+  // 切れて保存された翻訳キャッシュを無効化する。版数を混ぜることで
+  // 既存キャッシュはsourceHash不一致となり、次回表示時に作り直される。
   return createHash("sha256")
     .update(
-      canonicalJson,
+      "region-today-info-translation-v2:" +
+        canonicalJson,
       "utf8"
     )
     .digest("hex");
@@ -14633,8 +14744,13 @@ function buildRegionTodayInfoTranslationPrompt(
 // isDateValidは翻訳せず原文からそのまま引き継ぐ(本部指示)。
 function buildTranslatedRegionTodayInfoFindings(
   originalFindings,
-  aiResponseFindings
+  aiResponseFindings,
+  targetLanguage
 ) {
+  const translatedMaxLengths =
+    getRegionTodayInfoTranslatedFieldMaxLengths(
+      targetLanguage
+    );
   if (
     !Array.isArray(aiResponseFindings) ||
     aiResponseFindings.length !==
@@ -14667,9 +14783,9 @@ function buildTranslatedRegionTodayInfoFindings(
 
     const description =
       stripCitationArtifactsFromAiText(
-        sanitizeRegionEditorialText(
+        truncateTranslatedRegionTodayInfoText(
           aiItem.description,
-          REGION_TODAY_INFO_FIELD_MAX_LENGTHS.description
+          translatedMaxLengths.description
         )
       );
 
@@ -14680,27 +14796,27 @@ function buildTranslatedRegionTodayInfoFindings(
     translatedFindings.push(
       {
         area:
-          sanitizeRegionEditorialText(
+          truncateTranslatedRegionTodayInfoText(
             aiItem.area,
-            REGION_TODAY_INFO_FIELD_MAX_LENGTHS.area
+            translatedMaxLengths.area
           ),
 
         name:
-          sanitizeRegionEditorialText(
+          truncateTranslatedRegionTodayInfoText(
             aiItem.name,
-            REGION_TODAY_INFO_FIELD_MAX_LENGTHS.name
+            translatedMaxLengths.name
           ),
 
         time:
-          sanitizeRegionEditorialText(
+          truncateTranslatedRegionTodayInfoText(
             aiItem.time,
-            REGION_TODAY_INFO_FIELD_MAX_LENGTHS.time
+            translatedMaxLengths.time
           ),
 
         place:
-          sanitizeRegionEditorialText(
+          truncateTranslatedRegionTodayInfoText(
             aiItem.place,
-            REGION_TODAY_INFO_FIELD_MAX_LENGTHS.place
+            translatedMaxLengths.place
           ),
 
         description: description,
@@ -14914,7 +15030,8 @@ async function callOpenAiRegionTodayInfoTranslation(
       findings,
       Array.isArray(parsedContent.findings)
         ? parsedContent.findings
-        : null
+        : null,
+      targetLanguage
     );
 
   if (translatedFindings === null) {

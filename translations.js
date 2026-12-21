@@ -147,6 +147,32 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "半徑 15 公里"
   },
 
+  // 2026-12-21 外部レビュー指摘｜イベントは県内全域が対象のため、
+  // 「半径15km」だけでは実態とずれる。状態に合わせて出し分ける。
+  feed_radius_value_location: {
+    ja: "半径15km中心・イベントは県内全域",
+    en: "Within 15 km · events across the prefecture",
+    "zh-TW": "以半徑15公里為中心・活動為全縣"
+  },
+
+  feed_radius_value_region: {
+    ja: "{AREA}のお店＋{PREF}のイベント",
+    en: "Shops in {AREA} · events in {PREF}",
+    "zh-TW": "{AREA}的店家＋{PREF}的活動"
+  },
+
+  feed_radius_value_none: {
+    ja: "現在地か街を選んでください",
+    en: "Get your location or pick a town",
+    "zh-TW": "請取得目前位置或選擇城市"
+  },
+
+  community_board_original_japanese: {
+    ja: "原文（日本語）で表示しています",
+    en: "Original text in Japanese",
+    "zh-TW": "以日文原文顯示"
+  },
+
   feed_order_note: {
     ja: "距離順・新しい順",
     en: "By distance & freshness",
