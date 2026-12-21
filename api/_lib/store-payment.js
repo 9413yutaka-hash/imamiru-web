@@ -568,7 +568,8 @@ export function buildAccountLinkParams(input) {
 export function buildCheckoutSessionParams(input) {
   const params = {
     mode: "payment",
-    "payment_method_types[0]": "card",
+    // endive（2026-09-30）以降 payment_method_types は廃止。カードのみは allowed_ で指定する。
+    "allowed_payment_method_types[0]": "card",
     "line_items[0][quantity]": input.quantity,
     "line_items[0][price_data][currency]": "jpy",
     "line_items[0][price_data][unit_amount]": input.salePriceJpy,

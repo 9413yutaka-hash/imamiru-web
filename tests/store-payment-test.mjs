@@ -159,7 +159,8 @@ const sessionParams = SP.buildCheckoutSessionParams({
   expiresAtSeconds: 1765601800
 });
 t("P24 Checkout：カードのみ・国内配送・application fee・領収書メール",
-  sessionParams["payment_method_types[0]"] === "card"
+  sessionParams["allowed_payment_method_types[0]"] === "card"
+  && !("payment_method_types[0]" in sessionParams)
   && sessionParams["shipping_address_collection[allowed_countries][0]"] === "JP"
   && sessionParams["payment_intent_data[application_fee_amount]"] === 35
   && sessionParams["payment_intent_data[receipt_email]"] === "buyer@example.jp");
