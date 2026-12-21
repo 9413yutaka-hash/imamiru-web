@@ -103,21 +103,9 @@ const MACHINAU_LANGUAGE_STORAGE_KEY = "machinauLanguage";
 // localStorageの値が未保存・不正・利用不可な場合は必ずMACHINAU_DEFAULT_LANGUAGEへ
 // フォールバックする(空表示・エラーを避ける)。
 function getCurrentMachinauLanguage() {
-  let storedLanguage = null;
-
-  try {
-    storedLanguage = localStorage.getItem(MACHINAU_LANGUAGE_STORAGE_KEY);
-  } catch (error) {
-    storedLanguage = null;
+  if (typeof resolveMachinauLanguage === "function") {
+    return resolveMachinauLanguage();
   }
-
-  if (
-    typeof storedLanguage === "string" &&
-    MACHINAU_SUPPORTED_LANGUAGES.includes(storedLanguage)
-  ) {
-    return storedLanguage;
-  }
-
   return MACHINAU_DEFAULT_LANGUAGE;
 }
 
@@ -444,13 +432,6 @@ function switchMachinauLanguage(language) {
   // TOP下部の導線整理｜掲示板表示中は、見出し(📌 ○○の掲示板)と
   // 投稿リンク(○○について投稿する)を現在の言語で組み立て直す。
   refreshCommunityBoardTextsForCurrentLanguage();
-
-  // 街の今スレッドの選んだ街の注記も、覚えている正式名から今の言語で描き直す。
-  if (typeof setTownNowThreadsAreaNote === "function") {
-    setTownNowThreadsAreaNote(
-      lastTownNowThreadsAreaNoteRegionName
-    );
-  }
 
   // 初心回帰後の新トップ体験 Phase1｜「近くの『今』」パネル・街情報ボタンの
   // 一覧内テキストは、data-i18n属性ではなくbuildAwarenessNoticeText()等が
@@ -3480,11 +3461,6 @@ function setStreetDiscoveryAreaNote(
     return;
   }
 
-  lastTownNowThreadsAreaNoteRegionName =
-    typeof regionName === "string"
-      ? regionName
-      : "";
-
   if (
     typeof regionName !== "string" ||
     regionName === ""
@@ -3714,9 +3690,7 @@ function renderStreetDiscoverySection() {
             shop.address !== ""
           ) {
             placeParts.push(
-              formatPlaceNameForCurrentLanguage(
-                shop.address
-              )
+              shop.address
             );
           }
 
@@ -17574,11 +17548,7 @@ function restoreTownNowThreadsAfterRegionView() {
   }
 }
 
-// 選んだ街の名前の注記(現在地の時は隠す)。街の名前は表示言語に合わせて
-// 変換し、言語切替時に描き直せるよう正式名を覚えておく。
-let lastTownNowThreadsAreaNoteRegionName =
-  "";
-
+// 選んだ街の名前の注記(現在地の時は隠す)。街の名前は日本語の正式名のまま、前後の文だけ翻訳する。
 function setTownNowThreadsAreaNote(
   regionName
 ) {
@@ -17615,9 +17585,7 @@ function setTownNowThreadsAreaNote(
     ) +
     "</span><strong>" +
     escapeHtml(
-      formatPlaceNameForCurrentLanguage(
-        regionName
-      )
+      regionName
     ) +
     '</strong><span data-i18n="town_now_area_note_suffix">' +
     escapeHtml(
@@ -21964,7 +21932,7 @@ function buildRegionRecommendationAreaPickerHtml() {
                   '<button type="button" class="region-recommendation-area-option" data-area="' +
                   escapeHtml(municipalityName) +
                   '">' +
-                  escapeHtml(formatPlaceNameForCurrentLanguage(municipalityName)) +
+                  escapeHtml(municipalityName) +
                   "</button>"
                 );
               }
@@ -26851,7 +26819,7 @@ function renderSharedTrip() {
     items
       .map(function(item) {
         const meta =
-          [item.shop.categoryText || "", item.shop.area || ""]
+          [item.shop.categoryText || "", item.shop.area ? formatPlaceNameForCurrentLanguage(item.shop.area, item.shop.locationPrefecture || "") : ""]
             .filter(function(text) {
               return typeof text === "string" && text !== "";
             })
@@ -27795,7 +27763,7 @@ function buildTodayFeedCardHtml(
   if (item.area !== "") {
     metaParts.push(
       '<span class="feed-area">' +
-        escapeHtml(formatPlaceNameForCurrentLanguage(item.area)) +
+        escapeHtml(item.area) +
         "</span>"
     );
   }

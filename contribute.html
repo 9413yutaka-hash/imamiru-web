@@ -461,13 +461,7 @@
     (function() {
       // サイト全体改善 第3弾｜TOP で選んだ言語(machinauLanguage)を引き継ぐ。値が無い・不正なら日本語。
       function readMachinauLanguage() {
-        let stored = null;
-        try {
-          stored = localStorage.getItem("machinauLanguage");
-        } catch (error) {
-          stored = null;
-        }
-        return typeof stored === "string" && MACHINAU_SUPPORTED_LANGUAGES.includes(stored) ? stored : MACHINAU_DEFAULT_LANGUAGE;
+        return (typeof resolveMachinauLanguage === "function") ? resolveMachinauLanguage() : MACHINAU_DEFAULT_LANGUAGE;
       }
 
       // サイト全体改善 第3弾｜英語の時だけ固定の文言を差し替える(日本語は HTML のまま)。

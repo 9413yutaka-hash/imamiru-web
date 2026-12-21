@@ -135,7 +135,7 @@ if (HAS_NOTICE) {
     [T, read("tokushoho.html")].every((h) => h.includes(`最終更新日：${ja(LAUNCH_EFFECTIVE)}`) || (/最終更新日：2026年11月[34]日/.test(h) && h.includes('data-revision="2026-11-03"'))) && // プライバシーポリシーは、その後の別の改定(2026年11月5日・市町村ごとの利用状況の統計・即日施行)で最終更新日が新しい。
     (P.includes(`最終更新日：${ja(LAUNCH_EFFECTIVE)}`) || (P.includes("最終更新日：2026年11月5日") && P.includes('data-revision="2026-11-05"'))) &&
     ["terms.html", "privacy.html", "shop-guide.html"].every((f) => FILES[f].includes(`施行日：<span data-legal-effective>${ja(LAUNCH_EFFECTIVE)}</span>`)) &&
-    tr.store_account_legal_correction_date.ja === `施行日：${ja(LAUNCH_EFFECTIVE)}` && tr.store_account_legal_correction_date.en === `Effective date: ${enDate(LAUNCH_EFFECTIVE)}` &&
+    !tr.store_account_legal_correction_date &&
     ![...PAGES, "translations.js"].some((f) => /公開時に確定|to be set at publication/.test(FILES[f]));
   t("L2 施行日（代表が決定）が設定され、訂正文の施行日（4か所・日英）と、利用規約・プライバシーポリシー・特商法の最終更新日が施行日（未決定の間は失敗＝Production へ出さない）", effOk, { launchEffective: LAUNCH_EFFECTIVE });
   const olCount = (h2) => { const i = T.indexOf("<h2>" + h2); const s = T.slice(i, T.indexOf("</ol>", i)); return (s.match(/<li>/g) || []).length; };
@@ -153,10 +153,10 @@ if (HAS_NOTICE) {
   t("L8 プライバシーポリシー13：4項目の新しい文（施行日の前に周知・施行日から適用・同意が必要な変更）に置き換わり、旧文は残っていない", (p13.match(/<li>/g) || []).length === 4 && /施行日より前の相当な期間に/.test(p13) && /施行日から適用します/.test(p13) && /第2項の周知だけで同意を得たものとは扱わず/.test(p13) && !/掲載された時点から効力/.test(priv));
   // STEP 52-F｜10月30日の告知（施行予定日 11月7日）の訂正文：告知を出していた4か所に置く・新しい日付は書かない（改定日は最終更新日）。
   const corr = PAGES.map((f) => { const m = FILES[f].match(/<!-- LEGAL-CORRECTION:START[\s\S]*?LEGAL-CORRECTION:END -->/); return { f, html: m ? m[0] : "" }; });
-  const corrText = corr.map((c) => text(c.html.replace(/<!--[\s\S]*?-->/g, ""))).join(" ") + " " + tr.store_account_legal_correction_title.ja + " " + tr.store_account_legal_correction_body.ja;
+  const corrText = corr.map((c) => text(c.html.replace(/<!--[\s\S]*?-->/g, ""))).join(" ");
   const datesInCorr = [...corrText.matchAll(/20\d\d年\d+月\d+日/g)].map((m) => m[0]);
-  const corrAll = corrText + " " + tr.store_account_legal_correction_date.ja + " " + tr.store_account_legal_correction_contract.ja;
-  const enAll = tr.store_account_legal_correction_title.en + tr.store_account_legal_correction_body.en + tr.store_account_legal_correction_date.en + tr.store_account_legal_correction_contract.en;
+  const corrAll = corrText;
+  const enAll = "";
   t("L9 訂正文：2026-12-21に古いお知らせ（訂正）を全ページから削除済みで残っていない",
     corr.every((c) => !c.html) && !PAGES.some((f) => FILES[f].includes('data-legal-correction="step47"')));
 }

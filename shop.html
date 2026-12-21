@@ -799,6 +799,12 @@
 </head>
 
 <body class="machinau-page">
+<div id="shopLangNotice" hidden style="margin:12px;padding:12px;border:1px solid #ccc;border-radius:8px;"></div>
+<script>
+(function(){var lang="ja";try{var p=new URLSearchParams(location.search).get("lang");var s=localStorage.getItem("machinauLanguage");var n=(navigator.language||"").toLowerCase();lang=(p==="en"||p==="zh-TW")?p:((s==="en"||s==="zh-TW")?s:(n.indexOf("zh")===0?"zh-TW":(n.indexOf("ja")===0?"ja":"en")));}catch(e){}
+if(lang!=="ja"){var el=document.getElementById("shopLangNotice");el.hidden=false;el.textContent=(lang==="zh-TW")?"本頁目前僅提供日文版。店家註冊與管理畫面可使用繁體中文；使用條款與隱私權政策僅提供日文版。":"This page is currently available in Japanese only. Shop registration and management screens are available in English; the Terms of Use and Privacy Policy are in Japanese only.";}})();
+</script>
+
 
   <header class="top-bar">
     <div class="top-bar-inner">
@@ -997,7 +1003,7 @@
         <div class="plan plan-open">
           <p class="plan-status plan-status-open">お申し込み受付中</p>
           <p class="plan-name">有料店舗カード（店主が登録・編集）</p>
-          <p class="plan-price">初月800円のみ、2か月目から月額300円<span>（税込）／1店舗</span></p>
+          <p class="plan-price">初月800円のみ（税込）、2か月目から月額300円（税込）<span>／1店舗</span></p>
           <p class="plan-text">
             マチナウの有料店舗カードは、初月800円のみ（税込）、2か月目から月額300円（税込）です。新規店舗登録も、掲載済み店舗の引き継ぎも、無料・有料のどちらも選べます。お店の登録と店舗情報の編集は、メールアドレスの確認だけでできます（下書きとして保存され、旅行者には表示されません）。お店を公開するには、クレジットカードの登録が必要です（無料オーナーカードは同意とカード登録だけで公開できます）。アカウントの作成とクレジットカードの登録だけでは料金はかからず、無料の間は課金しません。有料への移行は、あなたの明示的な同意の後にだけ行います。料金は、有料店舗カードの契約を申し込んだ時からかかります（初回料金は申し込んだ月の料金として請求します）。
           </p>

@@ -4073,11 +4073,6 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "🏪 來自店家"
   },
 
-  shop_permanent_ad_badge: {
-    ja: "店舗広告",
-    en: "Shop advertisement",
-    "zh-TW": "店家廣告"
-  },
 
   // Phase 2D STEP 4A｜店主が管理する正式店舗のカードのバッジ。
   shop_store_managed_badge: {
@@ -4314,9 +4309,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   board_page_no_area: {
-    ja: "街が選ばれていません。トップページで現在地を取得するか、「地域から探す」で街を選んでから、もう一度開いてください。",
-    en: "No town is selected yet. Get your location on the top page, or choose a town from “Search by area”, then open this page again.",
-    "zh-TW": "尚未選擇城市。請在首頁取得目前位置，或從「依地區搜尋」選擇城市後，再重新開啟此頁面。"
+    ja: "街が選ばれていません。都道府県と市区町村を選んでください。",
+    en: "No town is selected yet. Please choose a prefecture and a city, ward, town or village.",
+    "zh-TW": "尚未選擇城市。請選擇都道府縣與市區町村。"
   },
 
   // 街の掲示板 停止防止｜掲示板を取得できなかった時(投稿0件とは別の表示)。
@@ -4876,7 +4871,7 @@ const MACHINAU_TRANSLATIONS = {
   store_account_legal_ja_only: {
     ja: "",
     en: "(The Terms of Use and Privacy Policy are available in Japanese only.)",
-    "zh-TW": ""
+    "zh-TW": "（使用條款與隱私權政策僅提供日文版。）"
   },
 
   store_account_signup_button: {
@@ -5329,7 +5324,7 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_claim_plan_note: {
-    ja: "引き継ぎと同時に、初月800円のみ、2か月目から月額300円（税込）の契約が成立します。公開するとお店専用の独自アドレス（URL）がもらえます。",
+    ja: "有料店舗カードで引き継ぐと同時に、初月800円のみ、2か月目から月額300円（税込）の契約が成立します。公開するとお店専用の独自アドレス（URL）がもらえます。",
     en: "The contract (¥800 for the first month only, then ¥300/month from the second month, tax included) starts when you take over the listing. When you publish, you get your own unique address (URL) for your shop.",
     "zh-TW": "接手的同時，首月僅 800 日圓、第二個月起每月 300 日圓（含稅）的合約即成立。公開後可獲得店家專屬的獨特網址（URL）。"
   },
@@ -5442,28 +5437,6 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "測試環境"
   },
 
-  // LEGAL-CORRECTION｜STEP 52-F 2026年10月30日の告知（施行予定日 11月7日）の訂正(店舗アカウントの画面)。新しい日付は書かない。
-
-  store_account_legal_correction_title: {
-    ja: "お知らせ（訂正）：2026年10月30日の「店舗アカウントの退会機能の追加と、利用規約・プライバシーポリシーの改定」のお知らせについて",
-    en: "Correction to our notice of October 30, 2026 (account closure and revised Terms of Service / Privacy Policy)",
-    "zh-TW": "公告（更正）：關於 2026 年 10 月 30 日「新增店家帳號註銷功能，以及使用條款・隱私權政策修訂」的公告"
-  },
-  store_account_legal_correction_body: {
-    ja: "このお知らせでご案内した施行予定日（2026年11月7日）を変更しました。改定後の利用規約・プライバシーポリシー（店舗アカウントの退会、規約の変更の手続き、店舗カードの月額料金の追加など）は、下記の施行日から適用します。施行日の前日までは、改定前の利用規約・プライバシーポリシーが適用されます。改定後の内容は、各ページの本文のとおりです。",
-    en: "The planned effective date in that notice (November 7, 2026) has been changed. The revised Terms of Service and Privacy Policy (account closure, the procedure for changing the terms, the addition of the store card monthly fee, etc.) apply from the effective date below. Until the day before the effective date, the Terms of Service and Privacy Policy before the revision apply. The revised text is as shown on each page.",
-    "zh-TW": "我們變更了該公告中所通知的預定生效日期（2026 年 11 月 7 日）。修訂後的使用條款・隱私權政策（店家帳號註銷、條款變更程序、新增店家卡片每月費用等）將自下述生效日期起適用。在生效日期前一天之前，適用修訂前的使用條款・隱私權政策。修訂後的內容如各頁面正文所示。"
-  },
-  store_account_legal_correction_date: {
-    ja: "施行日：2026年11月1日",
-    en: "Effective date: November 1, 2026",
-    "zh-TW": "生效日期：2026 年 11 月 1 日"
-  },
-  store_account_legal_correction_contract: {
-    ja: "既存の店舗アカウントの方に、店舗カードの月額料金が自動で発生することはありません。店舗カードの月額契約（1つのお店・施設につき月額100円・税込）は、施行日以降に店舗アカウントの画面で料金と条件を確認し、同意して申し込んだ場合にだけ成立します。契約の無い店舗カードは、施行日から旅行者に公開されません（保存した内容は消えません）。店舗アカウントの退会は、施行日からこの画面で申し込めます。",
-    en: "No store card monthly fee is charged automatically to existing business accounts. A store card monthly contract (¥100 per shop or venue per month, tax included) is made only when you check the fee and terms on the business account page and agree and apply on or after the effective date. Store cards without a contract are not shown to travelers from the effective date (your saved content is kept). From the effective date, you can request the closure of your business account on this page.",
-    "zh-TW": "既有的店家帳號不會自動產生店家卡片的每月費用。店家卡片每月合約（每個店家・設施每月 100 日圓・含稅），僅在生效日期之後，於店家帳號畫面確認費用與條件並同意申請時才成立。沒有合約的店家卡片，自生效日期起不會向遊客公開（已儲存的內容不會消失）。店家帳號的註銷，自生效日期起可在此畫面申請。"
-  },
 
   store_billing_intro: {
     ja: "このカードは、本人確認のために登録します。無料オーナーカードで公開する場合もカード登録が必要ですが、登録時0円で、無料の間は一切課金しません。有料への移行は、あなたの明示的な同意の後にだけ行います。有料店舗カードの料金（初月800円のみ、2か月目から月額300円・税込）と、今だけ投稿の利用料金（有効な閲覧があった日は1店舗につき1日100円・税込）は、このカードでお支払いいただきます。どちらも月末締め・翌月2日にカードへ請求します（別々に請求します）。カードは1つのアカウントに1枚で、このアカウントで管理するすべてのお店・施設に共通です。カードを登録しただけでは料金は発生しません。有料店舗カードの料金は、月額契約を申し込んだお店・施設についてだけ請求します。カード番号は決済会社（Stripe）が直接受け取り、マチナウには保存されません（保存するのは、カードのブランド・下4桁・有効期限だけです）。",
@@ -8399,8 +8372,8 @@ const MACHINAU_TRANSLATIONS = {
 
   store_card_plan_terms_fee: {
     ja: "料金は1店舗につき初月800円のみ（税込）、2か月目から月額300円（税込）です。初月の800円は、申し込んだ月の料金として請求し、初月に月額300円はかかりません。店舗カードの新規作成・引き継ぎのどちらも同じ料金です。",
-    en: "The fee is ¥800 for the first month only, then ¥300 per month from the second month, per shop (tax included). The initial fee is charged as the subscription month's fee, in the same way as the monthly fee. The same fees apply whether you create a new store card or take over a listing.",
-    "zh-TW": "費用為每家店首月僅 800 日圓（含稅）、第二個月起每月 300 日圓（含稅）。首次註冊費將作為申請當月的費用，以與月費相同的方式收費。無論是新建立店家卡或接手既有店家卡，價格都相同。"
+    en: "The fee is ¥800 for the first month only, then ¥300 per month from the second month, per shop (tax included). The ¥800 for the first month is charged as the fee for the month you subscribe, and the ¥300 monthly fee is not charged in the first month. The same fees apply whether you create a new store card or take over a listing.",
+    "zh-TW": "費用為每家店首月僅 800 日圓（含稅）、第二個月起每月 300 日圓（含稅）。首月的 800 日圓將作為申請當月的費用收費，首月不收取每月 300 日圓的費用。無論是新建立店家卡或接手既有店家卡，價格都相同。"
   },
 
   store_card_plan_terms_scope: {
@@ -8761,9 +8734,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_custom_plan_none: {
-    ja: "このお店は店舗カードの月額契約をしていません（非公開）。契約が無いため、店舗情報の保存・編集はできません。申し込みの受付は準備中です。",
-    en: "This shop has no store card contract (not public). Without a contract, shop details cannot be saved or edited. Sign-up is being prepared.",
-    "zh-TW": "這家店沒有店家卡每月合約（不公開）。因為沒有合約，無法儲存・編輯店家資訊。申請受理正在準備中。"
+    ja: "このお店は有料店舗カードを契約していません。店舗情報の保存・編集はそのままできます。公開には、無料オーナーカードへの同意＋クレジットカード登録（登録時0円）、または有料店舗カードの契約が必要です。",
+    en: "This shop has no paid store card contract. You can still save and edit shop details. To publish, agree to the free owner card and register a credit card (¥0 at registration), or subscribe to the paid store card.",
+    "zh-TW": "這家店沒有付費店家卡合約。店家資訊仍可儲存與編輯。公開需要同意免費店主卡並註冊信用卡（註冊時 0 日圓），或簽訂付費店家卡合約。"
   },
 
   store_custom_plan_kept: {
@@ -12365,4 +12338,46 @@ function getMachinauTranslation(key, language) {
   }
 
   return entry[MACHINAU_DEFAULT_LANGUAGE] || "";
+}
+
+
+// 2026-12-21 再調査｜初回表示の言語判定を全ページ共通にする。
+// 優先順位: URLの ?lang= > 保存済みの選択 > ブラウザ言語 > 日本語。
+// ?lang= とブラウザ由来の判定は保存し、遷移先でも同じ言語で表示する。
+function resolveMachinauLanguage() {
+  var supported = MACHINAU_SUPPORTED_LANGUAGES;
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var fromUrl = params.get("lang");
+    if (fromUrl && supported.includes(fromUrl)) {
+      try { localStorage.setItem("machinauLanguage", fromUrl); } catch (e) {}
+      return fromUrl;
+    }
+  } catch (e) {}
+  try {
+    var stored = localStorage.getItem("machinauLanguage");
+    if (typeof stored === "string" && supported.includes(stored)) {
+      return stored;
+    }
+  } catch (e) {}
+  var candidates = [];
+  try {
+    candidates = (navigator.languages && navigator.languages.length)
+      ? navigator.languages : [navigator.language];
+  } catch (e) { candidates = []; }
+  var detected = null;
+  for (var i = 0; i < candidates.length; i++) {
+    var tag = String(candidates[i] || "").toLowerCase();
+    if (!tag) continue;
+    if (tag.indexOf("ja") === 0) { detected = "ja"; break; }
+    if (tag.indexOf("zh-tw") === 0 || tag.indexOf("zh-hk") === 0 || tag.indexOf("zh-hant") === 0) { detected = "zh-TW"; break; }
+    if (tag.indexOf("en") === 0) { detected = "en"; break; }
+    if (tag.indexOf("zh") === 0) { detected = "zh-TW"; break; }
+    detected = "en"; break;
+  }
+  if (detected) {
+    try { localStorage.setItem("machinauLanguage", detected); } catch (e) {}
+    return detected;
+  }
+  return MACHINAU_DEFAULT_LANGUAGE;
 }

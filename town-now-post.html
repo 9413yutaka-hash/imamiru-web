@@ -427,15 +427,7 @@
     // サイト全体改善 第4弾｜TOP で選んだ言語(machinauLanguage)を引き継ぐ(値が無い・不正なら日本語)。
     // 英語の時だけ、data-i18n 系の属性が付いた固定の文言を辞書(translations.js)で差し替える。
     // 日本語は HTML のまま。このページのスクリプトより先に動く(後から書き換える文言は tr() で引く)。
-    const PAGE_LANGUAGE = (function () {
-      let stored = null;
-      try {
-        stored = localStorage.getItem("machinauLanguage");
-      } catch (error) {
-        stored = null;
-      }
-      return typeof stored === "string" && MACHINAU_SUPPORTED_LANGUAGES.includes(stored) ? stored : MACHINAU_DEFAULT_LANGUAGE;
-    })();
+    const PAGE_LANGUAGE = (typeof resolveMachinauLanguage === "function") ? resolveMachinauLanguage() : MACHINAU_DEFAULT_LANGUAGE;
     function tr(key, params) {
       let text = getMachinauTranslation(key, PAGE_LANGUAGE);
       Object.keys(params || {}).forEach(function (name) {

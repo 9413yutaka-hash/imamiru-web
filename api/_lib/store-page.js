@@ -2302,7 +2302,9 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
     : name + (areaText !== "" ? "（" + areaText + "・" + categoryText + "）" : "（" + categoryText + "）");
   const translatedDescriptionForMeta = language === "ja" ? "" : readStorePageTranslatedDescription(store, language);
   const description = buildStorePageDescription(
-    translatedDescriptionForMeta !== "" ? translatedDescriptionForMeta : store.description,
+    translatedDescriptionForMeta !== ""
+      ? translatedDescriptionForMeta
+      : (language === "ja" ? store.description : ""),
     fallbackDescription
   );
   const photos = (store.photos || []).map(function(photo) { return photo && photo.url; }).filter(isSafeImageUrl);
