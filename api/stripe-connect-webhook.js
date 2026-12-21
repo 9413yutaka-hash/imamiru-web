@@ -27,9 +27,9 @@ import {
 } from "./_lib/firebase-target.js";
 
 import {
+  diagnoseStripeWebhookSignature,
   processStorePaymentWebhookEvent,
-  readStorePaymentWebhookSecret,
-  verifyStripeWebhookSignature
+  readStorePaymentWebhookSecret
 } from "./_lib/store-payment.js";
 
 // 署名検証には生の本文が要るため、本文の自動解析を止める。
@@ -66,6 +66,22 @@ function getFirebaseAdminApp() {
 }
 
 async function readRawBody(request) {
+  // ストリーム優先：request.body に触る前に生の本文を読む。
+  // （bodyParser が効いて解析済みオブジェクトが入る環境でも、
+  //   ストリームに残っていれば生の本文で署名検証できるようにする）
+  if (request && typeof request[Symbol.asyncIterator] === "function") {
+    const chunks = [];
+
+    for await (const chunk of request) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+
+    if (chunks.length > 0) {
+      return Buffer.concat(chunks).toString("utf8");
+    }
+    // ストリームが空（既に消費済み等）の時だけ request.body を見る。
+  }
+
   if (typeof request.body === "string") {
     return request.body;
   }
@@ -77,13 +93,7 @@ async function readRawBody(request) {
     return null;
   }
 
-  const chunks = [];
-
-  for await (const chunk of request) {
-    chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-  }
-
-  return Buffer.concat(chunks).toString("utf8");
+  return "";
 }
 
 export default async function handler(request, response) {
@@ -112,11 +122,15 @@ export default async function handler(request, response) {
       ? request.headers["stripe-signature"]
       : "";
 
-  if (
-    rawBody === null ||
-    !verifyStripeWebhookSignature(rawBody, signatureHeader, secret)
-  ) {
-    return response.status(400).json({ success: false, reason: "invalid_signature" });
+  // 失敗理由を細分化して返す（診断用。シークレット値・署名値は出さない）。
+  if (rawBody === null) {
+    return response.status(400).json({ success: false, reason: "invalid_signature_body" });
+  }
+
+  const diagnosis = diagnoseStripeWebhookSignature(rawBody, signatureHeader, secret);
+
+  if (!diagnosis.ok) {
+    return response.status(400).json({ success: false, reason: diagnosis.reason });
   }
 
   let event = null;

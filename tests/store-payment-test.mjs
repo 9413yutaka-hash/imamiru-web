@@ -175,6 +175,20 @@ t("P26 Webhook署名：改ざんは拒否",
   SP.verifyStripeWebhookSignature(rawBody + " ", `t=${ts},v1=${signature}`, secret, ts) === false);
 t("P27 Webhook署名：古い時刻は拒否",
   SP.verifyStripeWebhookSignature(rawBody, `t=${ts},v1=${signature}`, secret, ts + 3600) === false);
+t("P27b Webhook署名診断：正しい署名はok",
+  SP.diagnoseStripeWebhookSignature(rawBody, `t=${ts},v1=${signature}`, secret, ts).ok === true);
+t("P27c Webhook署名診断：改ざんはmismatch",
+  SP.diagnoseStripeWebhookSignature(rawBody + " ", `t=${ts},v1=${signature}`, secret, ts).reason
+    === "invalid_signature_mismatch");
+t("P27d Webhook署名診断：古い時刻はtimestamp",
+  SP.diagnoseStripeWebhookSignature(rawBody, `t=${ts},v1=${signature}`, secret, ts + 3600).reason
+    === "invalid_signature_timestamp");
+t("P27e Webhook署名診断：ヘッダー欠落はheader",
+  SP.diagnoseStripeWebhookSignature(rawBody, "", secret, ts).reason
+    === "invalid_signature_header");
+t("P27f Webhook署名診断：形式不正はheader",
+  SP.diagnoseStripeWebhookSignature(rawBody, "v1=abc", secret, ts).reason
+    === "invalid_signature_header");
 
 // ---------- ハンドラーの検証（模擬Firestore・模擬Stripe） ----------
 const stripeCalls = [];
@@ -541,6 +555,11 @@ t("P59c checkout.html：失敗表示に理由コードを出す",
 t("P59 firestore.rules：新規コレクションはブラウザ直接アクセス拒否",
   ["storePayments", "storePaymentOrders", "storePaymentPartnerRewards", "storePaymentWebhookEvents"]
     .every((name) => rules.includes("match /" + name + "/")));
+const webhookJs = readFileSync(join(ROOT, "api/stripe-connect-webhook.js"), "utf8");
+t("P62 Webhook：失敗理由を細分化しストリーム優先で読む",
+  webhookJs.includes('"invalid_signature_body"')
+  && webhookJs.includes("diagnoseStripeWebhookSignature")
+  && webhookJs.indexOf("Symbol.asyncIterator") < webhookJs.indexOf("typeof request.body"));
 
 console.log(`\nTOTAL ${pass + fail}  PASS ${pass}  FAIL ${fail}`);
 process.exit(fail ? 1 : 0);

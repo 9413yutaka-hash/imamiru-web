@@ -1554,16 +1554,20 @@ export async function handlePublicStorePaymentCheckout(request, response, deps) 
 // ==========================================================================
 
 // Stripe-Signature ヘッダーの検証（t=...,v1=...）。許容ずれ5分。
-export function verifyStripeWebhookSignature(rawBody, signatureHeader, secret, nowSeconds) {
+// 失敗時は理由を細分化して返す（診断用。シークレット値・署名値は出さない）。
+// reason: invalid_signature_header（ヘッダー欠落・形式不正）
+//         invalid_signature_timestamp（時刻ずれ5分超）
+//         invalid_signature_mismatch（HMAC不一致）
+export function diagnoseStripeWebhookSignature(rawBody, signatureHeader, secret, nowSeconds) {
   if (typeof rawBody !== "string" || typeof signatureHeader !== "string" || !secret) {
-    return false;
+    return { ok: false, reason: "invalid_signature_header" };
   }
 
   let timestamp = "";
   const signatures = [];
 
   signatureHeader.split(",").forEach(function(part) {
-    const pair = part.split("=");
+    const pair = part.trim().split("=");
     if (pair[0] === "t") {
       timestamp = pair[1] || "";
     } else if (pair[0] === "v1") {
@@ -1573,14 +1577,14 @@ export function verifyStripeWebhookSignature(rawBody, signatureHeader, secret, n
 
   const timestampSeconds = Number(timestamp);
 
-  if (!Number.isInteger(timestampSeconds) || signatures.length === 0) {
-    return false;
+  if (!/^\d+$/.test(timestamp) || signatures.length === 0) {
+    return { ok: false, reason: "invalid_signature_header" };
   }
 
   const now = Number.isInteger(nowSeconds) ? nowSeconds : Math.floor(Date.now() / 1000);
 
   if (Math.abs(now - timestampSeconds) > 300) {
-    return false;
+    return { ok: false, reason: "invalid_signature_timestamp" };
   }
 
   const expected = createHmac("sha256", secret)
@@ -1588,11 +1592,19 @@ export function verifyStripeWebhookSignature(rawBody, signatureHeader, secret, n
     .digest("hex");
   const expectedBuffer = Buffer.from(expected, "utf8");
 
-  return signatures.some(function(signature) {
+  const matched = signatures.some(function(signature) {
     const candidate = Buffer.from(signature, "utf8");
     return candidate.length === expectedBuffer.length &&
       timingSafeEqual(candidate, expectedBuffer);
   });
+
+  return matched
+    ? { ok: true, reason: "" }
+    : { ok: false, reason: "invalid_signature_mismatch" };
+}
+
+export function verifyStripeWebhookSignature(rawBody, signatureHeader, secret, nowSeconds) {
+  return diagnoseStripeWebhookSignature(rawBody, signatureHeader, secret, nowSeconds).ok;
 }
 
 function readOrderIdFromMetadata(object) {
