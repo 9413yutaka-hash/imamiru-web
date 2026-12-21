@@ -44,8 +44,8 @@ t("保存箱の選択中は紺地", style.includes(".category-button.category-bu
 // 3. 版番号（古い画面対策）
 t("app.js の版番号が新しい", index.includes('src="app.js?v=20261221v"'));
 t("translations.js の版番号が揃っている", index.includes('src="translations.js?v=20261221v"'));
-t("style.css の版番号が新しい", index.includes('href="style.css?v=20261221v"'));
-t("imadake-list の style.css にも版番号", read("imadake-list.html").includes('href="style.css?v=20261221v"'));
+t("style.css の版番号が新しい", index.includes('href="style.css?v=20261221w"'));
+t("imadake-list の style.css にも版番号", read("imadake-list.html").includes('href="style.css?v=20261221w"'));
 
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);
