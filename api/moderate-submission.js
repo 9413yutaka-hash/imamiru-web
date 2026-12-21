@@ -14632,11 +14632,13 @@ function computeRegionTodayInfoFindingsHash(
   // 2026-12-21｜v2: 翻訳文の上限を言語別に広げたため、旧上限で途中で
   // 切れて保存された翻訳キャッシュを無効化。v3: 用語集(井戸=水井等)を
   // 追加したため、旧用語集の訳も無効化する。v4: イベント名等の公式名称を
-  // 意訳だけで置き換えない指示を追加したため、旧訳も無効化する。版数を混ぜることで
+  // 意訳だけで置き換えない指示を追加したため、旧訳も無効化する。v5: 翻訳時に
+  // kind(イベント/お知らせ)を引き継ぐよう直したため、kind無しの旧訳を無効化する。
+  // 版数を混ぜることで
   // 既存キャッシュはsourceHash不一致となり、次回表示時に作り直される。
   return createHash("sha256")
     .update(
-      "region-today-info-translation-v4:" +
+      "region-today-info-translation-v5:" +
         canonicalJson,
       "utf8"
     )
@@ -14737,10 +14739,12 @@ function buildRegionTodayInfoTranslationPrompt(
         "(井戸信仰 = 水井信仰, never 井戶信仰). 沖縄 = 沖繩, " +
         "那覇 = 那霸. 車なし = 不開車 / 沒有車 (never 搭車). " +
         "Place names in standard Traditional Chinese characters used " +
-        "in Taiwan; never Simplified Chinese. "
+        "in Taiwan; never Simplified Chinese. てだこライナー = " +
+        "Tedako Liner (never TeDaKo). 胡屋 = 胡屋. "
       : "\n- Glossary: マチナウ = Machinau (always this spelling, " +
         "never MachiNau). サングヮー = Sangwā. 瀬長島 = Senaga Island, " +
-        "never Sesokojima. 車なしでも = even without a car. " +
+        "never Sesokojima. てだこライナー = Tedako Liner " +
+        "(never TeDaKo). 胡屋 = Goya. 車なしでも = even without a car. " +
         "Never output placeholder text such as [here]. Local people for 地元民/地元の人 (never lokals). Take it at an easy pace for 欲張らない. ") +
 
     "\n\nOUTPUT: respond with a JSON object of exactly this form: " +
@@ -14810,7 +14814,10 @@ function buildTranslatedRegionTodayInfoFindings(
         if (typeof text !== "string") {
           return text;
         }
-        let result = text.replace(/マチナウ/g, "Machinau");
+        let result = text
+          .replace(/マチナウ/g, "Machinau")
+          .replace(/TeDaKo/g, "Tedako")
+          .replace(/TEDAKO/g, "Tedako");
         if (targetLanguage === "zh-TW") {
           result = result
             .replace(/井戶信仰/g, "水井信仰")
@@ -14870,9 +14877,12 @@ function buildTranslatedRegionTodayInfoFindings(
         description: description,
 
         // 翻訳対象外(本部指示)：原文をそのまま引き継ぐ。
+        // kindも引き継ぐ(落とすと英語・繁體中文だけ「イベント／活動」に
+        // なっていた。2026-12-21 外部レビュー指摘・てだこライナー)。
         source: originalFinding.source,
         isOfficial: originalFinding.isOfficial,
-        isDateValid: originalFinding.isDateValid
+        isDateValid: originalFinding.isDateValid,
+        kind: originalFinding.kind === "notice" ? "notice" : "event"
       }
     );
   }

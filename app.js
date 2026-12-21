@@ -351,21 +351,26 @@ function applyMachinauLanguage(language) {
 // shops配列のcategoryText(表示用ラベル)だけを現在言語で再計算する。
 // shop.category(内部値・フィルタ条件で使用)は一切変更しない。
 // getCategoryDisplay()・renderShops()自体も変更しない(既存関数の再利用のみ)。
+// 2026-12-21 外部レビュー指摘｜categoryTextは表示言語で計算した文字列のため、
+// セッションキャッシュ等から復元した店舗では前の言語のまま残り得る。
+// 表示のたびに内部値(shop.category)から現在言語で再計算する。
+function recalculateShopCategoryTextForCurrentLanguage(shop) {
+  if (!shop || typeof shop.category !== "string") {
+    return;
+  }
+  shop.categoryText = getCategoryDisplay(shop.category).categoryText;
+  if (shop.isTimeMessageFallback) {
+    shop.timeMessage = getMachinauTranslation(
+      "shop_time_message_fallback",
+      getCurrentMachinauLanguage()
+    );
+  }
+}
+
 function refreshShopCategoryTextForCurrentLanguage() {
   shops.forEach(function (shop) {
-    const categoryDisplay = getCategoryDisplay(shop.category);
-    shop.categoryText = categoryDisplay.categoryText;
+    recalculateShopCategoryTextForCurrentLanguage(shop);
 
-    // 多言語化 Phase B｜timeMessageが投稿者入力ではなく固定fallback文言
-    // だった場合だけ、同じ考え方で現在言語へ再計算する(投稿者の自由入力
-    // 本文はここでは書き換えない)。
-    if (shop.isTimeMessageFallback) {
-      shop.timeMessage =
-        getMachinauTranslation(
-          "shop_time_message_fallback",
-          getCurrentMachinauLanguage()
-        );
-    }
   });
 
   renderShops();
@@ -4921,6 +4926,11 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
 }
 
 function renderShops() {
+  // 表示直前にも再計算し、どの経路で届いた店舗でもジャンル表示を現在言語に揃える。
+  if (Array.isArray(shops)) {
+    shops.forEach(recalculateShopCategoryTextForCurrentLanguage);
+  }
+
   const shopsList =
     document.getElementById(
       "shopsList"
@@ -5307,8 +5317,13 @@ function renderShops() {
 
                 ${
                   // 2026-11-08 TOP店舗カードの刷新｜見出し(⚡見出し)は写真の上から店名の下の1行へ(絵文字なし)。
+                  // 2026-12-21 外部レビュー指摘｜運営掲載は title に市区町村名だけが
+                  // 入っており、店名の下に日本語地名のまま出ていた。地名は下の
+                  // info-row のチップ(正式店舗カードと同じ位置・表示言語変換)に
+                  // 一本化し、見出しとしては出さない。
                   typeof shop.badge === "string" &&
-                  shop.badge.trim() !== ""
+                  shop.badge.trim() !== "" &&
+                  shop.badge.trim() !== (typeof shop.area === "string" ? shop.area.trim() : "")
                     ? `<p class="shop-headline">${escapeHtml(shop.badge)}</p>`
                     : ""
                 }
@@ -5398,6 +5413,14 @@ function renderShops() {
                 </p>
 
                 <div class="shop-info-row">
+
+                  ${
+                    // 2026-12-21 外部レビュー指摘｜地名は正式店舗カードと同じ
+                    // info-row のチップで、表示言語に変換して出す(位置を揃える)。
+                    typeof shop.area === "string" && shop.area.trim() !== ""
+                      ? `<span class="info-chip info-chip-area">📍 ${escapeHtml(formatPlaceNameForCurrentLanguage(shop.area.trim()))}</span>`
+                      : ""
+                  }
 
                   ${
                     // サイト全体改善 第5弾｜実際の掲載期限がある時だけ残り時間を出す(期限の無い掲載に「新着」と出さない)。
@@ -13565,6 +13588,11 @@ function applyLoadedSubmissions(
   shops =
     loadedShops;
 
+  // キャッシュ復元・新規取得のどちらでも、ジャンル表示は現在言語で再計算する
+  // (繁體中文で見た後60秒以内に日本語で開き直すとジャンルだけ中国語のまま
+  // 残っていた。2026-12-21 外部レビュー指摘)。
+  shops.forEach(recalculateShopCategoryTextForCurrentLanguage);
+
   // Phase 2D STEP 4A｜正式店舗が後から届いた時に一覧を描き直してよい合図。
   hasAppliedSubmissionsForStoreProfiles = true;
 
@@ -20504,6 +20532,38 @@ function getShopAddressHtml(address) {
     }
   }
 
+  // 2026-12-21 外部レビュー指摘｜「沖縄県那覇市…」のように都道府県・
+  // 市区町村で始まる住所は、その部分だけでも表示言語に変換する
+  // (番地以降は日本語のまま。変換表に無い地名は推測せず従来表示)。
+  const addressPrefixMatch =
+    trimmedAddress.match(/^(.{2,4}?[都道府県])?(.{1,8}?[市区町村])(.*)$/);
+  if (addressPrefixMatch) {
+    const prefecturePart = addressPrefixMatch[1] || "";
+    const cityPart = addressPrefixMatch[2] || "";
+    const restPart = addressPrefixMatch[3] || "";
+    const convertedPrefecture =
+      prefecturePart !== ""
+        ? formatPlaceNameForCurrentLanguage(prefecturePart)
+        : "";
+    const convertedCity =
+      formatPlaceNameForCurrentLanguage(cityPart, prefecturePart);
+    if (
+      convertedCity !== cityPart &&
+      (prefecturePart === "" || convertedPrefecture !== prefecturePart)
+    ) {
+      const convertedPrefix =
+        language === "en"
+          ? [convertedCity, convertedPrefecture].filter(Boolean).join(", ")
+          : convertedPrefecture + convertedCity;
+      return (
+        escapeHtml(convertedPrefix) +
+        (restPart !== ""
+          ? ' <span lang="ja">' + escapeHtml(restPart) + "</span>"
+          : "")
+      );
+    }
+  }
+
   return (
     '<span class="address-language-note">' +
     escapeHtml(getMachinauTranslation("shop_address_in_japanese_label", language)) +
@@ -23741,7 +23801,7 @@ function updateUnifiedImportantInfo() {
   ) {
     areaElement.textContent =
       "📍 " +
-      candidateShop.area;
+      formatPlaceNameForCurrentLanguage(candidateShop.area.trim());
 
     areaElement.style.display =
       "";
@@ -23860,7 +23920,7 @@ function updateTodayMachinauCard() {
     selectedShop.area.trim() !== ""
   ) {
     areaElement.textContent =
-      "📍 " + selectedShop.area;
+      "📍 " + formatPlaceNameForCurrentLanguage(selectedShop.area.trim());
 
     areaElement.style.display = "";
   } else {
