@@ -32,8 +32,9 @@
 // 商品（販売価格・在庫・送料）は既存の storeCustomProfiles.menuItems の拡張項目
 // （saleEnabled / salePriceJpy / stock / shippingJpy）に持つ。
 //
-// メール送信基盤は無い。注文通知は店主の注文一覧（storePaymentOrders）＋
-// Stripe の領収書メール（receipt_email）で代替する（未実装として報告する）。
+// 注文通知は Resend（環境変数 RESEND_API_KEY）で店主へ送る。キーが
+// 未設定の間は送信をスキップし、注文にその旨を記録する（注文確定は止めない）。
+// 購入者へのメールは Stripe の領収書メール（receipt_email）に任せる。
 // このファイルは Vercel Function ではない（api/moderate-submission.js と
 // api/stripe-connect-webhook.js から呼ばれる）。
 // ==========================================================================
@@ -88,6 +89,12 @@ export const CONNECT_KEY_ENV_NAME =
 
 export const CONNECT_WEBHOOK_SECRET_ENV_NAME =
   "STRIPE_CONNECT_WEBHOOK_SECRET";
+
+// 注文通知メール（Resend）。キーの値はコード・ログ・Firestore に出さない。
+export const ORDER_NOTIFICATION_API_KEY_ENV_NAME = "RESEND_API_KEY";
+export const ORDER_NOTIFICATION_FROM_ENV_NAME = "ORDER_NOTIFICATION_FROM_EMAIL";
+const ORDER_NOTIFICATION_DEFAULT_FROM = "マチナウ <orders@machinau.jp>";
+const ORDER_NOTIFICATION_CLAIM_STALE_MS = 10 * 60 * 1000;
 
 // 運営取り分1%・地域パートナー0.5%（代表決定 2026-12-13）。
 // 取引額（商品価格＋送料）に対して円未満切り捨て。
@@ -1094,7 +1101,7 @@ export async function handleStorePaymentProfileUpdate(request, response, deps) {
 
 // ==========================================================================
 // mode: storePaymentOrders（店主本人。注文一覧）
-// メール送信基盤が無いため、注文通知はこの一覧表示で代替する。
+// 注文通知メールとあわせて、発送に必要な情報はこの一覧で確認する。
 // ==========================================================================
 export async function handleStorePaymentOrders(request, response, deps) {
   try {
@@ -1138,7 +1145,11 @@ export async function handleStorePaymentOrders(request, response, deps) {
               ? order.shippingAddress
               : null,
           createdAtMillis: Number.isFinite(order.createdAtMillis) ? order.createdAtMillis : 0,
-          paidAtMillis: Number.isFinite(order.paidAtMillis) ? order.paidAtMillis : 0
+          paidAtMillis: Number.isFinite(order.paidAtMillis) ? order.paidAtMillis : 0,
+          orderNotificationState:
+            typeof order.orderNotificationState === "string"
+              ? order.orderNotificationState
+              : ""
         };
       })
       .filter(function(order) {
@@ -1613,6 +1624,195 @@ function readOrderIdFromMetadata(object) {
   return /^ord_[A-Za-z0-9]{1,64}$/.test(orderId) ? orderId : "";
 }
 
+
+// ==========================================================================
+// 注文通知メール（Resend）
+// checkout.session.completed で注文が確定した時、特商法表記の問い合わせ
+// メール（店主の連絡先）へ送る。購入者の住所・電話・メールは入れない
+// （発送情報は管理画面の注文一覧で確認する形にし、転送で漏れる経路を作らない）。
+// 二重送信防止：注文の orderNotificationState をトランザクションで
+// "sending" に確保してから送る。sent は再送しない。skipped / failed は
+// Webhook 再送時に再試行できる。送信の成否で注文確定は止めない。
+// ==========================================================================
+export function buildOrderNotificationEmail(order, orderId, origin) {
+  const itemName = typeof order.itemName === "string" && order.itemName !== ""
+    ? order.itemName : "商品";
+  const quantity = Number.isInteger(order.quantity) ? order.quantity : 0;
+  const totalJpy = Number.isInteger(order.totalJpy) ? order.totalJpy : 0;
+  const paidAtMillis = Number.isFinite(order.paidAtMillis) && order.paidAtMillis > 0
+    ? order.paidAtMillis
+    : (Number.isFinite(order.createdAtMillis) ? order.createdAtMillis : 0);
+  const paidAtText = paidAtMillis > 0
+    ? new Intl.DateTimeFormat("ja-JP", {
+        timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hour12: false
+      }).format(new Date(paidAtMillis))
+    : "";
+  const storeId = typeof order.storeId === "string" ? order.storeId : "";
+  const ordersUrl = origin + "/store-profile.html" +
+    (storeId !== "" ? "?store=" + encodeURIComponent(storeId) : "");
+  const subjectItem = itemName.replace(/[\r\n]+/g, " ").slice(0, 60);
+  return {
+    subject: "【マチナウ】新しい注文が入りました（" + subjectItem + "）",
+    text: [
+      "新しい注文が入りました。",
+      "",
+      "商品名：" + itemName,
+      "数量：" + quantity,
+      "金額：" + totalJpy.toLocaleString("ja-JP") + "円（商品＋送料）",
+      "注文番号：" + orderId,
+      paidAtText !== "" ? "注文日時：" + paidAtText : "",
+      "",
+      "発送先などの詳しい情報は、管理画面の注文一覧でご確認ください。",
+      ordersUrl,
+      "",
+      "※このメールは注文のお知らせです。購入者への連絡・発送は店主様からお願いいたします。"
+    ].filter(function(line, index, lines) {
+      return line !== "" || (index > 0 && lines[index - 1] !== "");
+    }).join("\n")
+  };
+}
+
+export async function sendOrderNotificationEmail(database, orderId, deps) {
+  const nowMillis = readNowMillis(deps);
+  const env = deps && deps.env ? deps.env : {};
+  const apiKey = typeof env[ORDER_NOTIFICATION_API_KEY_ENV_NAME] === "string"
+    ? env[ORDER_NOTIFICATION_API_KEY_ENV_NAME].trim() : "";
+  const from = typeof env[ORDER_NOTIFICATION_FROM_ENV_NAME] === "string" &&
+      env[ORDER_NOTIFICATION_FROM_ENV_NAME].trim() !== ""
+    ? env[ORDER_NOTIFICATION_FROM_ENV_NAME].trim()
+    : ORDER_NOTIFICATION_DEFAULT_FROM;
+  const orderRef = database.collection(STORE_PAYMENT_ORDERS_COLLECTION).doc(orderId);
+  let claimHeld = false;
+
+  try {
+    // 送信権を確保する（sent / 送信中は送らない）。
+    const claimed = await database.runTransaction(async function(transaction) {
+      const orderSnapshot = await transaction.get(orderRef);
+      if (!orderSnapshot.exists) {
+        return { state: "order_not_found" };
+      }
+      const order = orderSnapshot.data() || {};
+      if (order.status !== "paid" && order.status !== "refunded" &&
+          order.status !== "partially_refunded") {
+        return { state: "not_paid" };
+      }
+      const state = typeof order.orderNotificationState === "string"
+        ? order.orderNotificationState : "";
+      const claimedAt = Number.isFinite(order.orderNotificationClaimedAtMillis)
+        ? order.orderNotificationClaimedAtMillis : 0;
+      if (state === "sent") {
+        return { state: "already_sent" };
+      }
+      if (state === "sending" && nowMillis - claimedAt < ORDER_NOTIFICATION_CLAIM_STALE_MS) {
+        return { state: "already_sending" };
+      }
+      const paymentSnapshot = await transaction.get(
+        database.collection(STORE_PAYMENTS_COLLECTION).doc(order.storeId)
+      );
+      const payment = paymentSnapshot.exists ? paymentSnapshot.data() || {} : {};
+      const legal = validateStorePaymentLegal(payment.legal);
+      const recipient = legal.legal && typeof legal.legal.contactEmail === "string"
+        ? legal.legal.contactEmail : "";
+      transaction.set(orderRef, {
+        orderNotificationState: "sending",
+        orderNotificationClaimedAtMillis: nowMillis,
+        updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+      return { state: "claimed", order: order, recipient: recipient };
+    });
+
+    if (claimed.state !== "claimed") {
+      return { ok: true, orderNotificationState: claimed.state };
+    }
+    claimHeld = true;
+
+    const record = async function(fields) {
+      await orderRef.set(
+        Object.assign({}, fields, { updatedAt: FieldValue.serverTimestamp() }),
+        { merge: true }
+      );
+    };
+
+    if (apiKey === "") {
+      await record({
+        orderNotificationState: "skipped_no_api_key",
+        orderNotificationSkippedAtMillis: nowMillis
+      });
+      return { ok: true, orderNotificationState: "skipped_no_api_key" };
+    }
+    if (!EMAIL_PATTERN.test(claimed.recipient)) {
+      await record({
+        orderNotificationState: "failed_no_recipient",
+        orderNotificationFailedAtMillis: nowMillis
+      });
+      return { ok: true, orderNotificationState: "failed_no_recipient" };
+    }
+
+    const email = buildOrderNotificationEmail(
+      claimed.order, orderId, readStorePaymentOrigin(env, deps)
+    );
+    const fetchFn = deps && typeof deps.fetch === "function" ? deps.fetch : fetch;
+    const abortController = new AbortController();
+    const timeoutId = setTimeout(function() { abortController.abort(); }, 10000);
+    let status = 0;
+    let providerId = "";
+    try {
+      const resendResponse = await fetchFn("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          "Authorization": "Bearer " + apiKey,
+          "Content-Type": "application/json",
+          "Idempotency-Key": "machinau-order-notification-" + orderId
+        },
+        body: JSON.stringify({
+          from: from, to: [claimed.recipient],
+          subject: email.subject, text: email.text
+        }),
+        signal: abortController.signal
+      });
+      status = typeof resendResponse.status === "number" ? resendResponse.status : 0;
+      if (resendResponse.ok) {
+        try {
+          const data = await resendResponse.json();
+          providerId = data && typeof data.id === "string" ? data.id.slice(0, 100) : "";
+        } catch (error) { providerId = ""; }
+      }
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    if (status >= 200 && status < 300) {
+      await record({
+        orderNotificationState: "sent",
+        orderNotificationSentAtMillis: nowMillis,
+        orderNotificationProviderId: providerId
+      });
+      return { ok: true, orderNotificationState: "sent" };
+    }
+    await record({
+      orderNotificationState: "failed",
+      orderNotificationFailedAtMillis: nowMillis,
+      orderNotificationFailureStatus: status
+    });
+    return { ok: true, orderNotificationState: "failed" };
+  } catch (error) {
+    // 通知の失敗で注文確定を止めない。確保できていない時は記録も触らない
+    // （送信済みの記録を failed で上書きして二重送信の元にしない）。
+    if (!claimHeld) {
+      return { ok: true, orderNotificationState: "failed" };
+    }
+    try {
+      await orderRef.set({
+        orderNotificationState: "failed",
+        orderNotificationFailedAtMillis: nowMillis,
+        updatedAt: FieldValue.serverTimestamp()
+      }, { merge: true });
+    } catch (recordError) { /* 記録も失敗したら注文一覧で気づく形に任せる */ }
+    return { ok: true, orderNotificationState: "failed" };
+  }
+}
+
 // checkout.session.completed：注文確定・在庫減算・パートナー報酬記録。
 // 冪等性：イベントIDの記録と注文状態の両方で二重処理を防ぐ。
 async function handleCheckoutCompleted(database, event, deps) {
@@ -1753,7 +1953,12 @@ async function handleCheckoutCompleted(database, event, deps) {
     return { handled: true };
   });
 
-  return outcome;
+  // 注文通知メール（失敗しても注文確定は止めない）。
+  // 既に確定済みの注文への再送でも、未送信ならここで送り直せる。
+  const notification = await sendOrderNotificationEmail(database, orderId, deps);
+  return Object.assign({}, outcome, {
+    orderNotificationState: notification.orderNotificationState
+  });
 }
 
 // checkout.session.expired：在庫確保の解放。

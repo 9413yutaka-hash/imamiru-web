@@ -33,9 +33,9 @@ t("従来のPNG指定は残っている", css.includes('background-image: url("m
 
 // 版番号
 t("資産の版番号が揃っている",
-  index.includes('href="style.css?v=20261222b"') &&
-  index.includes('src="translations.js?v=20261222b"') &&
-  index.includes('src="app.js?v=20261222b"'));
+  index.includes('href="style.css?v=20261222c"') &&
+  index.includes('src="translations.js?v=20261222c"') &&
+  index.includes('src="app.js?v=20261222c"'));
 
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

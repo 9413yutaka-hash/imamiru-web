@@ -42,10 +42,10 @@ t("保存箱は紺の枠・角の小さい四角",
 t("保存箱の選択中は紺地", style.includes(".category-button.category-button-saved.active {"));
 
 // 3. 版番号（古い画面対策）
-t("app.js の版番号が新しい", index.includes('src="app.js?v=20261222b"'));
-t("translations.js の版番号が揃っている", index.includes('src="translations.js?v=20261222b"'));
-t("style.css の版番号が新しい", index.includes('href="style.css?v=20261222b"'));
-t("imadake-list の style.css にも版番号", read("imadake-list.html").includes('href="style.css?v=20261222b"'));
+t("app.js の版番号が新しい", index.includes('src="app.js?v=20261222c"'));
+t("translations.js の版番号が揃っている", index.includes('src="translations.js?v=20261222c"'));
+t("style.css の版番号が新しい", index.includes('href="style.css?v=20261222c"'));
+t("imadake-list の style.css にも版番号", read("imadake-list.html").includes('href="style.css?v=20261222c"'));
 
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);
