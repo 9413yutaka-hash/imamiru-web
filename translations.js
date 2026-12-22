@@ -6362,9 +6362,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_profile_shop_hint: {
-    ja: "BASEやminne、自店のネットショップなど、購入できるページのURLです。店舗ページに「購入はこちら」ボタンが出ます。マチナウに決済の機能はありません。外部ショップがなければ、空欄で構いません。",
-    en: "The URL of a page where customers can buy, such as BASE, minne, or your own online shop. A \u201cBuy online\u201d button will appear on your store page. Machinau itself has no payment feature. If you don't have an external shop, you can leave this blank.",
-    "zh-TW": "可以購買的頁面網址，例如 BASE、minne 或您自家的網路商店。店家頁面會顯示「前往購買」按鈕。Machinau 本身沒有付款功能。如果沒有外部商店，留空即可。"
+    ja: "BASEやminne、自店のネットショップなど、購入できるページのURLです。入力すると店舗ページに「購入はこちら」ボタンが出て、今の外部ショップをそのまま使えます。マチナウ内決済はハンドメイド・工房カテゴリ限定で試験導入中です（注文通知メールはまだなく、注文は管理画面の注文一覧で確認します）。どちらも使わない場合は、空欄で構いません。",
+    en: "The URL of a page where customers can buy, such as BASE, minne, or your own online shop. If you enter it, a \u201cBuy online\u201d button will appear on your store page, and you can keep using your current external shop as is. Payments within Machinau are being introduced on a trial basis for the handmade / workshop category only (there is no order notification email yet; please check orders in the order list on your management screen). If you use neither, you can leave this blank.",
+    "zh-TW": "可以購買的頁面網址，例如 BASE、minne 或您自家的網路商店。輸入後，店家頁面會顯示「前往購買」按鈕，您可以繼續使用目前的外部商店。Machinau 站內付款目前僅限手作・工房類別試行導入中（尚無訂單通知郵件，請在管理畫面的訂單列表中確認訂單）。如果兩者都不使用，留空即可。"
   },
 
   store_profile_social_label: {
