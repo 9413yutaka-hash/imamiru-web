@@ -1242,7 +1242,8 @@ function parseTimeStringToMinutes(
 
 // 店舗カードの写真に重ねる小さなタグ(見せ方だけ・2026-11-17 代表提案)。
 // ・距離が分かる時:「あと◯km」
-// ・現在地が未取得の時:「現在地未取得」(shop_distance_unknown と同じ文言)
+// ・現在地が未取得の時:距離系のタグは出さない(2026-12-22 外部レビュー指摘。
+//   全カードに「現在地未取得」が並んでうるさいため)
 // 地域から探す表示中は、距離で探していないため距離系のタグは出さない
 // (カード内の距離チップを出さない既存の扱いにそろえる)。
 // ※「今日やってる」タグは2026-11-19に代表指示で廃止。登録データが実態と
@@ -1267,13 +1268,6 @@ function getShopPhotoTagsHtml(
         ).replace(
           "{distance}",
           formatDistance(shop.distanceKm)
-        )
-      );
-    } else {
-      tagTexts.push(
-        getMachinauTranslation(
-          "shop_distance_unknown",
-          language
         )
       );
     }
@@ -3384,18 +3378,22 @@ function updateShopsSectionRegionUi() {
             selectedShopRegion.prefectureName
           )
         );
-    } else if (
-      shopsHeadingElement.getAttribute("data-i18n") !==
-      "shops_heading"
-    ) {
+    } else {
+      // 2026-12-22 外部レビュー指摘｜現在地未取得の時は「近く」と言えないため、
+      // 「沖縄で楽しめる場所」に切り替える。現在地取得後は従来の見出しに戻す。
+      const shopsHeadingKey =
+        isMachinauLocationAcquired()
+          ? "shops_heading"
+          : "shops_heading_no_location";
+
       shopsHeadingElement.setAttribute(
         "data-i18n",
-        "shops_heading"
+        shopsHeadingKey
       );
 
       shopsHeadingElement.textContent =
         getMachinauTranslation(
-          "shops_heading",
+          shopsHeadingKey,
           currentLanguage
         );
     }
@@ -4909,7 +4907,10 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
               : ""
           }
           ${
-            selectedShopRegion
+            // 2026-12-22 外部レビュー指摘｜現在地未取得(距離不明)の時は
+            // 距離・徒歩のチップごと隠す(「現在地未取得」「距離を確認」を並べない)。
+            selectedShopRegion ||
+            !Number.isFinite(shop.distanceKm)
               ? ""
               : `
                 <span class="info-chip info-chip-distance">📍 ${formatDistance(shop.distanceKm)}</span>
@@ -5472,7 +5473,10 @@ function renderShops() {
                   ${
                     // 地域から探す｜選んだ街の表示中は現在地からの距離で
                     // 探していないため、距離・徒歩時間は出さない。
-                    selectedShopRegion
+                    // 現在地未取得(距離不明)の時も距離系チップごと隠す
+                    // (2026-12-22 外部レビュー指摘)。
+                    selectedShopRegion ||
+                    !Number.isFinite(shop.distanceKm)
                       ? ""
                       : `
                   <span class="info-chip info-chip-distance">
@@ -14004,6 +14008,12 @@ let dynamicColumnArticlesLoadState =
 let columnArticleSummaryTranslationsCache =
   {};
 
+// 2026-12-22 外部レビュー指摘｜読み物カードも店カードと同じく、訳の取得待ちの
+// 間は日本語原文を出さずLoading表示にする。取得に失敗した記事は原文に戻す
+// (Loadingのまま止まらないように)。
+const columnEntryTranslationFailedKeys =
+  new Set();
+
 // TOPカード・記事詳細ページの言語伝達方式(本部指示)：現在言語がSource
 // 言語(ja)ならクエリパラメータ無し、それ以外は?lang={language}を付ける。
 // REGION_TODAY_INFO_SUPPORTED_LANGUAGESと同じ言語コードをそのまま使う
@@ -14249,7 +14259,8 @@ function renderDynamicColumnEntries() {
         );
 
         // 多言語化 最終Phase｜翻訳キャッシュ(columnArticleSummaryTranslations
-        // Cache)があればそれを表示し、無ければ原文(日本語)のまま表示する。
+        // Cache)があればそれを表示する。無ければ取得待ちの間はLoading表示にし、
+        // 日本語原文は出さない(2026-12-22 外部レビュー指摘、店カードと同じ)。
         // 翻訳の取得はrefreshColumnEntryTranslationsIfNeeded()が別途行う。
         const cachedTranslationsForArticle =
           columnArticleSummaryTranslationsCache[slug];
@@ -14258,21 +14269,38 @@ function renderDynamicColumnEntries() {
           cachedTranslationsForArticle &&
           cachedTranslationsForArticle[currentLanguage];
 
-        const displayTitle =
-          currentLanguage !== MACHINAU_DEFAULT_LANGUAGE &&
+        const hasCachedTranslation =
           cachedTranslation &&
           typeof cachedTranslation.title === "string" &&
-          cachedTranslation.title !== ""
-            ? cachedTranslation.title
-            : article.title;
+          cachedTranslation.title !== "" &&
+          typeof cachedTranslation.description === "string" &&
+          cachedTranslation.description !== "";
+
+        const columnTranslationPending =
+          currentLanguage !== MACHINAU_DEFAULT_LANGUAGE &&
+          !hasCachedTranslation &&
+          !columnEntryTranslationFailedKeys.has(
+            currentLanguage + ":" + slug
+          );
+
+        const displayTitle =
+          columnTranslationPending
+            ? getMachinauTranslation(
+                "shop_description_loading",
+                currentLanguage
+              )
+            : hasCachedTranslation &&
+                currentLanguage !== MACHINAU_DEFAULT_LANGUAGE
+              ? cachedTranslation.title
+              : article.title;
 
         const displayDescription =
-          currentLanguage !== MACHINAU_DEFAULT_LANGUAGE &&
-          cachedTranslation &&
-          typeof cachedTranslation.description === "string" &&
-          cachedTranslation.description !== ""
-            ? cachedTranslation.description
-            : article.description;
+          columnTranslationPending
+            ? ""
+            : hasCachedTranslation &&
+                currentLanguage !== MACHINAU_DEFAULT_LANGUAGE
+              ? cachedTranslation.description
+              : article.description;
 
         const cardElement =
           document.createElement(
@@ -14810,9 +14838,14 @@ function refreshColumnEntryTranslationsIfNeeded(
         const cachedTranslationsForArticle =
           columnArticleSummaryTranslationsCache[slug];
 
-        return !(
-          cachedTranslationsForArticle &&
-          cachedTranslationsForArticle[language]
+        return (
+          !(
+            cachedTranslationsForArticle &&
+            cachedTranslationsForArticle[language]
+          ) &&
+          !columnEntryTranslationFailedKeys.has(
+            language + ":" + slug
+          )
         );
       }
     );
@@ -14849,6 +14882,18 @@ function refreshColumnEntryTranslationsIfNeeded(
           null;
 
         if (!translationsBySlug) {
+          slugsNeedingTranslation.forEach(
+            function(slug) {
+              columnEntryTranslationFailedKeys.add(
+                language + ":" + slug
+              );
+            }
+          );
+
+          if (getCurrentMachinauLanguage() === language) {
+            renderDynamicColumnEntries();
+          }
+
           return;
         }
 
@@ -14883,7 +14928,29 @@ function refreshColumnEntryTranslationsIfNeeded(
           }
         );
 
-        if (didUpdateAnyArticle) {
+        // 訳が返らなかった記事はLoadingのままにせず原文表示に戻す。
+        const slugsWithoutTranslation =
+          slugsNeedingTranslation.filter(
+            function(slug) {
+              const cached =
+                columnArticleSummaryTranslationsCache[slug];
+
+              return !(cached && cached[language]);
+            }
+          );
+
+        slugsWithoutTranslation.forEach(
+          function(slug) {
+            columnEntryTranslationFailedKeys.add(
+              language + ":" + slug
+            );
+          }
+        );
+
+        if (
+          didUpdateAnyArticle ||
+          slugsWithoutTranslation.length > 0
+        ) {
           // Phase B/Dの店舗カード・地域のおすすめと同じ考え方：再描画時に
           // renderDynamicColumnEntries()が末尾で再度この関数を呼ぶが、
           // 取得済みの記事は既にキャッシュを持つため対象から外れ、
@@ -14896,6 +14963,18 @@ function refreshColumnEntryTranslationsIfNeeded(
       function(error) {
         columnEntrySummaryTranslationFetchInFlightKey =
           null;
+
+        slugsNeedingTranslation.forEach(
+          function(slug) {
+            columnEntryTranslationFailedKeys.add(
+              language + ":" + slug
+            );
+          }
+        );
+
+        if (getCurrentMachinauLanguage() === language) {
+          renderDynamicColumnEntries();
+        }
       }
     );
 }

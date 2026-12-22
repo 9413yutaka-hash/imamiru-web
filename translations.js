@@ -1007,6 +1007,13 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "現在，附近好玩的地方"
   },
 
+  // 現在地未取得・地域未選択の時の見出し(「近く」と言えないため)。
+  shops_heading_no_location: {
+    ja: "沖縄で楽しめる場所",
+    en: "Places to Enjoy in Okinawa",
+    "zh-TW": "沖繩好玩的地方"
+  },
+
   shops_description: {
     ja: "お店・観光・体験",
     en: "Shops, sightseeing & experiences",
