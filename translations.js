@@ -1007,6 +1007,13 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "現在，附近好玩的地方"
   },
 
+  // 現在地未取得・地域未選択の時の見出し(「近く」と言えないため)。
+  shops_heading_no_location: {
+    ja: "沖縄で楽しめる場所",
+    en: "Places to Enjoy in Okinawa",
+    "zh-TW": "沖繩好玩的地方"
+  },
+
   shops_description: {
     ja: "お店・観光・体験",
     en: "Shops, sightseeing & experiences",
@@ -7648,9 +7655,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "占卜・療癒資訊"
   },
   store_profile_spiritual_hint: {
-    ja: "カテゴリが「占い・ヒーリング」の時だけ、店舗ページに表示されます。メニュー欄は「鑑定メニュー」、案内は「鑑定の案内」として表示されます。経歴・得意分野は「こだわり・ストーリー」に書くのがおすすめです。住所・電話を載せたくない場合は、下の表示設定で切り替えられます（登録時の住所入力は必要ですが、旅行者には市町村までしか表示されません）。",
-    en: "Shown on your store page only when the category is Fortune-telling & healing. The menu section appears as “Reading menu” and the guide as “About the readings”. Your background and specialties fit well in “Our story”. If you do not want your address or phone number shown, use the display settings below (an address is still required at registration, but travelers only see it up to the city/town).",
-    "zh-TW": "僅在類別為「占卜・療癒」時顯示於店家頁面。菜單欄會以「鑑定菜單」、資訊欄會以「鑑定資訊」顯示。經歷・擅長領域建議寫在「堅持・故事」中。若不想刊登地址・電話，可在下方顯示設定切換（註冊時仍需輸入地址，但旅客只會看到市町村為止）。"
+    ja: "カテゴリが「占い・ヒーリング」の時だけ、店舗ページに表示されます。メニュー欄は「鑑定メニュー」、案内は「鑑定の案内」として表示されます。経歴・得意分野は「こだわり・ストーリー」に書くのがおすすめです。住所・電話を載せたくない場合は、下の表示設定で切り替えられます（登録時の住所入力は必要ですが、旅行者には市町村までしか表示されません）。不安をあおる表現や、効果を断言する表現（「必ず病気が治る」「必ず願いが叶う」など）は掲載できません。",
+    en: "Shown on your store page only when the category is Fortune-telling & healing. The menu section appears as “Reading menu” and the guide as “About the readings”. Your background and specialties fit well in “Our story”. If you do not want your address or phone number shown, use the display settings below (an address is still required at registration, but travelers only see it up to the city/town). Wording that stirs up anxiety or guarantees results (such as “this will definitely cure your illness” or “your wish will definitely come true”) cannot be listed.",
+    "zh-TW": "僅在類別為「占卜・療癒」時顯示於店家頁面。菜單欄會以「鑑定菜單」、資訊欄會以「鑑定資訊」顯示。經歷・擅長領域建議寫在「堅持・故事」中。若不想刊登地址・電話，可在下方顯示設定切換（註冊時仍需輸入地址，但旅客只會看到市町村為止）。煽動不安的表現或斷言效果的表現（例如「一定能治好疾病」「願望一定會實現」）無法刊登。"
   },
   store_profile_spiritual_genre_label: {
     ja: "ジャンル（最大10個）",
