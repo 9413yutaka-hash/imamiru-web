@@ -44,9 +44,9 @@ t("失敗済みは再取得しない",
 
 // 版番号
 t("資産の版番号が揃っている",
-  index.includes('href="style.css?v=20261222a"') &&
-  index.includes('src="translations.js?v=20261222a"') &&
-  index.includes('src="app.js?v=20261222a"'));
+  index.includes('href="style.css?v=20261222b"') &&
+  index.includes('src="translations.js?v=20261222b"') &&
+  index.includes('src="app.js?v=20261222b"'));
 
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

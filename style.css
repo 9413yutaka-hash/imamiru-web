@@ -2781,12 +2781,21 @@ body:has(#todayFeedSection) .hero-sub-copy {
 /* ヒーロー写真(TOPのみ差し替え)｜モックの写真はローカルファイルで本番に
    置けないため、Pexelsフリー写真を外部URL参照する。
    2026-11-15 代表の選択で明るい写真へ差し替え：出典 Pexels photo 4870659
-   "Shore of Turquoise Sea"(ROMAN ODINTSOV)。旧写真は photo 12077392。 */
+   "Shore of Turquoise Sea"(ROMAN ODINTSOV)。旧写真は photo 12077392。
    machinau-hero-bg.png 自体は他ページ・従来表示のため残し、ここでは
-   TOP(body:has(#todayFeedSection))の参照だけを上書きする。 */
+   TOP(body:has(#todayFeedSection))の参照だけを上書きする。
+   2026-12-22 全点検No.1：コメントが途中で閉じてこの指定全体が無効になり、
+   約2.33MBの machinau-hero-bg.png をスマホでも読んでいたため修正。
+   スマホでは同じ写真の小さい版(幅960)を読む。 */
 body:has(#todayFeedSection) .hero-background {
   background-image: url("https://images.pexels.com/photos/4870659/pexels-photo-4870659.jpeg?auto=compress&cs=tinysrgb&w=1920&h=1080&fit=crop");
   background-position: center;
+}
+
+@media (max-width: 719px) {
+  body:has(#todayFeedSection) .hero-background {
+    background-image: url("https://images.pexels.com/photos/4870659/pexels-photo-4870659.jpeg?auto=compress&cs=tinysrgb&w=960&h=540&fit=crop");
+  }
 }
 
 /* ヒーロー検索バー(モック準拠: 白ピル+青いボタン) */
