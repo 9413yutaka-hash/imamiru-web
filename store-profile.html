@@ -1122,7 +1122,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="firebase.js"></script>
-  <script src="translations.js?v=20261222b"></script>
+  <script src="translations.js?v=20261222c"></script>
   <script src="japan-municipalities.js"></script>
 
   <script>
@@ -4256,19 +4256,29 @@
       }
 
       function loadPaymentOrders() {
+        const list = document.getElementById("paymentOrdersList");
+        function showOrdersMessage(key) {
+          list.textContent = "";
+          const message = document.createElement("p");
+          message.className = "hint";
+          message.textContent = t(key);
+          list.appendChild(message);
+        }
         callApi({ mode: "storePaymentOrders", storeId: storeId })
           .then(function (response) {
-            const list = document.getElementById("paymentOrdersList");
-            list.textContent = "";
-            const orders = response.result && Array.isArray(response.result.orders)
-              ? response.result.orders : [];
-            if (orders.length === 0) {
-              const empty = document.createElement("p");
-              empty.className = "hint";
-              empty.textContent = t("store_payment_orders_empty");
-              list.appendChild(empty);
+            // 取得失敗を「注文なし」と見せない。
+            if (!response || response.status !== 200 || !response.result ||
+                response.result.success !== true ||
+                !Array.isArray(response.result.orders)) {
+              showOrdersMessage("store_payment_orders_error");
               return;
             }
+            const orders = response.result.orders;
+            if (orders.length === 0) {
+              showOrdersMessage("store_payment_orders_empty");
+              return;
+            }
+            list.textContent = "";
             orders.forEach(function (order) {
               const row = document.createElement("p");
               row.className = "hint";
@@ -4276,10 +4286,19 @@
               const address = order.shippingAddress
                 ? [order.shippingAddress.postalCode, order.shippingAddress.address].filter(Boolean).join(" ")
                 : "";
+              const orderedAtMillis = order.paidAtMillis || order.createdAtMillis || 0;
+              const orderedAtText = orderedAtMillis > 0
+                ? new Intl.DateTimeFormat("ja-JP", {
+                    timeZone: "Asia/Tokyo", year: "numeric", month: "2-digit",
+                    day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
+                  }).format(new Date(orderedAtMillis))
+                : "";
               row.textContent = [
                 order.itemName + " × " + order.quantity,
                 order.totalJpy.toLocaleString("ja-JP") + "円",
                 t(statusKey),
+                order.orderId ? t("store_payment_order_number") + " " + order.orderId : "",
+                orderedAtText ? t("store_payment_order_datetime") + " " + orderedAtText : "",
                 order.buyerName,
                 order.buyerEmail,
                 order.buyerPhone,
@@ -4288,7 +4307,9 @@
               list.appendChild(row);
             });
           })
-          .catch(function () {});
+          .catch(function () {
+            showOrdersMessage("store_payment_orders_error");
+          });
       }
 
       async function handlePaymentStart() {

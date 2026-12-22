@@ -192,7 +192,9 @@ t("P27f Webhook署名診断：形式不正はheader",
 
 // ---------- ハンドラーの検証（模擬Firestore・模擬Stripe） ----------
 const stripeCalls = [];
+const resendCalls = [];
 let stripeErrorMode = "";
+let resendErrorMode = false;
 const fakeFetch = async (url, options = {}) => {
   const u = String(url);
   stripeCalls.push({ url: u, method: options.method, headers: options.headers, body: options.body });
@@ -230,6 +232,13 @@ const fakeFetch = async (url, options = {}) => {
   }
   if (u.includes("/v1/application_fees/")) {
     return json({ id: "fr_fake" });
+  }
+  if (u === "https://api.resend.com/emails") {
+    resendCalls.push({ url: u, method: options.method, headers: options.headers, body: options.body });
+    if (resendErrorMode) {
+      return { ok: false, status: 422, json: async () => ({ message: "本文は出さない" }) };
+    }
+    return json({ id: "email_fake_1" });
   }
   throw new Error("unexpected fetch " + u);
 };
@@ -403,6 +412,40 @@ const orders = await call(SP.handleStorePaymentOrders, { storeId: "S1" }, deps);
 t("P46 店主の注文一覧に確定注文が出る",
   orders.code === 200 && orders.body.orders.length === 1
   && orders.body.orders[0].buyerEmail === "buyer@example.jp", orders.body);
+
+// 注文通知メール：キー未設定ではスキップ記録、注文確定は止まらない
+t("P46b 注文通知：APIキー未設定はスキップを記録",
+  completed.orderNotificationState === "skipped_no_api_key"
+  && S.docs.get("storePaymentOrders/" + orderId).orderNotificationState === "skipped_no_api_key"
+  && resendCalls.length === 0, completed);
+const depsWithMailKey = {
+  ...deps, env: { ...deps.env, RESEND_API_KEY: "re_fake" }
+};
+const notified = await SP.sendOrderNotificationEmail(getFirestore(), orderId, depsWithMailKey);
+const mailBody = resendCalls.length === 1 ? JSON.parse(resendCalls[0].body) : {};
+t("P46c 注文通知：店主の連絡先へ送る",
+  notified.orderNotificationState === "sent" && resendCalls.length === 1
+  && mailBody.to[0] === "shop@example.jp"
+  && mailBody.subject.startsWith("【マチナウ】新しい注文が入りました")
+  && mailBody.text.includes("シーグラスの置物") && mailBody.text.includes("3,500円")
+  && mailBody.text.includes(orderId), mailBody);
+t("P46d 注文通知：購入者の住所・電話・メールを入れない",
+  !mailBody.text.includes("テスト2-3-4") && !mailBody.text.includes("090-1111-2222")
+  && !mailBody.text.includes("buyer@example.jp"), mailBody.text);
+const notifiedAgain = await SP.sendOrderNotificationEmail(getFirestore(), orderId, depsWithMailKey);
+t("P46e 注文通知：送信済みは二重に送らない",
+  notifiedAgain.orderNotificationState === "already_sent" && resendCalls.length === 1, notifiedAgain);
+// 送信失敗は記録に残り、再試行できる
+S.docs.set("storePaymentOrders/" + orderId, {
+  ...S.docs.get("storePaymentOrders/" + orderId), orderNotificationState: "failed"
+});
+resendErrorMode = true;
+const notifyFailed = await SP.sendOrderNotificationEmail(getFirestore(), orderId, depsWithMailKey);
+resendErrorMode = false;
+t("P46f 注文通知：送信失敗を記録する",
+  notifyFailed.orderNotificationState === "failed"
+  && S.docs.get("storePaymentOrders/" + orderId).orderNotificationFailureStatus === 422,
+  notifyFailed);
 
 // Webhook：返金（application fee返還・パートナー差し引き）
 stripeCalls.length = 0;

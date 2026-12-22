@@ -6369,9 +6369,9 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_profile_shop_hint: {
-    ja: "BASEやminne、自店のネットショップなど、購入できるページのURLです。入力すると店舗ページに「購入はこちら」ボタンが出て、今の外部ショップをそのまま使えます。マチナウ内決済はハンドメイド・工房カテゴリ限定で試験導入中です（注文通知メールはまだなく、注文は管理画面の注文一覧で確認します）。どちらも使わない場合は、空欄で構いません。",
-    en: "The URL of a page where customers can buy, such as BASE, minne, or your own online shop. If you enter it, a \u201cBuy online\u201d button will appear on your store page, and you can keep using your current external shop as is. Payments within Machinau are being introduced on a trial basis for the handmade / workshop category only (there is no order notification email yet; please check orders in the order list on your management screen). If you use neither, you can leave this blank.",
-    "zh-TW": "可以購買的頁面網址，例如 BASE、minne 或您自家的網路商店。輸入後，店家頁面會顯示「前往購買」按鈕，您可以繼續使用目前的外部商店。Machinau 站內付款目前僅限手作・工房類別試行導入中（尚無訂單通知郵件，請在管理畫面的訂單列表中確認訂單）。如果兩者都不使用，留空即可。"
+    ja: "BASEやminne、自店のネットショップなど、購入できるページのURLです。入力すると店舗ページに「購入はこちら」ボタンが出て、今の外部ショップをそのまま使えます。マチナウ内決済はハンドメイド・工房カテゴリ限定で試験導入中です（注文は管理画面の注文一覧で確認できます）。どちらも使わない場合は、空欄で構いません。",
+    en: "The URL of a page where customers can buy, such as BASE, minne, or your own online shop. If you enter it, a \u201cBuy online\u201d button will appear on your store page, and you can keep using your current external shop as is. Payments within Machinau are being introduced on a trial basis for the handmade / workshop category only (orders can be checked in the order list on your management screen). If you use neither, you can leave this blank.",
+    "zh-TW": "可以購買的頁面網址，例如 BASE、minne 或您自家的網路商店。輸入後，店家頁面會顯示「前往購買」按鈕，您可以繼續使用目前的外部商店。Machinau 站內付款目前僅限手作・工房類別試行導入中（訂單可在管理畫面的訂單列表中確認）。如果兩者都不使用，留空即可。"
   },
 
   store_profile_social_label: {
@@ -12824,6 +12824,21 @@ const MACHINAU_TRANSLATIONS = {
     ja: "まだ注文はありません。",
     en: "No orders yet.",
     "zh-TW": "尚無訂單。"
+  },
+  store_payment_orders_error: {
+    ja: "注文一覧を読み込めませんでした。時間をおいて、もう一度開いてください。",
+    en: "Could not load your orders. Please wait a moment and reopen this page.",
+    "zh-TW": "無法載入訂單列表。請稍後重新開啟此頁面。"
+  },
+  store_payment_order_number: {
+    ja: "注文番号",
+    en: "Order no.",
+    "zh-TW": "訂單編號"
+  },
+  store_payment_order_datetime: {
+    ja: "注文日時",
+    en: "Ordered",
+    "zh-TW": "訂購時間"
   },
   store_payment_order_paid: {
     ja: "支払い済み",
