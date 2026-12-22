@@ -66,10 +66,10 @@ import {
 export const STORE_PAYMENT_ENABLED =
   true;
 
-// 決済利用規約への同意の版（規約案 payment-terms-draft-20261213.md）。
-// 弁護士確認後の確定文案で版を上げ、再同意を求めること。
+// 決済利用規約への同意の版。2026-12-23に規約第19条の2として公開し、
+// 版を上げて店主に再同意を求める（旧版の同意では購入ボタンは出ない）。
 export const STORE_PAYMENT_TERMS_VERSION =
-  "store-payment-2026-12-13-draft";
+  "store-payment-2026-12-23";
 
 export const STORE_PAYMENTS_COLLECTION =
   "storePayments";
