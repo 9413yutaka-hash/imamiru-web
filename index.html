@@ -3984,20 +3984,19 @@
       </div>
     </aside>
 
-    <section class="flash-banner">
+    <!-- 全点検No.12｜該当する情報が無い時は枠を出さない。初期表示も隠し、
+         約束だけの文言を置かない。該当がある時だけupdateFlashBanner()が
+         実在の速報を入れて表示状態にする（旅行者向け表示は「今、知って
+         おきたいこと」へ統合済みで、CSS側の非表示は従来どおり）。 -->
+    <section id="flashBannerSection" class="flash-banner" hidden>
 
       <span class="flash-label">
         ⚡ ゲリラ情報
       </span>
 
-      <h2 id="flashBannerTitle">
-        今日だけの沖縄を、見逃さない。
-      </h2>
+      <h2 id="flashBannerTitle"></h2>
 
-      <p id="flashBannerMessage">
-        タイムセールや限定イベントなど、
-        今しか出会えない情報を配信します。
-      </p>
+      <p id="flashBannerMessage"></p>
 
       <button
         id="flashBannerDetailButton"

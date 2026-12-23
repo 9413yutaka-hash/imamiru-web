@@ -4642,18 +4642,6 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "🚨 速報："
   },
 
-  flash_banner_default_title: {
-    ja: "今日だけの沖縄を、見逃さない。",
-    en: "Don't miss today's Okinawa moments.",
-    "zh-TW": "不要錯過今天的沖繩。"
-  },
-
-  flash_banner_default_message: {
-    ja: "タイムセールや限定イベントなど、今しか出会えない情報を配信します。",
-    en: "We share time-limited deals and events you won't find anywhere else.",
-    "zh-TW": "為您送上限時特賣與限定活動等，只有現在才遇得到的資訊。"
-  },
-
   modal_website_button: {
     ja: "🔗 お店のページを見る",
     en: "🔗 View shop page",
