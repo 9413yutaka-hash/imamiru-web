@@ -76,6 +76,7 @@ import {
   handleImadakeAdminStoreLocation,
   handleImadakeStoreStatus,
   readStoreOfficialLocationFromData,
+  readPublicImadakePostsForStore,
   IMADAKE_CV_BILLING_STARTED
 } from "./_lib/imadake.js";
 
@@ -32132,6 +32133,10 @@ function buildStoreSelfServiceDeps() {
     // フラグオフ・条件未達では null＝一切出さない）。
     readPublicStorePayment: function(database, storeId) {
       return readPublicStorePayment(database, storeId, buildStorePaymentDeps());
+    },
+    // 全点検No.14｜店舗専用ページに出す、その店の今だけ投稿(公開中・期限内だけの公開プレビュー)。
+    readPublicImadakePostsForStore: function(database, storeId) {
+      return readPublicImadakePostsForStore(database, storeId, Date.now());
     },
     // 店舗専用ページの外国語表示で訳が無い時、TOPのカード表示を待たずに生成する。
     // 生成の上限・生成権・連打制限は storeProfileTranslationGet と同じものを使う。

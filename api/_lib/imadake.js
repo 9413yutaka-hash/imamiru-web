@@ -2111,6 +2111,90 @@ export function buildImadakePublicCardPreview(
   };
 }
 
+// 全点検No.14(2026-12-24代表承認)｜店舗専用ページ(/shop/{storeId})に出す、その店の今だけ投稿。
+// 店舗枠(imadakeStoreSlots/{storeId}のactivePostIds+旧activePostId)が指す投稿だけを読み、
+// トップのフィードと同じ適格条件(公開中publishedかつexpiresAt>現在)で絞る。期限切れ・
+// 審査中(pending)・審査落ち(rejected)・終了(ended/expired/removed/withdrawn)は出さない。
+// 枠の指す投稿でもstoreIdが一致しないものは出さない(他店の投稿を混ぜない)。
+// 返す形は課金対象投稿の「続きを見る」前の公開項目(buildImadakePublicCardPreview)と同じ
+// 許可リストだけ：見出し・本文の冒頭80文字・写真1枚・状態・期限・保存済みカード訳。
+// 本文の全文・住所・連絡先・価格・座標は含めない。本文は従来どおり「続きを見る」
+// (POST imadakeDetailOpen)でCVを記録してから返す経路だけが開く(課金条件は変えない)。
+// 並びは新しい順(publishedAt降順)。料金による優遇は入れない。同時掲載の上限(3件)で切る。
+export async function readPublicImadakePostsForStore(
+  database,
+  storeId,
+  nowMillis
+) {
+  if (typeof storeId !== "string" || storeId === "") {
+    return [];
+  }
+
+  const slotSnapshot =
+    await database
+      .collection(IMADAKE_STORE_SLOTS_COLLECTION)
+      .doc(storeId)
+      .get();
+
+  if (!slotSnapshot.exists) {
+    return [];
+  }
+
+  const slot =
+    slotSnapshot.data() || {};
+
+  // 枠の異常でIDが増えていても読み取りを膨らませない上限。表示件数の上限は絞り込み後に掛ける
+  // (期限切れが先頭にあっても、後ろの公開中を落とさないため)。
+  const activeIds =
+    readSlotPostIds(slot, "activePostIds", "activePostId")
+      .slice(0, 10);
+
+  if (activeIds.length === 0) {
+    return [];
+  }
+
+  const postSnapshots =
+    await database.getAll(
+      ...activeIds.map(function(postId) {
+        return database
+          .collection(IMADAKE_POSTS_COLLECTION)
+          .doc(postId);
+      })
+    );
+
+  const entries = [];
+
+  postSnapshots.forEach(function(postSnapshot) {
+    const post =
+      postSnapshot && postSnapshot.exists
+        ? postSnapshot.data() || {}
+        : null;
+
+    if (
+      post === null ||
+      post.storeId !== storeId ||
+      !isPublishedAndUnexpired(post, nowMillis)
+    ) {
+      return;
+    }
+
+    entries.push({
+      preview: buildImadakePublicCardPreview(postSnapshot.id, post),
+      publishedAtMillis: toMillis(post.publishedAt) || 0
+    });
+  });
+
+  entries.sort(function(a, b) {
+    return b.publishedAtMillis - a.publishedAtMillis;
+  });
+
+  return entries
+    .slice(0, IMADAKE_MAX_SIMULTANEOUS_POSTS)
+    .map(function(entry) {
+      return entry.preview;
+    });
+}
+
 export async function handleImadakePostGet(
   request,
   response,
