@@ -2960,6 +2960,11 @@ function shopMatchesFlashBannerKeywords(
 }
 
 function updateFlashBanner() {
+  const flashBannerSection =
+    document.getElementById(
+      "flashBannerSection"
+    );
+
   const flashBannerTitle =
     document.getElementById(
       "flashBannerTitle"
@@ -2976,6 +2981,7 @@ function updateFlashBanner() {
     );
 
   if (
+    !flashBannerSection ||
     !flashBannerTitle ||
     !flashBannerMessage ||
     !flashBannerDetailButton
@@ -2988,18 +2994,16 @@ function updateFlashBanner() {
       shopMatchesFlashBannerKeywords
     );
 
+  // 全点検No.12｜該当が無い時は枠を隠し、約束だけの文言を残さない。
   if (matchingShops.length === 0) {
+    flashBannerSection.hidden =
+      true;
+
     flashBannerTitle.textContent =
-      getMachinauTranslation(
-        "flash_banner_default_title",
-        getCurrentMachinauLanguage()
-      );
+      "";
 
     flashBannerMessage.textContent =
-      getMachinauTranslation(
-        "flash_banner_default_message",
-        getCurrentMachinauLanguage()
-      );
+      "";
 
     flashBannerDetailButton.style.display =
       "none";
@@ -3028,6 +3032,9 @@ function updateFlashBanner() {
 
   const featuredShop =
     sortedMatchingShops[0];
+
+  flashBannerSection.hidden =
+    false;
 
   flashBannerTitle.textContent =
     getMachinauTranslation(
