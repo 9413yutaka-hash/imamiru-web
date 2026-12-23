@@ -2794,9 +2794,9 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "請填寫想刊登的內容與時期等已知資訊。"
   },
   ad_contact_privacy_note: {
-    ja: "ご記入いただいた会社名・担当者名・メールアドレス・お問い合わせ内容は、広告掲載への対応のためにのみ使用し、公開されることはありません。",
-    en: "Your company name, contact person, email address and message are used only to respond to your advertising inquiry and are never made public.",
-    "zh-TW": "您填寫的公司名稱、聯絡人、電子郵件與內容僅用於回覆廣告刊登事宜，不會公開。"
+    ja: "ご記入いただいた会社名・担当者名・メールアドレス・電話番号（任意）・業種・掲載希望エリア・お問い合わせ内容は、広告掲載への対応のためにのみ使用し、公開されることはありません。",
+    en: "Your company name, contact person, email address, phone number (optional), industry, desired area and message are used only to respond to your advertising inquiry and are never made public.",
+    "zh-TW": "您填寫的公司名稱、聯絡人、電子郵件、電話號碼（選填）、行業、希望刊登地區與內容僅用於回覆廣告刊登事宜，不會公開。"
   },
   ad_contact_done_heading: {
     ja: "お問い合わせを受け付けました。",
@@ -6701,6 +6701,31 @@ const MACHINAU_TRANSLATIONS = {
     ja: "押すと、このページの内容すべてが下書きとして保存されます。",
     en: "Pressing this saves everything on this page as a draft.",
     "zh-TW": "按下後，此頁面的所有內容都會儲存為草稿。"
+  },
+  store_profile_save_all_note_published: {
+    ja: "押すと、このページの内容すべてが保存され、公開中の表示にも反映されます。",
+    en: "Pressing this saves everything on this page and updates your published listing.",
+    "zh-TW": "按下後，此頁面的所有內容都會儲存，並反映到公開中的顯示。"
+  },
+  error_support_code: {
+    ja: "（お問い合わせの際は、このコードをお伝えください：{CODE}）",
+    en: "(If you contact us, please mention this code: {CODE})",
+    "zh-TW": "（聯絡我們時，請告知此代碼：{CODE}）"
+  },
+  board_rules_heading: {
+    ja: "掲示板のルール",
+    en: "Board rules",
+    "zh-TW": "留言板規則"
+  },
+  board_rules_body: {
+    ja: "投稿は内容を確認のうえ掲載します。個人情報（住所・電話番号など）、宣伝・勧誘、他の人を傷つける表現は掲載しません。一般の投稿ではURLは使えません。気になる投稿を見つけたら、お問い合わせから教えてください。",
+    en: "Posts are reviewed before they appear. Personal information (addresses, phone numbers, etc.), advertising or solicitation, and hurtful language will not be posted. URLs cannot be used in general posts. If you see a post that concerns you, please let us know via the contact page.",
+    "zh-TW": "投稿會經確認後刊登。個人資訊（地址、電話號碼等）、宣傳・招攬，以及傷害他人的表現都不會刊登。一般投稿無法使用網址。若看到令您在意的投稿，請透過聯絡頁面告訴我們。"
+  },
+  board_report_link: {
+    ja: "気になる投稿を運営に知らせる",
+    en: "Report a post to the operator",
+    "zh-TW": "向營運方反映在意的投稿"
   },
   store_feature_parking_free: {
     ja: "無料駐車場",

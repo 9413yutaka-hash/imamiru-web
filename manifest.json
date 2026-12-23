@@ -1,7 +1,7 @@
 {
   "name": "マチナウ",
   "short_name": "マチナウ",
-  "description": "沖縄の今だけ楽しめる店舗情報、イベント、タイムセールを見つけられるリアルタイム観光コンシェルジュです。",
+  "description": "街の今を知れば、もっと、いい旅になる。旅行先のお店・イベント・今だけの情報を届ける地域情報サービスです。",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#dff7ff",
