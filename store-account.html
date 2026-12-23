@@ -412,6 +412,14 @@
 
     <div id="globalMessage" class="message" role="status" aria-live="polite"></div>
 
+    <!-- 全点検No.8｜JSとログイン状態の確認が終わるまでの読み込み中表示。
+         初期HTMLで見せ、showView()で最初の画面が出る時に隠す。
+         JSが動かない・失敗した時も空の枠ではなくこの表示が残る。
+         文言は編集画面と同じ既存キーstore_profile_loading(日・英・繁)。 -->
+    <div class="panel" id="accountLoadingPanel">
+      <p class="note" role="status" aria-live="polite" data-i18n="store_profile_loading">読み込んでいます…</p>
+    </div>
+
     <!-- 引き継ぎ入口(?claim=)｜未ログインでも、どのお店かと新規登録の案内を出す -->
     <section class="panel" id="claimEntryNotice" hidden>
       <h2 id="claimEntryTitle"></h2>
@@ -987,6 +995,8 @@
           funnelStep("signup_view");
         }
         currentView = view;
+        // 全点検No.8｜最初の画面が出たら読み込み中表示を隠す(以後の切替でも隠れたまま)。
+        document.getElementById("accountLoadingPanel").hidden = true;
         ["login", "signup", "reset", "account"].forEach(function (name) {
           document.getElementById(name + "View").hidden = name !== view;
         });
