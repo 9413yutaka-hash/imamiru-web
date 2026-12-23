@@ -2775,7 +2775,20 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
     ));
   }
 
-  if (custom && Array.isArray(custom.menuItems) && custom.menuItems.length > 0) {
+  // 空の行(名前・説明・価格・写真のどれも無い項目)だけでは見出しを出さない。
+  // 決済の購入ボタンが付く項目は、元の並びの番号を保ったまま表示対象にする。
+  const displayMenuItems = (custom && Array.isArray(custom.menuItems) ? custom.menuItems : [])
+    .map(function(item, itemIndex) { return { item: item || {}, itemIndex: itemIndex }; })
+    .filter(function(entry) {
+      const item = entry.item;
+      return readText(item.name) !== "" ||
+        readText(item.description) !== "" ||
+        readText(item.priceText) !== "" ||
+        isSafeImageUrl(item.photoUrl) ||
+        !!(payment && payment.items && payment.items[entry.itemIndex]);
+    });
+
+  if (displayMenuItems.length > 0) {
     let anyAllergens = false;
     // 外国語表示の時だけ、保存済みの訳を日本語の下に併記する(置き換えない)。
     // 対応づけは項目の原文ハッシュ。訳が無い・原文が変わった項目は日本語だけ。
@@ -2783,7 +2796,9 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
       language !== "ja" && store.menuTranslations && Array.isArray(store.menuTranslations[language])
         ? store.menuTranslations[language]
         : [];
-    const menuHtml = custom.menuItems.map(function(item, itemIndex) {
+    const menuHtml = displayMenuItems.map(function(entry) {
+      const item = entry.item;
+      const itemIndex = entry.itemIndex;
       const allergenCodes = (Array.isArray(item.allergens) ? item.allergens : []).filter(function(code) { return !!labels.allergen[code]; });
       let allergenHtml = "";
       if (allergenCodes.length > 0) {
@@ -2949,7 +2964,9 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
   const features = (store.featureCodes || []).map(function(code) { return labels.feature[code]; }).filter(Boolean);
   const businessFormCodes = Array.isArray(store.businessFormCodes) ? store.businessFormCodes : [];
   const businessForms = businessFormCodes.map(function(code) { return labels.businessForm[code]; }).filter(Boolean);
-  const languageNames = (contact.supportedLanguageCodes || []).map(function(code) { return readLanguageDisplayName(code, language); });
+  const languageNames = (contact.supportedLanguageCodes || [])
+    .map(function(code) { return readLanguageDisplayName(code, language); })
+    .filter(function(name) { return readText(name) !== ""; });
 
   if (businessForms.length > 0) {
     let businessFormNotes = "";
@@ -3244,10 +3261,32 @@ function sendStorePageEnd(response, status, language, kind) {
 }
 
 // GET mode=renderStorePage&storeId=&lang=
-// 外国語表示に必要な訳(紹介文・ストーリー・営業時間注記)のどれかが欠けているか。
+// 外国語表示に必要な訳(紹介文・ストーリー・営業時間注記・メニュー)のどれかが欠けているか。
+// メニューは項目ごとの原文ハッシュで対応づけるため、名前がある項目のうち
+// 訳が無いものが1つでもあれば欠けているとみなす(紹介文等の訳が揃っていても、
+// メニューだけ未翻訳のままにならないようにする)。
 function storePageTranslationMissing(page, language) {
   const store = page.store || {};
   const custom = page.custom || {};
+  const menuItems = Array.isArray(custom.menuItems) ? custom.menuItems : [];
+  const menuEntries =
+    store.menuTranslations && Array.isArray(store.menuTranslations[language])
+      ? store.menuTranslations[language]
+      : [];
+  const menuMissing = menuItems.some(function(item) {
+    const sourceItem = item || {};
+    // 生成側は名前が空の項目を翻訳対象にしないため、要否判定も名前がある項目だけを見る。
+    if (readText(sourceItem.name) === "") {
+      return false;
+    }
+    const itemHash = computeStoreMenuItemSourceHash(
+      readText(sourceItem.name),
+      readText(sourceItem.description)
+    );
+    return !menuEntries.some(function(entry) {
+      return entry && entry.sourceHash === itemHash && readText(entry.name) !== "";
+    });
+  });
   return (
     (readText(store.description) !== "" &&
       readStorePageTranslatedDescription(store, language) === "") ||
@@ -3255,7 +3294,8 @@ function storePageTranslationMissing(page, language) {
       readStorePageTranslatedText(store.storyTranslations, language, custom.story) === "") ||
     (store.businessHours &&
       readText(store.businessHours.note) !== "" &&
-      readStorePageTranslatedText(store.hoursNoteTranslations, language, store.businessHours.note) === "")
+      readStorePageTranslatedText(store.hoursNoteTranslations, language, store.businessHours.note) === "") ||
+    menuMissing
   );
 }
 
@@ -3290,7 +3330,7 @@ export async function handleRenderStorePage(request, response, deps) {
     return sendStorePageEnd(response, 404, language, "not_found");
   }
 
-  // 外国語表示で紹介文・ストーリー・営業時間注記の訳がまだ無い時は、
+  // 外国語表示で紹介文・ストーリー・営業時間注記・メニューの訳がまだ無い時は、
   // ここで生成を頼んでから描く(TOPのカード表示を待たない。生成は
   // storeProfileTranslationGet と同じ上限・生成権で守る。失敗時は原文のまま)。
   if (
