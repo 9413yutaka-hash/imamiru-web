@@ -608,6 +608,8 @@ const MACHINAU_TRANSLATIONS = {
   // 都道府県単位で売る。最大3社のスライド表示で、同業種は1社だけ(地域の
   // 小枠は作らない)。以前の「この街のお店を募集中」という小さなお店向け
   // 文言(16項目⑮)から差し替え。スライドの仕組み自体は広告主が決まった時に作る。
+  // 2026-12-23 全点検No.11：表示文言は実態（トップページの1枠）に合わせ、
+  // 全ページ表示・スライド表示とは書かない（他ページへの配信・スライド表示は未実装）。
   ad_slot_recruit_tag: {
     ja: "広告主募集中",
     en: "Advertisers wanted",
@@ -621,15 +623,15 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   ad_slot_recruit_text_audience: {
-    ja: "この広告枠は、沖縄県内のマチナウの全ページにスライドで出ます。",
-    en: "These ads rotate on every Machinau page across Okinawa.",
-    "zh-TW": "這個廣告版位會在沖繩縣內 Machinau 的所有頁面輪播顯示。"
+    ja: "この広告枠は、沖縄県のマチナウのトップページに出ます。",
+    en: "This ad slot appears on Machinau's top page for Okinawa.",
+    "zh-TW": "這個廣告版位會顯示在沖繩縣的 Machinau 首頁。"
   },
 
   ad_slot_recruit_text_order: {
     ja: "枠は最大3社まで。同業種は1社だけです。旅行者にも、地元の人にも届きます。",
     en: "Up to 3 companies, one per industry. Reaching travelers and locals alike.",
-    "zh-TW": "名額最多 3 家公司，同一業種僅限 1 家。可以同時觸及旅客和在地人。"
+    "zh-TW": "名額最多 3 家公司，同一業種僅限 1 家。可以觸及旅客和在地人。"
   },
 
   ad_slot_recruit_button: {

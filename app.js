@@ -250,7 +250,7 @@ function updateAdSlotAreaTexts(language) {
 
     if (audienceElement) {
       audienceElement.textContent =
-        "These ads rotate on every Machinau page across " + displayAreaName + ".";
+        "This ad slot appears on Machinau's top page for " + displayAreaName + ".";
     }
   } else if (language === "zh-TW") {
     if (headingElement) {
@@ -260,7 +260,7 @@ function updateAdSlotAreaTexts(language) {
 
     if (audienceElement) {
       audienceElement.textContent =
-        "這個廣告欄位會在" + displayAreaName + "的 Machinau 所有頁面輪播顯示。";
+        "這個廣告版位會顯示在" + displayAreaName + "的 Machinau 首頁。";
     }
   } else {
     if (headingElement) {
@@ -270,7 +270,7 @@ function updateAdSlotAreaTexts(language) {
 
     if (audienceElement) {
       audienceElement.textContent =
-        "この広告枠は、" + areaName + "のマチナウの全ページにスライドで出ます。";
+        "この広告枠は、" + areaName + "のマチナウのトップページに出ます。";
     }
   }
 }
@@ -27345,6 +27345,7 @@ Object.keys(HERO_ACTION_ANALYTICS_ACTIONS).forEach(function(elementId) {
 // 2026-11-21 代表決定：行き先は広告専用フォーム(ad-contact.html)に変更(一般の
 // お問い合わせフォームには広告の種別が無かったため)。表示中のエリアは ?area= で引き継ぐ。
 // スライド表示・料金・広告の配信・課金の仕組みはまだ無い(広告主が決まった時に作る)。
+// 2026-12-23 全点検No.11：募集文言は実態（トップページの1枠）に合わせた。
 
 // ============================================================
 // 今日のフィード(03)｜トップページ改修(モカ案ブレンド) 2026-11-14
