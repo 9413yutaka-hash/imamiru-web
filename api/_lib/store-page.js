@@ -14,6 +14,11 @@
 //   STEP 57｜店主が公開用に入力した電話・予約先・SNS・対応言語(buildPublicStoreContact)も、このページだけに出す
 //   (登録がある項目だけ。電話は tel: で発信、URL は http/https だけを新しいタブで開く)。
 //   店主・契約・請求の情報と、店主が入力した住所の文字列は載せない(一覧と同じ)。
+// 全点検No.14(2026-12-24代表承認)｜その店の今だけ投稿(公開中・期限内だけ)を紹介の前に出す。
+//   出すのは「続きを見る」前の公開プレビュー(見出し・冒頭80文字・写真1枚・状態・期限・保存済みカード訳)だけで、
+//   本文の全文はHTMLに入れない。「続きを見る」は専用一覧ページと同じ /?imadakePost={postId} 遷移で、
+//   トップの既存のopenImadakeDetail(POST imadakeDetailOpen)が初回閲覧=CVを記録してから詳細を返す
+//   (店主本人の除外・店舗×日100円上限はサーバーの既存判定のまま。課金条件は変えない)。
 // それ以外(存在しない・下書き・非公開・契約なし・停止・退会)は、区別せず同じ 404 の終了表示
 // (店舗の有無・状態を漏らさない。noindex)。
 //
@@ -605,6 +610,21 @@ export const STORE_PAGE_LABELS = {
     today: "今日",
     todayHours: "今日の営業時間",
     headingPhotos: "写真",
+    // 全点検No.14｜今だけ投稿(translations.jsのimadake_*と同じ文言)
+    headingImadake: "今だけ投稿",
+    imadakePr: "PR・お店の投稿",
+    imadakeReadMore: "続きを見る",
+    imadakeAutoTranslated: "自動翻訳",
+    imadakeOriginalNote: "お店が書いた原文で表示しています",
+    imadakeExpiresHours: "掲載あと{HOURS}時間",
+    imadakeExpiresMinutes: "掲載あと{MINUTES}分",
+    imadakeAvailableUntil: "{TIME}まで",
+    imadakeLiveQuantity: "残り{COUNT}",
+    imadakeLive: {
+      stock: { available: "在庫あり", few: "残りわずか", sold_out: "売り切れ" },
+      seats: { available: "空席あり", few: "残り席わずか", full: "満席" },
+      tickets: { available: "チケットあり", few: "チケット残りわずか", sold_out: "チケット売り切れ" }
+    },
     headingShare: "このページを共有",
     shareNote: "このページのURLです。LINE・SNS・QRコードで共有できます。",
     shareLine: "LINEで送る",
@@ -1166,6 +1186,20 @@ export const STORE_PAGE_LABELS = {
     today: "Today",
     todayHours: "Today's hours",
     headingPhotos: "Photos",
+    headingImadake: "Just for Now",
+    imadakePr: "PR · From the shop",
+    imadakeReadMore: "See more",
+    imadakeAutoTranslated: "Automatically translated",
+    imadakeOriginalNote: "Shown as written by the shop",
+    imadakeExpiresHours: "{HOURS}h left",
+    imadakeExpiresMinutes: "{MINUTES} min left",
+    imadakeAvailableUntil: "Until {TIME}",
+    imadakeLiveQuantity: "{COUNT} left",
+    imadakeLive: {
+      stock: { available: "In stock", few: "Almost gone", sold_out: "Sold out" },
+      seats: { available: "Seats available", few: "Few seats left", full: "Full" },
+      tickets: { available: "Tickets available", few: "Few tickets left", sold_out: "Tickets sold out" }
+    },
     headingShare: "Share this page",
     shareNote: "This is the page's URL. You can share it on LINE, social media or as a QR code.",
     shareLine: "Send on LINE",
@@ -1729,6 +1763,20 @@ export const STORE_PAGE_LABELS = {
     today: "今天",
     todayHours: "今天的營業時間",
     headingPhotos: "照片",
+    headingImadake: "今日限定貼文",
+    imadakePr: "PR・店家的貼文",
+    imadakeReadMore: "查看更多",
+    imadakeAutoTranslated: "自動翻譯",
+    imadakeOriginalNote: "以店家撰寫的原文顯示",
+    imadakeExpiresHours: "還剩{HOURS}小時",
+    imadakeExpiresMinutes: "還剩{MINUTES}分鐘",
+    imadakeAvailableUntil: "至{TIME}",
+    imadakeLiveQuantity: "剩餘{COUNT}",
+    imadakeLive: {
+      stock: { available: "有庫存", few: "數量所剩不多", sold_out: "售完" },
+      seats: { available: "有空位", few: "空位所剩不多", full: "客滿" },
+      tickets: { available: "有票券", few: "票券所剩不多", sold_out: "票券售完" }
+    },
     headingShare: "分享這個頁面",
     shareNote: "這是本頁面的網址。可以用 LINE、社群媒體或 QR 碼分享。",
     shareLine: "用 LINE 傳送",
@@ -2506,6 +2554,16 @@ const STORE_PAGE_STYLE = `
     .today-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 16px 2px 0; font-size: 15px; }
     .today-line .label { color: var(--sub); font-size: 13px; font-weight: 700; }
     .today-line strong { font-variant-numeric: tabular-nums; }
+    .imadake-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .imadake-card { background: var(--surface); border-radius: var(--radius-inner); box-shadow: var(--shadow-card); overflow: hidden; }
+    .imadake-card img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #dfe7ef; }
+    .imadake-card-body { padding: 14px 16px 16px; }
+    .imadake-pr { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-deep); font-size: 12px; font-weight: 700; }
+    .imadake-title { font-size: 17px; font-weight: 800; line-height: 1.45; margin: 8px 0 0; overflow-wrap: anywhere; }
+    .imadake-excerpt { margin: 6px 0 0; color: var(--sub); font-size: 14px; overflow-wrap: anywhere; }
+    .imadake-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .imadake-chips span { background: var(--ground); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 700; }
+    .imadake-read-more { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 12px; padding: 10px 18px; border-radius: var(--radius-control); background: linear-gradient(135deg, var(--brand), #10a9d4); color: #ffffff; font-weight: 700; text-decoration: none; }
     section.block { margin: 28px 0 0; }
     section.block > h2 { font-size: 19px; line-height: 1.4; margin: 0 0 12px; padding-left: 12px; border-left: 4px solid var(--brand); }
     .panel { background: var(--surface); border-radius: var(--radius-card); padding: 16px 18px; box-shadow: var(--shadow-card); }
@@ -2648,6 +2706,153 @@ function buildTagListHtml(texts) {
   return "<ul class=\"tags\">" + texts.map(function(text) { return "<li>" + escapeStorePageHtml(text) + "</li>"; }).join("") + "</ul>";
 }
 
+// 全点検No.14(2026-12-24代表承認)｜その店の今だけ投稿のカード。
+// postsはimadake.jsのreadPublicImadakePostsForStoreが返した公開プレビュー
+// (buildImadakePublicCardPreview：見出し・本文の冒頭80文字・写真1枚・状態・期限・
+// 保存済みカード訳だけ)。本文の全文はこのページのHTMLに入れない。
+// 「続きを見る」は専用一覧ページ(imadake-list.html)と同じ導線で、トップの
+// /?imadakePost={postId} へ遷移し、既存のopenImadakeDetail(POST imadakeDetailOpen)が
+// 初回閲覧=CVを記録してから詳細を返す。店主本人の除外・店舗×日100円上限も
+// サーバー側の既存判定のまま。表示言語の保存済みカード訳があれば訳を出し
+// 「自動翻訳」と添え、無ければ原文のまま(原文の言語と表示言語が違う時は注記)。
+// 訳の生成はここでは頼まない(トップのカード表示が生成する)。
+function buildStorePageImadakeCardHtml(post, labels, language, nowMillis) {
+  const postId = readText(post && post.postId);
+
+  if (!isStorePageId(postId)) {
+    return "";
+  }
+
+  const sourceLanguage =
+    post.sourceLanguage === "en" ? "en" : "ja";
+  const translation =
+    language !== sourceLanguage &&
+    post.cardTranslations &&
+    typeof post.cardTranslations === "object"
+      ? post.cardTranslations[language]
+      : null;
+  const hasTranslation =
+    !!translation &&
+    readText(translation.headline) !== "";
+  const headline =
+    hasTranslation ? readText(translation.headline) : readText(post.headline);
+  const excerpt =
+    hasTranslation
+      ? readText(translation.excerpt)
+      : readText(post.excerpt);
+  const textLanguage =
+    hasTranslation ? language : sourceLanguage;
+  const excerptText =
+    excerpt !== ""
+      ? excerpt + (post.excerptTruncated === true ? "…" : "")
+      : "";
+  const imageUrl =
+    Array.isArray(post.imageUrls) && isSafeImageUrl(post.imageUrls[0])
+      ? post.imageUrls[0]
+      : "";
+
+  const chips = [];
+  const liveState = post.liveState || {};
+  const liveText =
+    labels.imadakeLive[liveState.type] &&
+    labels.imadakeLive[liveState.type][liveState.status]
+      ? labels.imadakeLive[liveState.type][liveState.status]
+      : "";
+
+  if (liveText !== "") {
+    chips.push(
+      liveText +
+      (typeof liveState.quantity === "number" &&
+        Number.isFinite(liveState.quantity) &&
+        liveState.status !== "sold_out" &&
+        liveState.status !== "full"
+        ? "・" + labels.imadakeLiveQuantity.replace("{COUNT}", String(liveState.quantity))
+        : "")
+    );
+  }
+
+  if (
+    typeof post.availableUntil === "string" &&
+    /^\d{2}:\d{2}$/.test(post.availableUntil)
+  ) {
+    chips.push(labels.imadakeAvailableUntil.replace("{TIME}", post.availableUntil));
+  }
+
+  // 掲載の残り時間はトップのカードと同じ計算(1時間未満は分、それ以上は時間。切り捨て)。
+  const expiresAtMillis =
+    typeof post.expiresAt === "string" ? Date.parse(post.expiresAt) : NaN;
+  const remainingMinutes =
+    Number.isFinite(expiresAtMillis)
+      ? Math.floor((expiresAtMillis - nowMillis) / 60000)
+      : 0;
+
+  if (remainingMinutes >= 60) {
+    chips.push(labels.imadakeExpiresHours.replace("{HOURS}", String(Math.floor(remainingMinutes / 60))));
+  } else if (remainingMinutes >= 1) {
+    chips.push(labels.imadakeExpiresMinutes.replace("{MINUTES}", String(remainingMinutes)));
+  }
+
+  const languageNoteHtml =
+    hasTranslation
+      ? "<p class=\"note\">" + escapeStorePageHtml(labels.imadakeAutoTranslated) + "</p>"
+      : sourceLanguage !== language
+        ? "<p class=\"note\">" + escapeStorePageHtml(labels.imadakeOriginalNote) + "</p>"
+        : "";
+
+  return (
+    "<li class=\"imadake-card\" data-imadake-post data-imadake-expires-at=\"" +
+      escapeStorePageHtml(readText(post.expiresAt)) + "\">" +
+      (imageUrl !== ""
+        ? "<img src=\"" + escapeStorePageHtml(buildStorePageImageUrl(imageUrl, 900)) + "\" alt=\"\" loading=\"lazy\" decoding=\"async\">"
+        : "") +
+      "<div class=\"imadake-card-body\">" +
+        "<span class=\"imadake-pr\">" + escapeStorePageHtml(labels.imadakePr) + "</span>" +
+        (headline !== ""
+          ? "<p class=\"imadake-title\" lang=\"" + textLanguage + "\">" + escapeStorePageHtml(headline) + "</p>"
+          : "") +
+        (excerptText !== ""
+          ? "<p class=\"imadake-excerpt\" lang=\"" + textLanguage + "\">" + escapeStorePageHtml(excerptText) + "</p>"
+          : "") +
+        (chips.length > 0
+          ? "<div class=\"imadake-chips\">" +
+            chips.map(function(chip) {
+              return "<span>" + escapeStorePageHtml(chip) + "</span>";
+            }).join("") +
+            "</div>"
+          : "") +
+        languageNoteHtml +
+        "<a class=\"imadake-read-more\" href=\"/?imadakePost=" +
+          escapeStorePageHtml(encodeURIComponent(postId)) +
+          "\" data-shop-action=\"imadake\">" +
+          escapeStorePageHtml(labels.imadakeReadMore) +
+        "</a>" +
+      "</div>" +
+    "</li>"
+  );
+}
+
+// 投稿が無い時は見出しごと出さない(空見出しを作らない)。
+function buildStorePageImadakeSectionHtml(posts, labels, language, nowMillis) {
+  const cards =
+    (Array.isArray(posts) ? posts : [])
+      .map(function(post) {
+        return buildStorePageImadakeCardHtml(post, labels, language, nowMillis);
+      })
+      .filter(function(html) { return html !== ""; });
+
+  if (cards.length === 0) {
+    return "";
+  }
+
+  return (
+    "<section class=\"block\" id=\"imadake\" data-imadake-section><h2>" +
+      escapeStorePageHtml(labels.headingImadake) +
+    "</h2><ul class=\"imadake-list\">" +
+      cards.join("") +
+    "</ul></section>"
+  );
+}
+
 // store：buildPublicStoreProfile の許可リストの形。custom：buildPublicStoreCustomProfile の形または null。
 // options.nowMillis：今日の曜日の判定(試験用。省略時は今)。
 export function buildStorePageHtml(storeId, store, custom, languageValue, options) {
@@ -2737,6 +2942,19 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
     : "";
 
   const sections = [];
+
+  // ---- 全点検No.14｜その店の今だけ投稿(公開中・期限内だけ。無ければ見出しごと出さない) ----
+  // 「今」が売りのため、紹介より前に置く。並びは新しい順(料金による優遇なし)。
+  const imadakeSectionHtml = buildStorePageImadakeSectionHtml(
+    options && options.imadakePosts,
+    labels,
+    language,
+    options && Number.isFinite(options.nowMillis) ? options.nowMillis : Date.now()
+  );
+
+  if (imadakeSectionHtml !== "") {
+    sections.push(imadakeSectionHtml);
+  }
 
   // ---- 紹介(英語の表示は保存済みの訳があれば訳、無ければ原文) ----
   const originalDescription = readText(store.description);
@@ -3142,7 +3360,8 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
       var raw = el.getAttribute("data-quick") || el.getAttribute("data-contact") || el.getAttribute("data-shop-action") || "";
       var actions = {
         phone: "phone", map: "map", reservation: "reservation", shop: "purchase",
-        share: "share", website: "website", social: "social", link: "link"
+        share: "share", website: "website", social: "social", link: "link",
+        imadake: "imadake_read_more"
       };
       var action = actions[raw] || (el.hasAttribute("data-payment-buy") ? "purchase" : "share");
       var main = document.querySelector("main[data-store-page]");
@@ -3154,6 +3373,25 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
         });
       } catch (error) { /* 計測の失敗で本体を止めない */ }
     });
+    // 今だけ投稿は期限を過ぎたら消す(共有キャッシュで古いHTMLが残っても期限切れを出さない)。
+    // 全部消えたら見出しごと消す。CV・課金の記録はここではしない(「続きを見る」の遷移先で記録)。
+    function hideExpiredImadake() {
+      var section = document.querySelector("[data-imadake-section]");
+      if (!section) { return; }
+      var now = Date.now();
+      var visible = 0;
+      section.querySelectorAll("[data-imadake-post]").forEach(function (card) {
+        var expiresAt = Date.parse(card.getAttribute("data-imadake-expires-at") || "");
+        if (Number.isFinite(expiresAt) && expiresAt <= now) {
+          card.remove();
+        } else {
+          visible++;
+        }
+      });
+      if (visible === 0) { section.remove(); }
+    }
+    hideExpiredImadake();
+    setInterval(hideExpiredImadake, 60000);
     document.addEventListener("click", function (event) {
       var target = event.target;
       var button = target && target.closest ? target.closest("[data-share-native]") : null;
@@ -3249,7 +3487,20 @@ export async function readPublicStorePage(database, storeId, deps) {
     }
   }
 
-  return { store: store, custom: custom, payment: payment };
+  // 全点検No.14｜その店の今だけ投稿(公開中・期限内だけの公開プレビュー)。
+  let imadakePosts = [];
+
+  if (deps && typeof deps.readPublicImadakePostsForStore === "function") {
+    try {
+      imadakePosts = await deps.readPublicImadakePostsForStore(database, storeId);
+    } catch (imadakeError) {
+      // 今だけ投稿を読めない時も、店舗ページ自体は表示する(見出しごと出さない)。
+      console.error("店舗ページ：今だけ投稿の読み取りエラー：", imadakeError && imadakeError.message);
+      imadakePosts = [];
+    }
+  }
+
+  return { store: store, custom: custom, payment: payment, imadakePosts: imadakePosts };
 }
 
 function sendStorePageEnd(response, status, language, kind) {
@@ -3360,7 +3611,7 @@ export async function handleRenderStorePage(request, response, deps) {
   }
 
   return response.status(200).send(
-    buildStorePageHtml(storeId, page.store, page.custom, language, { payment: page.payment })
+    buildStorePageHtml(storeId, page.store, page.custom, language, { payment: page.payment, imadakePosts: page.imadakePosts })
   );
 }
 
