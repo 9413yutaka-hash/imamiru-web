@@ -161,7 +161,7 @@
     </form>
   </main>
 
-  <script src="translations.js?v=20261222c"></script>
+  <script src="translations.js?v=20261224a"></script>
   <script>
     (function () {
       "use strict";
@@ -201,7 +201,7 @@
 
       function showMessage(key, type, detail) {
         const box = document.getElementById("message");
-        box.textContent = t(key) + (detail ? " (" + detail + ")" : "");
+        box.textContent = t(key) + (detail ? " " + t("error_support_code").split("{CODE}").join(detail) : "");
         box.className = "message show " + (type || "info");
       }
 

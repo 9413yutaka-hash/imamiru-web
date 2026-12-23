@@ -270,6 +270,17 @@
       text-decoration: none;
     }
 
+    .board-rules {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border, #dbe7ee);
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--subtext);
+    }
+    .board-rules h2 { font-size: 16px; margin: 0 0 6px; }
+    .board-rules p { margin: 0 0 8px; }
+
     .board-empty-message {
       margin: 0;
       font-size: 14px;
@@ -309,6 +320,12 @@
         <button type="button" id="boardAreaGo" data-i18n="community_board_area_search_button">この街を見る</button>
       </div>
 
+      <div class="board-rules">
+        <h2 data-i18n="board_rules_heading">掲示板のルール</h2>
+        <p data-i18n="board_rules_body">投稿は内容を確認のうえ掲載します。個人情報（住所・電話番号など）、宣伝・勧誘、他の人を傷つける表現は掲載しません。一般の投稿ではURLは使えません。気になる投稿を見つけたら、お問い合わせから教えてください。</p>
+        <p><a href="contact.html" data-i18n="board_report_link">気になる投稿を運営に知らせる</a></p>
+      </div>
+
       <a
         id="boardPostLink"
         class="board-post-button"
@@ -329,7 +346,7 @@
   <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js"></script>
   <script src="firebase.js"></script>
 
-  <script src="translations.js?v=20261222c"></script>
+  <script src="translations.js?v=20261224a"></script>
   <script src="japan-place-names-i18n.js?v=20261222c"></script>
   <script src="japan-municipalities.js"></script>
   <script>

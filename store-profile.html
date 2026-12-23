@@ -887,7 +887,7 @@
         <div id="formMessage" class="message" role="status" aria-live="polite"></div>
         <p class="save-progress" id="saveProgress" role="status" aria-live="polite" hidden></p>
         <button type="submit" class="primary-button" id="saveButton" data-i18n="store_profile_save_button">下書きを保存する</button>
-        <p class="hint" data-i18n="store_profile_save_all_note"></p>
+        <p class="hint" data-save-note data-i18n="store_profile_save_all_note"></p>
         <button type="button" class="secondary-button" id="reloadButton" hidden data-i18n="store_profile_reload_button">最新の内容を読み込む</button>
 
         <h2 class="block-heading" data-i18n="store_profile_block_detail">② くわしい情報（任意・後からでもOK）</h2>
@@ -945,7 +945,7 @@
           <div id="customMessage" class="message" role="status" aria-live="polite"></div>
           <p class="save-progress" id="customSaveProgress" role="status" aria-live="polite" hidden></p>
           <button type="submit" class="primary-button" id="customSaveButton" data-i18n="store_custom_save_button">下書きを保存する</button>
-          <p class="hint" data-i18n="store_profile_save_all_note"></p>
+          <p class="hint" data-save-note data-i18n="store_profile_save_all_note"></p>
           <button type="button" class="secondary-button" id="customReloadButton" hidden data-i18n="store_profile_reload_button">最新の内容を読み込む</button>
         </form>
       </section>
@@ -1123,7 +1123,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="firebase.js"></script>
-  <script src="translations.js?v=20261222c"></script>
+  <script src="translations.js?v=20261224a"></script>
   <script src="japan-municipalities.js"></script>
 
   <script>
@@ -1308,7 +1308,7 @@
         if (code) {
           const codeElement = document.createElement("span");
           codeElement.className = "error-code";
-          codeElement.textContent = "(" + code + ")";
+          codeElement.textContent = t("error_support_code").split("{CODE}").join(code);
           box.appendChild(codeElement);
         }
         box.className = "message show " + type;
@@ -2291,6 +2291,9 @@
         // 「まだ旅行者に表示されません」の帯と保存ボタン名は、公開中かどうかで変える
         // (公開中の保存は、公開している内容の更新になる)。
         document.querySelector(".draft-banner").hidden = isPublished();
+        document.querySelectorAll("[data-save-note]").forEach(function (note) {
+          note.textContent = t(view === "published" ? "store_profile_save_all_note_published" : "store_profile_save_all_note");
+        });
         const saveButton = document.getElementById("saveButton");
         if (!saving) {
           saveButton.textContent = t(isPublished() ? "store_profile_save_button_published" : "store_profile_save_button");
@@ -3195,7 +3198,7 @@
         if (code) {
           const codeElement = document.createElement("span");
           codeElement.className = "error-code";
-          codeElement.textContent = "(" + code + ")";
+          codeElement.textContent = t("error_support_code").split("{CODE}").join(code);
           box.appendChild(codeElement);
         }
         box.className = "message show " + type;
@@ -3436,7 +3439,7 @@
         if (code) {
           const codeElement = document.createElement("span");
           codeElement.className = "error-code";
-          codeElement.textContent = "(" + code + ")";
+          codeElement.textContent = t("error_support_code").split("{CODE}").join(code);
           box.appendChild(codeElement);
         }
         box.className = "message show " + type;
@@ -3491,7 +3494,7 @@
         if (code) {
           const codeElement = document.createElement("span");
           codeElement.className = "error-code";
-          codeElement.textContent = "(" + code + ")";
+          codeElement.textContent = t("error_support_code").split("{CODE}").join(code);
           box.appendChild(codeElement);
         }
         box.className = "message show " + type;
@@ -4187,7 +4190,7 @@
         if (code) {
           const codeElement = document.createElement("span");
           codeElement.className = "error-code";
-          codeElement.textContent = "(" + code + ")";
+          codeElement.textContent = t("error_support_code").split("{CODE}").join(code);
           box.appendChild(codeElement);
         }
         box.className = "message show " + type;

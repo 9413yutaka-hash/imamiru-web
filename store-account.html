@@ -832,7 +832,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="firebase.js"></script>
-  <script src="translations.js?v=20261222c"></script>
+  <script src="translations.js?v=20261224a"></script>
   <script src="japan-municipalities.js"></script>
 
   <script>
@@ -972,7 +972,7 @@
         if (code) {
           const codeElement = document.createElement("span");
           codeElement.className = "error-code";
-          codeElement.textContent = "(" + code + ")";
+          codeElement.textContent = t("error_support_code").split("{CODE}").join(code);
           box.appendChild(codeElement);
         }
         box.className = "message show " + type;
@@ -1189,7 +1189,7 @@
         if (code) {
           const codeElement = document.createElement("span");
           codeElement.className = "error-code";
-          codeElement.textContent = "(" + code + ")";
+          codeElement.textContent = t("error_support_code").split("{CODE}").join(code);
           box.appendChild(codeElement);
         }
         box.className = "message show " + type;
@@ -2795,7 +2795,7 @@
         if (code) {
           const codeElement = document.createElement("span");
           codeElement.className = "error-code";
-          codeElement.textContent = "(" + code + ")";
+          codeElement.textContent = t("error_support_code").split("{CODE}").join(code);
           box.appendChild(codeElement);
         }
         box.className = "message show " + type;
