@@ -23,7 +23,7 @@
 // (店舗の有無・状態を漏らさない。noindex)。
 //
 // 検索：公開中の店舗だけ index。title・description・canonical・OGP・構造化データ(LocalBusiness)を店舗ごとに出す。
-// 英語・繁體中文の表示(?lang=en / ?lang=zh-TW)は画面の文言はその言語、紹介文・ストーリー・営業時間注記は保存済みの自動翻訳があればその訳(無ければ原文)、メニューは原文に訳を併記するため noindex、
+// 英語・繁體中文の表示(?lang=en / ?lang=zh-TW)は画面の文言はその言語、紹介文・ストーリー・営業時間注記は保存済みの自動翻訳があればその訳(無ければ原文)、メニューは保存済みの訳があれば訳だけ(無ければ原文)で、外国語表示は noindex、
 // canonical は日本語のページ。キャッシュは共有リンクと同じく短い(60秒＋60秒)。
 // このファイルは Vercel Function ではない(api/moderate-submission.js から呼ばれる)。
 // ==========================================================================
@@ -2582,9 +2582,6 @@ const STORE_PAGE_STYLE = `
     ul.menu .name { font-weight: 700; margin: 0; overflow-wrap: anywhere; }
     ul.menu .price { color: var(--accent); font-weight: 800; margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
     ul.menu .desc { margin: 4px 0 0; color: var(--sub); font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
-    ul.menu .tr { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
-    ul.menu .tr-name { margin: 0; font-size: 13.5px; font-weight: 700; color: #40506a; overflow-wrap: anywhere; }
-    ul.menu .tr-desc { margin: 2px 0 0; color: var(--sub); font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
     .allergens { margin-top: 8px; }
     .allergens-label { margin: 0 0 4px; color: var(--sub); font-size: 12px; font-weight: 700; }
     .allergens ul.tags li { font-size: 12px; padding: 2px 10px; }
@@ -3008,8 +3005,9 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
 
   if (displayMenuItems.length > 0) {
     let anyAllergens = false;
-    // 外国語表示の時だけ、保存済みの訳を日本語の下に併記する(置き換えない)。
+    // 外国語表示の時は、保存済みの訳がある項目は訳だけを表示する(日本語原文は併記しない)。
     // 対応づけは項目の原文ハッシュ。訳が無い・原文が変わった項目は日本語だけ。
+    // 訳の説明文が空で原文に説明がある時は、情報を落とさないよう原文の説明だけ残す。
     const menuTranslationEntries =
       language !== "ja" && store.menuTranslations && Array.isArray(store.menuTranslations[language])
         ? store.menuTranslations[language]
@@ -3025,14 +3023,20 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
           allergenCodes.map(function(code) { return "<li>" + escapeStorePageHtml(labels.allergen[code]) + "</li>"; }).join("") +
           "</ul></div>";
       }
-      let translationHtml = "";
+      let displayName = readText(item.name);
+      let displayDescription = readText(item.description);
+      let nameLangAttribute = language === "ja" ? "" : " lang=\"ja\"";
+      let descriptionLangAttribute = nameLangAttribute;
       if (menuTranslationEntries.length > 0) {
         const itemHash = computeStoreMenuItemSourceHash(readText(item.name), readText(item.description));
         const translated = menuTranslationEntries.find(function(entry) { return entry && entry.sourceHash === itemHash && readText(entry.name) !== ""; });
         if (translated) {
-          translationHtml = "<div class=\"tr\" lang=\"" + escapeStorePageHtml(language) + "\"><p class=\"tr-name\">" + escapeStorePageHtml(readText(translated.name)) + "</p>" +
-            (readText(translated.description) !== "" ? "<p class=\"tr-desc\">" + escapeStorePageHtml(readText(translated.description)) + "</p>" : "") +
-            "</div>";
+          displayName = readText(translated.name);
+          nameLangAttribute = "";
+          if (readText(translated.description) !== "") {
+            displayDescription = readText(translated.description);
+            descriptionLangAttribute = "";
+          }
         }
       }
       let paymentHtml = "";
@@ -3061,12 +3065,11 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
       }
       return (
         "<li>" +
-          (isSafeImageUrl(item.photoUrl) ? "<img src=\"" + escapeStorePageHtml(buildStorePageImageUrl(item.photoUrl, 300)) + "\" alt=\"" + escapeStorePageHtml(fillLabel(labels.menuPhotoAlt, { name: item.name, n: "" })) + "\" loading=\"lazy\" decoding=\"async\">" : "") +
-          "<div class=\"item\"><div class=\"head\"><p class=\"name\">" + escapeStorePageHtml(item.name) + "</p>" +
+          (isSafeImageUrl(item.photoUrl) ? "<img src=\"" + escapeStorePageHtml(buildStorePageImageUrl(item.photoUrl, 300)) + "\" alt=\"" + escapeStorePageHtml(fillLabel(labels.menuPhotoAlt, { name: displayName, n: "" })) + "\" loading=\"lazy\" decoding=\"async\">" : "") +
+          "<div class=\"item\"><div class=\"head\"><p class=\"name\"" + nameLangAttribute + ">" + escapeStorePageHtml(displayName) + "</p>" +
           (readText(item.priceText) !== "" ? "<p class=\"price\">" + escapeStorePageHtml(formatStorePageMenuPrice(item.priceText, language)) + "</p>" : "") + "</div>" +
-          (readText(item.description) !== "" ? "<p class=\"desc\">" + escapeStorePageHtml(item.description) + "</p>" : "") +
+          (displayDescription !== "" ? "<p class=\"desc\"" + descriptionLangAttribute + ">" + escapeStorePageHtml(displayDescription) + "</p>" : "") +
           allergenHtml +
-          translationHtml +
           paymentHtml +
           "</div>" +
         "</li>"
@@ -3092,7 +3095,7 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
                     : store.categoryCode === "spiritual"
                       ? labels.headingSpiritualMenu
                       : labels.headingMenu,
-      "<ul class=\"menu\"" + jaAttribute + ">" + menuHtml + "</ul>" +
+      "<ul class=\"menu\">" + menuHtml + "</ul>" +
       (anyAllergens ? "<p class=\"note\">" + escapeStorePageHtml(labels.menuAllergyNote) + "</p>" : "")
     ));
   }
