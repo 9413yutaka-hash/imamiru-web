@@ -28823,6 +28823,82 @@ function updateTodayFeedRadiusLabel() {
   }
 }
 
+// 日付カードの写真(2026-12-24 代表決定): 投稿(今だけ・街の発見)の写真から
+// ランダムに1枚。表示中は同じ写真を保ち(再描画でちらつかせない)、
+// 候補が無くなったら選び直す。投稿写真が無い時はCSSの既定(今の海の写真)。
+var todayHeroPhotoUrl = "";
+var todayHeroPhotoFailedUrls = {};
+
+function updateTodayHeroPhoto(items) {
+  const photoElement =
+    document.getElementById("todayHeroPhoto");
+
+  if (!photoElement) {
+    return;
+  }
+
+  const candidates = [];
+
+  (Array.isArray(items) ? items : []).forEach(function(item) {
+    if (
+      item &&
+      (item.type === "imadake" || item.type === "discovery") &&
+      typeof item.imageUrl === "string" &&
+      item.imageUrl !== "" &&
+      !todayHeroPhotoFailedUrls[item.imageUrl] &&
+      candidates.indexOf(item.imageUrl) === -1
+    ) {
+      candidates.push(item.imageUrl);
+    }
+  });
+
+  if (candidates.length === 0) {
+    todayHeroPhotoUrl = "";
+    photoElement.removeAttribute("data-photo-url");
+    photoElement.style.backgroundImage = "";
+    return;
+  }
+
+  if (candidates.indexOf(todayHeroPhotoUrl) === -1) {
+    todayHeroPhotoUrl =
+      candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  const chosenUrl = todayHeroPhotoUrl;
+
+  if (photoElement.getAttribute("data-photo-url") === chosenUrl) {
+    return;
+  }
+
+  // 読み込めた写真だけ差し替える(壊れたURLで真っ暗にしない)。
+  const preload = new Image();
+
+  preload.onload = function() {
+    if (todayHeroPhotoUrl !== chosenUrl) {
+      return;
+    }
+
+    photoElement.setAttribute("data-photo-url", chosenUrl);
+    photoElement.style.backgroundImage =
+      'linear-gradient(180deg, rgba(3, 35, 55, 0.04) 32%, rgba(3, 35, 55, 0.74) 100%), url("' +
+      chosenUrl.replace(/\\/g, "\\\\").replace(/"/g, "%22") +
+      '")';
+  };
+
+  preload.onerror = function() {
+    todayHeroPhotoFailedUrls[chosenUrl] = true;
+
+    if (todayHeroPhotoUrl === chosenUrl) {
+      todayHeroPhotoUrl = "";
+      photoElement.removeAttribute("data-photo-url");
+      photoElement.style.backgroundImage = "";
+      updateTodayHeroPhoto(items);
+    }
+  };
+
+  preload.src = chosenUrl;
+}
+
 function renderTodayFeed() {
   const list =
     document.getElementById("todayFeedList");
@@ -28910,6 +28986,8 @@ function renderTodayFeed() {
         ).slice(0, 12),
     language
   );
+
+  updateTodayHeroPhoto(allItems);
 
   const visibleItems =
     todayFeedFilter === "all"

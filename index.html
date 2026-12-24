@@ -175,7 +175,7 @@
 
   <link
     rel="stylesheet"
-    href="style.css?v=20261222c"
+    href="style.css?v=20261224c"
   >
 
   <!-- トップページ改修(モカ案ブレンド・見た目)｜見出し用の丸ゴシック。
@@ -3295,12 +3295,17 @@
       aria-labelledby="todayFeedHeading"
     >
       <div class="today-hero-card">
-        <div class="today-hero-date">
-          <span class="today-hero-md" id="todayFeedDate"></span>
-        </div>
-        <div class="today-hero-copy">
-          <h2 id="todayFeedHeading" data-i18n="feed_today_copy_title">今日の街を、近い順に。</h2>
-          <p data-i18n="feed_today_copy_text">お店からのお知らせ、<br>今日のイベント、<br>街の人の投稿が、ここに集まります。</p>
+        <!-- 写真は投稿(今だけ・街の発見)からランダムに1枚。投稿写真が無い時は
+             CSSの既定(今の海の写真)を出す。日付は写真の上の小さいチップ
+             (2026-12-24 代表承認の見本)。 -->
+        <div class="today-hero-photo" id="todayHeroPhoto">
+          <div class="today-hero-date">
+            <span class="today-hero-md" id="todayFeedDate"></span>
+          </div>
+          <div class="today-hero-copy">
+            <h2 id="todayFeedHeading" data-i18n="feed_today_copy_title">今日の街を、近い順に。</h2>
+            <p data-i18n="feed_today_copy_text">お店からのお知らせ、<br>今日のイベント、<br>街の人の投稿が、ここに集まります。</p>
+          </div>
         </div>
         <div class="today-hero-radius is-unselected" id="todayFeedRadius">
           <span data-i18n="feed_radius_label">表示範囲</span>
@@ -3309,6 +3314,7 @@
           <div class="today-hero-unselected-actions" id="todayFeedUnselectedActions">
             <button type="button" class="today-hero-use-location" data-location-trigger data-i18n="feed_use_location">現在地を使う</button>
             <button type="button" class="today-hero-pick-town" id="todayFeedPickTownButton" data-i18n="feed_pick_town">街を選ぶ</button>
+            <p class="today-hero-location-note" data-i18n="how_to_step1_note">位置情報は、近くの情報を探すために使います。</p>
           </div>
         </div>
       </div>
@@ -4542,7 +4548,7 @@
       window.addEventListener("resize", sync);
     })();
   </script>
-  <script src="app.js?v=20261222c" defer></script>
+  <script src="app.js?v=20261224c" defer></script>
   <!-- Google Maps JavaScript APIは常時読み込まず、地図セクション到達時または
        GPS/トイレ検索操作時にapp.jsのensureGoogleMapsLoaded()が動的に読み込む -->
 
