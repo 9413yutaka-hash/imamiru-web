@@ -58,6 +58,10 @@ export const STORE_DESCRIPTION_MAX_LENGTH = 1000;
 export const STORE_HOURS_NOTE_MAX_LENGTH = 100;
 export const STORE_SOCIAL_LINKS_MAX = 3;
 export const STORE_HOURS_RANGES_PER_DAY_MAX = 2;
+// 全点検No.16(2026-12-24代表承認)｜臨時休業・臨時営業時間。店主が日付を指定する任意項目で、
+// 最大20件・1年先まで。過ぎた日付(前日より前)は保存時に落とす。前日分は日跨ぎ営業の
+// 判定に使うため残す。文章項目ではないためModeration・翻訳の対象にしない。
+export const STORE_SPECIAL_HOURS_MAX = 20;
 
 // 曜日は英語code。保存形式は businessHours.weekly.{mon..sun} = [{open, close}]。
 export const STORE_WEEKDAY_CODES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
@@ -698,6 +702,38 @@ function readTimeMinutes(value, allowEndOfDay) {
 // 営業時間。null(=未設定)または { weekly: {mon..sun: [{open, close}]}, note }。
 // 1日の区間は最大2つ。空配列はその曜日が定休日。close < open は日跨ぎ(翌日のclose
 // まで)。同じ日の2区間は時刻順・重ならないこと、日跨ぎできるのはその日の最後の区間だけ。
+// 1日分の時間帯(最大2・時刻順・重なりなし・日跨ぎは最後の帯だけ)を検証して正規化する。
+// 不正なら null。空配列は「その日は休み」としてそのまま通す(呼び出し側で要否を決める)。
+function readDayRanges(ranges) {
+  if (!Array.isArray(ranges) || ranges.length > STORE_HOURS_RANGES_PER_DAY_MAX) {
+    return null;
+  }
+
+  const normalized = [];
+  let previousEnd = -1;
+
+  for (let index = 0; index < ranges.length; index += 1) {
+    const range = ranges[index] || {};
+    const open = readTimeMinutes(range.open, false);
+    const close = readTimeMinutes(range.close, true);
+
+    if (open === null || close === null || open === close) {
+      return null;
+    }
+
+    const overnight = close < open;
+
+    if (open < previousEnd || (overnight && index !== ranges.length - 1)) {
+      return null;
+    }
+
+    previousEnd = overnight ? close + 1440 : close;
+    normalized.push({ open: range.open, close: range.close });
+  }
+
+  return normalized;
+}
+
 function readBusinessHours(value) {
   if (value === null || value === undefined) {
     return { ok: true, businessHours: null };
@@ -710,32 +746,10 @@ function readBusinessHours(value) {
   const weekly = {};
 
   for (const day of STORE_WEEKDAY_CODES) {
-    const ranges = value.weekly[day];
+    const normalized = readDayRanges(value.weekly[day]);
 
-    if (!Array.isArray(ranges) || ranges.length > STORE_HOURS_RANGES_PER_DAY_MAX) {
+    if (normalized === null) {
       return { ok: false, field: "businessHours." + day };
-    }
-
-    const normalized = [];
-    let previousEnd = -1;
-
-    for (let index = 0; index < ranges.length; index += 1) {
-      const range = ranges[index] || {};
-      const open = readTimeMinutes(range.open, false);
-      const close = readTimeMinutes(range.close, true);
-
-      if (open === null || close === null || open === close) {
-        return { ok: false, field: "businessHours." + day };
-      }
-
-      const overnight = close < open;
-
-      if (open < previousEnd || (overnight && index !== ranges.length - 1)) {
-        return { ok: false, field: "businessHours." + day };
-      }
-
-      previousEnd = overnight ? close + 1440 : close;
-      normalized.push({ open: range.open, close: range.close });
     }
 
     weekly[day] = normalized;
@@ -748,6 +762,149 @@ function readBusinessHours(value) {
   }
 
   return { ok: true, businessHours: { weekly: weekly, note: note } };
+}
+
+// 日本時間の暦日(YYYY-MM-DD)。店舗の公開は日本の店舗だけのため、判定はすべて日本時間。
+function readJstDateString(nowMillis) {
+  const shifted = new Date(nowMillis + 9 * 60 * 60 * 1000);
+  const pad = function(number) { return String(number).padStart(2, "0"); };
+
+  return shifted.getUTCFullYear() + "-" + pad(shifted.getUTCMonth() + 1) + "-" + pad(shifted.getUTCDate());
+}
+
+function shiftDateString(dateString, days) {
+  const parts = dateString.split("-").map(Number);
+  const shifted = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + days));
+  const pad = function(number) { return String(number).padStart(2, "0"); };
+
+  return shifted.getUTCFullYear() + "-" + pad(shifted.getUTCMonth() + 1) + "-" + pad(shifted.getUTCDate());
+}
+
+// 実在する暦日かどうか(2026-02-30 のような日付は不正)。
+function isRealDateString(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+
+  return shiftDateString(value, 0) === value;
+}
+
+// 1年先の上限日(うるう年の2月29日は翌年の2月28日まで)。
+function readSpecialHoursMaxDate(todayString) {
+  const parts = todayString.split("-").map(Number);
+  const nextYear = parts[0] + 1;
+  const lastDay = new Date(Date.UTC(nextYear, parts[1], 0)).getUTCDate();
+  const pad = function(number) { return String(number).padStart(2, "0"); };
+
+  return nextYear + "-" + pad(parts[1]) + "-" + pad(Math.min(parts[2], lastDay));
+}
+
+// 臨時設定1件の検証・正規化。不正なら null。
+// { date, type: "closed" } または { date, type: "hours", ranges: [{open, close}] }(1〜2帯)。
+function readSpecialHoursEntry(entry) {
+  if (!entry || typeof entry !== "object" || Array.isArray(entry) || !isRealDateString(entry.date)) {
+    return null;
+  }
+
+  if (entry.type === "closed") {
+    return { date: entry.date, type: "closed" };
+  }
+
+  if (entry.type === "hours") {
+    const ranges = readDayRanges(entry.ranges);
+
+    if (ranges === null || ranges.length === 0) {
+      return null;
+    }
+
+    return { date: entry.date, type: "hours", ranges: ranges };
+  }
+
+  return null;
+}
+
+// 全点検No.16｜臨時休業・臨時営業時間の入力検証。
+// 送られてこなければ undefined(=保存済みの値を変えない。shopUrlと同じ古い画面対策)。
+// 1日1件・最大20件・1年先まで。前日より前の日付は保存時に落とす(エラーにしない)。
+export function readSpecialHours(value, nowMillis) {
+  if (value === undefined || value === null) {
+    return { ok: true, specialHours: undefined };
+  }
+
+  if (!Array.isArray(value)) {
+    return { ok: false, field: "specialHours" };
+  }
+
+  const today = readJstDateString(Number.isFinite(nowMillis) ? nowMillis : Date.now());
+  const keepFrom = shiftDateString(today, -1);
+  const maxDate = readSpecialHoursMaxDate(today);
+  const entries = [];
+  const seenDates = new Set();
+
+  for (const item of value) {
+    const entry = readSpecialHoursEntry(item);
+
+    if (entry === null || entry.date > maxDate) {
+      return { ok: false, field: "specialHours" };
+    }
+
+    if (entry.date < keepFrom) {
+      continue;
+    }
+
+    if (seenDates.has(entry.date)) {
+      return { ok: false, field: "specialHours" };
+    }
+
+    seenDates.add(entry.date);
+    entries.push(entry);
+  }
+
+  if (entries.length > STORE_SPECIAL_HOURS_MAX) {
+    return { ok: false, field: "specialHours" };
+  }
+
+  entries.sort(function(first, second) {
+    return first.date < second.date ? -1 : first.date > second.date ? 1 : 0;
+  });
+
+  return { ok: true, specialHours: entries };
+}
+
+// 公開・編集画面へ返す臨時設定の整形。妥当な件だけを返し、不正な件・期限切れ
+// (前日より前)・1年より先は落とす。1件が壊れていても店全体は止めない。
+export function readPublicSpecialHours(value, nowMillis) {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const today = readJstDateString(Number.isFinite(nowMillis) ? nowMillis : Date.now());
+  const keepFrom = shiftDateString(today, -1);
+  const maxDate = readSpecialHoursMaxDate(today);
+  const entries = [];
+  const seenDates = new Set();
+
+  for (const item of value) {
+    const entry = readSpecialHoursEntry(item);
+
+    if (
+      entry === null ||
+      entry.date < keepFrom ||
+      entry.date > maxDate ||
+      seenDates.has(entry.date)
+    ) {
+      continue;
+    }
+
+    seenDates.add(entry.date);
+    entries.push(entry);
+  }
+
+  entries.sort(function(first, second) {
+    return first.date < second.date ? -1 : first.date > second.date ? 1 : 0;
+  });
+
+  return entries.slice(0, STORE_SPECIAL_HOURS_MAX);
 }
 
 function readSocialLinks(value) {
@@ -815,7 +972,7 @@ function readOptionalCodeList(value, allowedCodes) {
 
 // クライアントから受け取ってよい項目だけを読む。status・storeName・所在地・
 // revision等の値は、送られてきても使わない。
-export function validateStoreProfileInput(body) {
+export function validateStoreProfileInput(body, nowMillis) {
   const categoryCode = typeof body.categoryCode === "string" ? body.categoryCode : "";
 
   if (!STORE_CATEGORY_CODES.includes(categoryCode)) {
@@ -860,6 +1017,13 @@ export function validateStoreProfileInput(body) {
 
   if (shopUrl === null) {
     return { ok: false, field: "shopUrl" };
+  }
+
+  // 全点検No.16追加｜臨時休業・臨時営業時間。送られてこなければ保存済みの値を変えない。
+  const special = readSpecialHours(body.specialHours, nowMillis);
+
+  if (!special.ok) {
+    return special;
   }
 
   const social = readSocialLinks(body.socialLinks);
@@ -1006,6 +1170,10 @@ export function validateStoreProfileInput(body) {
 
   if (shopUrl !== undefined) {
     optionalFields.shopUrl = shopUrl;
+  }
+
+  if (special.specialHours !== undefined) {
+    optionalFields.specialHours = special.specialHours;
   }
 
   return {
@@ -1884,6 +2052,7 @@ function buildProfileResponse(profileData) {
     sourceLanguage: typeof data.sourceLanguage === "string" ? data.sourceLanguage : "ja",
     description: typeof data.description === "string" ? data.description : "",
     businessHours: data.businessHours && typeof data.businessHours === "object" ? data.businessHours : null,
+    specialHours: readPublicSpecialHours(data.specialHours),
     phone: typeof data.phone === "string" ? data.phone : "",
     websiteUrl: typeof data.websiteUrl === "string" ? data.websiteUrl : "",
     reservationUrl: typeof data.reservationUrl === "string" ? data.reservationUrl : "",
@@ -3108,6 +3277,8 @@ function buildPublicStoreProfile(storeId, account, profile, linkedListingIds, pl
       longitude: hideAddress ? null : account.longitude
     },
     businessHours: readPublicBusinessHours(profile.businessHours),
+    // 全点検No.16｜臨時休業・臨時営業時間は営業時間と同じ基本情報として、無料・有料どちらにも返す。
+    specialHours: readPublicSpecialHours(profile.specialHours),
     // 2026-12-10追加｜宿泊の情報(表示は店舗ページ側でカテゴリ「宿泊」の時だけ)。
     lodging: {
       typeCode: STORE_LODGING_TYPE_CODES.includes(profile.lodgingTypeCode) ? profile.lodgingTypeCode : "",

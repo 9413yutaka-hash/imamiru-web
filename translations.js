@@ -3923,6 +3923,104 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "☂ 降雨"
   },
 
+// 全点検No.16(2026-12-24代表承認)｜店主管理店舗だけの営業時間判定。
+  // 「営業中」と言い切らず「営業時間内」と控える。{TIME} は時刻。
+  shop_hours_status_within: {
+    ja: "営業時間内",
+    en: "Within opening hours",
+    "zh-TW": "營業時間內"
+  },
+
+  shop_hours_status_before: {
+    ja: "本日は{TIME}から",
+    en: "Opens today at {TIME}",
+    "zh-TW": "今天 {TIME} 開始"
+  },
+
+  shop_hours_status_next: {
+    ja: "次は{TIME}から",
+    en: "Next opens at {TIME}",
+    "zh-TW": "下一時段 {TIME} 開始"
+  },
+
+  shop_hours_status_ended: {
+    ja: "本日の営業時間は終了",
+    en: "Today's opening hours have ended",
+    "zh-TW": "今天的營業時間已結束"
+  },
+
+  shop_hours_status_closed_day: {
+    ja: "本日は定休日",
+    en: "Closed today (regular holiday)",
+    "zh-TW": "今天公休"
+  },
+
+  shop_hours_status_special_closed: {
+    ja: "本日は臨時休業",
+    en: "Temporarily closed today",
+    "zh-TW": "今天臨時公休"
+  },
+
+  shop_hours_status_within_detail_today: {
+    ja: "営業時間内（本日は{TIME}まで）",
+    en: "Within opening hours (until {TIME} today)",
+    "zh-TW": "營業時間內（今天到 {TIME}）"
+  },
+
+  shop_hours_status_within_detail: {
+    ja: "営業時間内（{TIME}まで）",
+    en: "Within opening hours (until {TIME})",
+    "zh-TW": "營業時間內（到 {TIME}）"
+  },
+
+  shop_hours_status_before_detail: {
+    ja: "本日は{TIME}から営業します（登録の営業時間）",
+    en: "Opens today at {TIME} (registered hours)",
+    "zh-TW": "今天 {TIME} 開始營業（登記的營業時間）"
+  },
+
+  shop_hours_status_next_detail: {
+    ja: "次は{TIME}から営業します（登録の営業時間）",
+    en: "Next opens at {TIME} (registered hours)",
+    "zh-TW": "下一時段 {TIME} 開始營業（登記的營業時間）"
+  },
+
+  shop_hours_status_ended_detail: {
+    ja: "本日の営業時間は終了しました（登録の営業時間）",
+    en: "Today's opening hours have ended (registered hours)",
+    "zh-TW": "今天的營業時間已結束（登記的營業時間）"
+  },
+
+  shop_hours_status_closed_day_detail: {
+    ja: "本日は定休日です",
+    en: "Closed today (regular holiday).",
+    "zh-TW": "今天是公休日。"
+  },
+
+  shop_hours_status_special_closed_detail: {
+    ja: "本日は臨時休業です（店主のお知らせ）",
+    en: "Temporarily closed today (notice from the shop)",
+    "zh-TW": "今天臨時公休（店家通知）"
+  },
+
+  shop_hours_status_special_hours_note: {
+    ja: "本日は臨時営業時間です",
+    en: "Special opening hours today",
+    "zh-TW": "今天為臨時營業時間"
+  },
+
+  shop_hours_status_notice: {
+    ja: "登録の営業時間による表示です。臨時休業などはお店にご確認ください",
+    en: "Based on the registered opening hours. Please check with the shop for temporary closures.",
+    "zh-TW": "此為依登記營業時間顯示。臨時公休等請向店家確認。"
+  },
+
+  shop_hours_closed_day_label: {
+    ja: "定休日",
+    en: "Closed",
+    "zh-TW": "公休日"
+  },
+
   shop_status_open: {
     ja: "営業中",
     en: "Open",
@@ -6158,6 +6256,73 @@ const MACHINAU_TRANSLATIONS = {
     ja: "曜日ごとに最大2つの時間帯を設定できます。閉店が翌日になる場合は、そのまま翌日の時刻を入れてください（例：18:00〜02:00）。",
     en: "You can set up to two time ranges per day. If you close after midnight, enter the next-day time as is (e.g. 18:00–02:00).",
     "zh-TW": "每個星期最多可設定 2 個時段。若打烊時間為隔日，請直接輸入隔日的時間（例：18:00〜02:00）。"
+  },
+
+// 全点検No.16｜臨時休業・臨時営業時間の入力(編集画面)。
+  store_profile_special_hours_heading: {
+    ja: "臨時休業・臨時営業時間",
+    en: "Temporary closures & special hours",
+    "zh-TW": "臨時公休・臨時營業時間"
+  },
+
+  store_profile_special_hours_hint1: {
+    ja: "その日だけ営業時間と違う日に使います。過ぎた日付は自動で消えます。",
+    en: "Use this for days when your hours differ. Past dates are removed automatically.",
+    "zh-TW": "用於營業時間與平常不同的日期。過去的日期會自動消失。"
+  },
+
+  store_profile_special_hours_hint2: {
+    ja: "臨時休業は、その日に始まる営業が休みになります。",
+    en: "A temporary closure closes the business that would start that day.",
+    "zh-TW": "臨時公休是指當天開始的營業休息。"
+  },
+
+  store_profile_special_hours_add: {
+    ja: "＋ 日付を追加",
+    en: "+ Add a date",
+    "zh-TW": "＋ 新增日期"
+  },
+
+  store_profile_special_hours_closed: {
+    ja: "休業",
+    en: "Closed",
+    "zh-TW": "公休"
+  },
+
+  store_profile_special_hours_change: {
+    ja: "時間を変更",
+    en: "Change hours",
+    "zh-TW": "變更時間"
+  },
+
+  store_profile_special_hours_remove: {
+    ja: "削除",
+    en: "Remove",
+    "zh-TW": "刪除"
+  },
+
+  store_profile_special_hours_date_label: {
+    ja: "日付",
+    en: "Date",
+    "zh-TW": "日期"
+  },
+
+  store_profile_special_hours_type_label: {
+    ja: "内容",
+    en: "Type",
+    "zh-TW": "內容"
+  },
+
+  store_profile_err_special_hours: {
+    ja: "臨時休業・臨時営業時間の入力を確認してください（同じ日付は1件まで、最大20件、1年先までです）",
+    en: "Please check the temporary closure / special hours entries (one per date, up to 20, within one year).",
+    "zh-TW": "請確認臨時公休・臨時營業時間的輸入（同一日期最多 1 件、最多 20 件、一年以內）"
+  },
+
+  store_profile_preview_today_status: {
+    ja: "今日の表示",
+    en: "Shown today",
+    "zh-TW": "今天的顯示"
   },
 
   store_profile_hours_note_label: {
