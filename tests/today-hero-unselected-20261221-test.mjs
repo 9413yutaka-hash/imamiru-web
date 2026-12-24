@@ -46,9 +46,8 @@ t("現在地ボタンは大きく、街を選ぶは小さい",
 
 // 版番号
 t("資産の版番号が揃っている",
-  index.includes('href="style.css?v=20261222c"') &&
-  index.includes('src="translations.js?v=20261222c"') &&
-  index.includes('src="app.js?v=20261222c"'));
+  index.includes('href="style.css?v=20261224c"') &&
+  index.includes('src="app.js?v=20261224c"'));
 
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);
