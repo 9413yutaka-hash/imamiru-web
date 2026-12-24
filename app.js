@@ -1298,6 +1298,214 @@ function getBusinessStatus(
   };
 }
 
+// 全点検No.16(2026-12-24代表承認)｜店主が管理する店舗(無料オーナーカード＋有料店舗カード)
+// だけの営業時間判定。登録済みの曜日別営業時間と、店主が入れた臨時休業・臨時営業時間から
+// 「営業時間内／本日は○時から／次は○時から／本日の営業時間は終了／本日は定休日／
+// 本日は臨時休業」を出す。「営業中」とは言い切らない(臨時休業の入れ忘れがあっても
+// 嘘にならない言い方)。運営の無料掲載と一般投稿には付けない(getBusinessStatusの
+// 停止状態は変えない)。判定は表示専用で、並び順・15km・現在地ボタンには使わない。
+// 時刻はすべて日本時間。開店ちょうどは営業時間内、閉店ちょうどは終了。
+// 不正な値が混ざっていたら判定を出さない(null=従来表示のまま)。
+const STORE_HOURS_WEEKDAY_CODES = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+function readStoreHoursTimeMinutes(value, allowEndOfDay) {
+  if (typeof value !== "string" || !/^\d{2}:\d{2}$/.test(value)) {
+    return null;
+  }
+  const hours = Number(value.slice(0, 2));
+  const minutes = Number(value.slice(3));
+  if (minutes > 59) {
+    return null;
+  }
+  if (hours === 24 && minutes === 0 && allowEndOfDay) {
+    return 1440;
+  }
+  return hours <= 23 ? hours * 60 + minutes : null;
+}
+
+// 1日分の時間帯(最大2・時刻順・重なりなし・日跨ぎは最後の帯だけ)。不正なら null。
+function readStoreDayRanges(ranges) {
+  if (!Array.isArray(ranges) || ranges.length > 2) {
+    return null;
+  }
+  const normalized = [];
+  let previousEnd = -1;
+  for (let index = 0; index < ranges.length; index += 1) {
+    const range = ranges[index] || {};
+    const open = readStoreHoursTimeMinutes(range.open, false);
+    const close = readStoreHoursTimeMinutes(range.close, true);
+    if (open === null || close === null || open === close) {
+      return null;
+    }
+    const overnight = close < open;
+    if (open < previousEnd || (overnight && index !== ranges.length - 1)) {
+      return null;
+    }
+    previousEnd = overnight ? close + 1440 : close;
+    normalized.push({ open: range.open, close: range.close, openMinutes: open, closeMinutes: close });
+  }
+  return normalized;
+}
+
+function isStoreRealDateString(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const parts = value.split("-").map(Number);
+  const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  return date.getUTCFullYear() === parts[0] && date.getUTCMonth() === parts[1] - 1 && date.getUTCDate() === parts[2];
+}
+
+// 臨時設定を日付→件の対応表にする。不正な件は落とし、同じ日付は最初の件を使う。
+function readStoreSpecialHoursByDate(specialHours) {
+  const byDate = {};
+  if (specialHours === undefined || specialHours === null) {
+    return byDate;
+  }
+  if (!Array.isArray(specialHours)) {
+    return null;
+  }
+  for (const entry of specialHours) {
+    if (!entry || typeof entry !== "object" || !isStoreRealDateString(entry.date) || byDate[entry.date]) {
+      continue;
+    }
+    if (entry.type === "closed") {
+      byDate[entry.date] = { date: entry.date, type: "closed", ranges: [] };
+    } else if (entry.type === "hours") {
+      const ranges = readStoreDayRanges(entry.ranges);
+      if (ranges !== null && ranges.length > 0) {
+        byDate[entry.date] = { date: entry.date, type: "hours", ranges: ranges };
+      }
+    }
+  }
+  return byDate;
+}
+
+function formatStoreJstDateString(shiftedDate) {
+  const pad = function(number) { return String(number).padStart(2, "0"); };
+  return shiftedDate.getUTCFullYear() + "-" + pad(shiftedDate.getUTCMonth() + 1) + "-" + pad(shiftedDate.getUTCDate());
+}
+
+// 判定本体。戻り値は null(判定なし)か
+// { state, time, special, fromYesterday }。
+// state: within / before / between / ended / closed_day / special_closed
+// time: within は閉店時刻、before・between は開店時刻。
+// special: 今日の臨時設定 "closed" / "hours" / null。
+function getStoreBusinessStatus(businessHours, specialHours, nowMillis) {
+  if (!businessHours || typeof businessHours !== "object" || !businessHours.weekly || typeof businessHours.weekly !== "object") {
+    return null;
+  }
+  const weekly = {};
+  for (const day of ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]) {
+    const ranges = readStoreDayRanges(businessHours.weekly[day]);
+    if (ranges === null) {
+      return null;
+    }
+    weekly[day] = ranges;
+  }
+  const specialByDate = readStoreSpecialHoursByDate(specialHours);
+  if (specialByDate === null) {
+    return null;
+  }
+
+  const now = Number.isFinite(nowMillis) ? nowMillis : Date.now();
+  const shifted = new Date(now + JST_OFFSET_MILLISECONDS);
+  const todayString = formatStoreJstDateString(shifted);
+  const yesterdayString = formatStoreJstDateString(new Date(shifted.getTime() - 86400000));
+  const todayCode = STORE_HOURS_WEEKDAY_CODES[shifted.getUTCDay()];
+  const yesterdayCode = STORE_HOURS_WEEKDAY_CODES[new Date(shifted.getTime() - 86400000).getUTCDay()];
+  const nowMinutes = shifted.getUTCHours() * 60 + shifted.getUTCMinutes();
+
+  const todaySpecial = specialByDate[todayString] || null;
+  const yesterdaySpecial = specialByDate[yesterdayString] || null;
+  const todayRanges = todaySpecial ? todaySpecial.ranges : weekly[todayCode];
+  const yesterdayRanges = yesterdaySpecial ? yesterdaySpecial.ranges : weekly[yesterdayCode];
+  const special = todaySpecial ? todaySpecial.type : null;
+
+  // 前日に始まった日跨ぎ営業(例:金曜18:00–02:00は土曜2時まで)。今日の臨時休業は
+  // 「その日に始まる営業」を休みにするもので、前日からの営業はそのまま続く。
+  for (const range of yesterdayRanges) {
+    if (range.closeMinutes < range.openMinutes && nowMinutes < range.closeMinutes) {
+      return { state: "within", time: range.close, special: special, fromYesterday: true, closeNextDay: true };
+    }
+  }
+
+  for (const range of todayRanges) {
+    const endMinutes = range.closeMinutes < range.openMinutes ? range.closeMinutes + 1440 : range.closeMinutes;
+    if (nowMinutes >= range.openMinutes && nowMinutes < endMinutes) {
+      return { state: "within", time: range.close, special: special, fromYesterday: false, closeNextDay: range.closeMinutes < range.openMinutes };
+    }
+  }
+
+  if (special === "closed") {
+    return { state: "special_closed", time: "", special: special, fromYesterday: false, closeNextDay: false };
+  }
+  if (todayRanges.length === 0) {
+    return { state: "closed_day", time: "", special: special, fromYesterday: false, closeNextDay: false };
+  }
+  if (nowMinutes < todayRanges[0].openMinutes) {
+    return { state: "before", time: todayRanges[0].open, special: special, fromYesterday: false, closeNextDay: false };
+  }
+  for (const range of todayRanges) {
+    if (nowMinutes < range.openMinutes) {
+      return { state: "between", time: range.open, special: special, fromYesterday: false, closeNextDay: false };
+    }
+  }
+  return { state: "ended", time: "", special: special, fromYesterday: false, closeNextDay: false };
+}
+
+// 一覧カードのチップ文言。
+function getStoreBusinessStatusChipText(status, language) {
+  if (!status) {
+    return "";
+  }
+  const keyByState = {
+    within: "shop_hours_status_within",
+    before: "shop_hours_status_before",
+    between: "shop_hours_status_next",
+    ended: "shop_hours_status_ended",
+    closed_day: "shop_hours_status_closed_day",
+    special_closed: "shop_hours_status_special_closed"
+  };
+  const key = keyByState[status.state];
+  if (!key) {
+    return "";
+  }
+  const text = getMachinauTranslation(key, language).replace("{TIME}", status.time || "");
+  return status.state === "within" ? "🟢 " + text : text;
+}
+
+// 詳細(無料モーダル)の判定行。臨時営業時間の日はその旨を添える。
+function getStoreBusinessStatusDetailText(status, language) {
+  if (!status) {
+    return "";
+  }
+  let text = "";
+  if (status.state === "within") {
+    text = getMachinauTranslation(
+      status.closeNextDay ? "shop_hours_status_within_detail" : "shop_hours_status_within_detail_today",
+      language
+    ).replace("{TIME}", status.time || "");
+  } else {
+    const keyByState = {
+      before: "shop_hours_status_before_detail",
+      between: "shop_hours_status_next_detail",
+      ended: "shop_hours_status_ended_detail",
+      closed_day: "shop_hours_status_closed_day_detail",
+      special_closed: "shop_hours_status_special_closed_detail"
+    };
+    const key = keyByState[status.state];
+    if (!key) {
+      return "";
+    }
+    text = getMachinauTranslation(key, language).replace("{TIME}", status.time || "");
+  }
+  if (status.special === "hours") {
+    text += "（" + getMachinauTranslation("shop_hours_status_special_hours_note", language) + "）";
+  }
+  return text;
+}
+
 function getBusinessStatusFromHours(
   shop
 ) {
@@ -4108,6 +4316,7 @@ function buildStoreProfileListShop(store) {
     planTier: store.planTier === "free" ? "free" : "paid",
     phone: typeof store.phone === "string" ? store.phone : "",
     businessHours: store.businessHours && typeof store.businessHours === "object" ? store.businessHours : null,
+    specialHours: Array.isArray(store.specialHours) ? store.specialHours : [],
     firestoreId: store.id,
     name: store.storeName,
     category: internalCategory,
@@ -4923,6 +5132,18 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
                 <span class="info-chip info-chip-distance">📍 ${formatDistance(shop.distanceKm)}</span>
                 <span class="info-chip">🚶 ${estimateWalkingTime(shop.distanceKm)}</span>
               `
+          }
+          ${
+            // 全点検No.16｜店主管理店舗だけの営業時間判定チップ(表示専用)。
+            (function() {
+              const statusText = getStoreBusinessStatusChipText(
+                getStoreBusinessStatus(shop.businessHours, shop.specialHours, Date.now()),
+                language
+              );
+              return statusText
+                ? `<span class="info-chip info-chip-hours-status">${escapeHtml(statusText)}</span>`
+                : "";
+            })()
           }
           ${getStoreImadakeChipHtml(shop, language)}
           ${
@@ -7505,18 +7726,34 @@ function openShopModal(
   const modalPermanentInfoParts = [];
 
   // 2026-12-16｜無料オーナーカードはモーダルが詳細画面。営業時間(曜日ごと)をここに出す。
-  // 登録された営業時間をそのまま出すだけで、今日開いているとは言わない。
+  // 全点検No.16｜先頭に今日の判定行(「営業時間内」等の控えた言い方)と注記を出し、
+  // 定休日の曜日も「定休日」と出す(以前は行ごと省かれていた)。
   if (isStoreProfileShop && selectedShop.planTier === "free" &&
       selectedShop.businessHours && selectedShop.businessHours.weekly) {
+    const freeStatus = getStoreBusinessStatus(
+      selectedShop.businessHours,
+      selectedShop.specialHours,
+      Date.now()
+    );
+    const freeStatusText = getStoreBusinessStatusDetailText(freeStatus, getCurrentMachinauLanguage());
+    if (freeStatusText) {
+      modalPermanentInfoParts.push(
+        escapeHtml(freeStatusText) + "<br>" +
+        escapeHtml(getMachinauTranslation("shop_hours_status_notice", getCurrentMachinauLanguage()))
+      );
+    }
     const freeHoursLines = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
       .map(function(day) {
         const ranges = Array.isArray(selectedShop.businessHours.weekly[day])
           ? selectedShop.businessHours.weekly[day]
           : [];
-        if (ranges.length === 0) {
-          return "";
-        }
         const dayLabel = getMachinauTranslation("shop_closed_day_" + day, getCurrentMachinauLanguage());
+        if (ranges.length === 0) {
+          // 判定できない壊れたデータでは、定休日と断定せず従来どおり行を省く。
+          return freeStatus
+            ? dayLabel + " " + getMachinauTranslation("shop_hours_closed_day_label", getCurrentMachinauLanguage())
+            : "";
+        }
         return dayLabel + " " + ranges.map(function(range) {
           return range.open + "–" + range.close;
         }).join(", ");

@@ -153,6 +153,10 @@
     .range-line input[type="time"] { min-height: 42px; padding: 6px 8px; }
     .range-line span { flex-shrink: 0; color: var(--subtext); }
 
+    .special-row { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .special-row:last-child { border-bottom: none; }
+    .special-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .special-head input[type="date"], .special-head select { min-height: 42px; padding: 6px 8px; }
     .social-row { display: grid; grid-template-columns: 9em 1fr auto; gap: 6px; margin-bottom: 8px; }
     .social-row select, .social-row input { min-height: 42px; }
 
@@ -852,6 +856,13 @@
               <input type="text" id="hoursNoteInput" maxlength="100">
               <p class="hint" data-i18n="store_profile_hours_note_hint"></p>
             </div>
+            <div class="field" style="margin-top: 16px;">
+              <span class="field-label" data-i18n="store_profile_special_hours_heading">臨時休業・臨時営業時間</span>
+              <p class="hint" data-i18n="store_profile_special_hours_hint1"></p>
+              <p class="hint" data-i18n="store_profile_special_hours_hint2"></p>
+              <div id="specialRows"></div>
+              <button type="button" class="small-button" id="addSpecialButton" data-i18n="store_profile_special_hours_add">＋ 日付を追加</button>
+            </div>
           </div>
         </section>
 
@@ -1177,6 +1188,7 @@
         address: "store_account_store_err_address",
         activityArea: "store_account_store_err_activity_area",
         "businessHours.note": "store_profile_err_hours_note",
+        specialHours: "store_profile_err_special_hours",
         photos: "store_profile_photos_err_upload",
         lodgingTypeCode: "store_profile_err_lodging",
         lodgingPriceFromJpy: "store_profile_err_lodging",
@@ -1920,6 +1932,11 @@
         close.type = "time";
         close.className = "range-close";
         close.value = range && range.close !== "24:00" ? range.close : "";
+        if (range && range.close === "24:00") {
+          // 時刻入力では24:00を選べないため、保存済みの24:00閉店は印で覚えておく
+          // (臨時営業時間の読み取りで使う。曜日別の読み取りは従来どおり)。
+          close.setAttribute("data-close-24", "1");
+        }
         line.appendChild(open);
         line.appendChild(separator);
         line.appendChild(close);
@@ -2052,6 +2069,291 @@
         return { ok: true, value: { weekly: weekly, note: document.getElementById("hoursNoteInput").value.trim() } };
       }
 
+// 全点検No.16(2026-12-24代表承認)｜臨時休業・臨時営業時間の入力。
+      // 1日1件・最大20件・1年先まで(サーバーでも同じ検証をする)。
+      // 過ぎた日付(前日より前)は保存時に自動で消える。
+      const SPECIAL_HOURS_MAX = 20;
+
+      function jstDateString(offsetDays) {
+        const shifted = new Date(Date.now() + 9 * 60 * 60 * 1000 + (offsetDays || 0) * 86400000);
+        const pad = function (number) { return String(number).padStart(2, "0"); };
+        return shifted.getUTCFullYear() + "-" + pad(shifted.getUTCMonth() + 1) + "-" + pad(shifted.getUTCDate());
+      }
+
+      function specialHoursMaxDateString() {
+        const parts = jstDateString(0).split("-").map(Number);
+        const lastDay = new Date(Date.UTC(parts[0] + 1, parts[1], 0)).getUTCDate();
+        const pad = function (number) { return String(number).padStart(2, "0"); };
+        return (parts[0] + 1) + "-" + pad(parts[1]) + "-" + pad(Math.min(parts[2], lastDay));
+      }
+
+      function createSpecialRow(entry) {
+        const row = document.createElement("div");
+        row.className = "special-row";
+
+        const head = document.createElement("div");
+        head.className = "special-head";
+        const date = document.createElement("input");
+        date.type = "date";
+        date.className = "special-date";
+        date.setAttribute("aria-label", t("store_profile_special_hours_date_label"));
+        date.min = jstDateString(-1);
+        date.max = specialHoursMaxDateString();
+        date.value = entry && entry.date ? entry.date : jstDateString(0);
+        const type = document.createElement("select");
+        type.className = "special-type";
+        type.setAttribute("aria-label", t("store_profile_special_hours_type_label"));
+        ["closed", "hours"].forEach(function (value) {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = t(value === "closed" ? "store_profile_special_hours_closed" : "store_profile_special_hours_change");
+          type.appendChild(option);
+        });
+        type.value = entry && entry.type === "hours" ? "hours" : "closed";
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "small-button special-remove";
+        remove.setAttribute("data-i18n", "store_profile_special_hours_remove");
+        remove.textContent = t("store_profile_special_hours_remove");
+        head.appendChild(date);
+        head.appendChild(type);
+        head.appendChild(remove);
+        row.appendChild(head);
+
+        const rangesBox = document.createElement("div");
+        rangesBox.className = "special-ranges";
+        const initialRanges = entry && entry.type === "hours" && Array.isArray(entry.ranges) && entry.ranges.length > 0
+          ? entry.ranges
+          : [null];
+        initialRanges.forEach(function (range) {
+          rangesBox.appendChild(createRangeLine(range));
+        });
+        row.appendChild(rangesBox);
+
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.className = "small-button special-add-range";
+        addButton.style.marginTop = "8px";
+        addButton.setAttribute("data-i18n", "store_profile_add_range");
+        addButton.textContent = t("store_profile_add_range");
+        row.appendChild(addButton);
+
+        updateSpecialRow(row);
+        return row;
+      }
+
+      function updateSpecialRow(row) {
+        const isHours = row.querySelector(".special-type").value === "hours";
+        const rangesBox = row.querySelector(".special-ranges");
+        const addButton = row.querySelector(".special-add-range");
+        rangesBox.hidden = !isHours;
+        addButton.hidden = !isHours || rangesBox.children.length >= 2;
+      }
+
+      function updateSpecialAddButton() {
+        const button = document.getElementById("addSpecialButton");
+        if (button) {
+          button.disabled = !editable || document.querySelectorAll(".special-row").length >= SPECIAL_HOURS_MAX;
+        }
+      }
+
+      function renderSpecialHours(specialHours) {
+        const container = document.getElementById("specialRows");
+        container.textContent = "";
+        (Array.isArray(specialHours) ? specialHours : []).forEach(function (entry) {
+          container.appendChild(createSpecialRow(entry));
+        });
+        updateSpecialAddButton();
+      }
+
+      // 入力欄 → 保存形式。日付の重複・時刻の片方だけ等は { ok: false }。
+      // 前日より前の日付はサーバーと同じく落とす(自動で消える説明どおり)。
+      function readSpecialHours() {
+        const entries = [];
+        const seenDates = new Set();
+        const keepFrom = jstDateString(-1);
+        const maxDate = specialHoursMaxDateString();
+        for (const row of document.querySelectorAll(".special-row")) {
+          const date = row.querySelector(".special-date").value;
+          const type = row.querySelector(".special-type").value;
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > maxDate) {
+            return { ok: false };
+          }
+          if (date < keepFrom) {
+            continue;
+          }
+          if (seenDates.has(date)) {
+            return { ok: false };
+          }
+          seenDates.add(date);
+          if (type === "closed") {
+            entries.push({ date: date, type: "closed" });
+            continue;
+          }
+          const ranges = [];
+          for (const line of row.querySelectorAll(".range-line")) {
+            const open = line.querySelector(".range-open").value;
+            const closeInput = line.querySelector(".range-close");
+            const close = closeInput.value !== ""
+              ? closeInput.value
+              : closeInput.getAttribute("data-close-24") === "1" ? "24:00" : "";
+            if (open === "" && close === "") {
+              continue;
+            }
+            if (open === "" || close === "" || open === close) {
+              return { ok: false };
+            }
+            ranges.push({ open: open, close: close });
+          }
+          if (ranges.length === 0) {
+            return { ok: false };
+          }
+          entries.push({ date: date, type: "hours", ranges: ranges });
+        }
+        if (entries.length > SPECIAL_HOURS_MAX) {
+          return { ok: false };
+        }
+        entries.sort(function (first, second) {
+          return first.date < second.date ? -1 : first.date > second.date ? 1 : 0;
+        });
+        return { ok: true, value: entries };
+      }
+
+      // プレビュー用の今日の判定。旅行者側(app.js・店舗ページ)と同じ判定・同じ文言キー。
+      // 「営業中」と言い切らず「営業時間内」と控える。不正な入力では判定を出さない。
+      function evaluateTodayBusinessStatus(businessHours, specialHours, nowMillis) {
+        if (!businessHours || !businessHours.weekly) {
+          return null;
+        }
+        const toMinutes = function (value, allowEndOfDay) {
+          if (typeof value !== "string" || !/^\d{2}:\d{2}$/.test(value)) {
+            return null;
+          }
+          const hours = Number(value.slice(0, 2));
+          const minutes = Number(value.slice(3));
+          if (minutes > 59) {
+            return null;
+          }
+          if (hours === 24 && minutes === 0 && allowEndOfDay) {
+            return 1440;
+          }
+          return hours <= 23 ? hours * 60 + minutes : null;
+        };
+        const readRanges = function (ranges) {
+          if (!Array.isArray(ranges) || ranges.length > 2) {
+            return null;
+          }
+          const normalized = [];
+          let previousEnd = -1;
+          for (let index = 0; index < ranges.length; index += 1) {
+            const range = ranges[index] || {};
+            const open = toMinutes(range.open, false);
+            const close = toMinutes(range.close, true);
+            if (open === null || close === null || open === close) {
+              return null;
+            }
+            const overnight = close < open;
+            if (open < previousEnd || (overnight && index !== ranges.length - 1)) {
+              return null;
+            }
+            previousEnd = overnight ? close + 1440 : close;
+            normalized.push({ open: range.open, close: range.close, openMinutes: open, closeMinutes: close });
+          }
+          return normalized;
+        };
+        const weekly = {};
+        for (const day of WEEKDAY_CODES) {
+          const ranges = readRanges(businessHours.weekly[day]);
+          if (ranges === null) {
+            return null;
+          }
+          weekly[day] = ranges;
+        }
+        if (specialHours !== undefined && specialHours !== null && !Array.isArray(specialHours)) {
+          return null;
+        }
+        const specialByDate = {};
+        for (const entry of Array.isArray(specialHours) ? specialHours : []) {
+          if (!entry || specialByDate[entry.date]) {
+            continue;
+          }
+          if (entry.type === "closed") {
+            specialByDate[entry.date] = { type: "closed", ranges: [] };
+          } else if (entry.type === "hours") {
+            const ranges = readRanges(entry.ranges);
+            if (ranges !== null && ranges.length > 0) {
+              specialByDate[entry.date] = { type: "hours", ranges: ranges };
+            }
+          }
+        }
+        const shifted = new Date((Number.isFinite(nowMillis) ? nowMillis : Date.now()) + 9 * 60 * 60 * 1000);
+        const yesterdayShifted = new Date(shifted.getTime() - 86400000);
+        const dateString = function (date) {
+          const pad = function (number) { return String(number).padStart(2, "0"); };
+          return date.getUTCFullYear() + "-" + pad(date.getUTCMonth() + 1) + "-" + pad(date.getUTCDate());
+        };
+        const weekdayCodes = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+        const todaySpecial = specialByDate[dateString(shifted)] || null;
+        const yesterdaySpecial = specialByDate[dateString(yesterdayShifted)] || null;
+        const todayRanges = todaySpecial ? todaySpecial.ranges : weekly[weekdayCodes[shifted.getUTCDay()]];
+        const yesterdayRanges = yesterdaySpecial ? yesterdaySpecial.ranges : weekly[weekdayCodes[yesterdayShifted.getUTCDay()]];
+        const special = todaySpecial ? todaySpecial.type : null;
+        const nowMinutes = shifted.getUTCHours() * 60 + shifted.getUTCMinutes();
+        for (const range of yesterdayRanges) {
+          if (range.closeMinutes < range.openMinutes && nowMinutes < range.closeMinutes) {
+            return { state: "within", time: range.close, special: special, closeNextDay: true };
+          }
+        }
+        for (const range of todayRanges) {
+          const endMinutes = range.closeMinutes < range.openMinutes ? range.closeMinutes + 1440 : range.closeMinutes;
+          if (nowMinutes >= range.openMinutes && nowMinutes < endMinutes) {
+            return { state: "within", time: range.close, special: special, closeNextDay: range.closeMinutes < range.openMinutes };
+          }
+        }
+        if (special === "closed") {
+          return { state: "special_closed", time: "", special: special, closeNextDay: false };
+        }
+        if (todayRanges.length === 0) {
+          return { state: "closed_day", time: "", special: special, closeNextDay: false };
+        }
+        if (nowMinutes < todayRanges[0].openMinutes) {
+          return { state: "before", time: todayRanges[0].open, special: special, closeNextDay: false };
+        }
+        for (const range of todayRanges) {
+          if (nowMinutes < range.openMinutes) {
+            return { state: "between", time: range.open, special: special, closeNextDay: false };
+          }
+        }
+        return { state: "ended", time: "", special: special, closeNextDay: false };
+      }
+
+      function todayBusinessStatusText(status) {
+        if (!status) {
+          return "";
+        }
+        let text = "";
+        if (status.state === "within") {
+          text = t(status.closeNextDay ? "shop_hours_status_within_detail" : "shop_hours_status_within_detail_today")
+            .replace("{TIME}", status.time || "");
+        } else {
+          const keyByState = {
+            before: "shop_hours_status_before_detail",
+            between: "shop_hours_status_next_detail",
+            ended: "shop_hours_status_ended_detail",
+            closed_day: "shop_hours_status_closed_day_detail",
+            special_closed: "shop_hours_status_special_closed_detail"
+          };
+          if (!keyByState[status.state]) {
+            return "";
+          }
+          text = t(keyByState[status.state]).replace("{TIME}", status.time || "");
+        }
+        if (status.special === "hours") {
+          text += "（" + t("shop_hours_status_special_hours_note") + "）";
+        }
+        return text;
+      }
+
       function createSocialRow(link) {
         const row = document.createElement("div");
         row.className = "social-row";
@@ -2126,6 +2428,8 @@
         });
         if (enabled) {
           document.querySelectorAll(".day-row").forEach(updateDayRow);
+          document.querySelectorAll(".special-row").forEach(updateSpecialRow);
+          updateSpecialAddButton();
           updateSocialAddButton();
         }
       }
@@ -2228,6 +2532,7 @@
         document.getElementById("descriptionInput").value = profile.description || "";
         updateDescriptionCounter();
         renderHours(profile.businessHours);
+        renderSpecialHours(profile.specialHours);
         document.getElementById("phoneInput").value = profile.phone || "";
         document.getElementById("websiteInput").value = profile.websiteUrl || "";
         document.getElementById("reservationInput").value = profile.reservationUrl || "";
@@ -3000,6 +3305,10 @@
         if (!hours.ok) {
           return showFormMessage("store_profile_err_hours", "error", t("store_profile_day_" + hours.day));
         }
+        const specialHours = readSpecialHours();
+        if (!specialHours.ok) {
+          return showFormMessage("store_profile_err_special_hours", "error");
+        }
         saving = true;
         renderPhotos();
         renderPublication();
@@ -3108,6 +3417,7 @@
             otherReservationCode: document.getElementById("otherReservationSelect").value,
             description: description,
             businessHours: hours.value,
+            specialHours: specialHours.value,
             phone: document.getElementById("phoneInput").value.trim(),
             websiteUrl: document.getElementById("websiteInput").value.trim(),
             reservationUrl: document.getElementById("reservationInput").value.trim(),
@@ -4650,6 +4960,22 @@
         if (hours.ok && hours.value) {
           const box = document.createElement("div");
           box.className = "pv-hours";
+          // 全点検No.16｜今日の判定を保存前に確認できるよう先頭に出す。
+          const specialForPreview = readSpecialHours();
+          const todayStatusText = todayBusinessStatusText(evaluateTodayBusinessStatus(
+            hours.value,
+            specialForPreview.ok ? specialForPreview.value : [],
+            Date.now()
+          ));
+          if (todayStatusText) {
+            const statusLine = document.createElement("div");
+            statusLine.textContent = t("store_profile_preview_today_status") + "：" + todayStatusText;
+            box.appendChild(statusLine);
+            const statusNote = document.createElement("div");
+            statusNote.className = "pv-hours-note";
+            statusNote.textContent = t("shop_hours_status_notice");
+            box.appendChild(statusNote);
+          }
           WEEKDAY_CODES.forEach(function (day) {
             const ranges = hours.value.weekly ? hours.value.weekly[day] : null;
             let text;
@@ -4794,6 +5120,11 @@
         document.querySelectorAll(".social-remove").forEach(function (button) {
           button.textContent = t("store_profile_social_remove");
         });
+        document.querySelectorAll(".special-type").forEach(function (select) {
+          Array.from(select.options).forEach(function (option) {
+            option.textContent = t(option.value === "closed" ? "store_profile_special_hours_closed" : "store_profile_special_hours_change");
+          });
+        });
         buildCategoryOptions();
         buildLodgingTypeOptions();
         buildHandmadeGenreChecks(null, loaded && loaded.options ? loaded.options : {});
@@ -4901,6 +5232,10 @@
             }
             updateDayRow(row);
           }
+          const specialRow = event.target.closest(".special-row");
+          if (specialRow) {
+            updateSpecialRow(specialRow);
+          }
         });
         form.addEventListener("click", function (event) {
           const addRange = event.target.closest(".day-add-range");
@@ -4912,6 +5247,23 @@
               dirty = true;
             }
             updateDayRow(row);
+          }
+          const addSpecialRange = event.target.closest(".special-add-range");
+          if (addSpecialRange) {
+            const specialRow = addSpecialRange.closest(".special-row");
+            const specialBox = specialRow.querySelector(".special-ranges");
+            if (specialBox.children.length < 2) {
+              specialBox.appendChild(createRangeLine(null));
+              dirty = true;
+            }
+            updateSpecialRow(specialRow);
+          }
+          const specialRemove = event.target.closest(".special-remove");
+          if (specialRemove) {
+            specialRemove.closest(".special-row").remove();
+            dirty = true;
+            updateSpecialAddButton();
+            renderStorePreview();
           }
           const remove = event.target.closest(".social-remove");
           if (remove) {
@@ -4926,6 +5278,14 @@
             dirty = true;
           }
           updateSocialAddButton();
+        });
+        document.getElementById("addSpecialButton").addEventListener("click", function () {
+          if (document.querySelectorAll(".special-row").length < SPECIAL_HOURS_MAX) {
+            document.getElementById("specialRows").appendChild(createSpecialRow(null));
+            dirty = true;
+            renderStorePreview();
+          }
+          updateSpecialAddButton();
         });
         document.getElementById("descriptionInput").addEventListener("input", updateDescriptionCounter);
         document.getElementById("photoAddButton").addEventListener("click", function () {

@@ -609,6 +609,18 @@ export const STORE_PAGE_LABELS = {
     actionShare: "共有",
     today: "今日",
     todayHours: "今日の営業時間",
+    // 全点検No.16｜営業時間判定(translations.jsのshop_hours_status_*と同じ文言)。
+    // 「営業中」と言い切らず「営業時間内」と控える。
+    statusWithinUntilToday: "営業時間内（本日は{TIME}まで）",
+    statusWithinUntil: "営業時間内（{TIME}まで）",
+    statusBefore: "本日は{TIME}から営業します（登録の営業時間）",
+    statusNext: "次は{TIME}から営業します（登録の営業時間）",
+    statusEnded: "本日の営業時間は終了しました（登録の営業時間）",
+    statusClosedDay: "本日は定休日です",
+    statusSpecialClosed: "本日は臨時休業です（店主のお知らせ）",
+    specialClosedShort: "臨時休業",
+    statusSpecialHours: "本日は臨時営業時間です",
+    statusNotice: "登録の営業時間による表示です。臨時休業などはお店にご確認ください",
     headingPhotos: "写真",
     // 全点検No.14｜今だけ投稿(translations.jsのimadake_*と同じ文言)
     headingImadake: "今だけ投稿",
@@ -1185,6 +1197,16 @@ export const STORE_PAGE_LABELS = {
     actionShare: "Share",
     today: "Today",
     todayHours: "Today's hours",
+    statusWithinUntilToday: "Within opening hours (until {TIME} today)",
+    statusWithinUntil: "Within opening hours (until {TIME})",
+    statusBefore: "Opens today at {TIME} (registered hours)",
+    statusNext: "Next opens at {TIME} (registered hours)",
+    statusEnded: "Today's opening hours have ended (registered hours)",
+    statusClosedDay: "Closed today (regular holiday).",
+    statusSpecialClosed: "Temporarily closed today (notice from the shop)",
+    specialClosedShort: "Temporarily closed",
+    statusSpecialHours: "Special opening hours today",
+    statusNotice: "Based on the registered opening hours. Please check with the shop for temporary closures.",
     headingPhotos: "Photos",
     headingImadake: "Just for Now",
     imadakePr: "PR · From the shop",
@@ -1762,6 +1784,16 @@ export const STORE_PAGE_LABELS = {
     actionShare: "分享",
     today: "今天",
     todayHours: "今天的營業時間",
+    statusWithinUntilToday: "營業時間內（今天到 {TIME}）",
+    statusWithinUntil: "營業時間內（到 {TIME}）",
+    statusBefore: "今天 {TIME} 開始營業（登記的營業時間）",
+    statusNext: "下一時段 {TIME} 開始營業（登記的營業時間）",
+    statusEnded: "今天的營業時間已結束（登記的營業時間）",
+    statusClosedDay: "今天是公休日。",
+    statusSpecialClosed: "今天臨時公休（店家通知）",
+    specialClosedShort: "臨時公休",
+    statusSpecialHours: "今天為臨時營業時間",
+    statusNotice: "此為依登記營業時間顯示。臨時公休等請向店家確認。",
     headingPhotos: "照片",
     headingImadake: "今日限定貼文",
     imadakePr: "PR・店家的貼文",
@@ -2011,6 +2043,170 @@ export function readStorePageTodayCode(nowMillis) {
   } catch (error) {
     return "";
   }
+}
+
+// 全点検No.16(2026-12-24代表承認)｜営業時間判定。app.jsのgetStoreBusinessStatusと
+// 同じ判定・同じテストケースを使う(表示場所が違うため実装は分ける)。
+// 登録済みの曜日別営業時間と店主の臨時設定から判定し、「営業中」とは言い切らない。
+// 時刻はすべて日本時間。開店ちょうどは営業時間内、閉店ちょうどは終了。
+// 不正な値が混ざっていたら null(判定なし=従来表示)。ページは最大約2分キャッシュ
+// されるため、開店・閉店の境目で最大約2分ずれることがある(今日の曜日表示と同じ性質)。
+const STORE_PAGE_WEEKDAY_BY_UTC_DAY = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+
+function readStorePageTimeMinutes(value, allowEndOfDay) {
+  if (typeof value !== "string" || !/^\d{2}:\d{2}$/.test(value)) {
+    return null;
+  }
+  const hours = Number(value.slice(0, 2));
+  const minutes = Number(value.slice(3));
+  if (minutes > 59) {
+    return null;
+  }
+  if (hours === 24 && minutes === 0 && allowEndOfDay) {
+    return 1440;
+  }
+  return hours <= 23 ? hours * 60 + minutes : null;
+}
+
+function readStorePageDayRanges(ranges) {
+  if (!Array.isArray(ranges) || ranges.length > 2) {
+    return null;
+  }
+  const normalized = [];
+  let previousEnd = -1;
+  for (let index = 0; index < ranges.length; index += 1) {
+    const range = ranges[index] || {};
+    const open = readStorePageTimeMinutes(range.open, false);
+    const close = readStorePageTimeMinutes(range.close, true);
+    if (open === null || close === null || open === close) {
+      return null;
+    }
+    const overnight = close < open;
+    if (open < previousEnd || (overnight && index !== ranges.length - 1)) {
+      return null;
+    }
+    previousEnd = overnight ? close + 1440 : close;
+    normalized.push({ open: range.open, close: range.close, openMinutes: open, closeMinutes: close });
+  }
+  return normalized;
+}
+
+function isStorePageRealDateString(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return false;
+  }
+  const parts = value.split("-").map(Number);
+  const date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+  return date.getUTCFullYear() === parts[0] && date.getUTCMonth() === parts[1] - 1 && date.getUTCDate() === parts[2];
+}
+
+function formatStorePageJstDateString(shiftedDate) {
+  const pad = function(number) { return String(number).padStart(2, "0"); };
+  return shiftedDate.getUTCFullYear() + "-" + pad(shiftedDate.getUTCMonth() + 1) + "-" + pad(shiftedDate.getUTCDate());
+}
+
+// 戻り値は null か { state, time, special, fromYesterday, closeNextDay, todayRanges }。
+// state: within / before / between / ended / closed_day / special_closed
+export function evaluateStoreBusinessStatus(businessHours, specialHours, nowMillis) {
+  if (!businessHours || typeof businessHours !== "object" || !businessHours.weekly || typeof businessHours.weekly !== "object") {
+    return null;
+  }
+  const weekly = {};
+  for (const day of STORE_WEEKDAY_CODES) {
+    const ranges = readStorePageDayRanges(businessHours.weekly[day]);
+    if (ranges === null) {
+      return null;
+    }
+    weekly[day] = ranges;
+  }
+  if (specialHours !== undefined && specialHours !== null && !Array.isArray(specialHours)) {
+    return null;
+  }
+  const specialByDate = {};
+  for (const entry of Array.isArray(specialHours) ? specialHours : []) {
+    if (!entry || typeof entry !== "object" || !isStorePageRealDateString(entry.date) || specialByDate[entry.date]) {
+      continue;
+    }
+    if (entry.type === "closed") {
+      specialByDate[entry.date] = { date: entry.date, type: "closed", ranges: [] };
+    } else if (entry.type === "hours") {
+      const ranges = readStorePageDayRanges(entry.ranges);
+      if (ranges !== null && ranges.length > 0) {
+        specialByDate[entry.date] = { date: entry.date, type: "hours", ranges: ranges };
+      }
+    }
+  }
+
+  const now = Number.isFinite(nowMillis) ? nowMillis : Date.now();
+  const shifted = new Date(now + 9 * 60 * 60 * 1000);
+  const yesterdayShifted = new Date(shifted.getTime() - 86400000);
+  const todayString = formatStorePageJstDateString(shifted);
+  const yesterdayString = formatStorePageJstDateString(yesterdayShifted);
+  const todayCode = STORE_PAGE_WEEKDAY_BY_UTC_DAY[shifted.getUTCDay()];
+  const yesterdayCode = STORE_PAGE_WEEKDAY_BY_UTC_DAY[yesterdayShifted.getUTCDay()];
+  const nowMinutes = shifted.getUTCHours() * 60 + shifted.getUTCMinutes();
+
+  const todaySpecial = specialByDate[todayString] || null;
+  const yesterdaySpecial = specialByDate[yesterdayString] || null;
+  const todayRanges = todaySpecial ? todaySpecial.ranges : weekly[todayCode];
+  const yesterdayRanges = yesterdaySpecial ? yesterdaySpecial.ranges : weekly[yesterdayCode];
+  const special = todaySpecial ? todaySpecial.type : null;
+  const base = { special: special, todayRanges: todayRanges };
+
+  // 前日に始まった日跨ぎ営業。今日の臨時休業は「その日に始まる営業」を休みに
+  // するもので、前日からの営業はそのまま続く。
+  for (const range of yesterdayRanges) {
+    if (range.closeMinutes < range.openMinutes && nowMinutes < range.closeMinutes) {
+      return Object.assign({}, base, { state: "within", time: range.close, fromYesterday: true, closeNextDay: true });
+    }
+  }
+  for (const range of todayRanges) {
+    const endMinutes = range.closeMinutes < range.openMinutes ? range.closeMinutes + 1440 : range.closeMinutes;
+    if (nowMinutes >= range.openMinutes && nowMinutes < endMinutes) {
+      return Object.assign({}, base, { state: "within", time: range.close, fromYesterday: false, closeNextDay: range.closeMinutes < range.openMinutes });
+    }
+  }
+  if (special === "closed") {
+    return Object.assign({}, base, { state: "special_closed", time: "", fromYesterday: false, closeNextDay: false });
+  }
+  if (todayRanges.length === 0) {
+    return Object.assign({}, base, { state: "closed_day", time: "", fromYesterday: false, closeNextDay: false });
+  }
+  if (nowMinutes < todayRanges[0].openMinutes) {
+    return Object.assign({}, base, { state: "before", time: todayRanges[0].open, fromYesterday: false, closeNextDay: false });
+  }
+  for (const range of todayRanges) {
+    if (nowMinutes < range.openMinutes) {
+      return Object.assign({}, base, { state: "between", time: range.open, fromYesterday: false, closeNextDay: false });
+    }
+  }
+  return Object.assign({}, base, { state: "ended", time: "", fromYesterday: false, closeNextDay: false });
+}
+
+function buildStoreBusinessStatusText(status, labels) {
+  if (!status) {
+    return "";
+  }
+  let text = "";
+  if (status.state === "within") {
+    text = (status.closeNextDay ? labels.statusWithinUntil : labels.statusWithinUntilToday).replace("{TIME}", status.time || "");
+  } else {
+    const labelByState = {
+      before: labels.statusBefore,
+      between: labels.statusNext,
+      ended: labels.statusEnded,
+      closed_day: labels.statusClosedDay,
+      special_closed: labels.statusSpecialClosed
+    };
+    if (!labelByState[status.state]) {
+      return "";
+    }
+    text = labelByState[status.state].replace("{TIME}", status.time || "");
+  }
+  if (status.special === "hours") {
+    text += "（" + labels.statusSpecialHours + "）";
+  }
+  return text;
 }
 
 function buildDayHoursText(businessHours, day, labels) {
@@ -2934,8 +3130,30 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
   const quickHtml = "<nav class=\"quick\" aria-label=\"" + escapeStorePageHtml(labels.quickNav) + "\">" + quick.join("") + "</nav>";
 
   const hasHours = !!(store.businessHours && store.businessHours.weekly);
+  // 全点検No.16｜今日の行は臨時設定を反映した時間に判定を併記する。
+  // 判定できないデータでは従来どおり曜日別の時間だけを出す。
+  const businessStatus = hasHours
+    ? evaluateStoreBusinessStatus(
+        store.businessHours,
+        store.specialHours,
+        options && Number.isFinite(options.nowMillis) ? options.nowMillis : Date.now()
+      )
+    : null;
+  const businessStatusText = buildStoreBusinessStatusText(businessStatus, labels);
+  const todayHoursText = businessStatus
+    ? businessStatus.todayRanges.length === 0
+      ? businessStatus.special === "closed" ? labels.specialClosedShort : labels.closed
+      : businessStatus.todayRanges.map(function(range) {
+          return isAllDay(range) ? labels.allday : range.open + "–" + range.close;
+        }).join(" / ")
+    : hasHours && todayCode !== ""
+      ? buildDayHoursText(store.businessHours, todayCode, labels)
+      : "";
   const todayHtml = hasHours && todayCode !== ""
-    ? "<p class=\"today-line\"><span class=\"label\">" + escapeStorePageHtml(labels.todayHours) + "</span><strong>" + escapeStorePageHtml(buildDayHoursText(store.businessHours, todayCode, labels)) + "</strong></p>"
+    ? "<p class=\"today-line\"><span class=\"label\">" + escapeStorePageHtml(labels.todayHours) + "</span><strong>" + escapeStorePageHtml(todayHoursText) + "</strong>" +
+      (businessStatusText !== "" ? "<span>" + escapeStorePageHtml(businessStatusText) + "</span>" : "") +
+      "</p>" +
+      (businessStatusText !== "" ? "<p class=\"note\">" + escapeStorePageHtml(labels.statusNotice) + "</p>" : "")
     : "";
 
   const sections = [];
