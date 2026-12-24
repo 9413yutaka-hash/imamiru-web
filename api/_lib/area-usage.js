@@ -559,6 +559,18 @@ export async function runAreaUsageRefresh(database, deps, nowMillis, runId, trig
     }, { merge: true });
     await batch.commit();
 
+    // お店の反応(リストNo.15)：地域の集計を保存した後に取得する。失敗・遅れでも地域の集計は止めない。
+    let shopUsage = { stores: 0, actionsAvailable: false, actionsErrorCode: "" };
+    try {
+      shopUsage = await refreshShopUsage(database, deps, token, propertyId, nowMillis, runId);
+      if (shopUsage.actionsErrorCode) {
+        console.error("お店の反応：行動の集計エラー：", shopUsage.actionsErrorCode);
+      }
+    } catch (error) {
+      shopUsage.actionsErrorCode = error instanceof AreaUsageGa4Error ? error.code : "server_error";
+      console.error("お店の反応：集計エラー：", shopUsage.actionsErrorCode);
+    }
+
     const quota = report.propertyQuota && report.propertyQuota.tokensPerDay ? report.propertyQuota.tokensPerDay : null;
 
     return {
@@ -566,6 +578,8 @@ export async function runAreaUsageRefresh(database, deps, nowMillis, runId, trig
       prefectures: docs.length,
       rows: Array.isArray(report.rows) ? report.rows.length : 0,
       thresholded: docs.length > 0 ? docs[0].data.thresholded : false,
+      shopUsageStores: shopUsage.stores,
+      shopUsageActionsAvailable: shopUsage.actionsAvailable,
       measurementStarted: measurementStartDate !== "",
       tokensPerDayRemaining: quota && Number.isFinite(quota.remaining) ? quota.remaining : null
     };
@@ -859,6 +873,234 @@ export async function handleStoreAreaUsage(request, response, deps) {
     return response.status(200).json(Object.assign({ success: true, storeId: storeId }, buildStoreAreaUsageResponse(account, statsDoc, stateDoc, nowMillis)));
   } catch (error) {
     console.error("地域の利用状況：店主の表示エラー：", error && error.message);
+    return response.status(500).json({ success: false, reason: "server_error" });
+  }
+}
+
+// ---------- 店主向け「あなたのお店の反応」(リストNo.15、2026-12-24代表承認) ----------
+//
+// 専用ページ(/shop/{storeId})の閲覧回数と、電話・地図・予約・購入・共有等の行動
+// (shop_action_click)を、地域の利用状況と同じ30分ごとの定期実行で GA4 から取得し、
+// 店舗ごとに保存する。店主の画面(mode storeShopUsage)は保存済みの値だけを返し、
+// その店舗の owner だけが自分の店の数字を見られる。
+// 数字は盛らない・隠さない：自分の店の数字なので少人数の秘匿はせず、実数をそのまま返す。
+// GA4 のしきい値で伏せられた可能性がある時は thresholded を付け、画面では 0回と断定しない。
+// 行動の集計は GA4 のカスタムディメンション(shop_id・action)の登録が前提。未登録の間は
+// 行動だけ取得できず(actionsAvailable=false)、閲覧と地域の集計は止めない。
+
+export const SHOP_USAGE_EVENT_NAME = "shop_action_click";
+export const SHOP_USAGE_STATS_COLLECTION = "shopUsageStats";
+const SHOP_USAGE_STATE_ID = "ga4";
+export const SHOP_USAGE_ACTIONS = ["phone", "map", "reservation", "purchase", "share", "website", "social", "link", "imadake_read_more"];
+const SHOP_USAGE_MAX_STORES = 500;
+
+function shopUsageDateRanges() {
+  return AREA_USAGE_PERIODS.map(function(period) {
+    return { startDate: PERIOD_DAYS_BACK[period] === 0 ? "today" : PERIOD_DAYS_BACK[period] + "daysAgo", endDate: "today", name: period };
+  });
+}
+
+// 専用ページの閲覧：pagePath が /shop/ で始まる行。店舗IDはパスの先頭部分。
+async function fetchShopViewsReport(deps, token, propertyId) {
+  return callGoogleApi(deps, token, GA4_DATA_API + "properties/" + propertyId + ":runReport", "POST", {
+    dateRanges: shopUsageDateRanges(),
+    dimensions: [{ name: "pagePath" }],
+    metrics: [{ name: "screenPageViews" }],
+    dimensionFilter: {
+      filter: { fieldName: "pagePath", stringFilter: { matchType: "BEGINS_WITH", value: "/shop/" } }
+    },
+    limit: 10000,
+    returnPropertyQuota: true
+  }, "data");
+}
+
+// 行動：shop_action_click を shop_id × action で分ける(カスタムディメンション登録が前提)。
+async function fetchShopActionsReport(deps, token, propertyId) {
+  return callGoogleApi(deps, token, GA4_DATA_API + "properties/" + propertyId + ":runReport", "POST", {
+    dateRanges: shopUsageDateRanges(),
+    dimensions: [
+      { name: "customEvent:shop_id" },
+      { name: "customEvent:action" }
+    ],
+    metrics: [{ name: "eventCount" }],
+    dimensionFilter: {
+      filter: { fieldName: "eventName", stringFilter: { matchType: "EXACT", value: SHOP_USAGE_EVENT_NAME } }
+    },
+    limit: 10000,
+    returnPropertyQuota: true
+  }, "data");
+}
+
+export function shopIdFromPagePath(pagePath) {
+  const match = /^\/shop\/([A-Za-z0-9_-]{1,100})(?:[/?#]|$)/.exec(typeof pagePath === "string" ? pagePath : "");
+  return match ? match[1] : "";
+}
+
+function emptyShopPeriods() {
+  const periods = {};
+  AREA_USAGE_PERIODS.forEach(function(period) {
+    periods[period] = { views: 0, actions: {}, actionTotal: 0 };
+  });
+  return periods;
+}
+
+// GA4 の応答(閲覧・行動) → 保存する文書。actionsReport が null の時は行動未取得。
+export function buildShopUsageStatsDoc(viewsReport, actionsReport, options) {
+  const metadata = viewsReport && viewsReport.metadata ? viewsReport.metadata : {};
+  const thresholded = metadata.subjectToThresholding === true || metadata.dataLossFromOtherRow === true ||
+    (actionsReport && actionsReport.metadata &&
+      (actionsReport.metadata.subjectToThresholding === true || actionsReport.metadata.dataLossFromOtherRow === true));
+  const timeZone = typeof metadata.timeZone === "string" && metadata.timeZone !== "" ? metadata.timeZone : "Asia/Tokyo";
+  const todayKey = dateKeyInTimeZone(options.nowMillis, timeZone);
+  const stores = {};
+
+  const ensureStore = function(storeId) {
+    if (!stores[storeId]) {
+      if (Object.keys(stores).length >= SHOP_USAGE_MAX_STORES) {
+        return null;
+      }
+      stores[storeId] = emptyShopPeriods();
+    }
+    return stores[storeId];
+  };
+
+  const viewHeaders = Array.isArray(viewsReport.dimensionHeaders) ? viewsReport.dimensionHeaders.map(function(header) { return header.name; }) : [];
+  const viewRangeIndex = viewHeaders.indexOf("dateRange");
+  const viewPathIndex = viewHeaders.indexOf("pagePath");
+  (Array.isArray(viewsReport.rows) ? viewsReport.rows : []).forEach(function(row) {
+    const period = viewRangeIndex >= 0 ? readDimension(row, viewRangeIndex) : AREA_USAGE_PERIODS[0];
+    const storeId = shopIdFromPagePath(readDimension(row, viewPathIndex));
+    if (storeId === "" || !AREA_USAGE_PERIODS.includes(period)) {
+      return;
+    }
+    const store = ensureStore(storeId);
+    if (store) {
+      store[period].views += Math.max(0, Math.floor(readMetric(row, 0)));
+    }
+  });
+
+  if (actionsReport) {
+    const actionHeaders = Array.isArray(actionsReport.dimensionHeaders) ? actionsReport.dimensionHeaders.map(function(header) { return header.name; }) : [];
+    const actionRangeIndex = actionHeaders.indexOf("dateRange");
+    const shopIndex = actionHeaders.indexOf("customEvent:shop_id");
+    const actionIndex = actionHeaders.indexOf("customEvent:action");
+    (Array.isArray(actionsReport.rows) ? actionsReport.rows : []).forEach(function(row) {
+      const period = actionRangeIndex >= 0 ? readDimension(row, actionRangeIndex) : AREA_USAGE_PERIODS[0];
+      const storeId = readDimension(row, shopIndex);
+      const action = readDimension(row, actionIndex);
+      if (!/^[A-Za-z0-9_-]{1,100}$/.test(storeId) || !SHOP_USAGE_ACTIONS.includes(action) || !AREA_USAGE_PERIODS.includes(period)) {
+        return;
+      }
+      const store = ensureStore(storeId);
+      if (store) {
+        const count = Math.max(0, Math.floor(readMetric(row, 0)));
+        store[period].actions[action] = (store[period].actions[action] || 0) + count;
+        store[period].actionTotal += count;
+      }
+    });
+  }
+
+  return {
+    source: "ga4",
+    timeZone: timeZone,
+    periods: buildAreaUsagePeriods(todayKey),
+    thresholded: thresholded === true,
+    actionsAvailable: actionsReport !== null && actionsReport !== undefined,
+    stores: stores,
+    refreshedAt: Timestamp.fromMillis(options.nowMillis),
+    runId: options.runId
+  };
+}
+
+// 地域の集計と同じ定期実行の中で呼ぶ。失敗しても地域の集計は止めない(呼び出し側で分ける)。
+async function refreshShopUsage(database, deps, token, propertyId, nowMillis, runId) {
+  const viewsReport = await fetchShopViewsReport(deps, token, propertyId);
+  let actionsReport = null;
+  let actionsErrorCode = "";
+
+  try {
+    actionsReport = await fetchShopActionsReport(deps, token, propertyId);
+  } catch (error) {
+    // カスタムディメンション未登録など。閲覧だけでも保存し、行動は未取得と明記する。
+    actionsErrorCode = error instanceof AreaUsageGa4Error ? error.code : "server_error";
+  }
+
+  const doc = buildShopUsageStatsDoc(viewsReport, actionsReport, { nowMillis: nowMillis, runId: runId });
+  await database.collection(SHOP_USAGE_STATS_COLLECTION).doc(SHOP_USAGE_STATE_ID).set(doc);
+  return { stores: Object.keys(doc.stores).length, actionsAvailable: doc.actionsAvailable, actionsErrorCode: actionsErrorCode };
+}
+
+// 保存済みの文書 → 店主の画面に返す形(その店舗の分だけ)。
+export function buildStoreShopUsageResponse(storeId, statsDoc, nowMillis) {
+  const refreshedAtMillis = statsDoc ? readMillis(statsDoc.refreshedAt) : 0;
+
+  if (!statsDoc || refreshedAtMillis === 0) {
+    return { status: "preparing" };
+  }
+
+  const store = statsDoc.stores && statsDoc.stores[storeId] ? statsDoc.stores[storeId] : null;
+  const periods = {};
+
+  AREA_USAGE_PERIODS.forEach(function(period) {
+    const value = store && store[period] ? store[period] : { views: 0, actions: {}, actionTotal: 0 };
+    const range = statsDoc.periods ? statsDoc.periods[period] : null;
+    const actions = {};
+    SHOP_USAGE_ACTIONS.forEach(function(action) {
+      const count = value.actions && Number.isFinite(value.actions[action]) ? Math.max(0, Math.floor(value.actions[action])) : 0;
+      if (count > 0) {
+        actions[action] = count;
+      }
+    });
+    periods[period] = {
+      views: Number.isFinite(value.views) ? Math.max(0, Math.floor(value.views)) : 0,
+      actions: actions,
+      actionTotal: Number.isFinite(value.actionTotal) ? Math.max(0, Math.floor(value.actionTotal)) : 0,
+      startDate: range ? range.startDate : "",
+      endDate: range ? range.endDate : ""
+    };
+  });
+
+  return {
+    status: "ok",
+    periods: periods,
+    actionsAvailable: statsDoc.actionsAvailable === true,
+    thresholded: statsDoc.thresholded === true,
+    timeZone: typeof statsDoc.timeZone === "string" ? statsDoc.timeZone : "Asia/Tokyo",
+    updatedAtMillis: refreshedAtMillis,
+    stale: nowMillis - refreshedAtMillis > AREA_USAGE_STALE_AFTER_MS
+  };
+}
+
+// mode: storeShopUsage (POST、ログイン済み店舗アカウント。その店舗の owner だけ)
+// 保存済みの値だけを返す。GA4 は呼ばない。他の店舗の数字は返さない。
+export async function handleStoreShopUsage(request, response, deps) {
+  try {
+    const actor = await deps.resolveStoreUserActor(request);
+
+    if (!actor.ok) {
+      return response.status(actor.status).json({ success: false, reason: actor.status === 401 ? "login_required" : "store_account_required" });
+    }
+
+    const body = (await deps.readRequestBody(request)) || {};
+    const storeId = readStoreId(body);
+
+    if (storeId === "") {
+      return response.status(400).json({ success: false, reason: "invalid_store" });
+    }
+
+    const database = deps.getFirestore(deps.getFirebaseAdminApp());
+    const editor = await checkStoreProfileEditor(database, storeId, actor.actor.uid);
+
+    if (!editor.ok) {
+      return response.status(editor.status).json({ success: false, reason: editor.reason });
+    }
+
+    const nowMillis = typeof deps.now === "function" ? deps.now() : Date.now();
+    const statsDoc = await readCachedDoc(database, SHOP_USAGE_STATS_COLLECTION, SHOP_USAGE_STATE_ID, nowMillis);
+
+    return response.status(200).json(Object.assign({ success: true, storeId: storeId }, buildStoreShopUsageResponse(storeId, statsDoc, nowMillis)));
+  } catch (error) {
+    console.error("お店の反応：店主の表示エラー：", error && error.message);
     return response.status(500).json({ success: false, reason: "server_error" });
   }
 }

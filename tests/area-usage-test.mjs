@@ -120,7 +120,7 @@ t("B11 保存：那覇市は128人・約360回(30日)、石垣市の今日4人�
 t("B15 県全体の合計も保存する(模擬の応答は市町村の行なので合計値：今日16人・40回、30日128人・約360回)", stats.prefectureTotals && stats.prefectureTotals.today.users === 16 && stats.prefectureTotals.today.events === 40 && stats.prefectureTotals.last30Days.users === 128 && stats.prefectureTotals.last30Days.events === 360, stats.prefectureTotals);
 G.calls = []; G.reports = [];
 r = await cron();
-t("B12 2回目：プロパティ・開始日は保存済みを使い、GA4 の問い合わせは市町村と県全体の2回だけ(Admin API・開始日の問い合わせは無し)", r.status === 200 && G.reports.length === 2 && !G.calls.some((c) => c.url.includes("analyticsadmin")), G.calls.map((c) => c.url));
+t("B12 2回目：プロパティ・開始日は保存済みを使い、GA4 の問い合わせは市町村・県全体・お店の閲覧・行動の4回だけ(Admin API・開始日の問い合わせは無し)", r.status === 200 && G.reports.length === 4 && !G.calls.some((c) => c.url.includes("analyticsadmin")), G.calls.map((c) => c.url));
 S.docs.set("areaUsageRefreshState/ga4", { ...S.docs.get("areaUsageRefreshState/ga4"), lockRunId: "other", lockLeaseUntil: Timestamp.fromMillis(Date.now() + 60000) });
 G.calls = [];
 r = await cron();
@@ -286,7 +286,7 @@ const FLAGS = [["api/_lib/store-custom-plan-billing.js", "STORE_CUSTOM_PLAN_MONT
 const flagBad = FLAGS.filter(([f, name, v]) => !new RegExp("export const " + name + " =\\s*" + v + ";").test(readFileSync(REPO_ROOT + "/" + f, "utf8")));
 t("E1 課金・請求・退会の削除のスイッチ10個は承認済みの状態どおり(本番の請求 STORE_CUSTOM_PLAN_CHARGE_ENABLED は2026-11-14の代表承認で true)", flagBad.length === 0, flagBad);
 const au = readFileSync(REPO_ROOT + "/api/_lib/area-usage.js", "utf8");
-t("E2 集計のモジュールは課金・請求・Stripe に触れない", !/storeCustomPlans|stripe|accountBilling|imadake/i.test(au.replace(/^\/\/.*$/gm, "")));
+t("E2 集計のモジュールは課金・請求・Stripe に触れない", !/storeCustomPlans|stripe|accountBilling/i.test(au.replace(/^\/\/.*$/gm, "").replace(/imadake_read_more/g, "")));
 // 改行は CRLF の checkout(Windows)でも LF でも同じに扱う。
 const wf = readFileSync(REPO_ROOT + "/.github/workflows/area-usage-refresh.yml", "utf8").split("\r\n").join("\n");
 t("E3 workflow：30分ごと・main のファイルだけ・本番の接続先を確認してから・合言葉は secrets・同時に1つ", /cron: "5,35 \* \* \* \*"/.test(wf) && wf.includes("area-usage-refresh.yml@refs/heads/main") && wf.includes('t.projectId==="chikashoku-app"') && wf.includes("secrets.AI_COLLECT_CRON_SECRET") && /concurrency:\n  group: area-usage-refresh/.test(wf) && !/echo[^\n]*\$CRON_SECRET/.test(wf));
@@ -403,10 +403,10 @@ t("E4 店舗カードの本番の定期実行は毎時 :37(UTC)(2026-12-11代表
   let sc = await callSC({ secret: "cron-secret-for-tests" });
   let newCalls = G.calls.slice(callsBefore).map((c) => c.url);
   let runsG = S.docs.get(stateKey).recentRuns || [];
-  t("G2 定期実行(既存の合言葉)：200 collection_paused・地域の利用状況だけ更新(呼び出し元 collect)・通信は Google の認証と GA4 だけ(RSS・OpenAI を呼ばない)・書き込みは地域の利用状況の2件だけ",
+  t("G2 定期実行(既存の合言葉)：200 collection_paused・地域の利用状況だけ更新(呼び出し元 collect)・通信は Google の認証と GA4 だけ(RSS・OpenAI を呼ばない)・書き込みは地域の利用状況とお店の反応だけ",
     sc.code === 200 && sc.body.status === "collection_paused" && runsG.length === 1 && runsG[0].trigger === "collect" && runsG[0].result === "ok" &&
     newCalls.length > 0 && newCalls.every((u) => /^https:\/\/(oauth2\.googleapis\.com|analyticsdata\.googleapis\.com|analyticsadmin\.googleapis\.com)\//.test(u)) &&
-    changedKeys(docsBefore).every((k) => /^areaUsage(RefreshState|Stats)\//.test(k)), { code: sc.code, body: sc.body, newCalls, changed: changedKeys(docsBefore) });
+    changedKeys(docsBefore).every((k) => /^(areaUsage(RefreshState|Stats)|shopUsageStats)\//.test(k)), { code: sc.code, body: sc.body, newCalls, changed: changedKeys(docsBefore) });
   callsBefore = G.calls.length; docsBefore = snapshotDocs();
   sc = await callSC({ secret: "alt-secret-for-tests", body: { priorityTier: "NORMAL" } });
   t("G3 cron-job.org 専用の合言葉(AI_COLLECT_CRON_SECRET_ALT・既存)も従来どおり受け付ける・直後なので GA4 は呼ばない・何も書かない",

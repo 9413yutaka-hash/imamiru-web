@@ -565,6 +565,36 @@
             <li data-i18n="area_usage_note_small"></li>
           </ul>
         </div>
+        <!-- 店主向け「あなたのお店の反応」(リストNo.15)｜専用ページの閲覧と電話・地図等の行動。
+             数値は運営の定期実行が GA4 から30分ごとに取得して保存した値だけ。表示は textContent だけ。 -->
+        <div class="area-usage" id="shopUsagePanel" hidden>
+          <h3 data-i18n="shop_usage_heading">あなたのお店の反応</h3>
+          <p class="note" data-i18n="shop_usage_intro"></p>
+          <div class="area-usage-tabs" id="shopUsageTabs">
+            <button type="button" data-shop-usage-period="today" aria-pressed="false" data-i18n="area_usage_period_today">今日</button>
+            <button type="button" data-shop-usage-period="last7Days" aria-pressed="true" data-i18n="area_usage_period_7days">過去7日間</button>
+            <button type="button" data-shop-usage-period="last30Days" aria-pressed="false" data-i18n="area_usage_period_30days">過去30日間</button>
+          </div>
+          <div class="area-usage-values" id="shopUsageValues" hidden>
+            <div class="area-usage-value">
+              <div class="area-usage-value-label" data-i18n="shop_usage_views_label">専用ページを見た回数</div>
+              <div class="area-usage-value-number" id="shopUsageViews"></div>
+            </div>
+            <div class="area-usage-value">
+              <div class="area-usage-value-label" data-i18n="shop_usage_actions_label">来店につながる行動</div>
+              <div class="area-usage-value-number" id="shopUsageActions"></div>
+            </div>
+          </div>
+          <ul class="area-usage-notes" id="shopUsageBreakdown" hidden></ul>
+          <p class="area-usage-meta" id="shopUsageNext" hidden></p>
+          <p class="area-usage-meta" id="shopUsageRange" hidden></p>
+          <p class="area-usage-meta" id="shopUsageUpdated" hidden></p>
+          <p class="message info" id="shopUsageStatus" role="status" aria-live="polite"></p>
+          <ul class="area-usage-notes">
+            <li data-i18n="shop_usage_note_method"></li>
+            <li data-i18n="shop_usage_note_delay"></li>
+          </ul>
+        </div>
         <!-- STEP 42-D｜登録・引き継ぎの前にカード登録が必要(1アカウント1枚)。表示は textContent だけ。 -->
         <ol class="onboarding-steps" id="onboardingSteps"></ol>
         <!-- STEP 56｜店主向けの料金の案内(新規登録・引き継ぎとも同じ月額100円。アカウント・カードの登録だけでは料金なし)。 -->
@@ -832,7 +862,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="firebase.js"></script>
-  <script src="translations.js?v=20261224a"></script>
+  <script src="translations.js?v=20261224b"></script>
   <script src="japan-municipalities.js"></script>
 
   <script>
@@ -1341,6 +1371,7 @@
         document.getElementById("storeListEmpty").hidden = myStores.length > 0 || storesLoading;
         renderStoreLinkStatus();
         renderAreaUsagePanel();
+        renderShopUsagePanel();
       }
 
       // 店主向け「この街のマチナウ利用状況」｜登録済み(active)の店舗の所在地ごとの利用人数・利用回数。
@@ -1515,12 +1546,156 @@
       document.getElementById("areaUsageStoreSelect").addEventListener("change", function (event) {
         areaUsageStoreId = event.target.value;
         renderAreaUsagePanel();
+        renderShopUsagePanel();
       });
 
       document.querySelectorAll("[data-area-usage-period]").forEach(function (button) {
         button.addEventListener("click", function () {
           areaUsagePeriod = button.getAttribute("data-area-usage-period");
           renderAreaUsagePanel();
+        });
+      });
+
+
+      // 店主向け「あなたのお店の反応」(リストNo.15)｜選択中の店舗(地域の利用状況と同じ選択)の
+      // 専用ページ閲覧と電話・地図等の行動。数値はサーバーが保存済みの値だけを返す。
+      const shopUsageByStore = {};
+      const shopUsageLoading = {};
+      let shopUsagePeriod = "last7Days";
+      const SHOP_USAGE_ACTION_KEYS = {
+        phone: "shop_usage_action_phone",
+        map: "shop_usage_action_map",
+        reservation: "shop_usage_action_reservation",
+        purchase: "shop_usage_action_purchase",
+        share: "shop_usage_action_share",
+        website: "shop_usage_action_website",
+        social: "shop_usage_action_social",
+        link: "shop_usage_action_link",
+        imadake_read_more: "shop_usage_action_imadake"
+      };
+
+      function loadShopUsage(storeId) {
+        if (shopUsageLoading[storeId]) {
+          return;
+        }
+        shopUsageLoading[storeId] = true;
+        callStoreApi({ mode: "storeShopUsage", storeId: storeId })
+          .then(function (response) {
+            shopUsageByStore[storeId] = response.status === 200 && response.result && response.result.success === true
+              ? response.result
+              : { status: "load_failed" };
+          })
+          .catch(function () {
+            shopUsageByStore[storeId] = { status: "load_failed" };
+          })
+          .finally(function () {
+            shopUsageLoading[storeId] = false;
+            renderShopUsagePanel();
+          });
+      }
+
+      function renderShopUsagePanel() {
+        const panel = document.getElementById("shopUsagePanel");
+        if (!panel) {
+          return;
+        }
+        // 専用ページは有料店舗カードだけ。無料オーナーカードの店主には出さない(無料/有料の区別)。
+        const stores = areaUsageStores().filter(function (store) {
+          return store.planState === "active" || store.planState === "canceling";
+        });
+        panel.hidden = stores.length === 0;
+        if (stores.length === 0) {
+          return;
+        }
+        const storeId = stores.some(function (store) { return store.storeId === areaUsageStoreId; })
+          ? areaUsageStoreId
+          : stores[0].storeId;
+        const data = shopUsageByStore[storeId];
+        const values = document.getElementById("shopUsageValues");
+        const breakdown = document.getElementById("shopUsageBreakdown");
+        const next = document.getElementById("shopUsageNext");
+        const range = document.getElementById("shopUsageRange");
+        const updated = document.getElementById("shopUsageUpdated");
+        const status = document.getElementById("shopUsageStatus");
+        const statusKeys = [];
+
+        document.querySelectorAll("[data-shop-usage-period]").forEach(function (button) {
+          button.setAttribute("aria-pressed", button.getAttribute("data-shop-usage-period") === shopUsagePeriod ? "true" : "false");
+        });
+
+        values.hidden = true;
+        breakdown.hidden = true;
+        breakdown.textContent = "";
+        next.hidden = true;
+        range.hidden = true;
+        updated.hidden = true;
+
+        if (!data) {
+          statusKeys.push("shop_usage_status_loading");
+          loadShopUsage(storeId);
+        } else if (data.status === "ok") {
+          const entry = data.periods && data.periods[shopUsagePeriod]
+            ? data.periods[shopUsagePeriod]
+            : { views: 0, actions: {}, actionTotal: 0 };
+          values.hidden = false;
+          // しきい値で伏せられた可能性がある時は、0回と断定せず「表示なし」にする。
+          const withheld = data.thresholded === true && !(entry.views > 0) && !(entry.actionTotal > 0);
+          document.getElementById("shopUsageViews").textContent = withheld
+            ? t("area_usage_value_hidden")
+            : t("shop_usage_value").replace("{n}", formatAreaUsageNumber(entry.views || 0));
+          document.getElementById("shopUsageActions").textContent = data.actionsAvailable === true && !withheld
+            ? t("shop_usage_value").replace("{n}", formatAreaUsageNumber(entry.actionTotal || 0))
+            : t("area_usage_value_hidden");
+          if (data.actionsAvailable !== true) {
+            statusKeys.push("shop_usage_status_actions_unavailable");
+          }
+          if (data.thresholded === true) {
+            statusKeys.push("shop_usage_status_thresholded");
+          }
+          Object.keys(SHOP_USAGE_ACTION_KEYS).forEach(function (action) {
+            const count = entry.actions && entry.actions[action] ? entry.actions[action] : 0;
+            if (count > 0) {
+              const item = document.createElement("li");
+              item.textContent = t(SHOP_USAGE_ACTION_KEYS[action]) + "：" +
+                t("shop_usage_value").replace("{n}", formatAreaUsageNumber(count));
+              breakdown.appendChild(item);
+            }
+          });
+          breakdown.hidden = breakdown.children.length === 0;
+          next.hidden = withheld;
+          next.textContent = t(entry.actionTotal > 0
+            ? "shop_usage_next_actions"
+            : entry.views > 0
+              ? "shop_usage_next_views"
+              : "shop_usage_next_none");
+          if (entry.startDate && entry.endDate) {
+            range.hidden = false;
+            range.textContent = t("area_usage_range")
+              .replace("{start}", formatAreaUsageDate(entry.startDate))
+              .replace("{end}", formatAreaUsageDate(entry.endDate));
+          }
+          if (data.stale === true) {
+            statusKeys.push("area_usage_status_stale");
+          }
+        } else if (data.status === "preparing") {
+          statusKeys.push("shop_usage_status_preparing");
+        } else {
+          statusKeys.push("shop_usage_status_load_failed");
+        }
+
+        if (data && data.updatedAtMillis > 0) {
+          updated.hidden = false;
+          updated.textContent = t("area_usage_updated").replace("{time}", formatAreaUsageTime(data.updatedAtMillis, data.timeZone));
+        }
+
+        status.textContent = statusKeys.map(function (key) { return t(key); }).join(" ");
+        status.classList.toggle("show", statusKeys.length > 0);
+      }
+
+      document.querySelectorAll("[data-shop-usage-period]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          shopUsagePeriod = button.getAttribute("data-shop-usage-period");
+          renderShopUsagePanel();
         });
       });
 
