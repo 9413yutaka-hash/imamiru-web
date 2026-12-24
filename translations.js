@@ -11159,6 +11159,150 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "為了不讓個人行為被辨識，人數未滿10人時顯示為「未滿10人」，且不顯示次數。次數為以10次為單位的概數。"
   },
 
+  shop_usage_heading: {
+    ja: "あなたのお店の反応",
+    en: "Responses to your shop",
+    "zh-TW": "您店家的反應"
+  },
+
+  shop_usage_intro: {
+    ja: "お店の専用ページが見られた回数と、電話・地図などの行動の回数です。",
+    en: "How many times your shop page was viewed, and actions such as calls and map taps.",
+    "zh-TW": "店家專用頁面被瀏覽的次數，以及電話、地圖等行動的次數。"
+  },
+
+  shop_usage_views_label: {
+    ja: "専用ページを見た回数",
+    en: "Shop page views",
+    "zh-TW": "專用頁面瀏覽次數"
+  },
+
+  shop_usage_actions_label: {
+    ja: "電話・地図などの行動",
+    en: "Calls, map taps and more",
+    "zh-TW": "電話、地圖等行動"
+  },
+
+  shop_usage_value: {
+    ja: "{n}回",
+    en: "{n}",
+    "zh-TW": "{n}次"
+  },
+
+  shop_usage_action_phone: {
+    ja: "電話を押した",
+    en: "Tapped to call",
+    "zh-TW": "按下電話"
+  },
+
+  shop_usage_action_map: {
+    ja: "地図を押した",
+    en: "Tapped the map",
+    "zh-TW": "按下地圖"
+  },
+
+  shop_usage_action_reservation: {
+    ja: "予約を押した",
+    en: "Tapped to reserve",
+    "zh-TW": "按下預約"
+  },
+
+  shop_usage_action_purchase: {
+    ja: "購入を押した",
+    en: "Tapped to buy",
+    "zh-TW": "按下購買"
+  },
+
+  shop_usage_action_share: {
+    ja: "共有した",
+    en: "Shared",
+    "zh-TW": "分享"
+  },
+
+  shop_usage_action_website: {
+    ja: "公式サイトを押した",
+    en: "Tapped the official site",
+    "zh-TW": "按下官方網站"
+  },
+
+  shop_usage_action_social: {
+    ja: "SNSを押した",
+    en: "Tapped social media",
+    "zh-TW": "按下社群連結"
+  },
+
+  shop_usage_action_link: {
+    ja: "リンクを押した",
+    en: "Tapped a link",
+    "zh-TW": "按下連結"
+  },
+
+  shop_usage_action_imadake: {
+    ja: "今だけ投稿の続きを読んだ",
+    en: "Read more of a limited-time post",
+    "zh-TW": "閱讀限時貼文的後續"
+  },
+
+  shop_usage_next_none: {
+    ja: "次の一手：専用ページのアドレスを、Instagramや店内のQRコード、Googleマップに載せると、見てもらえる入口が増えます。",
+    en: "Next step: put your shop page address on Instagram, an in-store QR code, or Google Maps to add more ways in.",
+    "zh-TW": "下一步：將專用頁面的網址放在 Instagram、店內 QR Code 或 Google 地圖上，增加被看見的入口。"
+  },
+
+  shop_usage_next_views: {
+    ja: "次の一手：見てくれた人がいます。今だけ投稿を出すと、今日来る理由が伝わります。",
+    en: "Next step: people are looking. A limited-time post gives them a reason to come today.",
+    "zh-TW": "下一步：已經有人在看了。發布限時貼文，能傳達今天就來的理由。"
+  },
+
+  shop_usage_next_actions: {
+    ja: "次の一手：電話・地図などの行動が出ています。今だけ投稿を続けると、反応が積み上がります。",
+    en: "Next step: calls, map taps and other actions are happening. Keep posting limited-time updates to build on it.",
+    "zh-TW": "下一步：已出現電話、地圖等行動。持續發布限時貼文，反應會累積。"
+  },
+
+  shop_usage_status_loading: {
+    ja: "お店の反応を読み込んでいます…",
+    en: "Loading…",
+    "zh-TW": "正在載入店家的反應…"
+  },
+
+  shop_usage_status_preparing: {
+    ja: "お店の反応の集計は準備中です。集計が始まると、ここに数値を表示します。",
+    en: "Response figures are being prepared. They will appear here once counting starts.",
+    "zh-TW": "店家反應的統計正在準備中。統計開始後，數值會顯示在這裡。"
+  },
+
+  shop_usage_status_load_failed: {
+    ja: "お店の反応を読み込めませんでした。時間をおいて、この画面を開き直してください。",
+    en: "We could not load the response figures. Please reopen this page later.",
+    "zh-TW": "無法載入店家的反應。請稍後重新開啟此頁面。"
+  },
+
+  shop_usage_status_actions_unavailable: {
+    ja: "電話・地図などの行動の集計は、まだ準備中です。閲覧の回数だけを表示しています。",
+    en: "Counting of actions such as calls and map taps is still being prepared. Only views are shown.",
+    "zh-TW": "電話、地圖等行動的統計仍在準備中。目前僅顯示瀏覽次數。"
+  },
+
+  shop_usage_status_thresholded: {
+    ja: "集計の仕組み上、人数が少ない時などは一部の数値が表示されないことがあります（0回という意味ではありません）。",
+    en: "Some figures may not be shown when, for example, the number of people is small (this does not mean zero).",
+    "zh-TW": "由於統計方式的關係，在人數較少等情況下，部分數值可能不會顯示（並不代表是0次）。"
+  },
+
+  shop_usage_note_method: {
+    ja: "数値はGoogleアナリティクスの集計です。専用ページの閲覧と、電話・地図・予約・購入・共有などのボタンを押した回数を数えています。ご自身の閲覧・操作も含まれることがあります。",
+    en: "Figures are from Google Analytics: shop page views and taps on buttons such as call, map, reserve, buy and share. Your own views and taps may be included.",
+    "zh-TW": "數值來自 Google Analytics 統計：專用頁面的瀏覽，以及按下電話、地圖、預約、購買、分享等按鈕的次數。可能包含您自己的瀏覽與操作。"
+  },
+
+  shop_usage_note_delay: {
+    ja: "数値は30分ごとに更新しますが、集計に時間がかかるため、今日の数値は数時間遅れて反映されることがあります。実際の来店人数ではありません。",
+    en: "Figures update every 30 minutes, but today's may take a few hours to appear. They are not the number of actual visitors.",
+    "zh-TW": "數值每30分鐘更新一次，但由於統計需要時間，今天的數值可能延遲數小時才反映。這並非實際來店人數。"
+  },
+
   store_management_help_note: {
     ja: "お店ごとの店舗情報の編集は、契約の前でもできます。公開と、プランの申し込み・解約は「店舗カードの編集・申し込み」から行えます。ご請求・領収書は「ご請求の履歴」と「店舗カードのご請求」から確認できます。カードの変更は「お支払い方法」から、退会は一番下の「アカウントの削除」から行えます。",
     en: "You can edit each shop's details even before subscribing. Publish a shop, and subscribe to or cancel its plan, from \"Edit / subscribe to the store card\". Check invoices and receipts under \"Billing history\" and \"Store card charges\". Change your card under \"Payment method\", and close your account from \"Delete account\" at the bottom.",

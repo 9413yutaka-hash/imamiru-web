@@ -207,7 +207,8 @@ import {
 import {
   handleAreaUsageRefresh,
   handleAreaUsageRefreshStatus,
-  handleStoreAreaUsage
+  handleStoreAreaUsage,
+  handleStoreShopUsage
 } from "./_lib/area-usage.js";
 
 // STEP 48-B｜共有リンクのプレビュー(OGP)のページ(/share/imadake/{ID}・/share/shop/{ID}、vercel.json の rewrite)。
@@ -32855,6 +32856,17 @@ export default async function handler(
     requestBody.mode === "storeAreaUsage"
   ) {
     return handleStoreAreaUsage(
+      request,
+      response,
+      buildStoreSelfServiceDeps()
+    );
+  }
+
+  // 店主向け「あなたのお店の反応」(リストNo.15)｜保存済みの値だけ・その店舗の owner だけ。
+  if (
+    requestBody.mode === "storeShopUsage"
+  ) {
+    return handleStoreShopUsage(
       request,
       response,
       buildStoreSelfServiceDeps()
