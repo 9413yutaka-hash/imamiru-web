@@ -528,7 +528,17 @@ async function claimStoreMenuTranslation(
         };
       }
 
-      if (state !== "claimable") {
+      // 全点検No.10(2026-12-24)｜数字照合の直し(下の validateStoreMenuTranslation)より前に
+      // digits_mismatch で3回失敗して固定化したメニューは、直した照合でもう一度だけ
+      // 生成を試す(店主が原文を変えない限り二度と訳されない形にしない)。
+      const retryFailedDigitsMismatch =
+        state === "failed" &&
+        entry &&
+        entry.sourceHash === setHash &&
+        entry.lastErrorReason === "digits_mismatch" &&
+        entry.digitsMismatchRetryUsed !== true;
+
+      if (state !== "claimable" && !retryFailedDigitsMismatch) {
         return { outcome: state };
       }
 
@@ -537,9 +547,11 @@ async function claimStoreMenuTranslation(
       }
 
       let errorCount =
-        entry && entry.sourceHash === setHash
-          ? Number(entry.errorCount) || 0
-          : 0;
+        retryFailedDigitsMismatch
+          ? 0
+          : entry && entry.sourceHash === setHash
+            ? Number(entry.errorCount) || 0
+            : 0;
 
       if (
         entry &&
@@ -550,6 +562,10 @@ async function claimStoreMenuTranslation(
 
         const staleFailure =
           buildFailureEntry(setHash, errorCount, nowMillis, "stale_generating");
+
+        if (entry.digitsMismatchRetryUsed === true) {
+          staleFailure.digitsMismatchRetryUsed = true;
+        }
 
         if (staleFailure.status === "failed") {
           transaction.update(profileRef, {
@@ -583,6 +599,10 @@ async function claimStoreMenuTranslation(
         { merge: true }
       );
 
+      const digitsMismatchRetryUsed =
+        retryFailedDigitsMismatch ||
+        !!(entry && entry.sourceHash === setHash && entry.digitsMismatchRetryUsed === true);
+
       transaction.update(profileRef, {
         [getMenuTranslationFieldPath(language)]: {
           status: "generating",
@@ -590,14 +610,16 @@ async function claimStoreMenuTranslation(
           claimId: claimId,
           generatingStartedAt: Timestamp.fromMillis(nowMillis),
           errorCount: errorCount,
-          retryAfter: null
+          retryAfter: null,
+          digitsMismatchRetryUsed: digitsMismatchRetryUsed
         }
       });
 
       return {
         outcome: "claimed",
         sourceHash: setHash,
-        errorCount: errorCount
+        errorCount: errorCount,
+        digitsMismatchRetryUsed: digitsMismatchRetryUsed
       };
     }
   );
@@ -662,9 +684,15 @@ async function saveStoreMenuTranslationResult(
         computeStoreMenuSetHash(currentItems) === claim.sourceHash;
 
       if (!stillValid) {
+        const failureEntry =
+          buildFailureEntry(claim.sourceHash, claim.errorCount + 1, nowMillis, "source_changed_or_unpublished");
+
+        if (claim.digitsMismatchRetryUsed === true || entry.digitsMismatchRetryUsed === true) {
+          failureEntry.digitsMismatchRetryUsed = true;
+        }
+
         transaction.update(profileRef, {
-          [getMenuTranslationFieldPath(language)]:
-            buildFailureEntry(claim.sourceHash, claim.errorCount + 1, nowMillis, "source_changed_or_unpublished")
+          [getMenuTranslationFieldPath(language)]: failureEntry
         });
 
         return { saved: false };
@@ -691,9 +719,15 @@ async function saveStoreMenuTranslationResult(
         return { saved: true };
       }
 
+      const failureEntry =
+        buildFailureEntry(claim.sourceHash, claim.errorCount + 1, nowMillis, result.reason || "error");
+
+      if (claim.digitsMismatchRetryUsed === true || entry.digitsMismatchRetryUsed === true) {
+        failureEntry.digitsMismatchRetryUsed = true;
+      }
+
       transaction.update(profileRef, {
-        [getMenuTranslationFieldPath(language)]:
-          buildFailureEntry(claim.sourceHash, claim.errorCount + 1, nowMillis, result.reason || "error")
+        [getMenuTranslationFieldPath(language)]: failureEntry
       });
 
       return { saved: false };
@@ -1000,6 +1034,19 @@ async function saveStoreTextTranslationResult(
 }
 
 // メニューの訳の検証。件数・空・長すぎ・数字の並び(価格・数量)が原文と違う訳は失敗として扱う。
+// 全点検No.10(2026-12-24)｜1桁の数量は繁體中文で漢数字になることがある
+// (例：「2人のイニシャル」→「兩人的字母」、「１個」→「一個」)。そのまま数字の並びで
+// 照合すると正しい訳まで digits_mismatch で落ち続け、3回で固定化して二度と訳されない。
+// メニューでは価格・時間・所要時間など10以上の数字だけを照合し、1桁の数量の
+// 漢数字化は許す。割り切りとして、1桁の数量・時刻・割合の変更(2人→三人、9:00→8:00等)は
+// 検出しない。価格表示(priceText)は翻訳対象ではなく原文のまま出るため、
+// 10円以上の価格の変更は今までどおり弾く。
+function menuTranslationDigitGroups(text) {
+  return extractImadakeDigitGroups(text).filter(function(group) {
+    return Number(group) >= 10;
+  });
+}
+
 export function validateStoreMenuTranslation(
   sourceItems,
   translatedItems
@@ -1036,10 +1083,10 @@ export function validateStoreMenuTranslation(
     }
 
     if (
-      JSON.stringify(extractImadakeDigitGroups(source.name)) !==
-        JSON.stringify(extractImadakeDigitGroups(name)) ||
-      JSON.stringify(extractImadakeDigitGroups(source.description)) !==
-        JSON.stringify(extractImadakeDigitGroups(description))
+      JSON.stringify(menuTranslationDigitGroups(source.name)) !==
+        JSON.stringify(menuTranslationDigitGroups(name)) ||
+      JSON.stringify(menuTranslationDigitGroups(source.description)) !==
+        JSON.stringify(menuTranslationDigitGroups(description))
     ) {
       return { ok: false, reason: "digits_mismatch" };
     }
@@ -1065,7 +1112,7 @@ function buildStoreMenuTranslationPrompt(
       "You translate restaurant menu items written by shop owners for travelers. Translate each item's \"name\" and \"description\" from Japanese into natural " +
       (targetLanguage === "en" ? "English" : targetLanguage === "zh-TW" ? "Traditional Chinese (Taiwan)" : targetLanguage) +
       ". Rules: for dish names, prefer a translation or transliteration that tells the traveler what the dish is; " +
-      "keep every number, price, currency symbol, quantity and unit exactly as written (same digits); " +
+      "keep every number, price, currency symbol, quantity and unit exactly as written (same digits, written with Arabic digits, never converted to Chinese or Japanese numeral characters); " +
       "do not add ingredients, cooking methods or information that are not in the source; do not remove information; keep it concise. " +
       "Return only JSON: {\"items\":[{\"id\":\"...\",\"name\":\"...\",\"description\":\"...\"}]} with the same ids in the same order.",
     userContent:

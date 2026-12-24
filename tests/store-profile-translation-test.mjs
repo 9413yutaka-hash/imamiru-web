@@ -78,6 +78,8 @@ function deps(m, counter, opts = {}) {
     readPublicStore: opts.readPublicStore || publicReader(m, opts.hidden),
     translateDescriptions: opts.translator || translator(counter, opts),
     ...(opts.readPublicStory ? { readPublicStory: opts.readPublicStory } : {}),
+    ...(opts.readPublicMenuItems ? { readPublicMenuItems: opts.readPublicMenuItems } : {}),
+    ...(opts.translateMenuItems ? { translateMenuItems: opts.translateMenuItems } : {}),
     now: () => clock,
     randomId: (() => { let n = 0; return () => "claim-" + (++n); })()
   };
@@ -281,6 +283,94 @@ const counter = () => ({ calls: 0, items: 0, batches: [] });
   r = await call(deps(m2, c2), { storeIds: ["sp_S1"], language: "en" });
   t("H9 without readPublicStory the story is not translated, hours note still is",
     JSON.stringify(r.body.storyTranslations) === "{}" && typeof r.body.hoursNoteTranslations.sp_S1 === "string", r.body);
+}
+
+// ---------- H10: menu translation / zh-TW small counts (2026-12-24, No.10) ----------
+// AKI工房の実メニュー形：説明の「2人」「１個」が繁體中文で漢数字(兩人・一個)になると、
+// 旧照合は digits_mismatch で落ち続け、3回で固定化して二度と訳されなかった。
+{
+  const menuItems = [
+    { name: "【夜光貝アクセサリー作り体験｜2,700円コース】", description: "夜光貝を使ったピアス作りを体験いただけます！\n3,300円コースもあります。所要時間は約60分です。" },
+    { name: "【夜光貝キーリングorストラップ（ペア）手作り体験】", description: "2人のイニシャルが入る、カップルに人気のペアキーリング♪\n【5,400円/２個】\n【2,700円/１個】(おひとり様で作成する場合)" }
+  ];
+  const zhItems = [
+    { name: "【夜光貝飾品手作體驗｜2,700日圓課程】", description: "可以體驗使用夜光貝製作耳環！\n也有3,300日圓的課程。所需時間約60分鐘。" },
+    { name: "【夜光貝鑰匙圈或吊飾（成對）手作體驗】", description: "可以刻上兩人的字母，是情侶很受歡迎的成對鑰匙圈♪\n【5,400日圓/2個】\n【2,700日圓/一個】（一人製作時）" }
+  ];
+  const v = TR.validateStoreMenuTranslation;
+  t("H10 zh-TW small counts as kanji numerals (兩人・一個) -> ok, prices kept",
+    v(menuItems, zhItems).ok === true, v(menuItems, zhItems));
+  const priceChanged = zhItems.map((i) => ({ ...i }));
+  priceChanged[0] = { ...priceChanged[0], name: "【夜光貝飾品手作體驗｜2,800日圓課程】" };
+  t("H10 changed price 2,700 -> 2,800 -> digits_mismatch",
+    v(menuItems, priceChanged).reason === "digits_mismatch");
+  const durationChanged = zhItems.map((i) => ({ ...i }));
+  durationChanged[0] = { ...durationChanged[0], description: durationChanged[0].description.replace("60分鐘", "90分鐘") };
+  t("H10 changed duration 60 -> 90 -> digits_mismatch",
+    v(menuItems, durationChanged).reason === "digits_mismatch");
+
+  const menuEntry = (m, id) => { const p = m.get("storeProfiles", id); return p && p.translations && p.translations["zh-TW"] && p.translations["zh-TW"].menuItems; };
+  const menuCounter = () => ({ calls: 0 });
+  const menuDeps = (m, c, translated, mc) => deps(m, c, {
+    readPublicMenuItems: async () => menuItems,
+    translateMenuItems: async () => { mc.calls++; return { items: translated, usage: { inputTokens: 100, outputTokens: 100 }, estimatedCostUsd: 0.0001 }; }
+  });
+
+  const m = makeDb(); const c = counter(); const mc = menuCounter();
+  m.seed("storeProfiles", "S1", profile());
+  m.seed("storeCustomProfiles", "S1", { story: "", menuItems, links: [] });
+  let r = await call(menuDeps(m, c, zhItems, mc), { storeIds: ["sp_S1"], language: "zh-TW" });
+  t("H10 menu zh-TW translated and saved ready with per-item source hashes",
+    r.code === 200 && Array.isArray(r.body.menuTranslations.sp_S1) && r.body.menuTranslations.sp_S1.length === 2 &&
+    menuEntry(m, "S1").status === "ready" &&
+    menuEntry(m, "S1").items[1].sourceHash === TR.computeStoreMenuItemSourceHash(menuItems[1].name, menuItems[1].description) &&
+    menuEntry(m, "S1").items[1].name === zhItems[1].name,
+    { body: r.body, entry: menuEntry(m, "S1") });
+  const callsBefore = mc.calls;
+  r = await call(menuDeps(m, c, zhItems, mc), { storeIds: ["sp_S1"], language: "zh-TW" });
+  t("H10 cached menu -> served without a new menu translation call",
+    mc.calls === callsBefore && Array.isArray(r.body.menuTranslations.sp_S1), r.body);
+
+  // 旧照合で digits_mismatch 3回失敗して固定化した状態から、直した照合で再生成する
+  const m2 = makeDb(); const c2 = counter(); const mc2 = menuCounter();
+  const setHash = TR.computeStoreMenuSetHash(menuItems);
+  m2.seed("storeProfiles", "S1", profile({ extra: { translations: { "zh-TW": { menuItems: { status: "failed", sourceHash: setHash, errorCount: 3, lastErrorReason: "digits_mismatch", retryAfter: null } } } } }));
+  m2.seed("storeCustomProfiles", "S1", { story: "", menuItems, links: [] });
+  r = await call(menuDeps(m2, c2, zhItems, mc2), { storeIds: ["sp_S1"], language: "zh-TW" });
+  t("H10 failed digits_mismatch menu is retried once with the fixed validation and saved",
+    mc2.calls === 1 && menuEntry(m2, "S1").status === "ready" && Array.isArray(r.body.menuTranslations.sp_S1),
+    { body: r.body, entry: menuEntry(m2, "S1") });
+
+  // digits_mismatch 以外の固定化は今までどおり再試行しない
+  const m3 = makeDb(); const c3 = counter(); const mc3 = menuCounter();
+  m3.seed("storeProfiles", "S1", profile({ extra: { translations: { "zh-TW": { menuItems: { status: "failed", sourceHash: setHash, errorCount: 3, lastErrorReason: "translation_error", retryAfter: null } } } } }));
+  m3.seed("storeCustomProfiles", "S1", { story: "", menuItems, links: [] });
+  r = await call(menuDeps(m3, c3, zhItems, mc3), { storeIds: ["sp_S1"], language: "zh-TW" });
+  t("H10 failed for another reason stays failed (no retry)",
+    mc3.calls === 0 && menuEntry(m3, "S1").status === "failed" && JSON.stringify(r.body.menuTranslations) === "{}",
+    { body: r.body, entry: menuEntry(m3, "S1") });
+
+  // 再試行後も digits_mismatch で失敗し続ける場合は、3回で固定化したままになる
+  // (再試行の印が残り、閲覧のたびに errorCount が戻って枠を食い続けない)
+  const m4 = makeDb(); const c4 = counter(); const mc4 = menuCounter();
+  m4.seed("storeProfiles", "S1", profile({ extra: { translations: { "zh-TW": { menuItems: { status: "failed", sourceHash: setHash, errorCount: 3, lastErrorReason: "digits_mismatch", retryAfter: null } } } } }));
+  m4.seed("storeCustomProfiles", "S1", { story: "", menuItems, links: [] });
+  const badPriceItems = zhItems.map((i) => ({ ...i }));
+  badPriceItems[0] = { ...badPriceItems[0], name: "【夜光貝飾品手作體驗｜2,800日圓課程】" };
+  const savedClock = clock;
+  await quietErrors(() => call(menuDeps(m4, c4, badPriceItems, mc4), { storeIds: ["sp_S1"], language: "zh-TW" }));
+  clock += 11 * 60e3;
+  await quietErrors(() => call(menuDeps(m4, c4, badPriceItems, mc4), { storeIds: ["sp_S1"], language: "zh-TW" }));
+  clock += 61 * 60e3;
+  await quietErrors(() => call(menuDeps(m4, c4, badPriceItems, mc4), { storeIds: ["sp_S1"], language: "zh-TW" }));
+  const failedAgain = menuEntry(m4, "S1");
+  clock += 24 * 60 * 60e3;
+  r = await call(menuDeps(m4, c4, zhItems, mc4), { storeIds: ["sp_S1"], language: "zh-TW" });
+  t("H10 retry that keeps failing digits_mismatch stays failed after 3 tries (retry used once)",
+    mc4.calls === 3 && failedAgain.status === "failed" && failedAgain.digitsMismatchRetryUsed === true &&
+    menuEntry(m4, "S1").status === "failed" && JSON.stringify(r.body.menuTranslations) === "{}",
+    { calls: mc4.calls, entry: menuEntry(m4, "S1") });
+  clock = savedClock;
 }
 
 // ---------- R: route wiring ----------
