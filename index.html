@@ -34,6 +34,28 @@
     content="width=device-width, initial-scale=1.0"
   >
 
+  <!-- 全点検No.17｜トップの読み込みを軽くする(見た目・動きは変えない)。
+       ヒーロー写真はstyle.cssのbackground-imageで指定されるため、CSSを
+       読み終えるまで発見されず表示が遅れる。CSSと同じURL・同じ幅の境目
+       (719px)で先読みし、写真とFirebaseの配信元へ先に接続しておく。
+       URLや境目を変える時はstyle.cssのヒーロー指定と必ず揃えること。 -->
+  <link rel="preconnect" href="https://images.pexels.com">
+  <link rel="preconnect" href="https://www.gstatic.com">
+  <link
+    rel="preload"
+    as="image"
+    media="(max-width: 719px)"
+    fetchpriority="high"
+    href="https://images.pexels.com/photos/4870659/pexels-photo-4870659.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=960&amp;h=540&amp;fit=crop"
+  >
+  <link
+    rel="preload"
+    as="image"
+    media="(min-width: 720px)"
+    fetchpriority="high"
+    href="https://images.pexels.com/photos/4870659/pexels-photo-4870659.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920&amp;h=1080&amp;fit=crop"
+  >
+
   <meta
     name="theme-color"
     content="#0788c9"
@@ -4469,33 +4491,38 @@
     </button>
   </div>
 
+  <!-- 全点検No.17｜外部scriptは全てdefer。実行順は書いた順のまま
+       (Firebase→設定→辞書→地名データ→保存箱→app.js)で、HTMLの解析と
+       先の描画を止めない。間のinline script(固定バー高さ・表示手直し)は
+       DOMだけに依存し、辞書やapp.jsの関数を呼ばないことを確認済み。
+       現在地ボタンの早押しはhead側の記録scriptが従来どおり受ける。 -->
   <!-- Firebase本体 -->
   <script
-    src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"
+    src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer
   ></script>
 
   <!-- Firestore -->
   <script
-    src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"
+    src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer
   ></script>
 
   <!-- 位置情報起点AI記者トリガー用(匿名認証) -->
   <script
-    src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"
+    src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer
   ></script>
 
   <!-- マチナウのFirebase接続設定 -->
-  <script src="firebase.js?v=20261115"></script>
+  <script src="firebase.js?v=20261115" defer></script>
 
   <!-- 固定UI文言専用の翻訳辞書(投稿本文は扱わない)。app.jsより先に読み込む -->
-  <script src="translations.js?v=20261224b"></script>
+  <script src="translations.js?v=20261224b" defer></script>
 
   <!-- 街の掲示板：全国市区町村の選択肢データ(静的・出典クレジットはフッター参照)。app.jsより先に読み込む -->
-  <script src="japan-municipalities.js?v=20261115"></script>
-  <script src="japan-place-names-i18n.js?v=20261222c"></script>
+  <script src="japan-municipalities.js?v=20261115" defer></script>
+  <script src="japan-place-names-i18n.js?v=20261222c" defer></script>
 
   <!-- 旅の保存箱｜保存の読み書き(読みもの全文ページと共通)。app.jsより先に読み込む -->
-  <script src="saved-items.js?v=20261115"></script>
+  <script src="saved-items.js?v=20261115" defer></script>
 
   <!-- トップページの動き -->
   <script>
@@ -4515,7 +4542,7 @@
       window.addEventListener("resize", sync);
     })();
   </script>
-  <script src="app.js?v=20261222c"></script>
+  <script src="app.js?v=20261222c" defer></script>
   <!-- Google Maps JavaScript APIは常時読み込まず、地図セクション到達時または
        GPS/トイレ検索操作時にapp.jsのensureGoogleMapsLoaded()が動的に読み込む -->
 
