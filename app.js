@@ -4362,10 +4362,12 @@ function buildStoreProfileListShop(store) {
     featureCodes: STORE_PROFILE_FEATURE_CODES.filter(function(code) {
       return featureCodes.includes(code);
     }),
-    // 並び順(新しい順)だけに使う。カードには表示しない。無い・壊れている場合は0扱い(最後)。
+    // 並び順(新しい順)だけに使う。無い・壊れている場合は0扱い(最後)。
     createdAt: typeof store.publishedAt === "string" ? store.publishedAt : null,
+    // 全点検No.18｜鮮度表示用。店主の保存時刻(公開時刻・メニュー保存時刻と新しい方を使う)。
+    profileUpdatedAt: typeof store.updatedAt === "string" ? store.updatedAt : null,
     // STEP 44-A｜月額100円カスタマイズの有料の内容(サーバーが利用権限を確認した店舗だけに付く)。
-    // 詳細表示だけに使う。一覧カード・地図・お気に入り・並び順・15kmの判定には使わない。
+    // 詳細表示に使う(鮮度表示だけは保存時刻を一覧カードにも使う)。地図・お気に入り・並び順・15kmの判定には使わない。
     custom: readStoreProfileCustom(store.custom),
     distanceKm: null
   };
@@ -4442,7 +4444,13 @@ function readStoreProfileCustom(custom) {
     return null;
   }
 
-  return { menuItems: menuItems, links: links, story: story };
+  return {
+    menuItems: menuItems,
+    links: links,
+    story: story,
+    // 全点検No.18｜鮮度表示用(公開中のメニュー・ストーリーの保存時刻)。
+    updatedAt: typeof custom.updatedAt === "string" ? custom.updatedAt : null
+  };
 }
 
 // 価格の表示整形：数字だけ（または数字の範囲）なら桁区切りと通貨記号を付ける。
@@ -4983,6 +4991,48 @@ function scrollToImadakeCardFromShopModal(postId) {
   }, 2400);
 }
 
+// 全点検No.18｜鮮度の証明。店主が管理する店舗(無料オーナーカード＋有料店舗カード)だけに、
+// 店主の最後の保存・公開・メニュー保存のうち一番新しい時刻から「○時間前に店主が更新」を出す。
+// 運営の無料掲載・一般投稿・街の発見には付けない(No.16の営業時間判定と同じ線引き)。
+// 表示は30日以内だけ。それより古い更新を晒すと店主を辱める形になり、鮮度の証明にもならない
+// ため出さない(月額の周期=1か月以内に手入れした店だけが証明できる形)。
+// 時刻が無い・壊れている・未来すぎる場合は出さない。並び順・15km・現在地ボタンには使わない。
+const STORE_FRESHNESS_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+function getStoreFreshnessText(shop, language, nowMillis) {
+  if (!shop || shop.listingType !== STORE_PROFILE_LIST_LISTING_TYPE) {
+    return "";
+  }
+  const candidates = [
+    shop.profileUpdatedAt,
+    shop.createdAt,
+    shop.custom && typeof shop.custom === "object" ? shop.custom.updatedAt : null
+  ]
+    .map(function(value) { return typeof value === "string" ? Date.parse(value) : NaN; })
+    .filter(function(value) { return Number.isFinite(value) && value > 0; });
+  if (candidates.length === 0) {
+    return "";
+  }
+  const now = Number.isFinite(nowMillis) ? nowMillis : Date.now();
+  const ageMs = now - Math.max.apply(null, candidates);
+  // 端末の時計ずれで少し未来に見える分だけ許し、それ以上未来なら出さない。
+  if (ageMs < -60 * 60 * 1000 || ageMs > STORE_FRESHNESS_MAX_AGE_MS) {
+    return "";
+  }
+  const age = Math.max(0, ageMs);
+  if (age < 60 * 60 * 1000) {
+    return getMachinauTranslation("shop_freshness_within_hour", language);
+  }
+  if (age < 24 * 60 * 60 * 1000) {
+    return getMachinauTranslation("shop_freshness_hours", language)
+      .replace("{N}", String(Math.floor(age / (60 * 60 * 1000))));
+  }
+  const days = Math.floor(age / (24 * 60 * 60 * 1000));
+  return days === 1
+    ? getMachinauTranslation("shop_freshness_day", language)
+    : getMachinauTranslation("shop_freshness_days", language).replace("{N}", String(days));
+}
+
 function getStoreImadakeChipHtml(shop, language) {
   const latestPost =
     findLatestActiveStoreImadakePost(shop);
@@ -5044,6 +5094,9 @@ function getStoreProfileMenuHighlightHtml(shop, language) {
 function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
   const language =
     getCurrentMachinauLanguage();
+  // 全点検No.18｜今だけ投稿チップが出ている時は時刻チップを重ねない。
+  const imadakeChipHtml = getStoreImadakeChipHtml(shop, language);
+  const freshnessText = imadakeChipHtml === "" ? getStoreFreshnessText(shop, language, Date.now()) : "";
 
   // SEO改善(2026-12-11代表承認)｜正式店舗カードは店舗ページへの通常の
   // リンク(a要素)を持つ。カード全体を覆うリンク(stretched link)で、
@@ -5145,7 +5198,12 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
                 : "";
             })()
           }
-          ${getStoreImadakeChipHtml(shop, language)}
+          ${imadakeChipHtml}
+          ${
+            freshnessText
+              ? `<span class="info-chip info-chip-time info-chip-freshness">${escapeHtml(freshnessText)}</span>`
+              : ""
+          }
           ${
             shop.takeout === true
               ? `<span class="info-chip">${getMachinauTranslation("shop_takeout_ok", language)}</span>`
@@ -7774,6 +7832,18 @@ function openShopModal(
       modalPermanentInfoParts.push(escapeHtml(
         translatedHoursNote !== "" ? translatedHoursNote : selectedShop.businessHours.note
       ));
+    }
+  }
+
+  // 全点検No.18｜店主管理店舗の詳細にも鮮度を1行だけ出す(運営無料掲載には出さない)。
+  if (isStoreProfileShop) {
+    const modalFreshnessText = getStoreFreshnessText(
+      selectedShop,
+      getCurrentMachinauLanguage(),
+      Date.now()
+    );
+    if (modalFreshnessText) {
+      modalPermanentInfoParts.push(escapeHtml(modalFreshnessText));
     }
   }
 

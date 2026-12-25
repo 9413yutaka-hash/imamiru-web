@@ -1639,7 +1639,11 @@
         display: none;
       }
 
+      /* 全点検No.18｜鮮度チップと今だけ投稿チップはスマホでも出す(鮮度の証明が目的のため)。
+         今だけチップが出る時は鮮度チップを出さないので、時刻チップは常に1つだけ。 */
       .shop-info-row .info-chip-distance,
+      .shop-info-row .info-chip-freshness,
+      .shop-info-row .info-chip-imadake,
       .shop-info-row .info-chip-area {
         display: inline-block;
         padding: 4px 7px;

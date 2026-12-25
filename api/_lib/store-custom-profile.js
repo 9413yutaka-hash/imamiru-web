@@ -957,7 +957,14 @@ export function buildPublicStoreCustomProfile(storeId, planData, customData, now
     return null;
   }
 
-  return { menuItems: menuItems, links: links, story: story };
+  // 全点検No.18｜メニュー・ストーリーの保存時刻も鮮度表示の根拠にする(公開中の内容だけ)。
+  const updatedAtMillis = millisOf(customData.updatedAt);
+  return {
+    menuItems: menuItems,
+    links: links,
+    story: story,
+    updatedAt: updatedAtMillis > 0 ? new Date(updatedAtMillis).toISOString() : null
+  };
 }
 
 // 公開中の店舗IDの一覧について、有料の内容を Map(storeId → 公開用の内容) で返す。

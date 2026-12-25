@@ -3224,7 +3224,7 @@ function readPublicBusinessHours(value) {
 
 // 旅行者に返す項目の許可リスト(allowlist)。ここに書いた項目以外は一切返さない。
 // 返さないもの：uid・メール・メンバー/権限・duplicateCandidates・Moderationの記録・
-// 写真のpublicId・公開/非公開の監査記録(publishedAt以外。publishedByUid・unpublished*等)・
+// 写真のpublicId・公開/非公開の監査記録(publishedAt・updatedAt以外。publishedByUid・unpublished*等)・
 // revision・登録経緯(createdBy*/source*)・
 // 店舗が入力した住所文字列(address)・geohash等の管理用項目。
 // 電話・予約・SNS・対応言語は一覧・共有のプレビューには出さない。STEP 57 で、店舗ごとの公開ページ
@@ -3401,6 +3401,8 @@ function buildPublicStoreProfile(storeId, account, profile, linkedListingIds, pl
     featureCodes: readPublicCodes(profile.featureCodes, STORE_FEATURE_CODES),
     businessFormCodes: readPublicCodes(profile.businessFormCodes, STORE_BUSINESS_FORM_CODES),
     publishedAt: readPublicIsoDate(profile.publishedAt),
+    // 全点検No.18｜店主が最後に保存した時刻(鮮度表示用)。公開時刻と新しい方を使う。
+    updatedAt: readPublicIsoDate(profile.updatedAt),
     // STEP 44-A｜月額100円カスタマイズの有料の内容は、一覧の取得の最後に利用権限がある店舗だけ
     // custom として付ける(store-custom-profile.js の buildPublicStoreCustomProfile の許可リスト)。
     // Phase 2D STEP 4C-2｜この正式店舗に有効(active)に紐付いている運営無料掲載のsubmission ID。
