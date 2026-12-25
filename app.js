@@ -296,8 +296,81 @@ function updateLanguageSwitcherUi(language) {
 // Firestore由来の投稿本文・category等の内部値には一切触れない。
 // GPS状態・スクロール位置・カテゴリー選択状態は変更しない(何も再取得・
 // 再描画しないため自然に維持される)。
+// 全点検No.19｜トップのtitle/meta/canonical/ogを表示言語へ付け替える。
+// ?lang=付きで開かれた場合はindex.html head内の早期スクリプトが先に付け替え済みで、
+// ここは保存済み選択・ブラウザ言語・画面上の言語切替でも同じ形に揃えるためのもの。
+// 文言はtranslations.jsのtop_page_title / top_meta_descriptionが正本。
+// canonicalは各言語版が自分自身を指す形(hreflangの対応付けと一致させる)。
+function updateTopPageMetaForLanguage(language) {
+  const title = getMachinauTranslation("top_page_title", language);
+  const description = getMachinauTranslation("top_meta_description", language);
+  if (!title || !description) {
+    return;
+  }
+  const urlByLanguage = {
+    ja: "https://machinau.jp/",
+    en: "https://machinau.jp/?lang=en",
+    "zh-TW": "https://machinau.jp/?lang=zh-TW"
+  };
+  const localeByLanguage = {
+    ja: "ja_JP",
+    en: "en_US",
+    "zh-TW": "zh_TW"
+  };
+  const locale = localeByLanguage[language] || localeByLanguage.ja;
+
+  // canonical/og:urlは表示言語ではなくURLの?lang=で決める。
+  // ?lang=が無い「/」は保存済み選択・ブラウザ言語で英・繁表示になっても
+  // ja版(hreflangのja/x-default)自身であり、canonicalが別URLを指すと
+  // 自己参照でなくなってhreflang注釈が無視され得るため。
+  // 言語切替ボタンはURLへ?lang=を付け替えるので切替後は一致する。
+  let urlLanguage = "ja";
+  try {
+    const raw = String(
+      new URLSearchParams(window.location.search).get("lang") || ""
+    ).toLowerCase();
+    if (raw.indexOf("zh") === 0) {
+      urlLanguage = "zh-TW";
+    } else if (raw.indexOf("en") === 0) {
+      urlLanguage = "en";
+    }
+  } catch (error) {}
+  const url = urlByLanguage[urlLanguage];
+
+  document.title = title;
+
+  const setMetaContent = function (selector, value) {
+    const element = document.querySelector(selector);
+    if (element) {
+      element.setAttribute("content", value);
+    }
+  };
+  setMetaContent('meta[name="description"]', description);
+  setMetaContent('meta[property="og:title"]', title);
+  setMetaContent('meta[property="og:description"]', description);
+  setMetaContent('meta[property="og:url"]', url);
+  setMetaContent('meta[property="og:locale"]', locale);
+
+  const alternateLocales = Object.keys(localeByLanguage)
+    .filter(function (key) { return key !== language; })
+    .map(function (key) { return localeByLanguage[key]; });
+  document
+    .querySelectorAll('meta[property="og:locale:alternate"]')
+    .forEach(function (element, index) {
+      if (alternateLocales[index]) {
+        element.setAttribute("content", alternateLocales[index]);
+      }
+    });
+
+  const canonical = document.querySelector('link[rel="canonical"]');
+  if (canonical) {
+    canonical.setAttribute("href", url);
+  }
+}
+
 function applyMachinauLanguage(language) {
   document.documentElement.lang = language;
+  updateTopPageMetaForLanguage(language);
 
   document.querySelectorAll("[data-i18n]").forEach(function (element) {
     const key = element.getAttribute("data-i18n");

@@ -24,6 +24,21 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "Machinau，一起來看看目前這座城市吧！"
   },
 
+  // 全点検No.19｜トップのtitle/meta（検索・SNS共有用）。日本語はindex.htmlの
+  // 静的HTMLと完全一致させる（head内の早期スクリプト・app.jsが言語切替時に使う）。
+  // 順位の約束はしない。文言を変える時はindex.html側も必ず揃えること。
+  top_page_title: {
+    ja: "マチナウ｜今、何が起きているかを見つけよう",
+    en: "Machinau | Discover what's happening in town right now",
+    "zh-TW": "Machinau｜發現這座城市現在正在發生的事"
+  },
+
+  top_meta_description: {
+    ja: "街の「今」がわかる案内所。今いる場所の近くで楽しめるお店・観光・体験、今だけの情報、街のスレッドと掲示板、旅のヒントになる読み物まで。沖縄からエリア拡大中。",
+    en: "A guide to what's happening in town right now. Shops, sightseeing and experiences near you, today's limited-time finds, local threads and boards, and stories for your trip. Starting in Okinawa and expanding area by area.",
+    "zh-TW": "掌握城市「現在」的指南。就在你附近的店家、觀光與體驗、今日限定資訊、在地討論與留言板，以及旅程靈感文章。從沖繩出發，逐步擴大到更多地區。"
+  },
+
   // トップ画面再設計 STEP4｜代表承認済み実写バナー画像(opening-visual-banner.png)
   // のalt文言。画像内には既に日本語で「マチナウ、今の街の声を聞こう！」が
   // 描かれているが、alt自体は画像内日本語だけに意味を依存させないよう
