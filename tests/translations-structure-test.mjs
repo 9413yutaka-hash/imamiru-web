@@ -24,7 +24,7 @@ ctx.localStorage = { getItem: () => null, setItem: () => {} };
 vm.createContext(ctx);
 vm.runInContext(src, ctx);
 const T = ctx.__T;
-const LANGS = ["ja", "en", "zh-TW"];
+const LANGS = ["ja", "en", "zh-TW", "ko"];
 
 t("S0 辞書が読み込める", !!T && Object.keys(T).length > 1000, Object.keys(T || {}).length);
 
@@ -39,7 +39,7 @@ for (const [key, value] of Object.entries(T)) {
 }
 t("S1 入れ子になったキーが無い", nested.length === 0, nested.slice(0, 10));
 t("S2 zh と短縮表記したキーが無い（zh-TW が正）", shorthand.length === 0, shorthand.slice(0, 10));
-t("S3 全キーに ja / en / zh-TW の3言語が存在する", absent.length === 0, absent.slice(0, 10));
+t("S3 全キーに ja / en / zh-TW / ko の4言語が存在する", absent.length === 0, absent.slice(0, 10));
 
 for (const page of ["store-account.html", "imadake-post.html", "store-profile.html", "index.html", "shop.html"]) {
   const html = read(page);

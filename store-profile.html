@@ -304,6 +304,7 @@
         <button type="button" data-language="ja" aria-pressed="true">日本語</button>
         <button type="button" data-language="en" aria-pressed="false">English</button>
         <button type="button" data-language="zh-TW" aria-pressed="false">繁體中文</button>
+        <button type="button" data-language="ko" aria-pressed="false">한국어</button>
       </div>
     </div>
     <h1 data-i18n="store_profile_heading">お店の基本情報</h1>
@@ -1134,7 +1135,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="firebase.js"></script>
-  <script src="translations.js?v=20261224b"></script>
+  <script src="translations.js?v=20261226b"></script>
   <script src="japan-municipalities.js"></script>
 
   <script>
@@ -4815,7 +4816,8 @@
           const freeNoteTexts = {
             ja: "このプレビューは有料店舗カードの見え方です。無料オーナーカードでは、写真3枚まで・店名・住所・営業時間・電話番号と簡易紹介だけが街の画面の中で表示されます（専用ページ・専用アドレスはありません）。こだわり・メニューなどの詳しい内容は表示されません。",
             en: "This preview shows the paid store card view. On the free owner card, only up to 3 photos, your name, address, hours, phone number and a short introduction are shown within the town pages (no dedicated page or address). Details such as your story and menu are not shown.",
-            "zh-TW": "此預覽為付費店家卡的顯示方式。免費店主卡僅在街道畫面中顯示最多 3 張照片、店名、地址、營業時間、電話與簡短介紹（沒有專屬頁面與專屬網址）。堅持・菜單等詳細內容不會顯示。"
+            "zh-TW": "此預覽為付費店家卡的顯示方式。免費店主卡僅在街道畫面中顯示最多 3 張照片、店名、地址、營業時間、電話與簡短介紹（沒有專屬頁面與專屬網址）。堅持・菜單等詳細內容不會顯示。",
+            ko: "이 미리보기는 유료 가게 카드의 표시 방식입니다. 무료 오너 카드에서는 사진 최대 3장·가게 이름·주소·영업시간·전화번호와 간단한 소개만 거리 화면 안에 표시됩니다(전용 페이지·전용 주소는 없습니다). 고집·메뉴 등 자세한 내용은 표시되지 않습니다."
           };
           const freeNote = document.createElement("p");
           freeNote.className = "pv-free-note";

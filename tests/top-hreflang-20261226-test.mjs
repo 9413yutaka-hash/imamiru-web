@@ -29,9 +29,9 @@ vm.createContext(ctx);
 vm.runInContext(src, ctx);
 const T = ctx.__T;
 
-const LANGS = ["ja", "en", "zh-TW"];
+const LANGS = ["ja", "en", "zh-TW", "ko"];
 for (const key of ["top_page_title", "top_meta_description"]) {
-  t(`${key} が3言語ある`, !!T[key] && LANGS.every((l) => typeof T[key][l] === "string" && T[key][l].length > 0), T[key]);
+  t(`${key} が4言語ある`, !!T[key] && LANGS.every((l) => typeof T[key][l] === "string" && T[key][l].length > 0), T[key]);
 }
 
 // hreflang
@@ -41,8 +41,9 @@ const altMap = Object.fromEntries(alternates);
 t("hreflang ja", altMap["ja"] === "https://machinau.jp/", alternates);
 t("hreflang en", altMap["en"] === "https://machinau.jp/?lang=en", alternates);
 t("hreflang zh-TW", altMap["zh-TW"] === "https://machinau.jp/?lang=zh-TW", alternates);
+t("hreflang ko", altMap["ko"] === "https://machinau.jp/?lang=ko", alternates);
 t("hreflang x-default", altMap["x-default"] === "https://machinau.jp/", alternates);
-t("hreflangは4件だけ", alternates.length === 4, alternates);
+t("hreflangは5件だけ", alternates.length === 5, alternates);
 
 // 日本語の静的title/metaは辞書のjaと一致（従来表示を変えない）
 t("静的titleが辞書jaと一致", indexHtml.includes(T.top_page_title.ja));
@@ -53,9 +54,10 @@ t("canonical初期値は日本語URL", /<link\s+rel="canonical"\s+href="https:\/
 t("og:locale ja_JP", indexHtml.includes('<meta property="og:locale" content="ja_JP">'));
 t("og:locale:alternate en_US", indexHtml.includes('<meta property="og:locale:alternate" content="en_US">'));
 t("og:locale:alternate zh_TW", indexHtml.includes('<meta property="og:locale:alternate" content="zh_TW">'));
+t("og:locale:alternate ko_KR", indexHtml.includes('<meta property="og:locale:alternate" content="ko_KR">'));
 
 // head早期スクリプトの文言が辞書と完全一致（en/zh-TWのtitle/description）
-for (const lang of ["en", "zh-TW"]) {
+for (const lang of ["en", "zh-TW", "ko"]) {
   t(`head早期スクリプト ${lang} titleが辞書と一致`, indexHtml.includes(`title: "${T.top_page_title[lang]}"`));
   t(`head早期スクリプト ${lang} descriptionが辞書と一致`, indexHtml.includes(`description: "${T.top_meta_description[lang]}"`));
 }
@@ -63,20 +65,20 @@ t("head早期スクリプトはlang指定なしでは何もしない", indexHtml
 t("head早期スクリプトがcanonicalを付け替える", indexHtml.includes("canonical.setAttribute(\"href\", meta.url)"));
 
 // 構造化データのinLanguageにzh-TWが入っている
-t("JSON-LD inLanguageにzh-TW", indexHtml.includes('"inLanguage": ["ja", "en", "zh-TW"]'));
+t("JSON-LD inLanguageにzh-TWとko", indexHtml.includes('"inLanguage": ["ja", "en", "zh-TW", "ko"]'));
 
 // app.js配線
 t("app.jsにupdateTopPageMetaForLanguageがある", appJs.includes("function updateTopPageMetaForLanguage(language)"));
 t("applyMachinauLanguageがmeta付け替えを呼ぶ", /function applyMachinauLanguage\(language\) \{\s+document\.documentElement\.lang = language;\s+updateTopPageMetaForLanguage\(language\);/.test(appJs));
 t("app.jsが辞書のtop_page_titleを使う", appJs.includes('getMachinauTranslation("top_page_title", language)'));
 t("app.jsが辞書のtop_meta_descriptionを使う", appJs.includes('getMachinauTranslation("top_meta_description", language)'));
-for (const url of ["https://machinau.jp/", "https://machinau.jp/?lang=en", "https://machinau.jp/?lang=zh-TW"]) {
+for (const url of ["https://machinau.jp/", "https://machinau.jp/?lang=en", "https://machinau.jp/?lang=zh-TW", "https://machinau.jp/?lang=ko"]) {
   t(`app.js canonical候補 ${url}`, appJs.includes(`"${url}"`));
 }
 
 // 変更したスクリプトのキャッシュ版番号が上がっている
-t("translations.js版番号20261226", indexHtml.includes("translations.js?v=20261226"));
-t("app.js版番号20261226", indexHtml.includes("app.js?v=20261226"));
+t("translations.js版番号20261226b", indexHtml.includes("translations.js?v=20261226b"));
+t("app.js版番号20261226b", indexHtml.includes("app.js?v=20261226b"));
 
 // canonical/og:urlは表示言語でなくURLの?lang=基準（管理部チェック指摘）
 // ?lang=なしの「/」が保存言語で英表示になってもcanonicalはja版自身を指す

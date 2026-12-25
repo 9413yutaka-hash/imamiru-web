@@ -84,6 +84,7 @@
   <link rel="alternate" hreflang="ja" href="https://machinau.jp/">
   <link rel="alternate" hreflang="en" href="https://machinau.jp/?lang=en">
   <link rel="alternate" hreflang="zh-TW" href="https://machinau.jp/?lang=zh-TW">
+  <link rel="alternate" hreflang="ko" href="https://machinau.jp/?lang=ko">
   <link rel="alternate" hreflang="x-default" href="https://machinau.jp/">
 
   <link
@@ -128,6 +129,7 @@
   <meta property="og:locale" content="ja_JP">
   <meta property="og:locale:alternate" content="en_US">
   <meta property="og:locale:alternate" content="zh_TW">
+  <meta property="og:locale:alternate" content="ko_KR">
 
   <meta
     property="og:title"
@@ -172,6 +174,7 @@
         raw = String(new URLSearchParams(window.location.search).get("lang") || "").toLowerCase();
       } catch (error) {}
       var language = raw.indexOf("zh") === 0 ? "zh-TW"
+        : raw.indexOf("ko") === 0 ? "ko"
         : raw.indexOf("en") === 0 ? "en"
         : raw.indexOf("ja") === 0 ? "ja" : "";
       if (!language || language === "ja") {
@@ -183,14 +186,21 @@
           description: "A guide to what's happening in town right now. Shops, sightseeing and experiences near you, today's limited-time finds, local threads and boards, and stories for your trip. Starting in Okinawa and expanding area by area.",
           url: "https://machinau.jp/?lang=en",
           locale: "en_US",
-          alternates: ["ja_JP", "zh_TW"]
+          alternates: ["ja_JP", "zh_TW", "ko_KR"]
         },
         "zh-TW": {
           title: "Machinau｜發現這座城市現在正在發生的事",
           description: "掌握城市「現在」的指南。就在你附近的店家、觀光與體驗、今日限定資訊、在地討論與留言板，以及旅程靈感文章。從沖繩出發，逐步擴大到更多地區。",
           url: "https://machinau.jp/?lang=zh-TW",
           locale: "zh_TW",
-          alternates: ["ja_JP", "en_US"]
+          alternates: ["ja_JP", "en_US", "ko_KR"]
+        },
+        "ko": {
+          title: "Machinau｜지금 무슨 일이 일어나고 있는지 찾아보세요",
+          description: "거리의 ‘지금’을 알 수 있는 안내소. 지금 있는 곳 근처에서 즐길 수 있는 가게·관광·체험, 지금만 볼 수 있는 정보, 거리 스레드와 게시판, 여행 힌트가 되는 읽을거리까지. 오키나와에서 지역을 넓혀가고 있습니다.",
+          url: "https://machinau.jp/?lang=ko",
+          locale: "ko_KR",
+          alternates: ["ja_JP", "en_US", "zh_TW"]
         }
       };
       var meta = META[language];
@@ -231,7 +241,7 @@
         "url": "https://machinau.jp/",
         "name": "マチナウ",
         "description": "街の「今」がわかる案内所。今いる場所の近くで楽しめるお店・観光・体験、今だけの情報、街のスレッドと掲示板、旅のヒントになる読み物まで。沖縄からエリア拡大中。",
-        "inLanguage": ["ja", "en", "zh-TW"],
+        "inLanguage": ["ja", "en", "zh-TW", "ko"],
         "publisher": { "@id": "https://machinau.jp/#organization" }
       },
       {
@@ -2856,6 +2866,14 @@
         >
           🌐 繁體中文
         </button>
+        <button
+          type="button"
+          class="language-switch-button"
+          data-language="ko"
+          style="border:none; background:transparent; padding:4px 8px; border-radius:999px; font-size:11.5px; font-weight:800; color:var(--subtext); cursor:pointer; white-space:nowrap;"
+        >
+          🌐 한국어
+        </button>
       </div>
 
       <!-- トップページ改修(モカ案ブレンド・見た目)｜ヘッダーの投稿CTA(赤ピル)。
@@ -4598,7 +4616,7 @@
   <script src="firebase.js?v=20261115" defer></script>
 
   <!-- 固定UI文言専用の翻訳辞書(投稿本文は扱わない)。app.jsより先に読み込む -->
-  <script src="translations.js?v=20261226" defer></script>
+  <script src="translations.js?v=20261226b" defer></script>
 
   <!-- 街の掲示板：全国市区町村の選択肢データ(静的・出典クレジットはフッター参照)。app.jsより先に読み込む -->
   <script src="japan-municipalities.js?v=20261115" defer></script>
@@ -4625,7 +4643,7 @@
       window.addEventListener("resize", sync);
     })();
   </script>
-  <script src="app.js?v=20261226" defer></script>
+  <script src="app.js?v=20261226b" defer></script>
   <!-- Google Maps JavaScript APIは常時読み込まず、地図セクション到達時または
        GPS/トイレ検索操作時にapp.jsのensureGoogleMapsLoaded()が動的に読み込む -->
 
@@ -4637,20 +4655,23 @@
         heroLead2: {
           ja: "お店の今、今日のイベント、地元の人の声を、近い順に並べてお届けします。",
           en: "Shop updates, today's events and local voices, shown closest first.",
-          "zh-TW": "店家的最新消息、今天的活動與在地人的聲音，依距離由近到遠排列呈現。"
+          "zh-TW": "店家的最新消息、今天的活動與在地人的聲音，依距離由近到遠排列呈現。",
+          ko: "가게의 지금, 오늘의 행사, 현지 사람들의 목소리를 가까운 순서로 전해드립니다."
         },
         communityBoardMoreLink: {
           ja: "街の掲示板をもっと見る",
           en: "See more town board posts",
-          "zh-TW": "查看更多城市留言板貼文"
+          "zh-TW": "查看更多城市留言板貼文",
+          ko: "거리 게시판 더 보기"
         },
         howToThreadsBoardNote: {
           ja: "※お店・施設や街の発見は、現在地から15km以内を中心に表示します。街の今スレッドは、現在地で立てると5km以内の人に届きます。スレッドと街の掲示板は、現在地を取得するか、「地域から探す」で街を選ぶと表示されます。",
           en: "* Shops, venues and town discoveries are shown mainly within 15 km of where you are. A town thread started at your current location reaches people within 5 km. Threads and the town board appear once you get your location or pick a town in \u201cExplore by Area.\u201d",
-          "zh-TW": "※店家、設施與城市發現，主要顯示目前位置15公里以內的資訊。在目前位置建立的城市討論串，會送達5公里以內的人。討論串與城市留言板，在取得目前位置，或在「依地區搜尋」選擇城市後顯示。"
+          "zh-TW": "※店家、設施與城市發現，主要顯示目前位置15公里以內的資訊。在目前位置建立的城市討論串，會送達5公里以內的人。討論串與城市留言板，在取得目前位置，或在「依地區搜尋」選擇城市後顯示。",
+          ko: "※가게·시설과 거리의 발견은 현재 위치에서 15km 이내를 중심으로 표시합니다. 거리 스레드는 현재 위치에서 만들면 5km 이내의 사람에게 닿습니다. 스레드와 거리 게시판은 현재 위치를 가져오거나 「지역으로 찾기」에서 거리를 선택하면 표시됩니다."
         }
       };
-      var BOARD_TITLES = { ja: "街の掲示板", en: "Town Board", "zh-TW": "城市留言板" };
+      var BOARD_TITLES = { ja: "街の掲示板", en: "Town Board", "zh-TW": "城市留言板", ko: "거리 게시판" };
       var REGION_DEFAULT_TITLES = ["この地域のおすすめ", "Recommended in This Area", "本地區推薦"];
 
       function language() {
@@ -4694,14 +4715,14 @@
           var formatted;
           try {
             formatted = new Intl.DateTimeFormat(
-              lang === "ja" ? "ja-JP" : lang === "zh-TW" ? "zh-TW" : "en-US",
+              lang === "ja" ? "ja-JP" : lang === "zh-TW" ? "zh-TW" : lang === "ko" ? "ko-KR" : "en-US",
               { timeZone: "UTC", year: "numeric", month: lang === "ja" ? "long" : "short", day: "numeric" }
             ).format(new Date(iso + "T00:00:00Z"));
           } catch (error) {
             return;
           }
           if (time.textContent !== formatted) time.textContent = formatted;
-          var label = lang === "ja" ? "公開日" : lang === "zh-TW" ? "發布日期" : "Published";
+          var label = lang === "ja" ? "公開日" : lang === "zh-TW" ? "發布日期" : lang === "ko" ? "공개일" : "Published";
           var first = dateEl.firstChild;
           if (first && first.nodeType === 3 && first.textContent.trim() !== label) {
             first.textContent = label + " ";

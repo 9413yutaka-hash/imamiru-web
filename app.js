@@ -46,10 +46,10 @@ let hasAppliedSubmissionsForStoreProfiles = false;
 let storeProfileListFetchSettled = false;
 
 // 2026-11-07 G案｜店主の店舗カードの紹介文の自動翻訳の状態(処理は requestStoreProfileTranslationsIfNeeded)。
-// サーバー(storeProfileTranslationGet)は en / zh-TW に対応する。2026-12-21まで画面が en だけを
+// サーバー(storeProfileTranslationGet)は en / zh-TW / ko に対応する。2026-12-21まで画面が en だけを
 // 頼んでいたため、繁體中文の訳が生成されず店舗ページでも日本語のままだった。
 const STORE_PROFILE_TRANSLATION_LANGUAGES =
-  ["en", "zh-TW"];
+  ["en", "zh-TW", "ko"];
 
 const STORE_PROFILE_TRANSLATION_MAX_STORES_PER_REQUEST =
   10;
@@ -262,6 +262,16 @@ function updateAdSlotAreaTexts(language) {
       audienceElement.textContent =
         "這個廣告版位會顯示在" + displayAreaName + "的 Machinau 首頁。";
     }
+  } else if (language === "ko") {
+    if (headingElement) {
+      headingElement.textContent =
+        displayAreaName + " 전체에서 단 3개 자리만 있습니다. 선착순입니다.";
+    }
+
+    if (audienceElement) {
+      audienceElement.textContent =
+        "이 광고 자리는 " + displayAreaName + "의 Machinau 첫 페이지에 표시됩니다.";
+    }
   } else {
     if (headingElement) {
       headingElement.textContent =
@@ -310,12 +320,14 @@ function updateTopPageMetaForLanguage(language) {
   const urlByLanguage = {
     ja: "https://machinau.jp/",
     en: "https://machinau.jp/?lang=en",
-    "zh-TW": "https://machinau.jp/?lang=zh-TW"
+    "zh-TW": "https://machinau.jp/?lang=zh-TW",
+    ko: "https://machinau.jp/?lang=ko"
   };
   const localeByLanguage = {
     ja: "ja_JP",
     en: "en_US",
-    "zh-TW": "zh_TW"
+    "zh-TW": "zh_TW",
+    ko: "ko_KR"
   };
   const locale = localeByLanguage[language] || localeByLanguage.ja;
 
@@ -331,6 +343,8 @@ function updateTopPageMetaForLanguage(language) {
     ).toLowerCase();
     if (raw.indexOf("zh") === 0) {
       urlLanguage = "zh-TW";
+    } else if (raw.indexOf("ko") === 0) {
+      urlLanguage = "ko";
     } else if (raw.indexOf("en") === 0) {
       urlLanguage = "en";
     }
@@ -14510,7 +14524,7 @@ function buildColumnEntryPublishedDateHtml(
     try {
       dateText =
         new Intl.DateTimeFormat(
-          language === "zh-TW" ? "zh-TW" : "en-US",
+          language === "zh-TW" ? "zh-TW" : language === "ko" ? "ko-KR" : "en-US",
           {
             timeZone: "UTC",
             year: "numeric",
@@ -16844,7 +16858,7 @@ function buildCommunityBoardPostMetaHtml(
     try {
       dateText =
         new Intl.DateTimeFormat(
-          language === "ja" ? "ja-JP" : language === "zh-TW" ? "zh-TW" : "en-US",
+          language === "ja" ? "ja-JP" : language === "zh-TW" ? "zh-TW" : language === "ko" ? "ko-KR" : "en-US",
           {
             timeZone: "Asia/Tokyo",
             year: "numeric",
@@ -17818,7 +17832,9 @@ function formatTownNowTime(
       ? "en-US"
       : getCurrentMachinauLanguage() === "zh-TW"
         ? "zh-TW"
-        : "ja-JP",
+        : getCurrentMachinauLanguage() === "ko"
+          ? "ko-KR"
+          : "ja-JP",
     {
       hour: "2-digit",
       minute: "2-digit"
@@ -24852,7 +24868,7 @@ async function loadImadakeNearbyPosts(
 // 今だけ投稿 カード翻訳 STEP 3｜表示言語の訳(タイトル＋紹介文)があり、「原文を見る」中で
 // なければ訳を返す。無ければお店が書いた原文を返す(店名・価格等は常に原文)。
 const IMADAKE_CARD_TRANSLATION_LANGUAGES =
-  ["en"];
+  ["en", "zh-TW", "ko"];
 
 // 「原文を見る」を押した投稿(言語を切り替えても、押し直すまで原文のまま)。
 const imadakeShowOriginalPostIds =
@@ -27850,7 +27866,7 @@ function formatTodayFeedAgo(
 
   try {
     return new Intl.DateTimeFormat(
-      language === "ja" ? "ja-JP" : language === "zh-TW" ? "zh-TW" : "en-US",
+      language === "ja" ? "ja-JP" : language === "zh-TW" ? "zh-TW" : language === "ko" ? "ko-KR" : "en-US",
       {
         timeZone: "Asia/Tokyo",
         year: "numeric",
@@ -27913,7 +27929,7 @@ function updateTodayFeedDateLabel() {
       }
 
       return new Intl.DateTimeFormat(
-        language === "zh-TW" ? "zh-TW" : "en-US",
+        language === "zh-TW" ? "zh-TW" : language === "ko" ? "ko-KR" : "en-US",
         {
           timeZone: "Asia/Tokyo",
           weekday: "short",

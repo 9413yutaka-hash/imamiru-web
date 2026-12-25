@@ -176,10 +176,13 @@
 
       try {
         const savedLanguage = localStorage.getItem("machinauLanguage");
-        if (savedLanguage === "en" || savedLanguage === "zh-TW") {
+        if (savedLanguage === "en" || savedLanguage === "zh-TW" || savedLanguage === "ko") {
           const langNote = document.getElementById("langNote");
           if (savedLanguage === "zh-TW") {
             langNote.textContent = "本收據以日文開立。";
+          }
+          if (savedLanguage === "ko") {
+            langNote.textContent = "이 영수증은 일본어로 발행됩니다.";
           }
           langNote.hidden = false;
         }
