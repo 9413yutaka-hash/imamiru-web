@@ -105,8 +105,8 @@ for (const code of NEW_CODES) {
   t(`C16 翻訳 store_feature_${code} が日英繁そろっている`,
     !!entry && ["ja", "en", "zh-TW"].every((l) => typeof entry[l] === "string" && entry[l] !== ""),
     entry);
-  t(`C17 専用ページ表示名 ${code} が3言語ある`,
-    (pageSrc.match(new RegExp(code + ": \"", "g")) || []).length === 3);
+  t(`C17 専用ページ表示名 ${code} が4言語ある`,
+    (pageSrc.match(new RegExp(code + ": \"", "g")) || []).length === 4);
 }
 
 // 条件判定関数を app.js から取り出して評価する。

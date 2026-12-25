@@ -46,7 +46,7 @@ import {
 } from "./imadake-translation.js";
 
 export const STORE_PROFILE_TRANSLATION_LANGUAGES =
-  ["en", "zh-TW"];
+  ["en", "zh-TW", "ko"];
 
 export const STORE_PROFILE_TRANSLATION_MAX_STORES_PER_REQUEST =
   10;
@@ -1110,7 +1110,7 @@ function buildStoreMenuTranslationPrompt(
   return {
     systemInstruction:
       "You translate restaurant menu items written by shop owners for travelers. Translate each item's \"name\" and \"description\" from Japanese into natural " +
-      (targetLanguage === "en" ? "English" : targetLanguage === "zh-TW" ? "Traditional Chinese (Taiwan)" : targetLanguage) +
+      (targetLanguage === "en" ? "English" : targetLanguage === "zh-TW" ? "Traditional Chinese (Taiwan)" : targetLanguage === "ko" ? "Korean" : targetLanguage) +
       ". Rules: for dish names, prefer a translation or transliteration that tells the traveler what the dish is; " +
       "keep every number, price, currency symbol, quantity and unit exactly as written (same digits, written with Arabic digits, never converted to Chinese or Japanese numeral characters); " +
       "do not add ingredients, cooking methods or information that are not in the source; do not remove information; keep it concise. " +
@@ -1304,7 +1304,7 @@ function buildStoreProfileTranslationPrompt(
   return {
     systemInstruction:
       "You translate " + subject + " written by shop owners for travelers. Translate each item's \"description\" from Japanese into natural " +
-      (targetLanguage === "en" ? "English" : targetLanguage === "zh-TW" ? "Traditional Chinese (Taiwan)" : targetLanguage) +
+      (targetLanguage === "en" ? "English" : targetLanguage === "zh-TW" ? "Traditional Chinese (Taiwan)" : targetLanguage === "ko" ? "Korean" : targetLanguage) +
       ". Rules: keep every number, price, currency symbol, time, date, quantity and unit exactly as written (same digits); " +
       "keep shop names, place names, product names, phone numbers and URLs unchanged; do not add, remove, exaggerate or guess information; " +
       "keep the line breaks. " +

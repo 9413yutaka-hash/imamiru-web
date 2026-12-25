@@ -399,6 +399,7 @@
         <button type="button" data-language="ja" aria-pressed="true">日本語</button>
         <button type="button" data-language="en" aria-pressed="false">English</button>
         <button type="button" data-language="zh-TW" aria-pressed="false">繁體中文</button>
+        <button type="button" data-language="ko" aria-pressed="false">한국어</button>
       </div>
     </div>
     <h1 id="pageHeading" data-i18n="store_account_title_login">ログイン</h1>
@@ -862,7 +863,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="firebase.js"></script>
-  <script src="translations.js?v=20261224b"></script>
+  <script src="translations.js?v=20261226b"></script>
   <script src="japan-municipalities.js"></script>
 
   <script>
@@ -947,7 +948,8 @@
       const SIGNUP_FREE_NOTE_TEXTS = {
         ja: "登録しただけでは料金はかかりません。アカウントを作成すると、次に確認メールが届きます。",
         en: "Creating an account does not cost anything. After you create it, a verification email will be sent to you.",
-        "zh-TW": "僅註冊帳號不會產生費用。建立帳號後，您將收到一封確認郵件。"
+        "zh-TW": "僅註冊帳號不會產生費用。建立帳號後，您將收到一封確認郵件。",
+        ko: "계정을 등록하는 것만으로는 요금이 발생하지 않습니다. 계정을 만들면 확인 메일이 도착합니다."
       };
 
       function applyLanguage() {
@@ -1349,6 +1351,10 @@
               "zh-TW": {
                 suffix: "（需要付費店家卡）",
                 note: "「今日限定」投稿為付費店家卡功能（首月僅 800 日圓、第二個月起每月含稅 300 日圓）。免費店主卡或未簽約狀態下無法投稿。"
+              },
+              ko: {
+                suffix: " (유료 가게 카드가 필요합니다)",
+                note: "지금만 게시물은 유료 가게 카드(첫 달 800엔만, 2개월째부터 월 세금 포함 300엔)의 기능입니다. 무료 오너 카드·미계약 상태에서는 게시할 수 없습니다."
               }
             };
             const imadakePaidText = imadakePaidTexts[currentLanguage] || imadakePaidTexts.ja;
@@ -2807,7 +2813,7 @@
               billingStripe = StripeConstructor(result.publishableKey);
               billingElements = billingStripe.elements({
                 clientSecret: result.clientSecret,
-                locale: currentLanguage === "en" ? "en" : currentLanguage === "zh-TW" ? "zh-TW" : "ja"
+                locale: currentLanguage === "en" ? "en" : currentLanguage === "zh-TW" ? "zh-TW" : currentLanguage === "ko" ? "ko" : "ja"
               });
               billingElements.create("payment", { layout: "tabs" }).mount("#billingPaymentElement");
               billingSetup = { setupIntentId: result.setupIntentId, consentVersion: result.consentVersion };
