@@ -121,7 +121,12 @@ export const STORE_FEATURE_CODES = [
   "meals_available",
   "shuttle_service",
   "long_stay",
-  "women_only"
+  "women_only",
+  // 2026-12-26追加(全点検No.21)｜条件検索の仕組み用。旅行者向け検索画面はまだ出さない。
+  // 「英語対応・中国語対応」は対応言語(supportedLanguageCodes / STORE_LANGUAGE_CODES)が
+  // 既にあるため、ここには重複して作らない。任意項目で、付けなくても今まで通り。
+  "rain_ok",
+  "solo_friendly"
 ];
 
 // 2026-12-10追加｜宿泊施設のタイプ(カテゴリ「宿泊」の時だけ意味を持つ単一選択)。
