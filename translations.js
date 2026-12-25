@@ -507,6 +507,31 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "{N} 小時前"
   },
 
+  // 全点検No.18｜店主管理店舗(無料オーナー＋有料)だけの鮮度表示。30日以内だけ出す。
+  shop_freshness_within_hour: {
+    ja: "1時間以内に店主が更新",
+    en: "Updated by the shop within the last hour",
+    "zh-TW": "店家於 1 小時內更新"
+  },
+
+  shop_freshness_hours: {
+    ja: "{N}時間前に店主が更新",
+    en: "Updated by the shop {N} hr ago",
+    "zh-TW": "店家於 {N} 小時前更新"
+  },
+
+  shop_freshness_days: {
+    ja: "{N}日前に店主が更新",
+    en: "Updated by the shop {N} days ago",
+    "zh-TW": "店家於 {N} 天前更新"
+  },
+
+  shop_freshness_day: {
+    ja: "1日前に店主が更新",
+    en: "Updated by the shop 1 day ago",
+    "zh-TW": "店家於 1 天前更新"
+  },
+
   community_board_loading: {
     ja: "掲示板を読み込んでいます…",
     en: "Loading the community board…",

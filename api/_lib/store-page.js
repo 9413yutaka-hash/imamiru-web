@@ -621,6 +621,11 @@ export const STORE_PAGE_LABELS = {
     specialClosedShort: "臨時休業",
     statusSpecialHours: "本日は臨時営業時間です",
     statusNotice: "登録の営業時間による表示です。臨時休業などはお店にご確認ください",
+    // 全点検No.18｜鮮度表示(translations.jsのshop_freshness_*と同じ文言)。30日以内だけ出す。
+    freshnessWithinHour: "1時間以内に店主が更新",
+    freshnessHours: "{N}時間前に店主が更新",
+    freshnessDay: "1日前に店主が更新",
+    freshnessDays: "{N}日前に店主が更新",
     headingPhotos: "写真",
     // 全点検No.14｜今だけ投稿(translations.jsのimadake_*と同じ文言)
     headingImadake: "今だけ投稿",
@@ -1207,6 +1212,10 @@ export const STORE_PAGE_LABELS = {
     specialClosedShort: "Temporarily closed",
     statusSpecialHours: "Special opening hours today",
     statusNotice: "Based on the registered opening hours. Please check with the shop for temporary closures.",
+    freshnessWithinHour: "Updated by the shop within the last hour",
+    freshnessHours: "Updated by the shop {N} hr ago",
+    freshnessDay: "Updated by the shop 1 day ago",
+    freshnessDays: "Updated by the shop {N} days ago",
     headingPhotos: "Photos",
     headingImadake: "Just for Now",
     imadakePr: "PR · From the shop",
@@ -1794,6 +1803,10 @@ export const STORE_PAGE_LABELS = {
     specialClosedShort: "臨時公休",
     statusSpecialHours: "今天為臨時營業時間",
     statusNotice: "此為依登記營業時間顯示。臨時公休等請向店家確認。",
+    freshnessWithinHour: "店家於 1 小時內更新",
+    freshnessHours: "店家於 {N} 小時前更新",
+    freshnessDay: "店家於 1 天前更新",
+    freshnessDays: "店家於 {N} 天前更新",
     headingPhotos: "照片",
     headingImadake: "今日限定貼文",
     imadakePr: "PR・店家的貼文",
@@ -3046,6 +3059,40 @@ function buildStorePageImadakeSectionHtml(posts, labels, language, nowMillis) {
   );
 }
 
+// 全点検No.18｜鮮度の証明。店主の保存・公開・メニュー保存のうち一番新しい時刻から
+// 「○時間前に店主が更新」を作る。表示は30日以内だけ(それより古い更新は出さない)。
+// 時刻が無い・壊れている・未来すぎる場合は空文字。app.jsのgetStoreFreshnessTextと同じ判定。
+const STORE_PAGE_FRESHNESS_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+
+export function buildStoreFreshnessText(store, custom, labels, nowMillis) {
+  const candidates = [
+    store && store.updatedAt,
+    store && store.publishedAt,
+    custom && custom.updatedAt
+  ]
+    .map(function(value) { return typeof value === "string" ? Date.parse(value) : NaN; })
+    .filter(function(value) { return Number.isFinite(value) && value > 0; });
+  if (candidates.length === 0 || !labels) {
+    return "";
+  }
+  const now = Number.isFinite(nowMillis) ? nowMillis : Date.now();
+  const ageMs = now - Math.max.apply(null, candidates);
+  if (ageMs < -60 * 60 * 1000 || ageMs > STORE_PAGE_FRESHNESS_MAX_AGE_MS) {
+    return "";
+  }
+  const age = Math.max(0, ageMs);
+  if (age < 60 * 60 * 1000) {
+    return labels.freshnessWithinHour;
+  }
+  if (age < 24 * 60 * 60 * 1000) {
+    return String(labels.freshnessHours).replace("{N}", String(Math.floor(age / (60 * 60 * 1000))));
+  }
+  const days = Math.floor(age / (24 * 60 * 60 * 1000));
+  return days === 1
+    ? labels.freshnessDay
+    : String(labels.freshnessDays).replace("{N}", String(days));
+}
+
 // store：buildPublicStoreProfile の許可リストの形。custom：buildPublicStoreCustomProfile の形または null。
 // options.nowMillis：今日の曜日の判定(試験用。省略時は今)。
 export function buildStorePageHtml(storeId, store, custom, languageValue, options) {
@@ -3154,6 +3201,17 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
       (businessStatusText !== "" ? "<span>" + escapeStorePageHtml(businessStatusText) + "</span>" : "") +
       "</p>" +
       (businessStatusText !== "" ? "<p class=\"note\">" + escapeStorePageHtml(labels.statusNotice) + "</p>" : "")
+    : "";
+
+  // 全点検No.18｜鮮度は営業時間の有無にかかわらず、今日の行の下に1行だけ出す。
+  const freshnessText = buildStoreFreshnessText(
+    store,
+    custom,
+    labels,
+    options && Number.isFinite(options.nowMillis) ? options.nowMillis : Date.now()
+  );
+  const freshnessHtml = freshnessText !== ""
+    ? "<p class=\"note\">" + escapeStorePageHtml(freshnessText) + "</p>"
     : "";
 
   const sections = [];
@@ -3562,6 +3620,7 @@ export function buildStorePageHtml(storeId, store, custom, languageValue, option
     ${heroHtml}
     ${quickHtml}
     ${todayHtml}
+    ${freshnessHtml}
     ${sections.join("\n    ")}
     <div class="actions">
       <a class="primary" href="${escapeStorePageHtml(machinauUrl)}">${escapeStorePageHtml(labels.openMachinau)}</a>
