@@ -134,7 +134,9 @@ export const STORE_PAGE_LABELS = {
       meals_available: "食事あり",
       shuttle_service: "送迎あり",
       long_stay: "長期滞在可",
-      women_only: "女性専用あり"
+      women_only: "女性専用あり",
+      rain_ok: "雨の日でも楽しめる",
+      solo_friendly: "一人でも入りやすい"
     },
     social: {
       instagram: "Instagram",
@@ -728,7 +730,9 @@ export const STORE_PAGE_LABELS = {
       meals_available: "Meals available",
       shuttle_service: "Shuttle service",
       long_stay: "Long stays welcome",
-      women_only: "Women-only options"
+      women_only: "Women-only options",
+      rain_ok: "Good on rainy days",
+      solo_friendly: "Solo-friendly"
     },
     social: {
       instagram: "Instagram",
@@ -1319,7 +1323,9 @@ export const STORE_PAGE_LABELS = {
       meals_available: "有供餐",
       shuttle_service: "有接送",
       long_stay: "可長期住宿",
-      women_only: "有女性專用"
+      women_only: "有女性專用",
+      rain_ok: "雨天也能玩",
+      solo_friendly: "一個人也自在"
     },
     social: {
       instagram: "Instagram",

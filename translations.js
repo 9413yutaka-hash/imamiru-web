@@ -7052,6 +7052,16 @@ const MACHINAU_TRANSLATIONS = {
     en: "Women-only options",
     "zh-TW": "有女性專用"
   },
+  store_feature_rain_ok: {
+    ja: "雨の日でも楽しめる",
+    en: "Good on rainy days",
+    "zh-TW": "雨天也能玩"
+  },
+  store_feature_solo_friendly: {
+    ja: "一人でも入りやすい",
+    en: "Solo-friendly",
+    "zh-TW": "一個人也自在"
+  },
 
   // 宿泊の情報(2026-12-10追加)。カテゴリ「宿泊」の時だけ店舗ページに出る。
   store_profile_lodging_heading: {

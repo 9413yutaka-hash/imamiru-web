@@ -4277,8 +4277,46 @@ const STORE_PROFILE_FEATURE_CODES = [
   "meals_available",
   "shuttle_service",
   "long_stay",
-  "women_only"
+  "women_only",
+  // 2026-12-26追加(全点検No.21)｜条件検索の仕組み用。検索画面はまだ出さない。
+  "rain_ok",
+  "solo_friendly"
 ];
+
+// 対応言語code(サーバーのSTORE_LANGUAGE_CODESと同じ並び・同じcode)。
+// 「英語対応」等の条件は設備codeではなくこちらで判定する(重複した軸を作らない)。
+const STORE_PROFILE_LANGUAGE_CODES = ["ja", "en", "zh-Hans", "zh-Hant", "ko", "th", "vi", "fr", "es", "de"];
+
+// 全点検No.21｜条件検索の判定だけ(画面には配線しない。店・投稿が増えてから検索UIを足す)。
+// conditionCodes は設備code(例 "rain_ok")と対応言語("lang:en" の形)の混在可。
+// 全ての条件を満たす時だけ true。条件が空なら true(絞り込みなし)。
+// 知らないcodeが混ざっていたら false(その条件を満たす店は無い扱い)。
+function storeMatchesConditionCodes(shop, conditionCodes) {
+  const conditions = Array.isArray(conditionCodes) ? conditionCodes : [];
+  const featureCodes =
+    shop && Array.isArray(shop.featureCodes) ? shop.featureCodes : [];
+  const languageCodes =
+    shop && Array.isArray(shop.supportedLanguageCodes)
+      ? shop.supportedLanguageCodes
+      : [];
+
+  return conditions.every(function(condition) {
+    if (typeof condition !== "string" || condition === "") {
+      return false;
+    }
+    if (condition.indexOf("lang:") === 0) {
+      const languageCode = condition.slice("lang:".length);
+      return (
+        STORE_PROFILE_LANGUAGE_CODES.includes(languageCode) &&
+        languageCodes.includes(languageCode)
+      );
+    }
+    return (
+      STORE_PROFILE_FEATURE_CODES.includes(condition) &&
+      featureCodes.includes(condition)
+    );
+  });
+}
 
 // 2026-11-21追加｜形態タグcode(サーバーのSTORE_BUSINESS_FORM_CODESと同じ並び・同じcode)。
 // 表示名は store_business_form_* 翻訳を使う。
@@ -4435,6 +4473,12 @@ function buildStoreProfileListShop(store) {
     featureCodes: STORE_PROFILE_FEATURE_CODES.filter(function(code) {
       return featureCodes.includes(code);
     }),
+    // 全点検No.21｜条件判定(storeMatchesConditionCodes)用。表示には使わない。
+    supportedLanguageCodes: Array.isArray(store.supportedLanguageCodes)
+      ? STORE_PROFILE_LANGUAGE_CODES.filter(function(code) {
+          return store.supportedLanguageCodes.includes(code);
+        })
+      : [],
     // 並び順(新しい順)だけに使う。無い・壊れている場合は0扱い(最後)。
     createdAt: typeof store.publishedAt === "string" ? store.publishedAt : null,
     // 全点検No.18｜鮮度表示用。店主の保存時刻(公開時刻・メニュー保存時刻と新しい方を使う)。
