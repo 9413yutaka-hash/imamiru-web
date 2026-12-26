@@ -454,9 +454,10 @@
     <!-- 新規登録 -->
     <section class="panel" id="signupView" hidden>
       <!-- 見出しはページ上部の h1(#pageHeading)だけに出す(同じ見出しの重複を避ける)。 -->
-      <p class="note" id="signupFreeNote" style="margin-bottom: 12px;">登録しただけでは料金はかかりません。アカウントを作成すると、次に確認メールが届きます。</p>
+      <p class="note" id="signupFreeNote" style="margin-bottom: 12px;" data-i18n="store_signup_free_note">登録しただけでは料金はかかりません。アカウントを作成すると、次に確認メールが届きます。</p>
       <p class="note" style="margin-bottom: 6px;" data-i18n="store_signup_steps"></p>
-      <p class="note" style="margin-bottom: 16px;" data-i18n="store_signup_card_note"></p>
+      <p class="note" style="margin-bottom: 6px;" data-i18n="store_signup_card_note"></p>
+      <p class="note" style="margin-bottom: 16px;" data-i18n="store_signup_next_note"></p>
       <form id="signupForm" novalidate>
         <div class="field">
           <label for="signupEmail" data-i18n="store_account_email_label">メールアドレス</label>
@@ -820,6 +821,7 @@
       <div id="unverifiedBox" hidden>
         <p class="message info show" data-i18n="store_account_verify_needed"></p>
         <p class="note" style="margin-bottom: 10px;" data-i18n="store_account_verify_spam_hint"></p>
+        <p class="note" style="margin-bottom: 10px;" data-i18n="store_account_verify_next_note"></p>
         <button type="button" class="primary-button" id="refreshButton" data-i18n="store_account_refresh_button">確認が済んだら：状態を更新する</button>
         <button type="button" class="secondary-button" id="resendButton" data-i18n="store_account_resend_button">確認メールを再送する</button>
       </div>
@@ -863,7 +865,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="firebase.js"></script>
-  <script src="translations.js?v=20261226b"></script>
+  <script src="translations.js?v=20261226c"></script>
   <script src="japan-municipalities.js"></script>
 
   <script>
@@ -943,15 +945,6 @@
         return getMachinauTranslation(key, currentLanguage);
       }
 
-      // 新規登録の案内(登録だけでは料金なし・次に確認メール)。辞書(translations.js)に
-      // まだ無い文言のため、ここで同じ3言語の形で持つ。
-      const SIGNUP_FREE_NOTE_TEXTS = {
-        ja: "登録しただけでは料金はかかりません。アカウントを作成すると、次に確認メールが届きます。",
-        en: "Creating an account does not cost anything. After you create it, a verification email will be sent to you.",
-        "zh-TW": "僅註冊帳號不會產生費用。建立帳號後，您將收到一封確認郵件。",
-        ko: "계정을 등록하는 것만으로는 요금이 발생하지 않습니다. 계정을 만들면 확인 메일이 도착합니다."
-      };
-
       function applyLanguage() {
         document.documentElement.lang = currentLanguage;
         document.title = t("store_account_doc_title");
@@ -961,10 +954,6 @@
         document.getElementById("pageHeading").textContent = t(VIEW_HEADINGS[currentView]);
         if (typeof renderClaimEntryNotice === "function") {
           renderClaimEntryNotice();
-        }
-        const signupFreeNote = document.getElementById("signupFreeNote");
-        if (signupFreeNote) {
-          signupFreeNote.textContent = SIGNUP_FREE_NOTE_TEXTS[currentLanguage] || SIGNUP_FREE_NOTE_TEXTS.ja;
         }
         document.querySelectorAll("[data-language]").forEach(function (button) {
           button.setAttribute("aria-pressed", button.getAttribute("data-language") === currentLanguage ? "true" : "false");

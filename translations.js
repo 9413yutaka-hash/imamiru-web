@@ -3759,6 +3759,30 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "步驟：① 建立帳號 → ② 確認郵件 → ③ 店家資訊與信用卡登記 → 公開",
     ko: "순서: ① 계정 만들기 → ② 이메일 확인 → ③ 가게 정보와 카드 등록 → 공개"
   },
+  store_signup_free_note: {
+    ja: "登録しただけでは料金はかかりません。アカウントを作成すると、次に確認メールが届きます。",
+    en: "Creating an account does not cost anything. After you create it, a verification email will arrive.",
+    "zh-TW": "僅建立帳號不會收費。建立帳號後，接著會收到確認郵件。",
+    ko: "등록만으로는 요금이 들지 않습니다. 계정을 만들면 다음으로 확인 메일이 도착합니다."
+  },
+  store_signup_next_note: {
+    ja: "次にすること：届いた確認メールのリンクを開き、この画面に戻って「状態を更新する」を押してください。そのあとお店を登録できます（下書きの間は料金なし）。カード登録は、お店を公開・引き継ぐときだけです。",
+    en: "What happens next: open the link in the verification email, come back to this screen, and press \"Refresh status\". You can then register your shop (no fee while it is a draft). Card registration is only needed when you publish or claim your shop.",
+    "zh-TW": "接下來：開啟確認郵件中的連結，回到這個畫面，按下「更新狀態」。之後即可註冊店家（草稿期間不收費）。信用卡登記僅在公開或接手店家時需要。",
+    ko: "다음 할 일: 도착한 확인 메일의 링크를 열고 이 화면으로 돌아와 '상태 업데이트하기'를 눌러 주세요. 그 후 가게를 등록할 수 있습니다(초안인 동안 요금 없음). 카드 등록은 가게를 공개·인수할 때만 필요합니다."
+  },
+  store_account_verify_next_note: {
+    ja: "確認メールのリンクを開いたら、この画面に戻って「状態を更新する」を押してください。確認が済むとお店を登録できます。カード登録は、お店を公開・引き継ぐときだけです（登録時0円）。",
+    en: "After opening the link in the verification email, come back to this screen and press \"Refresh status\". Once verified, you can register your shop. Card registration is only needed when you publish or claim your shop (¥0 to register).",
+    "zh-TW": "開啟確認郵件中的連結後，回到這個畫面，按下「更新狀態」。確認完成後即可註冊店家。信用卡登記僅在公開或接手店家時需要（登記時0日圓）。",
+    ko: "확인 메일의 링크를 연 뒤 이 화면으로 돌아와 '상태 업데이트하기'를 눌러 주세요. 확인이 끝나면 가게를 등록할 수 있습니다. 카드 등록은 가게를 공개·인수할 때만 필요합니다(등록 시 0엔)."
+  },
+  store_profile_publish_next_note: {
+    ja: "公開の最後に、本人確認のためクレジットカードを登録します（登録時0円・無料の間は課金なし）。カード登録はアカウント画面で行い、終わったらこの画面に戻って公開してください。有料への移行は、明示的な同意の後にだけ行います。",
+    en: "At the final step of publishing, you will register a credit card to verify your identity (¥0 to register, no charge while on the free plan). Register the card on the account screen, then come back here to publish. Moving to a paid plan happens only after your explicit consent.",
+    "zh-TW": "公開的最後一步，需要登記信用卡以確認本人身分（登記時0日圓・免費期間不收費）。請在帳號畫面登記信用卡，完成後回到這個畫面進行公開。轉為付費方案僅在您明確同意後進行。",
+    ko: "공개의 마지막에 본인 확인을 위해 신용카드를 등록합니다(등록 시 0엔·무료인 동안 과금 없음). 카드 등록은 계정 화면에서 하고, 끝나면 이 화면으로 돌아와 공개해 주세요. 유료 전환은 명시적인 동의 후에만 진행합니다."
+  },
   post_street_name_help: {
     ja: "見つけた場所や出来事の名前を入力してください。",
     en: "Enter the name of the place or thing you found.",

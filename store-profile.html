@@ -1030,6 +1030,7 @@
         <p class="publish-checklist-heading" data-i18n="store_profile_publish_checklist_heading">公開の条件</p>
         <p class="hint" data-i18n="store_profile_publish_checklist_intro"></p>
         <p class="hint" data-i18n="store_profile_publish_why_save"></p>
+        <p class="hint" id="publishNextNote" hidden data-i18n="store_profile_publish_next_note"></p>
         <ul class="publish-checklist" id="publishChecklist"></ul>
         <!-- STEP 56｜お店ごとの固定の公開ページ。店舗・施設名・写真・紹介文を変えても URL は変わらない。 -->
         <div class="readonly-row store-page-row">
@@ -1135,7 +1136,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
   <script src="firebase.js"></script>
-  <script src="translations.js?v=20261226b"></script>
+  <script src="translations.js?v=20261226c"></script>
   <script src="japan-municipalities.js"></script>
 
   <script>
@@ -2643,6 +2644,8 @@
         freeBox.hidden = !showFreeBox;
         document.getElementById("freeCardActiveNote").hidden = !(isFreeTier && isPublished());
         document.getElementById("freeCardCardNote").hidden = !showFreeBox || publication.cardRegistered === true;
+        // No.23｜カード登録の案内は、未公開でカード未登録の人（公開の最後の1歩）にだけ出す。
+        document.getElementById("publishNextNote").hidden = isPublished() || !publication || publication.cardRegistered === true;
         document.getElementById("freeCardConsentRow").hidden = isPublished() || publication.freeCardConsented === true;
         // 専用アドレスは有料だけ。無料公開中・未契約では固定URLの行を出さない。
         document.querySelector(".store-page-row").hidden = !!publication && publication.planTier !== "paid";
