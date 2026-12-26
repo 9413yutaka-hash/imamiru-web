@@ -5245,7 +5245,7 @@ function buildStoreProfileShopCardHtml(shop, shopCardIndex) {
     typeof shop.firestoreId === "string" &&
     shop.firestoreId.indexOf("sp_") === 0 &&
     shop.firestoreId.length > 3
-      ? "/shop/" + encodeURIComponent(shop.firestoreId.slice(3))
+      ? buildStorePagePathForLanguage(shop.firestoreId.slice(3), language)
       : "";
 
   return `
@@ -7445,6 +7445,29 @@ function sendStoreProfileShopViewEvent(firestoreId) {
   );
 }
 
+// 全面調査2026-12-26 指摘1（代表承認）｜有料店舗カードから専用ページへ
+// 進む時に、現在の表示言語を引き継ぐ。日本語(ja)は従来どおりクエリ無し
+// (正式URLのまま)、英・繁・韓は ?lang= を付ける。読み物カードの
+// buildColumnArticleUrlForLanguage() と同じ考え方。共有URL
+// (buildMachinauShareUrl)は正式URLのまま変えない。
+function buildStorePagePathForLanguage(storeId, language) {
+  const basePath =
+    "/shop/" + encodeURIComponent(storeId);
+
+  if (
+    !language ||
+    language === MACHINAU_DEFAULT_LANGUAGE
+  ) {
+    return basePath;
+  }
+
+  return (
+    basePath +
+    "?lang=" +
+    encodeURIComponent(language)
+  );
+}
+
 // 有料の正式店舗のカードは、モーダルではなく店舗ごとの固定ページ
 // (/shop/{storeId})へ進む(共有リンクと同じURL。2026-11-15代表決定：
 // 一覧で変わるのは順位ではなく「押した先」)。無料オーナーカード
@@ -7472,7 +7495,10 @@ function openStoreProfilePage(firestoreId) {
     sendStoreProfileShopViewEvent(firestoreId);
 
     window.location.href =
-      "/shop/" + encodeURIComponent(firestoreId.slice(3));
+      buildStorePagePathForLanguage(
+        firestoreId.slice(3),
+        getCurrentMachinauLanguage()
+      );
 
     return;
   }
