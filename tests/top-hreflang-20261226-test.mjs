@@ -77,7 +77,7 @@ for (const url of ["https://machinau.jp/", "https://machinau.jp/?lang=en", "http
 }
 
 // 変更したスクリプトのキャッシュ版番号が上がっている
-t("translations.js版番号20261226b", indexHtml.includes("translations.js?v=20261226b"));
+t("translations.js版番号20261226c", indexHtml.includes("translations.js?v=20261226c"));
 t("app.js版番号20261226b", indexHtml.includes("app.js?v=20261226b"));
 
 // canonical/og:urlは表示言語でなくURLの?lang=基準（管理部チェック指摘）
