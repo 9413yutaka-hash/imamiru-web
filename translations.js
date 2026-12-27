@@ -12553,10 +12553,10 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_claim_code_title: {
-    ja: "申請コード",
-    en: "Request code",
-    "zh-TW": "申請代碼",
-    ko: "신청 코드"
+    ja: "確認コード",
+    en: "Verification code",
+    "zh-TW": "確認代碼",
+    ko: "확인 코드"
   },
 
   store_claim_code_hint: {
@@ -12567,17 +12567,17 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_claim_mine_heading: {
-    ja: "あなたのオーナー申請",
-    en: "Your owner requests",
-    "zh-TW": "您的店主申請",
-    ko: "당신의 오너 신청"
+    ja: "引き継ぎの状況",
+    en: "Takeover status",
+    "zh-TW": "接手狀況",
+    ko: "인수 상황"
   },
 
   store_claim_mine_empty: {
-    ja: "オーナー申請はまだありません。",
-    en: "No owner requests yet.",
-    "zh-TW": "目前還沒有店主申請。",
-    ko: "오너 신청은 아직 없습니다."
+    ja: "引き継ぎはまだありません。",
+    en: "No takeovers yet.",
+    "zh-TW": "目前還沒有接手。",
+    ko: "인수는 아직 없습니다."
   },
 
   store_claim_status_pending: {
@@ -12630,45 +12630,45 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_claim_status_note_withdrawn: {
-    ja: "この申請は取り下げられました。",
-    en: "This request was withdrawn.",
-    "zh-TW": "這項申請已撤回。",
-    ko: "이 신청은 철회되었습니다."
+    ja: "この引き継ぎは取り下げられました。",
+    en: "This takeover was withdrawn.",
+    "zh-TW": "這次接手已撤回。",
+    ko: "이 인수는 철회되었습니다."
   },
 
   store_claim_withdraw: {
-    ja: "申請を取り下げる",
-    en: "Withdraw request",
-    "zh-TW": "撤回申請",
-    ko: "신청 철회하기"
+    ja: "引き継ぎを取り下げる",
+    en: "Withdraw takeover",
+    "zh-TW": "撤回接手",
+    ko: "인수 철회하기"
   },
 
   store_claim_withdraw_confirm: {
-    ja: "この申請を取り下げますか？",
-    en: "Withdraw this request?",
-    "zh-TW": "要撤回這項申請嗎？",
-    ko: "이 신청을 철회하시겠습니까?"
+    ja: "この引き継ぎを取り下げますか？",
+    en: "Withdraw this takeover?",
+    "zh-TW": "要撤回這次接手嗎？",
+    ko: "이 인수를 철회하시겠습니까?"
   },
 
   store_claim_withdrawn: {
-    ja: "申請を取り下げました。",
-    en: "The request was withdrawn.",
-    "zh-TW": "已撤回申請。",
-    ko: "신청을 철회했습니다."
+    ja: "引き継ぎを取り下げました。",
+    en: "The takeover was withdrawn.",
+    "zh-TW": "已撤回接手。",
+    ko: "인수를 철회했습니다."
   },
 
   store_claim_sent: {
-    ja: "オーナー申請を送りました。マチナウ運営の確認をお待ちください。",
-    en: "Your owner request was sent. Please wait for Machinau to review it.",
-    "zh-TW": "已送出店主申請。請等候 Machinau 營運團隊確認。",
-    ko: "오너 신청을 보냈습니다. Machinau 운영 측 확인을 기다려 주세요."
+    ja: "引き継ぎの申し出を送りました。マチナウ運営の確認をお待ちください。",
+    en: "Your takeover details were sent. Please wait for Machinau to review them.",
+    "zh-TW": "已送出接手資訊。請等候 Machinau 營運團隊確認。",
+    ko: "인수 정보를 보냈습니다. Machinau 운영 측 확인을 기다려 주세요."
   },
 
   store_claim_pending_exists_info: {
-    ja: "このお店へのオーナー申請は、すでに運営確認中です。",
-    en: "Your owner request for this shop is already under review.",
-    "zh-TW": "您對這家店的店主申請已在營運團隊確認中。",
-    ko: "이 가게에 대한 오너 신청은 이미 운영 확인 중입니다."
+    ja: "このお店の引き継ぎは、すでに運営確認中です。",
+    en: "The takeover of this shop is already under review.",
+    "zh-TW": "這家店的接手已在營運團隊確認中。",
+    ko: "이 가게의 인수는 이미 운영 확인 중입니다."
   },
 
   // STEP 42-D｜カード登録 → 店舗の登録・引き継ぎ
@@ -13610,10 +13610,10 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_claim_err_pending_exists: {
-    ja: "このお店へのオーナー申請は、すでに運営確認中です。",
-    en: "Your owner request for this shop is already under review.",
-    "zh-TW": "這間店家的店主申請，已在營運團隊確認中。",
-    ko: "이 가게에 대한 오너 신청은 이미 운영 확인 중입니다."
+    ja: "このお店の引き継ぎは、すでに運営確認中です。",
+    en: "The takeover of this shop is already under review.",
+    "zh-TW": "這家店的接手已在營運團隊確認中。",
+    ko: "이 가게의 인수는 이미 운영 확인 중입니다."
   },
 
   store_claim_err_already_yours: {
@@ -13631,10 +13631,10 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_claim_err_too_many: {
-    ja: "確認中の申請が多いため、これ以上申請できません。結果をお待ちください。",
-    en: "You have too many requests under review. Please wait for the results.",
-    "zh-TW": "由於確認中的申請過多，無法再提出申請。請等待結果。",
-    ko: "확인 중인 신청이 많아 더 이상 신청할 수 없습니다. 결과를 기다려 주세요."
+    ja: "確認中の引き継ぎが多いため、これ以上進められません。結果をお待ちください。",
+    en: "You have too many takeovers under review. Please wait for the results.",
+    "zh-TW": "由於確認中的接手過多，無法再繼續。請等待結果。",
+    ko: "확인 중인 인수가 많아 더 이상 진행할 수 없습니다. 결과를 기다려 주세요."
   },
 
   store_claim_err_url: {
