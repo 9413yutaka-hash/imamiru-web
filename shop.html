@@ -801,8 +801,8 @@
 <body class="machinau-page">
 <div id="shopLangNotice" hidden style="margin:12px;padding:12px;border:1px solid #ccc;border-radius:8px;"></div>
 <script>
-(function(){var lang="ja";try{var p=new URLSearchParams(location.search).get("lang");var s=localStorage.getItem("machinauLanguage");var n=(navigator.language||"").toLowerCase();lang=(p==="ja"||p==="en"||p==="zh-TW")?p:((s==="en"||s==="zh-TW")?s:(n.indexOf("zh")===0?"zh-TW":(n.indexOf("ja")===0?"ja":"en")));}catch(e){}
-if(lang!=="ja"){var el=document.getElementById("shopLangNotice");el.hidden=false;el.textContent=(lang==="zh-TW")?"本頁目前僅提供日文版。店家註冊與管理畫面可使用繁體中文；使用條款與隱私權政策僅提供日文版。":"This page is currently available in Japanese only. Shop registration and management screens are available in English; the Terms of Use and Privacy Policy are in Japanese only.";}})();
+(function(){var lang="ja";try{var p=new URLSearchParams(location.search).get("lang");var s=localStorage.getItem("machinauLanguage");var n=(navigator.language||"").toLowerCase();lang=(p==="ja"||p==="en"||p==="zh-TW"||p==="ko")?p:((s==="en"||s==="zh-TW"||s==="ko")?s:(n.indexOf("zh")===0?"zh-TW":(n.indexOf("ko")===0?"ko":(n.indexOf("ja")===0?"ja":"en"))));}catch(e){}
+if(lang!=="ja"){var el=document.getElementById("shopLangNotice");el.hidden=false;el.textContent=(lang==="zh-TW")?"本頁目前僅提供日文版。店家註冊與管理畫面可使用繁體中文；使用條款與隱私權政策僅提供日文版。":(lang==="ko")?"이 페이지는 현재 일본어로만 제공됩니다. 가게 등록 및 관리 화면은 한국어로 사용할 수 있으며, 이용약관과 개인정보 처리방침은 일본어로만 제공됩니다.":"This page is currently available in Japanese only. Shop registration and management screens are available in English; the Terms of Use and Privacy Policy are in Japanese only.";}})();
 </script>
 
 
@@ -967,7 +967,7 @@ if(lang!=="ja"){var el=document.getElementById("shopLangNotice");el.hidden=false
         </li>
         <li>
           <span class="benefit-title">海外から来た人にも</span>
-          紹介文は、英語・繁體中文の表示で自動翻訳されます（店名・住所は原文のままです）。
+          紹介文は、英語・繁體中文・韓国語の表示で自動翻訳されます（店名・住所は原文のままです）。
         </li>
         <li>
           <span class="benefit-title">複数のお店も1つのアカウントで</span>
