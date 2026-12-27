@@ -3465,6 +3465,12 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "店家・設施的消息",
     ko: "가게・시설 소식"
   },
+  post_mode_shop_note: {
+    ja: "お店の投稿は店舗アカウントの「今だけ投稿」から出せます（有料店舗カードの機能です。有効な閲覧があった日だけ、1店舗につき1日100円（税込）が上限です）。",
+    en: "Shop posts are made with Just for Now posts from your store account (a paid store card feature. At most ¥100, tax included, per shop per day, and only on days a post receives a valid view).",
+    "zh-TW": "店家貼文可從店家帳號的「今日限定貼文」發布（為付費店家卡功能。僅於獲得有效瀏覽的日子收取，每間店家每天上限100日圓，含稅）。",
+    ko: "가게 게시물은 가게 계정의 「지금만 게시물」로 올릴 수 있습니다(유료 가게 카드 기능입니다. 유효한 조회가 있었던 날에만 가게 1곳당 1일 100엔(세금 포함)이 상한입니다)."
+  },
   post_mode_street: {
     ja: "街で見つけた！",
     en: "Spotted in town!",
@@ -5831,10 +5837,10 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   store_account_phase_note: {
-    ja: "このアカウントで、お店・施設の登録や引き継ぎ、基本情報の編集・公開、今だけ投稿ができます。",
-    en: "With this account, you can register or take over a shop or facility, edit and publish its basic information, and make Just for Now posts.",
-    "zh-TW": "使用這個帳號，您可以註冊或接手店家・設施、編輯與公開基本資訊，以及發布今日限定貼文。",
-    ko: "이 계정으로 가게·시설 등록과 인수, 기본 정보 편집·공개, 지금만 게시물을 할 수 있습니다."
+    ja: "このアカウントで、お店・施設の登録や引き継ぎ、基本情報の編集・公開、今だけ投稿（有料店舗カードの機能）ができます。",
+    en: "With this account, you can register or take over a shop or facility, edit and publish its basic information, and make Just for Now posts (a paid store card feature).",
+    "zh-TW": "使用這個帳號，您可以註冊或接手店家・設施、編輯與公開基本資訊，以及發布今日限定貼文（付費店家卡功能）。",
+    ko: "이 계정으로 가게·시설 등록과 인수, 기본 정보 편집·공개, 지금만 게시물(유료 가게 카드 기능)을 할 수 있습니다."
   },
 
   store_account_title_login: {
@@ -14565,10 +14571,10 @@ const MACHINAU_TRANSLATIONS = {
   },
 
   imadake_post_about_5: {
-    ja: "利用料金は、投稿に有効な閲覧があった日だけ、1店舗につき1日100円（税込）です（投稿が複数でも上限は1日100円）。請求は2026年12月3日に開始しました",
-    en: "The fee is ¥100 (tax incl.) per shop per day, only on days a post receives a valid view (capped at ¥100 per day even with multiple posts). Billing started on December 3, 2026",
-    "zh-TW": "費用僅於貼文獲得有效瀏覽的日子收取，每間店家每天100日圓（含稅）（即使有多則貼文，每天上限為100日圓）。已於2026年12月3日開始收費",
-    ko: "이용 요금은 게시물에 유효한 조회가 있었던 날에만 가게 1곳당 1일 100엔(세금 포함)입니다(게시물이 여러 개여도 상한은 1일 100엔). 청구는 2026년 12월 3일에 시작했습니다"
+    ja: "利用料金は、投稿に有効な閲覧があった日だけ、1店舗につき1日100円（税込）です（投稿が複数でも上限は1日100円）。有効な閲覧とは、旅行者が「続きを見る」を初めて押すことです。店主本人の閲覧は数えません。請求は2026年12月3日に開始しました",
+    en: "The fee is ¥100 (tax incl.) per shop per day, only on days a post receives a valid view (capped at ¥100 per day even with multiple posts). A valid view is when a traveler taps \"See more\" for the first time. Views by the shop owner are not counted. Billing started on December 3, 2026",
+    "zh-TW": "費用僅於貼文獲得有效瀏覽的日子收取，每間店家每天100日圓（含稅）（即使有多則貼文，每天上限為100日圓）。有效瀏覽是指旅客首次按下「查看更多」。店主本人的瀏覽不計入。已於2026年12月3日開始收費",
+    ko: "이용 요금은 게시물에 유효한 조회가 있었던 날에만 가게 1곳당 1일 100엔(세금 포함)입니다(게시물이 여러 개여도 상한은 1일 100엔). 유효한 조회란 여행자가 「계속 보기」를 처음 누르는 것입니다. 점주 본인의 조회는 세지 않습니다. 청구는 2026년 12월 3일에 시작했습니다"
   },
 
   imadake_post_current_heading: {
