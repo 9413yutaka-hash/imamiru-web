@@ -14117,6 +14117,11 @@ function applyLoadedSubmissions(
 
   hideSampleNotice();
 
+  // 全面調査プラン項目19・20｜掲載データの読込完了フラグは描画より先に立てる。
+  // 後だと、renderShops()内の街の発見(下部)が「その日の情報を用意しています…」の
+  // まま描かれ、次の再描画まで残っていた(2026-12-28実測で約40秒残る形を確認)。
+  markShopsLoadedForMachinauSuggestion();
+
   // TOP・街ページ統合改善｜30分以内の現在地を復元する時は、先に新しい順で描いてから距離順に並べ替わる
   // (開くたびに順番が入れ替わって見える)のを避け、復元後の描画(applyUserLocation)だけにする。
   if (!pendingRestoredUserLocation) {
@@ -14125,8 +14130,6 @@ function applyLoadedSubmissions(
 
   // 旅の保存箱｜保存箱を先に開いていても、届いた無料掲載で保存済み一覧を描き直す(通信なし)。
   renderFavoriteList();
-
-  markShopsLoadedForMachinauSuggestion();
 
   // TOP復帰時の現在地自動復元 Phase1｜店舗データが揃ってから、保存済みの
   // 現在地を1回だけ適用する(復元待ちデータが無ければ何もしない)。
@@ -14378,6 +14381,11 @@ async function loadApprovedSubmissions() {
         ? error.message
         : ""
     );
+
+    // 全面調査プラン項目19・20｜失敗時も読込完了として扱い、街の発見(下部)の
+    // 「その日の情報を用意しています…」を空の案内へ切り替える(残り続けない)。
+    markShopsLoadedForMachinauSuggestion();
+    renderStreetDiscoverySection();
   }
 }
 
