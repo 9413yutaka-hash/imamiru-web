@@ -3777,12 +3777,6 @@ const MACHINAU_TRANSLATIONS = {
     "zh-TW": "僅建立帳號不會收費。建立帳號後，接著會收到確認郵件。",
     ko: "등록만으로는 요금이 들지 않습니다. 계정을 만들면 다음으로 확인 메일이 도착합니다."
   },
-  store_signup_next_note: {
-    ja: "次にすること：届いた確認メールのリンクを開き、この画面に戻って「状態を更新する」を押してください。そのあとお店を登録できます（下書きの間は料金なし）。カード登録は、お店を公開・引き継ぐときだけです。",
-    en: "What happens next: open the link in the verification email, come back to this screen, and press \"Refresh status\". You can then register your shop (no fee while it is a draft). Card registration is only needed when you publish or claim your shop.",
-    "zh-TW": "接下來：開啟確認郵件中的連結，回到這個畫面，按下「更新狀態」。之後即可註冊店家（草稿期間不收費）。信用卡登記僅在公開或接手店家時需要。",
-    ko: "다음 할 일: 도착한 확인 메일의 링크를 열고 이 화면으로 돌아와 '상태 업데이트하기'를 눌러 주세요. 그 후 가게를 등록할 수 있습니다(초안인 동안 요금 없음). 카드 등록은 가게를 공개·인수할 때만 필요합니다."
-  },
   store_account_verify_next_note: {
     ja: "確認メールのリンクを開いたら、この画面に戻って「状態を更新する」を押してください。確認が済むとお店を登録できます。カード登録は、お店を公開・引き継ぐときだけです（登録時0円）。",
     en: "After opening the link in the verification email, come back to this screen and press \"Refresh status\". Once verified, you can register your shop. Card registration is only needed when you publish or claim your shop (¥0 to register).",
