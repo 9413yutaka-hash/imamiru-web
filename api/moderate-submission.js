@@ -1993,84 +1993,33 @@ async function handleCommunityBoardPostCreateRequest(
       });
     }
 
-    // server確定フィールド：regionId・googlePlaceId・countryCode・
-    // regionName・administrativeLevel(いずれもregionInfo、Phase12以降は
-    // クライアント送信値を一切コピーしない)、status("pending"固定)、
-    // approvedAt/disabledAt(null固定)。
-    const postData =
-      {
-        text:
-          formData.text,
+    // 街の掲示板 自動公開（2026-12-28代表決定）｜街の発見と同じく、
+    // AI審査（OpenAI Moderation＋安全キーワード）でSAFEなら自動公開し、
+    // 安全・災害・交通キーワードに触れた投稿と、審査で問題の可能性が
+    // ある投稿・審査エラーの投稿だけ人間確認（pending）に回す。
+    // 運営投稿（adminCommunityBoardPostCreate）と同じく、審査してから
+    // 1回で保存する（pendingで保存してから承認へ書き換える形にしない）。
+    let aiReviewStatus =
+      "ERROR";
+    let aiReviewReason =
+      "";
 
-        regionId:
-          regionInfo.regionId,
-
-        googlePlaceId:
-          regionInfo.googlePlaceId,
-
-        countryCode:
-          regionInfo.countryCode,
-
-        regionName:
-          regionInfo.regionName,
-
-        administrativeLevel:
-          regionInfo.administrativeLevel,
-
-        status:
-          "pending",
-
-        // 街の掲示板 運営専用投稿｜一般投稿はリンクにしない(URLは上で拒否済み)。
-        operatorLinksEnabled:
-          false,
-
-        approvedAt: null,
-
-        // 街の掲示板 Phase8｜却下日時(rejectedAt、cleanupの「古い順」判定に
-        // 使う)。作成時点ではまだ却下されていないためnullで初期化する
-        // (approvedAt/disabledAtと同じ既存の考え方)。
-        rejectedAt: null,
-
-        disabledAt: null,
-
-        createdAt:
-          FieldValue.serverTimestamp(),
-
-        updatedAt:
-          FieldValue.serverTimestamp()
-      };
-
-    const postDocumentReference =
-      await database
-        .collection("communityBoardPosts")
-        .add(
-          postData
-        );
-
-    // 既存Moderation関数群(buildModerationInput/callOpenAiModeration/
-    // matchesSafetyCriticalKeywords/buildReviewReason/classifyModerationError/
-    // AI_REVIEW_VERSION、いずれもexport済みの独立関数)をそのまま呼び出す。
-    // shopSubmissionCreateと異なり、Moderationが安全判定でも絶対に
-    // status:"approved"へは進めない(今回Phase1の正式仕様：人間承認は
-    // Phase2で実装する)。aiReviewStatus/aiReviewReasonは、その人間承認
-    // 作業のための参考情報としてのみ記録する。
     try {
       const moderationInputData =
         {
           content: formData.text
         };
 
-      const inputItems =
-        buildModerationInput(
-          moderationInputData
-        );
-
       const moderationResults =
         await callOpenAiModeration(
-          inputItems
+          buildModerationInput(
+            moderationInputData
+          )
         );
 
       const allSafe =
+        Array.isArray(moderationResults) &&
+        moderationResults.length > 0 &&
         moderationResults.every(
           function(result) {
             return (
@@ -2089,70 +2038,25 @@ async function handleCommunityBoardPostCreateRequest(
         allSafe &&
         !isSafetyCriticalContent
       ) {
-        await postDocumentReference.update(
-          {
-            aiReviewStatus:
-              "SAFE",
-
-            aiReviewedAt:
-              FieldValue.serverTimestamp(),
-
-            aiReviewVersion:
-              AI_REVIEW_VERSION
-          }
-        );
+        aiReviewStatus =
+          "SAFE";
       } else {
-        const reasonText =
+        aiReviewStatus =
+          "REVIEW";
+        aiReviewReason =
           allSafe && isSafetyCriticalContent
             ? "安全・災害・交通に関する情報の可能性があるため、内容を人間が確認します。"
             : buildReviewReason(
                 moderationResults
-              );
-
-        await postDocumentReference.update(
-          {
-            aiReviewStatus:
-              "REVIEW",
-
-            aiReviewReason:
-              reasonText,
-
-            aiReviewedAt:
-              FieldValue.serverTimestamp(),
-
-            aiReviewVersion:
-              AI_REVIEW_VERSION
-          }
-        );
+              ) || "安全確認で問題の可能性があるため、内容を人間が確認します。";
       }
     } catch (moderationError) {
-      const reasonText =
+      aiReviewStatus =
+        "ERROR";
+      aiReviewReason =
         classifyModerationError(
           moderationError
         );
-
-      await postDocumentReference.update(
-        {
-          aiReviewStatus:
-            "ERROR",
-
-          aiReviewReason:
-            reasonText,
-
-          aiReviewedAt:
-            FieldValue.serverTimestamp(),
-
-          aiReviewVersion:
-            AI_REVIEW_VERSION
-        }
-      ).catch(
-        function(updateError) {
-          console.error(
-            "街の掲示板：AI審査エラー状態の保存にも失敗：",
-            updateError
-          );
-        }
-      );
 
       console.error(
         "街の掲示板：AI自動審査エラー：",
@@ -2160,8 +2064,77 @@ async function handleCommunityBoardPostCreateRequest(
       );
     }
 
+    const published =
+      aiReviewStatus === "SAFE";
+
+    // server確定フィールド：regionId・googlePlaceId・countryCode・
+    // regionName・administrativeLevel(いずれもregionInfo、Phase12以降は
+    // クライアント送信値を一切コピーしない)。statusは審査結果で決まる
+    // （SAFEだけ"approved"、それ以外は"pending"で人間確認）。
+    const postDocumentReference =
+      await database
+        .collection("communityBoardPosts")
+        .add(
+          {
+            text:
+              formData.text,
+
+            regionId:
+              regionInfo.regionId,
+
+            googlePlaceId:
+              regionInfo.googlePlaceId,
+
+            countryCode:
+              regionInfo.countryCode,
+
+            regionName:
+              regionInfo.regionName,
+
+            administrativeLevel:
+              regionInfo.administrativeLevel,
+
+            status:
+              published ? "approved" : "pending",
+
+            // 街の掲示板 運営専用投稿｜一般投稿はリンクにしない(URLは上で拒否済み)。
+            operatorLinksEnabled:
+              false,
+
+            approvedAt:
+              published ? FieldValue.serverTimestamp() : null,
+
+            // 街の掲示板 Phase8｜却下日時(rejectedAt、cleanupの「古い順」判定に
+            // 使う)。作成時点ではまだ却下されていないためnullで初期化する。
+            rejectedAt: null,
+
+            disabledAt: null,
+
+            aiReviewStatus:
+              aiReviewStatus,
+
+            ...(aiReviewReason !== ""
+              ? { aiReviewReason: aiReviewReason }
+              : {}),
+
+            aiReviewedAt:
+              FieldValue.serverTimestamp(),
+
+            aiReviewVersion:
+              AI_REVIEW_VERSION,
+
+            createdAt:
+              FieldValue.serverTimestamp(),
+
+            updatedAt:
+              FieldValue.serverTimestamp()
+          }
+        );
+
     return response.status(200).json({
       success: true,
+      published: published,
+      status: published ? "approved" : "pending",
       postId: postDocumentReference.id,
       regionId: regionInfo.regionId
     });
