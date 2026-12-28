@@ -2459,10 +2459,10 @@ const MACHINAU_TRANSLATIONS = {
     ko: "개인을 특정할 수 있는 사진을 피하는 등 개인정보 보호에 배려해 주시기 바랍니다"
   },
   contribute_rule_review: {
-    ja: "街の発見・今だけ投稿は、安全確認のうえ原則すぐ公開されます。内容によっては、運営が確認してから公開します。掲示板の一般投稿は、運営が確認してから公開します",
-    en: "Spotted Nearby and Just for Now posts are, in principle, published right away after a safety check. Depending on the content, the Machinau team may review a post before publishing it. General board posts are reviewed by the team before publishing.",
-    "zh-TW": "「街頭發現」與「今日限定」貼文原則上會在安全確認後立即公開。視內容而定，可能會先由營運團隊確認再公開。留言板的一般貼文會先由營運團隊確認再公開。",
-    ko: "거리의 발견·지금만 게시물은 안전 확인 후 원칙적으로 바로 공개됩니다. 내용에 따라 운영 측이 확인한 뒤 공개합니다. 게시판의 일반 게시물은 운영 측이 확인한 뒤 공개합니다"
+    ja: "街の発見・今だけ投稿・掲示板の一般投稿は、安全確認のうえ原則すぐ公開されます。安全・災害・交通に関する内容などは、運営が確認してから公開します",
+    en: "Spotted Nearby, Just for Now, and general board posts are, in principle, published right away after a safety check. Posts about safety, disasters, or traffic, and others that need a closer look, are reviewed by the Machinau team before publishing.",
+    "zh-TW": "「街頭發現」、「今日限定」與留言板的一般貼文，原則上會在安全確認後立即公開。涉及安全、災害、交通等內容，將先由營運團隊確認再公開。",
+    ko: "거리의 발견·지금만 게시물·게시판의 일반 게시물은 안전 확인 후 원칙적으로 바로 공개됩니다. 안전·재해·교통에 관한 내용 등은 운영 측이 확인한 뒤 공개합니다"
   },
   contribute_rule_emergency: {
     ja: "危険情報・緊急を要する情報は、まず消防・警察等の公的機関へご連絡ください",
@@ -2725,10 +2725,10 @@ const MACHINAU_TRANSLATIONS = {
     ko: "이 거리를 방문하는 사람에게 알리고 싶은 것을 남겨 보세요"
   },
   board_post_lead: {
-    ja: "「豊見城といえばマンゴーだよ」「ここから見る夕日がきれいだよ」など、旅行者や次にこの街を訪れる人へ伝えたいひとことを投稿できます。内容を確認のうえ、街の掲示板に掲載します。",
-    en: "Share a short tip for travelers and the next visitors, like \"Tomigusuku is all about mangoes\" or \"The sunset from here is beautiful.\" We review posts before they appear on the board.",
-    "zh-TW": "您可以發布想傳達給旅行者或下一位造訪這座城市的人的一句話，例如「說到豐見城就是芒果喔」「從這裡看的夕陽很美喔」。內容經確認後，將刊登在城市留言板上。",
-    ko: "'도미구스쿠 하면 망고야', '여기서 보는 노을이 아름다워' 등 여행자나 다음에 이 거리를 방문할 사람에게 전하고 싶은 한마디를 게시할 수 있습니다. 내용을 확인한 뒤 거리 게시판에 게재합니다."
+    ja: "「豊見城といえばマンゴーだよ」「ここから見る夕日がきれいだよ」など、旅行者や次にこの街を訪れる人へ伝えたいひとことを投稿できます。安全確認で問題がなければ、すぐに街の掲示板に掲載されます。安全・災害・交通に関する内容などは、確認してから掲載します。",
+    en: "Share a short tip for travelers and the next visitors, like \"Tomigusuku is all about mangoes\" or \"The sunset from here is beautiful.\" Posts that pass the safety check appear on the board right away. Posts about safety, disasters, or traffic, and others that need a closer look, appear after review.",
+    "zh-TW": "您可以發布想傳達給旅行者或下一位造訪這座城市的人的一句話，例如「說到豐見城就是芒果喔」「從這裡看的夕陽很美喔」。通過安全確認的投稿會立即刊登在城市留言板上。涉及安全、災害、交通等內容，將經確認後刊登。",
+    ko: "'도미구스쿠 하면 망고야', '여기서 보는 노을이 아름다워' 등 여행자나 다음에 이 거리를 방문할 사람에게 전하고 싶은 한마디를 게시할 수 있습니다. 안전 확인에 문제가 없으면 바로 거리 게시판에 게재됩니다. 안전·재해·교통에 관한 내용 등은 확인한 뒤 게재합니다."
   },
   board_post_current_location_label: {
     ja: "現在地",
@@ -2765,6 +2765,12 @@ const MACHINAU_TRANSLATIONS = {
     en: "Thank you for posting.\nIt will appear on the board after review.",
     "zh-TW": "感謝您的發布。\n內容確認後，將刊登在城市留言板上。",
     ko: "게시해 주셔서 감사합니다.\n내용 확인 후 거리 게시판에 게재합니다."
+  },
+  board_post_done_published: {
+    ja: "投稿ありがとうございます。\n街の掲示板に掲載しました。",
+    en: "Thank you for posting.\nYour post is now on the board.",
+    "zh-TW": "感謝您的發布。\n已刊登在城市留言板上。",
+    ko: "게시해 주셔서 감사합니다.\n거리 게시판에 게재했습니다."
   },
   board_post_text_placeholder: {
     ja: "例：豊見城といえばマンゴーだよ。ぜひ食べてみて！",
@@ -8137,10 +8143,10 @@ const MACHINAU_TRANSLATIONS = {
     ko: "게시판 규칙"
   },
   board_rules_body: {
-    ja: "投稿は内容を確認のうえ掲載します。個人情報（住所・電話番号など）、宣伝・勧誘、他の人を傷つける表現は掲載しません。一般の投稿ではURLは使えません。気になる投稿を見つけたら、お問い合わせから教えてください。",
-    en: "Posts are reviewed before they appear. Personal information (addresses, phone numbers, etc.), advertising or solicitation, and hurtful language will not be posted. URLs cannot be used in general posts. If you see a post that concerns you, please let us know via the contact page.",
-    "zh-TW": "投稿會經確認後刊登。個人資訊（地址、電話號碼等）、宣傳・招攬，以及傷害他人的表現都不會刊登。一般投稿無法使用網址。若看到令您在意的投稿，請透過聯絡頁面告訴我們。",
-    ko: "게시물은 내용을 확인한 뒤 게재합니다. 개인정보(주소·전화번호 등), 홍보·권유, 다른 사람을 상처 입히는 표현은 게재하지 않습니다. 일반 게시물에서는 URL을 사용할 수 없습니다. 신경 쓰이는 게시물을 발견하면 문의하기를 통해 알려 주세요."
+    ja: "投稿は安全確認で問題がなければすぐに掲載されます。安全・災害・交通に関する内容などは、確認してから掲載します。個人情報（住所・電話番号など）、宣伝・勧誘、他の人を傷つける表現は掲載しません。一般の投稿ではURLは使えません。気になる投稿を見つけたら、お問い合わせから教えてください。",
+    en: "Posts that pass the safety check appear right away. Posts about safety, disasters, or traffic, and others that need a closer look, appear after review. Personal information (addresses, phone numbers, etc.), advertising or solicitation, and hurtful language will not be posted. URLs cannot be used in general posts. If you see a post that concerns you, please let us know via the contact page.",
+    "zh-TW": "投稿通過安全確認後會立即刊登。涉及安全、災害、交通等內容，將經確認後刊登。個人資訊（地址、電話號碼等）、宣傳・招攬，以及傷害他人的表現都不會刊登。一般投稿無法使用網址。若看到令您在意的投稿，請透過聯絡頁面告訴我們。",
+    ko: "게시물은 안전 확인에 문제가 없으면 바로 게재됩니다. 안전·재해·교통에 관한 내용 등은 확인한 뒤 게재합니다. 개인정보(주소·전화번호 등), 홍보·권유, 다른 사람을 상처 입히는 표현은 게재하지 않습니다. 일반 게시물에서는 URL을 사용할 수 없습니다. 신경 쓰이는 게시물을 발견하면 문의하기를 통해 알려 주세요."
   },
   board_report_link: {
     ja: "気になる投稿を運営に知らせる",

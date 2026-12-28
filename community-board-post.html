@@ -276,7 +276,7 @@
     </h1>
 
     <p data-i18n="board_post_lead">
-      「豊見城といえばマンゴーだよ」「ここから見る夕日がきれいだよ」など、旅行者や次にこの街を訪れる人へ伝えたいひとことを投稿できます。内容を確認のうえ、街の掲示板に掲載します。
+      「豊見城といえばマンゴーだよ」「ここから見る夕日がきれいだよ」など、旅行者や次にこの街を訪れる人へ伝えたいひとことを投稿できます。安全確認で問題がなければ、すぐに街の掲示板に掲載されます。安全・災害・交通に関する内容などは、確認してから掲載します。
     </p>
 
     <!-- 街の掲示板 Phase6｜遠隔地投稿時だけ表示する投稿先バナー
@@ -333,7 +333,7 @@
       </div>
 
       <div class="field">
-        <p class="hint" data-i18n="board_rules_body">投稿は内容を確認のうえ掲載します。個人情報（住所・電話番号など）、宣伝・勧誘、他の人を傷つける表現は掲載しません。一般の投稿ではURLは使えません。気になる投稿を見つけたら、お問い合わせから教えてください。</p>
+        <p class="hint" data-i18n="board_rules_body">投稿は安全確認で問題がなければすぐに掲載されます。安全・災害・交通に関する内容などは、確認してから掲載します。個人情報（住所・電話番号など）、宣伝・勧誘、他の人を傷つける表現は掲載しません。一般の投稿ではURLは使えません。気になる投稿を見つけたら、お問い合わせから教えてください。</p>
       </div>
 
       <button
@@ -371,7 +371,7 @@
   <script src="https://www.gstatic.com/firebasejs/12.16.0/firebase-auth-compat.js"></script>
   <script src="firebase.js"></script>
 
-  <script src="translations.js?v=20261226c"></script>
+  <script src="translations.js?v=20261228a"></script>
   <script>
     // サイト全体改善 第4弾｜TOP で選んだ言語(machinauLanguage)を引き継ぐ(値が無い・不正なら日本語)。
     // 英語の時だけ、data-i18n 系の属性が付いた固定の文言を辞書(translations.js)で差し替える。
@@ -901,6 +901,19 @@
 
         if (!response.ok || !responseData || responseData.success !== true) {
           throw new Error(localizeServerMessage(responseData && responseData.message, "board_post_error_send"));
+        }
+
+        // 掲示板 自動公開（2026-12-28）｜サーバーが即時掲載した時は
+        // 「掲載しました」、人間確認に回った時は従来の「確認後、掲載します」。
+        if (responseData.published === true) {
+          const doneLines = tr("board_post_done_published").split("\n");
+          completionBox.textContent = "";
+          doneLines.forEach(function (line, index) {
+            if (index > 0) {
+              completionBox.appendChild(document.createElement("br"));
+            }
+            completionBox.appendChild(document.createTextNode(line));
+          });
         }
 
         formPanel.style.display = "none";
