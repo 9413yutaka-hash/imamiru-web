@@ -63,14 +63,20 @@
       { code: "ending", labelKey: "imadake_list_sort_ending" }
     ];
 
+    // ?lang=（共有リンク・検索からの直接着地）を最優先し、次にTOPで選んだ言語、
+    // ブラウザの言語の順で決める（他のページと同じ resolveMachinauLanguage）。
     let pageLanguage = "ja";
-    try {
-      const storedLanguage = localStorage.getItem("machinauLanguage");
-      if (storedLanguage === "en" || storedLanguage === "zh-TW" || storedLanguage === "ko" || storedLanguage === "ja") {
-        pageLanguage = storedLanguage;
+    if (typeof resolveMachinauLanguage === "function") {
+      pageLanguage = resolveMachinauLanguage();
+    } else {
+      try {
+        const storedLanguage = localStorage.getItem("machinauLanguage");
+        if (storedLanguage === "en" || storedLanguage === "zh-TW" || storedLanguage === "ko" || storedLanguage === "ja") {
+          pageLanguage = storedLanguage;
+        }
+      } catch (error) {
+        pageLanguage = "ja";
       }
-    } catch (error) {
-      pageLanguage = "ja";
     }
     document.documentElement.lang = pageLanguage;
 

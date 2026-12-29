@@ -158,6 +158,31 @@
       text-wrap: balance;
     }
 
+    .language-switch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 0;
+    }
+
+    .language-switch button {
+      min-height: 36px;
+      padding: 6px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .language-switch button[aria-pressed="true"] {
+      background: var(--white);
+      color: var(--blue);
+    }
+
     .free-badge {
       display: inline-block;
       margin-top: 16px;
@@ -478,6 +503,13 @@
         広告枠は広域エリアごとに最大3社まで。同業種は1社だけ、先着順です。
       </div>
 
+      <p class="language-switch">
+        <button type="button" data-page-lang="ja" aria-pressed="false">日本語</button>
+        <button type="button" data-page-lang="en" aria-pressed="false">English</button>
+        <button type="button" data-page-lang="zh-TW" aria-pressed="false">繁體中文</button>
+        <button type="button" data-page-lang="ko" aria-pressed="false">한국어</button>
+      </p>
+
     </div>
   </section>
 
@@ -718,6 +750,36 @@
         });
       });
     })();
+    // 言語切替（掲示板ページと同じ方式）。直接このページへ来た人も切り替えられる。
+    // 他のクエリ（?area= など）は保ったまま lang だけを差し替えて読み直す。
+    // 入力途中で切り替えると読み直しで内容が消えるため、入力がある時だけ確認する。
+    let pageFormDirty = false;
+    document.querySelectorAll("input, textarea, select").forEach(function (field) {
+      field.addEventListener("input", function () { pageFormDirty = true; });
+      field.addEventListener("change", function () { pageFormDirty = true; });
+    });
+    const LANGUAGE_SWITCH_CONFIRM = {
+      "ja": "入力中の内容は消えます。言語を切り替えますか？",
+      "en": "What you have entered will be cleared. Switch language?",
+      "zh-TW": "輸入中的內容將被清除。要切換語言嗎？",
+      "ko": "입력 중인 내용이 지워집니다. 언어를 바꾸시겠습니까?"
+    };
+    document.querySelectorAll("[data-page-lang]").forEach(function (button) {
+      const lang = button.getAttribute("data-page-lang");
+      button.setAttribute("aria-pressed", lang === PAGE_LANGUAGE ? "true" : "false");
+      button.addEventListener("click", function () {
+        if (lang === PAGE_LANGUAGE) { return; }
+        const regionBox = document.getElementById("regionResultBox");
+        const hasRegionResult = !!(regionBox && regionBox.style.display !== "none" && regionBox.textContent.trim() !== "");
+        if ((pageFormDirty || hasRegionResult) && !window.confirm(LANGUAGE_SWITCH_CONFIRM[PAGE_LANGUAGE] || LANGUAGE_SWITCH_CONFIRM.ja)) {
+          return;
+        }
+        try { localStorage.setItem("machinauLanguage", lang); } catch (error) {}
+        const url = new URL(window.location.href);
+        if (lang === "ja") { url.searchParams.delete("lang"); } else { url.searchParams.set("lang", lang); }
+        window.location.href = url.toString();
+      });
+    });
   </script>
   <script>
     // サイト全体改善 第4弾｜サーバー(contactInquiryCreate)が返す利用者向けのメッセージ(日本語)を、英語の時は対応する訳にする。
